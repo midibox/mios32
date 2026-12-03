@@ -40,6 +40,9 @@ typedef union {
     u8 prev_state_inc:4; // last DEC state	
     u8 prev_acc:8;	 // last acceleration value, for smoothing out sudden acceleration changes
     u8 predivider:4;	 // predivider for SLOW mode
+    u8 lock_active:1;	 // detented only: same-direction lockout active
+    u8 lock_dec:1;	 // detented only: 1 if DEC is locked, 0 if INC is locked
+    u8 lock_state:4;	 // detented only: state (last12/act12) of the transition which set the lock
   };
   struct {
     u8 act12:2;  // combines act1/act2
@@ -85,6 +88,9 @@ s32 MIOS32_ENC_Init(u32 mode)
     enc_state[i].prev_state_inc = 0;
     enc_state[i].prev_acc = 0;
     enc_state[i].predivider = 0;
+    enc_state[i].lock_active = 0;
+    enc_state[i].lock_dec = 0;
+    enc_state[i].lock_state = 0;
   }
 
   return 0; // no error
@@ -250,6 +256,21 @@ s32 MIOS32_ENC_UpdateStates(void)
       // Bit N     0   1   2   3 
       // This method is based on ideas from Avogra
 
+      // Same-direction lockout for detented encoders (contact bounce filter):
+      // After a step has been counted on the transition P->S (P = last12, S = act12),
+      // contact bounce on that edge toggles S->P->S and would count the same step
+      // again (S->P is not an enabled transition, P->S is).
+      // Therefore further steps in the same direction are ignored until the
+      // encoder has reached a state which is neither S nor P, i.e. it has really
+      // moved on. A counted step in the opposite direction replaces the lock,
+      // so that genuine back-and-forth movements are still counted.
+      if( enc_type != NON_DETENTED && enc_state_ptr->lock_active ) {
+	if( enc_state_ptr->act12 != (enc_state_ptr->lock_state & 3) &&
+	    enc_state_ptr->act12 != (enc_state_ptr->lock_state >> 2) ) {
+	  enc_state_ptr->lock_active = 0;
+	}
+      }
+
       if( (enc_state_ptr->state == 0x01 && (enc_type & (1 << 4))) ||
 	  (enc_state_ptr->state == 0x07 && (enc_type & (1 << 5))) ||
 	  (enc_state_ptr->state == 0x0e && (enc_type & (1 << 6))) ||
@@ -257,8 +278,10 @@ s32 MIOS32_ENC_UpdateStates(void)
 	// DEC
 	// plausibility check: when accelerator > 0xe0, exit if last event was a INC.
 	// if non-detented encoder: only do anything if the state has actually changed
+	// if detented encoder: exit if same-direction lockout is active (contact bounce)
 	if( (enc_state_ptr->decinc || enc_state_ptr->accelerator <= 0xe0) && 
-	    (enc_type != 0xff || enc_state_ptr->state != enc_state_ptr->prev_state_dec) ) {
+	    (enc_type != 0xff || enc_state_ptr->state != enc_state_ptr->prev_state_dec) &&
+	    !(enc_type != 0xff && enc_state_ptr->lock_active && enc_state_ptr->lock_dec) ) {
 	  // memorize DEC
 	  enc_state_ptr->decinc = 1;
 
@@ -301,6 +324,13 @@ s32 MIOS32_ENC_UpdateStates(void)
 
 	  // save last state to compare whether the state changed in the next run
 	  enc_state_ptr->prev_state_dec = enc_state_ptr->state;
+
+	  // detented encoder: lock further DECs until the encoder has moved on
+	  if( enc_type != NON_DETENTED ) {
+	    enc_state_ptr->lock_active = 1;
+	    enc_state_ptr->lock_dec = 1;
+	    enc_state_ptr->lock_state = enc_state_ptr->state;
+	  }
 	}
       } else if( (enc_state_ptr->state == 0x02 && (enc_type & (1 << 0))) ||
 		 (enc_state_ptr->state == 0x0b && (enc_type & (1 << 1))) ||
@@ -309,8 +339,10 @@ s32 MIOS32_ENC_UpdateStates(void)
 	// INC
 	// plausibility check: when accelerator > 0xe0, exit if last event was a DEC
 	// if non-detented encoder: only do anything if the state has actually changed
+	// if detented encoder: exit if same-direction lockout is active (contact bounce)
 	if( (!enc_state_ptr->decinc || enc_state_ptr->accelerator <= 0xe0) &&
-	    (enc_type != 0xff || enc_state_ptr->state != enc_state_ptr->prev_state_inc) ) {
+	    (enc_type != 0xff || enc_state_ptr->state != enc_state_ptr->prev_state_inc) &&
+	    !(enc_type != 0xff && enc_state_ptr->lock_active && !enc_state_ptr->lock_dec) ) {
 	  // memorize INC
 	  enc_state_ptr->decinc = 0;
 
@@ -353,6 +385,13 @@ s32 MIOS32_ENC_UpdateStates(void)
 
 	  //save last state to compare whether the state changed in the next run
 	  enc_state_ptr->prev_state_inc = enc_state_ptr->state;
+
+	  // detented encoder: lock further INCs until the encoder has moved on
+	  if( enc_type != NON_DETENTED ) {
+	    enc_state_ptr->lock_active = 1;
+	    enc_state_ptr->lock_dec = 0;
+	    enc_state_ptr->lock_state = enc_state_ptr->state;
+	  }
 	}
       }
     }
