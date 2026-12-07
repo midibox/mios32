@@ -26,6 +26,13 @@
 // Local types
 /////////////////////////////////////////////////////////////////////////////
 
+// detented encoders: a step in the opposite direction which can't be
+// distinguished from contact bounce by the position is counted after the
+// encoder has stayed in the new state for this number of scans (1..3)
+#ifndef MIOS32_ENC_DEBOUNCE_SCANS
+#define MIOS32_ENC_DEBOUNCE_SCANS 3
+#endif
+
 typedef union {
   unsigned long long ALL;
   struct {
@@ -40,9 +47,13 @@ typedef union {
     u8 prev_state_inc:4; // last DEC state	
     u8 prev_acc:8;	 // last acceleration value, for smoothing out sudden acceleration changes
     u8 predivider:4;	 // predivider for SLOW mode
-    u8 lock_active:1;	 // detented only: same-direction lockout active
-    u8 lock_dec:1;	 // detented only: 1 if DEC is locked, 0 if INC is locked
-    u8 lock_state:4;	 // detented only: state (last12/act12) of the transition which set the lock
+    u8 moved_valid:1;	 // detented only: "moved" is valid (a step has been taken since the init or a missed state)
+    u8 moved_dec:1;	 // detented only: 1 if the last step was a DEC, 0 if INC
+    u8 pending:1;	 // detented only: a step waits for debouncing
+    u8 pending_dec:1;	 // detented only: 1 if the pending step is a DEC, 0 if INC
+    u8 pending_count:1;	 // detented only: 1 if the pending step will be counted, 0 if it was dropped by the plausibility check
+    s8 moved:4;		 // detented only: edges moved since the last step (-8..7)
+    u8 pending_timer:2;	 // detented only: scans until the pending step is counted
   };
   struct {
     u8 act12:2;  // combines act1/act2
@@ -88,9 +99,13 @@ s32 MIOS32_ENC_Init(u32 mode)
     enc_state[i].prev_state_inc = 0;
     enc_state[i].prev_acc = 0;
     enc_state[i].predivider = 0;
-    enc_state[i].lock_active = 0;
-    enc_state[i].lock_dec = 0;
-    enc_state[i].lock_state = 0;
+    enc_state[i].moved_valid = 0;
+    enc_state[i].moved = 0;
+    enc_state[i].moved_dec = 0;
+    enc_state[i].pending = 0;
+    enc_state[i].pending_dec = 0;
+    enc_state[i].pending_count = 0;
+    enc_state[i].pending_timer = 0;
   }
 
   return 0; // no error
@@ -192,6 +207,114 @@ s32 MIOS32_ENC_StateGet(u32 encoder)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Local function of MIOS32_ENC_UpdateStates(): counts one step
+// \param[in] dec 1 for DEC, 0 for INC
+/////////////////////////////////////////////////////////////////////////////
+static void MIOS32_ENC_CountStep(enc_state_t *enc_state_ptr, mios32_enc_config_t *enc_config_ptr, u8 dec)
+{
+  s32 predivider;
+  s32 acc;
+
+  // memorize DEC/INC
+  enc_state_ptr->decinc = dec;
+
+  // limit maximum increase of accelerator
+  if( (int)enc_state_ptr->accelerator - (int)enc_state_ptr->prev_acc > 20) {
+    enc_state_ptr->accelerator = enc_state_ptr->prev_acc + 20;
+  }
+
+  // branch depending on speed mode
+  switch( enc_config_ptr->cfg.speed ) {
+  case FAST: {
+    // this mask leads to an improved "feeling": we've only 4 speed stages anymore, which especially means that the faster increments won't start so early
+    // see also http://midibox.org/forums/topic/18820-optimizing-encoder-behavior-in-mbsid-firmware/?p=164539
+    u32 speed = enc_state_ptr->accelerator & 0xc0;
+    if( (acc=(speed >> (7-enc_config_ptr->cfg.speed_par))) == 0 )
+      acc = 1;
+    if( dec ) {
+      int new_incrementer = enc_state_ptr->incrementer - acc;
+      if( new_incrementer < -70 ) // avoid overrun
+	new_incrementer = -70;
+      enc_state_ptr->incrementer = new_incrementer;
+    } else {
+      int new_incrementer = enc_state_ptr->incrementer + acc;
+      if( new_incrementer > 70 ) // avoid overrun
+	new_incrementer = 70;
+      enc_state_ptr->incrementer = new_incrementer;
+    }
+  } break;
+
+  case SLOW:
+    if( dec ) {
+      predivider = enc_state_ptr->predivider - (enc_config_ptr->cfg.speed_par+1);
+      // increment on 4bit underrun
+      if( predivider < 0 )
+	--enc_state_ptr->incrementer;
+    } else {
+      predivider = enc_state_ptr->predivider + (enc_config_ptr->cfg.speed_par+1);
+      // increment on 4bit overrun
+      if( predivider >= 16 )
+	++enc_state_ptr->incrementer;
+    }
+    enc_state_ptr->predivider = predivider;
+    break;
+
+  default: // NORMAL
+    if( dec )
+      --enc_state_ptr->incrementer;
+    else
+      ++enc_state_ptr->incrementer;
+    break;
+  }
+  // save last acceleration value
+  enc_state_ptr->prev_acc = enc_state_ptr->accelerator;
+
+  // set accelerator to max value (will be decremented on each tick, so that the encoder speed can be determined)
+  enc_state_ptr->accelerator = 0xff;
+
+  // save last state to compare whether the state changed in the next run
+  if( dec )
+    enc_state_ptr->prev_state_dec = enc_state_ptr->state;
+  else
+    enc_state_ptr->prev_state_inc = enc_state_ptr->state;
+
+  // detented encoder: count the movement from here
+  enc_state_ptr->moved_valid = 1;
+  enc_state_ptr->moved = 0;
+  enc_state_ptr->moved_dec = dec;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Local function of MIOS32_ENC_UpdateStates(): takes over the pending step
+// of a detented encoder (the encoder hasn't bounced back): counts it as if
+// it had been counted at its edge, or - if it was dropped by the plausibility
+// check - only counts the movement from there
+// \param[in] elapsed scans since the edge
+/////////////////////////////////////////////////////////////////////////////
+static void MIOS32_ENC_TakePendingStep(enc_state_t *enc_state_ptr, mios32_enc_config_t *enc_config_ptr, u8 elapsed)
+{
+  enc_state_ptr->pending = 0;
+
+  if( !enc_state_ptr->pending_count ) {
+    enc_state_ptr->moved_valid = 1;
+    enc_state_ptr->moved = 0;
+    enc_state_ptr->moved_dec = enc_state_ptr->pending_dec;
+    return;
+  }
+
+  // accelerator at the time of the edge
+  s32 accelerator = enc_state_ptr->accelerator + elapsed;
+  enc_state_ptr->accelerator = (accelerator > 0xff) ? 0xff : accelerator;
+
+  MIOS32_ENC_CountStep(enc_state_ptr, enc_config_ptr, enc_state_ptr->pending_dec);
+
+  // decrement the accelerator for the elapsed scans
+  enc_state_ptr->accelerator -= elapsed;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 //! This function has to be called after a SRIO scan to update encoder states
 //! \return < 0 on errors
 /////////////////////////////////////////////////////////////////////////////
@@ -233,11 +356,60 @@ s32 MIOS32_ENC_UpdateStates(void)
     }
 
     // new encoder state?
-    if( enc_state_ptr->last12 != enc_state_ptr->act12 ) {
-      mios32_enc_type_t enc_type = enc_config_ptr->cfg.type;
-      s32 predivider;
-      s32 acc;
+    mios32_enc_type_t enc_type = enc_config_ptr->cfg.type;
+    u8 changed = enc_state_ptr->last12 != enc_state_ptr->act12;
+    s32 edge = 0; // detented only: +1 for an edge in INC direction, -1 for an edge in DEC direction
 
+    // Contact bounce filter for detented encoders:
+    // Contact bounce toggles a pin back and forth (S->P->S...). On the edge
+    // which counts a step this would count the same step again, and on the
+    // edge which leaves a detent the backwards transition can be a counting
+    // edge of the opposite direction, so that the value would step back.
+    // Therefore the edges moved since the last counted step are tracked
+    // (bounce adds +1 and -1, i.e. nothing):
+    // - a step in the same direction as the last one is only counted if the
+    //   encoder has moved in this direction since then
+    // - a step in the opposite direction is counted immediately if the encoder
+    //   has moved behind the position of the last step. Otherwise it can't be
+    //   distinguished from bounce by the position: it is counted once the
+    //   encoder stays MIOS32_ENC_DEBOUNCE_SCANS scans in the new state or moves on
+    //   in the same direction, and dropped if the encoder moves back.
+    // - a step dropped by the plausibility check (fast direction change) is
+    //   not counted, but taken as the last step in the same way
+    if( changed && enc_type != NON_DETENTED ) {
+      s32 moved = enc_state_ptr->moved;
+      switch( enc_state_ptr->state ) {
+      case 0x02: case 0x0b: case 0x0d: case 0x04: // one edge in INC direction
+	edge = 1;
+	if( moved < 7 ) ++moved;
+	break;
+      case 0x01: case 0x07: case 0x0e: case 0x08: // one edge in DEC direction
+	edge = -1;
+	if( moved > -8 ) --moved;
+	break;
+      default: // both pins changed (missed a state): direction unknown
+	enc_state_ptr->moved_valid = 0;
+      }
+      enc_state_ptr->moved = moved;
+    }
+
+    // detented encoder: pending step (see above)
+    if( enc_state_ptr->pending ) {
+      if( !changed ) {
+	if( --enc_state_ptr->pending_timer == 0 ) {
+	  MIOS32_ENC_TakePendingStep(enc_state_ptr, enc_config_ptr, MIOS32_ENC_DEBOUNCE_SCANS);
+	}
+      } else if( edge == (enc_state_ptr->pending_dec ? -1 : 1) ) {
+	// moved on in the same direction: take the step, the new edge counts from there
+	MIOS32_ENC_TakePendingStep(enc_state_ptr, enc_config_ptr, MIOS32_ENC_DEBOUNCE_SCANS + 1 - enc_state_ptr->pending_timer);
+	enc_state_ptr->moved = edge;
+      } else {
+	// moved back: contact bounce, the step is dropped
+	enc_state_ptr->pending = 0;
+      }
+    }
+
+    if( changed ) {
       // State Machine (own Design from 1999)
       // changed 2000-1-5: special "analyse" state which corrects the ENC direction
       // if encoder is rotated to fast - I should patent it ;-)
@@ -256,21 +428,6 @@ s32 MIOS32_ENC_UpdateStates(void)
       // Bit N     0   1   2   3 
       // This method is based on ideas from Avogra
 
-      // Same-direction lockout for detented encoders (contact bounce filter):
-      // After a step has been counted on the transition P->S (P = last12, S = act12),
-      // contact bounce on that edge toggles S->P->S and would count the same step
-      // again (S->P is not an enabled transition, P->S is).
-      // Therefore further steps in the same direction are ignored until the
-      // encoder has reached a state which is neither S nor P, i.e. it has really
-      // moved on. A counted step in the opposite direction replaces the lock,
-      // so that genuine back-and-forth movements are still counted.
-      if( enc_type != NON_DETENTED && enc_state_ptr->lock_active ) {
-	if( enc_state_ptr->act12 != (enc_state_ptr->lock_state & 3) &&
-	    enc_state_ptr->act12 != (enc_state_ptr->lock_state >> 2) ) {
-	  enc_state_ptr->lock_active = 0;
-	}
-      }
-
       if( (enc_state_ptr->state == 0x01 && (enc_type & (1 << 4))) ||
 	  (enc_state_ptr->state == 0x07 && (enc_type & (1 << 5))) ||
 	  (enc_state_ptr->state == 0x0e && (enc_type & (1 << 6))) ||
@@ -278,59 +435,24 @@ s32 MIOS32_ENC_UpdateStates(void)
 	// DEC
 	// plausibility check: when accelerator > 0xe0, exit if last event was a INC.
 	// if non-detented encoder: only do anything if the state has actually changed
-	// if detented encoder: exit if same-direction lockout is active (contact bounce)
 	if( (enc_state_ptr->decinc || enc_state_ptr->accelerator <= 0xe0) && 
-	    (enc_type != 0xff || enc_state_ptr->state != enc_state_ptr->prev_state_dec) &&
-	    !(enc_type != 0xff && enc_state_ptr->lock_active && enc_state_ptr->lock_dec) ) {
-	  // memorize DEC
-	  enc_state_ptr->decinc = 1;
-
-	  // limit maximum increase of accelerator
-	  if( (int)enc_state_ptr->accelerator - (int)enc_state_ptr->prev_acc > 20) {
-	    enc_state_ptr->accelerator = enc_state_ptr->prev_acc + 20;
+	    (enc_type != 0xff || enc_state_ptr->state != enc_state_ptr->prev_state_dec) ) {
+	  if( enc_type == NON_DETENTED || !enc_state_ptr->moved_valid || enc_state_ptr->moved < 0 ) {
+	    MIOS32_ENC_CountStep(enc_state_ptr, enc_config_ptr, 1);
+	  } else if( !enc_state_ptr->moved_dec ) {
+	    // detented, opposite direction, not behind the last step: wait (see above)
+	    enc_state_ptr->pending = 1;
+	    enc_state_ptr->pending_dec = 1;
+	    enc_state_ptr->pending_count = 1;
+	    enc_state_ptr->pending_timer = MIOS32_ENC_DEBOUNCE_SCANS;
 	  }
-
-	  // branch depending on speed mode
-	  switch( enc_config_ptr->cfg.speed ) {
-	  case FAST: {
-	    // this mask leads to an improved "feeling": we've only 4 speed stages anymore, which especially means that the faster increments won't start so early
-	    // see also http://midibox.org/forums/topic/18820-optimizing-encoder-behavior-in-mbsid-firmware/?p=164539
-	    u32 speed = enc_state_ptr->accelerator & 0xc0;
-	    if( (acc=(speed >> (7-enc_config_ptr->cfg.speed_par))) == 0 )
-	      acc = 1;
-	    int new_incrementer = enc_state_ptr->incrementer - acc;
-	    if( new_incrementer < -70 ) // avoid overrun
-	      new_incrementer = -70;
-	    enc_state_ptr->incrementer = new_incrementer;
-	  } break;
-
-	  case SLOW:
-	    predivider = enc_state_ptr->predivider - (enc_config_ptr->cfg.speed_par+1);
-	    // increment on 4bit underrun
-	    if( predivider < 0 )
-	      --enc_state_ptr->incrementer;
-	    enc_state_ptr->predivider = predivider;
-	    break;
-
-	  default: // NORMAL
-	    --enc_state_ptr->incrementer;
-	    break;
-	  }
-	  // save last acceleration value
-	  enc_state_ptr->prev_acc = enc_state_ptr->accelerator;
-
-	  // set accelerator to max value (will be decremented on each tick, so that the encoder speed can be determined)
-	  enc_state_ptr->accelerator = 0xff;
-
-	  // save last state to compare whether the state changed in the next run
-	  enc_state_ptr->prev_state_dec = enc_state_ptr->state;
-
-	  // detented encoder: lock further DECs until the encoder has moved on
-	  if( enc_type != NON_DETENTED ) {
-	    enc_state_ptr->lock_active = 1;
-	    enc_state_ptr->lock_dec = 1;
-	    enc_state_ptr->lock_state = enc_state_ptr->state;
-	  }
+	  // else detented, same direction, not moved since the last step: contact bounce
+	} else if( enc_type != NON_DETENTED ) {
+	  // dropped by the plausibility check: not counted, but taken as the last step if it isn't bounce (see above)
+	  enc_state_ptr->pending = 1;
+	  enc_state_ptr->pending_dec = 1;
+	  enc_state_ptr->pending_count = 0;
+	  enc_state_ptr->pending_timer = MIOS32_ENC_DEBOUNCE_SCANS;
 	}
       } else if( (enc_state_ptr->state == 0x02 && (enc_type & (1 << 0))) ||
 		 (enc_state_ptr->state == 0x0b && (enc_type & (1 << 1))) ||
@@ -339,59 +461,24 @@ s32 MIOS32_ENC_UpdateStates(void)
 	// INC
 	// plausibility check: when accelerator > 0xe0, exit if last event was a DEC
 	// if non-detented encoder: only do anything if the state has actually changed
-	// if detented encoder: exit if same-direction lockout is active (contact bounce)
 	if( (!enc_state_ptr->decinc || enc_state_ptr->accelerator <= 0xe0) &&
-	    (enc_type != 0xff || enc_state_ptr->state != enc_state_ptr->prev_state_inc) &&
-	    !(enc_type != 0xff && enc_state_ptr->lock_active && !enc_state_ptr->lock_dec) ) {
-	  // memorize INC
-	  enc_state_ptr->decinc = 0;
-
-	  // limit maximum increase of accelerator
-	  if( (int)enc_state_ptr->accelerator - (int)enc_state_ptr->prev_acc > 20) {
-	    enc_state_ptr->accelerator = enc_state_ptr->prev_acc + 20;
+	    (enc_type != 0xff || enc_state_ptr->state != enc_state_ptr->prev_state_inc) ) {
+	  if( enc_type == NON_DETENTED || !enc_state_ptr->moved_valid || enc_state_ptr->moved > 0 ) {
+	    MIOS32_ENC_CountStep(enc_state_ptr, enc_config_ptr, 0);
+	  } else if( enc_state_ptr->moved_dec ) {
+	    // detented, opposite direction, not behind the last step: wait (see above)
+	    enc_state_ptr->pending = 1;
+	    enc_state_ptr->pending_dec = 0;
+	    enc_state_ptr->pending_count = 1;
+	    enc_state_ptr->pending_timer = MIOS32_ENC_DEBOUNCE_SCANS;
 	  }
-
-	  // branch depending on speed mode
-	  switch( enc_config_ptr->cfg.speed ) {
-	  case FAST: {
-	    // this mask leads to an improved "feeling": we've only 4 speed stages anymore, which especially means that the faster increments won't start so early
-	    // see also http://midibox.org/forums/topic/18820-optimizing-encoder-behavior-in-mbsid-firmware/?p=164539
-	    u32 speed = enc_state_ptr->accelerator & 0xc0;
-	    if( (acc=(speed >> (7-enc_config_ptr->cfg.speed_par))) == 0 )
-	      acc = 1;
-	    int new_incrementer = enc_state_ptr->incrementer + acc;
-	    if( new_incrementer > 70 ) // avoid overrun
-	      new_incrementer = 70;
-	    enc_state_ptr->incrementer = new_incrementer;
-	  } break;
-
-	  case SLOW:
-	    predivider = enc_state_ptr->predivider + (enc_config_ptr->cfg.speed_par+1);
-	    // increment on 4bit overrun
-	    if( predivider >= 16 )
-	      ++enc_state_ptr->incrementer;
-	    enc_state_ptr->predivider = predivider;
-	    break;
-
-	  default: // NORMAL
-	    ++enc_state_ptr->incrementer;
-	    break;
-	  }
-	  // save last acceleration value
-	  enc_state_ptr->prev_acc = enc_state_ptr->accelerator;
-
-	  // set accelerator to max value (will be decremented on each tick, so that the encoder speed can be determined)
-	  enc_state_ptr->accelerator = 0xff;
-
-	  //save last state to compare whether the state changed in the next run
-	  enc_state_ptr->prev_state_inc = enc_state_ptr->state;
-
-	  // detented encoder: lock further INCs until the encoder has moved on
-	  if( enc_type != NON_DETENTED ) {
-	    enc_state_ptr->lock_active = 1;
-	    enc_state_ptr->lock_dec = 0;
-	    enc_state_ptr->lock_state = enc_state_ptr->state;
-	  }
+	  // else detented, same direction, not moved since the last step: contact bounce
+	} else if( enc_type != NON_DETENTED ) {
+	  // dropped by the plausibility check: not counted, but taken as the last step if it isn't bounce (see above)
+	  enc_state_ptr->pending = 1;
+	  enc_state_ptr->pending_dec = 0;
+	  enc_state_ptr->pending_count = 0;
+	  enc_state_ptr->pending_timer = MIOS32_ENC_DEBOUNCE_SCANS;
 	}
       }
     }
