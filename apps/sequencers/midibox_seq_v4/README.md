@@ -1,24 +1,15 @@
-$Id$
+# MIDIbox SEQ V4
 
-MIDIbox SEQ V4
-===============================================================================
-Copyright (C) 2009 Thorsten Klose (tk@midibox.org)
-Licensed for personal non-commercial use only.
+Copyright (C) 2009 Thorsten Klose (tk@midibox.org)  
+Licensed for personal non-commercial use only.  
 All other rights reserved.
-===============================================================================
 
-The MIDIbox SEQ project is introduced at this webpage:
-  http://www.ucapps.de/midibox_seq.html
+## Documentation
 
+| Topic | Link |
+|---|---|
+| Introduction to the MIDIbox SEQ project | <http://www.ucapps.de/midibox_seq.html> |
+| Hardware requirements | <http://www.ucapps.de/midibox_seq_manual_hw.html> |
+| Installation procedure | <http://www.ucapps.de/midibox_seq_manual_in.html> |
 
-Hardware requirements are explained under:
-  http://www.ucapps.de/midibox_seq_manual_hw.html
-
-
-The installation procedure is described under:
-  http://www.ucapps.de/midibox_seq_manual_in.html
-
-
-Please read also CHANGELOG.txt for the last changes.
-
-===============================================================================
+Please also read [CHANGELOG.md](CHANGELOG.md) for the latest changes.
