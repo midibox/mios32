@@ -1,5 +1,7 @@
-# Builds all MIOS32 applications that have a memusage_baseline.txt for all
-# configured cores and fails if flash or RAM consumption grew.
+# Builds all MIOS32 applications that have a memusage_baseline.txt for the
+# reference core MBHP_CORE_STM32F4 (all cores of the app's CI_CORES when
+# started manually with "all cores", e.g. before a release) and fails if
+# flash or RAM consumption grew.
 # See bin/ci_memcheck.sh and .github/instructions/mios32.instructions.md
 
 name: MIOS32 memory check
@@ -36,6 +38,11 @@ on:
       - 'bin/avstack.pl'
       - '.github/workflows/mios32_memcheck.yml'
   workflow_dispatch:
+    inputs:
+      all_cores:
+        description: 'Build all cores (for releases), not only MBHP_CORE_STM32F4'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -71,7 +78,9 @@ jobs:
         run: |
           apps=$(find apps -name memusage_baseline.txt -exec dirname {} \; | sort)
           echo "Applications: $apps"
-          bin/ci_memcheck.sh --out "$RUNNER_TEMP/memcheck" $apps
+          cores=""
+          [[ "${{ inputs.all_cores }}" == "true" ]] && cores="--all-cores"
+          bin/ci_memcheck.sh $cores --out "$RUNNER_TEMP/memcheck" $apps
 
       - name: Upload report and build logs
         if: always()

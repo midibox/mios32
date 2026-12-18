@@ -8,6 +8,7 @@ working in this repository. Each fact is written once and read by both tools.
 | `../copilot-instructions.md` | Working rules of the maintainer (memory budget, analysis vs. change, style, git) | Copilot: always. Claude: imported by `/CLAUDE.md` |
 | `mios32.instructions.md` | General MIOS32 development knowledge | Copilot: `applyTo: "**"`. Claude: imported by `/CLAUDE.md` |
 | `<app>.instructions.md` | Knowledge about one application | Copilot: `applyTo` the app folders. Claude: imported by `CLAUDE.md` in the app folder |
+| `<app>.todo.instructions.md` | Open TODOs of one application: proposals that still have to be tried and verified on hardware | same as `<app>.instructions.md` |
 
 Claude Code reads `CLAUDE.md` files and follows their `@path` imports. A
 `CLAUDE.md` in an application folder is loaded when Claude works on files in
@@ -29,6 +30,17 @@ that folder.
    app has its own tasks or other cores, run
    `bin/ci_memcheck.sh --update apps/<category>/<app>` and commit
    `memusage_baseline.txt`. CI picks it up automatically.
+
+## TODO lists
+
+Findings that need a change nobody has tried yet go into
+`<app>.todo.instructions.md`, not into the knowledge file. Each entry
+is written so that any user can pick it up: an ID (e.g. `SEQ-TODO-1`),
+status, affected builds, background, proposal, cost (RAM/flash), "How to
+try" and "Done when". The person who tries it records the result
+(date, hardware, measured values) in the entry. See
+`midibox_seq_v4.todo.instructions.md` for the format. Import the TODO file
+in the app's `CLAUDE.md` as well.
 
 ## Keeping it current
 

@@ -31,6 +31,24 @@ RAM, and for some applications of their flash too.
 - Features that only fit on the STM32F4 belong behind that core's switch,
   and only after the maintainer agrees.
 
+## Tools must run on macOS, then Linux, then Windows
+
+Tools must run on macOS; also consider Linux and Windows, in this order.
+The AI-based flows are tested on macOS only so far, and CI runs on Ubuntu.
+Keep scripts, tasks and command examples portable: bash (3.2 compatible) and
+perl, which are also available on Windows via Git Bash, MSYS2 or WSL.
+Don't use macOS-only commands or flags (e.g. BSD `sed -i ''`); give a
+fallback where needed (e.g. `sysctl -n hw.ncpu || nproc`). Don't use
+zsh-specific syntax. Prefer relative paths and avoid spaces in file names.
+
+## TODOs need verification
+
+Entries in `.github/instructions/<app>.todo.instructions.md` are proposals
+from analysis, not verified fixes. Implement one only when asked. Then
+follow its "How to try" and "Done when" sections, and record the result in
+the entry. Put new findings that need a change there, in the same format,
+instead of fixing them right away.
+
 ## Analysis is not change
 
 - When asked to analyse, review, measure or "capture the status quo", don't
@@ -48,11 +66,22 @@ RAM, and for some applications of their flash too.
 are used by dozens of applications. Keep changes there minimal and
 backward compatible, and mention which other applications could be affected.
 
+## STM32F4 is the reference core
+
+- Build and check on **MBHP_CORE_STM32F4** first (`source_me_MBHP_CORE_STM32F4`).
+  Other cores (MBHP_CORE_STM32, MBHP_CORE_LPC17, ...) are checked only for
+  releases or when the maintainer asks for them.
+- Analyses (memory, stack, timing) are judged against the STM32F4.
+- On MBHP_CORE_STM32 (STM32F103), worst-case stack overruns are accepted:
+  few users still use this core module. Report them, but don't propose fixes
+  that cost RAM or flash for it.
+
 ## Every variant must keep working
 
-A change in an application must build for every core it supports, and for its
-variants (e.g. MIDIbox SEQ V4, V4+ and V4 Lite). Run the memory check for the
-affected applications before proposing a change as finished. Update a
+A change in an application must keep building for its variants (e.g.
+MIDIbox SEQ V4, V4+ and V4 Lite) on the reference core, and for every core it
+supports before a release. Run the memory check for the affected
+applications before proposing a change as finished. Update a
 baseline only for an intended, agreed size change, and say why in the commit
 message.
 

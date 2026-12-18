@@ -4,10 +4,15 @@
 # flash/RAM consumption against a baseline. Also prints a static estimate
 # of the FreeRTOS task stack usage.
 #
-# SYNTAX: bin/ci_memcheck.sh [--update] [--out <dir>] <app-dir> [<app-dir> ...]
+# SYNTAX: bin/ci_memcheck.sh [--all-cores | --cores "<cores>"] [--update] [--out <dir>] <app-dir> [<app-dir> ...]
 #
-#   --update     store the measured values as new baseline of each app
-#   --out <dir>  build directory (default: $TMPDIR/mios32_memcheck)
+#   --all-cores        build all cores of CI_CORES (for releases or on demand)
+#   --cores "<cores>"  build only these cores (space separated)
+#                      default: MBHP_CORE_STM32F4 only, the reference core
+#                      for all checks (all CI_CORES if an app doesn't support it)
+#   --update           store the measured values as new baseline of each app
+#                      (baseline lines of cores that weren't built are kept)
+#   --out <dir>        build directory (default: $TMPDIR/mios32_memcheck)
 #
 #   e.g. bin/ci_memcheck.sh apps/sequencers/midibox_seq_v4 apps/sequencers/midibox_seq_v4_lite
 #
@@ -16,9 +21,13 @@
 #                          (create/update with --update)
 #   ci_memcheck.cfg        optional, sourced by this script:
 #                            CI_CORES="MBHP_CORE_STM32 MBHP_CORE_LPC17 MBHP_CORE_STM32F4"
-#                            CI_STACK_TASKS="<task>:<STACK_SIZE define>:<chain>,<chain>
+#                                     (all cores supported by the app)
+#                            CI_STACK_TASKS="<task function>:<STACK_SIZE define>
 #                                            ..."
-#                          see STACK_TASKS_MIOS32 below for the chain format
+#                            CI_STACK_CALLS="<caller> <callee>
+#                                            !<function treated as leaf>
+#                                            ..."
+#                          see STACK_TASKS_MIOS32 and STACK_CALLS_MIOS32 below
 #
 # Environment:
 #   MEM_TOLERANCE        allowed growth in bytes before the check fails (default: 0)
@@ -28,7 +37,9 @@
 # of the working copy are not touched.
 #
 # Exit code is 1 if a build failed, or if flash or RAM consumption grew by more
-# than MEM_TOLERANCE bytes. Stack estimates only print warnings.
+# than MEM_TOLERANCE bytes. Stack estimates only print warnings; on the cores
+# of STACK_ACCEPTED_CORES an estimate above the stack size is accepted (the
+# worst case is tolerated there because few users still use these cores).
 #
 # Runs with bash 3.2 (macOS) and Linux, requires perl and the ARM toolchain
 # (arm-none-eabi-*) in PATH.
@@ -41,41 +52,54 @@ OUT="${TMPDIR:-/tmp}/mios32_memcheck"
 UPDATE=0
 TOL=${MEM_TOLERANCE:-0}
 APP_DIRS=()
+CORE_SEL=""   # "" = reference core, "all" = all CI_CORES, else list of cores
+SYNTAX="SYNTAX: $0 [--all-cores | --cores \"<cores>\"] [--update] [--out <dir>] <app-dir> [<app-dir> ...]"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --update) UPDATE=1 ;;
     --out) OUT="$2"; shift ;;
-    -*) echo "SYNTAX: $0 [--update] [--out <dir>] <app-dir> [<app-dir> ...]"; exit 1 ;;
+    --all-cores) CORE_SEL="all" ;;
+    --cores) CORE_SEL="$2"; shift ;;
+    -*) echo "$SYNTAX"; exit 1 ;;
     *) [[ -d "$1" ]] || { echo "ERROR: directory '$1' not found"; exit 1; }
        APP_DIRS+=( "$( cd "$1" && pwd )" ) ;;
   esac
   shift
 done
 if [[ ${#APP_DIRS[@]} -eq 0 ]]; then
-  echo "SYNTAX: $0 [--update] [--out <dir>] <app-dir> [<app-dir> ...]"
+  echo "$SYNTAX"
   exit 1
 fi
 
 DEFAULT_CORES="MBHP_CORE_STM32 MBHP_CORE_LPC17 MBHP_CORE_STM32F4"
+REFERENCE_CORE="MBHP_CORE_STM32F4"
+STACK_ACCEPTED_CORES="MBHP_CORE_STM32"
 JOBS=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4)
 GCC_PREFIX=${MIOS32_GCC_PREFIX:-arm-none-eabi}
 TOOLCHAIN="$($GCC_PREFIX-gcc --version | head -1)"
 
-# Task entry function : stack size define : call chains
-#
-# avstack.pl follows direct calls only. Callbacks called via function pointers
-# (MIOS32 hooks, UI callbacks of the application) and tail calls are invisible
-# to it, so they are added with explicit call chains "a>b>...>z": the stack
-# frames of a..y are summed up, plus the stack cost of z.
-# "Name@" stands for the most expensive function of this name in any file
-# (e.g. static callbacks with the same name in many files).
-# A chain is skipped if one of its functions doesn't exist in the build.
-# Applications add their own tasks and chains in ci_memcheck.cfg; lines of
-# the same task are merged.
-STACK_TASKS_MIOS32="TASK_Hooks:MIOS32_TASK_HOOKS_STACK_SIZE:TASK_Hooks>MIOS32_DIN_Handler>APP_DIN_NotifyToggle,TASK_Hooks>MIOS32_ENC_Handler>APP_ENC_NotifyChange,TASK_Hooks>MIOS32_AIN_Handler>APP_AIN_NotifyChange
-TASK_MIDI_Hooks:MIOS32_TASK_MIDI_HOOKS_STACK_SIZE:TASK_MIDI_Hooks>MIOS32_MIDI_Receive_Handler>APP_MIDI_NotifyPackage
-UIP_TASK_Handler:UIP_TASK_STACK_SIZE:"
+# Task entry function : stack size define
+# Applications add their own tasks in CI_STACK_TASKS of ci_memcheck.cfg.
+STACK_TASKS_MIOS32="TASK_Hooks:MIOS32_TASK_HOOKS_STACK_SIZE
+TASK_MIDI_Hooks:MIOS32_TASK_MIDI_HOOKS_STACK_SIZE
+UIP_TASK_Handler:UIP_TASK_STACK_SIZE"
+
+# Call edges for avstack.pl --calls (see bin/avstack.pl):
+# calls via function pointers are invisible in the object code, they are
+# added as "caller callee" lines. A callee name matches the functions of this
+# name in all files (e.g. static UI callbacks with the same name).
+# "!func" ignores the callees of func, used for fatal error paths that never
+# return, and for debug features that are disabled by default (e.g. the UDP
+# monitor of uip_task_standard, enabled with the terminal command "udpmon"). Applications add their own edges in CI_STACK_CALLS of ci_memcheck.cfg.
+STACK_CALLS_MIOS32="MIOS32_DIN_Handler APP_DIN_NotifyToggle
+MIOS32_ENC_Handler APP_ENC_NotifyChange
+MIOS32_AIN_Handler APP_AIN_NotifyChange
+MIOS32_MIDI_ReceivePackage APP_MIDI_NotifyPackage
+!_abort
+!vApplicationMallocFailedHook
+!vApplicationStackOverflowHook
+!UIP_TASK_UDP_MonitorPacket"
 
 mkdir -p "$OUT"
 REPORT="$OUT/report.txt"
@@ -106,21 +130,31 @@ for APP_DIR in "${APP_DIRS[@]}"; do
   app=$(basename "$APP_DIR")
   CI_CORES="$DEFAULT_CORES"
   CI_STACK_TASKS=""
+  CI_STACK_CALLS=""
   [[ -f "$APP_DIR/ci_memcheck.cfg" ]] && source "$APP_DIR/ci_memcheck.cfg"
 
-  # merge MIOS32 and application specific task lines
-  TASKS=$(printf "%s\n%s\n" "$STACK_TASKS_MIOS32" "$CI_STACK_TASKS" | awk -F: '
-    NF >= 2 {
-      if( !($1 in d) ) { o[++n] = $1; d[$1] = $2; c[$1] = $3 }
-      else if( $3 != "" ) { c[$1] = (c[$1] == "" ? $3 : c[$1] "," $3) }
-    }
-    END { for(i = 1; i <= n; ++i) print o[i] ":" d[o[i]] ":" c[o[i]] }')
+  # cores to build
+  if [[ "$CORE_SEL" == "all" ]]; then
+    BUILD_CORES="$CI_CORES"
+  elif [[ -n "$CORE_SEL" ]]; then
+    BUILD_CORES="$CORE_SEL"
+  elif [[ " $CI_CORES " == *" $REFERENCE_CORE "* ]]; then
+    BUILD_CORES="$REFERENCE_CORE"
+  else
+    BUILD_CORES="$CI_CORES"
+  fi
+
+  # MIOS32 and application specific tasks (first entry of a task wins)
+  TASKS=$(printf "%s\n%s\n" "$STACK_TASKS_MIOS32" "$CI_STACK_TASKS" | awk -F: 'NF >= 2 && !($1 in d) { d[$1] = 1; print $1 ":" $2 }')
 
   RESULTS="$OUT/$app/memusage.txt"
   mkdir -p "$OUT/$app"
   : > "$RESULTS"
+  CALLS="$OUT/$app/stack_calls.txt"
+  printf "%s\n%s\n" "$STACK_CALLS_MIOS32" "$CI_STACK_CALLS" > "$CALLS"
+  PATH_ARGS=$(echo "$TASKS" | cut -d: -f1 | sed 's/^/--path /' | tr '\n' ' ')
 
-  for core in $CI_CORES; do
+  for core in $BUILD_CORES; do
     T="$OUT/$app/$core"
     O="$T/project_build/p"   # objects of ../<other app> sources end up in $T/project_build as well
     rm -rf "$T"
@@ -145,11 +179,7 @@ for APP_DIR in "${APP_DIRS[@]}"; do
       fi
 
       # static stack analysis (-fstack-usage is enabled by common.mk)
-      # avstack.pl collects files with /.o$/, which also matches directories
-      # such as modules/blm_cheapo and then aborts.
-      # Use a temporary copy with an exact match, the original stays untouched.
-      sed 's/=~ \/\.o\$\/ }/=~ \/\\.o$\/ \&\& -f $File::Find::name }/' "$MIOS32_PATH/bin/avstack.pl" > "$T/avstack.pl"
-      cd "$T" && perl "$T/avstack.pl" > "$T/avstack.txt" 2>/dev/null
+      perl "$MIOS32_PATH/bin/avstack.pl" --calls "$CALLS" $PATH_ARGS "$T/project_build" > "$T/avstack.txt" 2> "$T/avstack.err"
       exit 0
     )
     if [[ $? -ne 0 ]]; then
@@ -161,46 +191,33 @@ for APP_DIR in "${APP_DIRS[@]}"; do
     fi
     echo "ok"
 
-    # stack estimate per task
-    echo "$TASKS" | while IFS=: read -r func define chains; do
+    # stack estimate per task: cost of the worst-case path from avstack.pl
+    echo "$TASKS" | while IFS=: read -r func define; do
       [[ -z "$func" ]] && continue
       perl -e '
-        my ($avs, $sizes, $func, $define, $chains) = @ARGV;
-        my (%cost, %frame);
-        open(F, $avs) or exit 0;
-        while(<F>) {
-          next unless /^[> ]R?\s*(\S+)\s+(\d+)\s+(\d+)\s+\d+/;
-          my ($name, $c, $f) = ($1, $2, $3);
-          $name =~ s/\@.*\//@/; # Name@./project_build/.../file.o -> Name@file.o
-          if( !exists $cost{$name} || $c > $cost{$name} ) { $cost{$name} = $c; $frame{$name} = $f; }
-        }
-        exit 0 unless exists $cost{$func};
-        my $size;
+        my ($avs, $sizes, $func, $define) = @ARGV;
+        my ($size, $est, @path);
         open(S, $sizes) or exit 0;
         while(<S>) { $size = $1 if /^#define\s+\Q$define\E\s+(\d+)/; }
         exit 0 unless defined $size;
-
-        # resolves "Name@" to the most expensive matching function
-        sub resolve {
-          my $n = shift;
-          return (exists $cost{$n} ? $n : undef) unless $n =~ /\@$/;
-          my $best;
-          foreach my $f (keys %cost) {
-            $best = $f if index($f, $n) == 0 && (!defined $best || $cost{$f} > $cost{$best});
+        open(F, $avs) or exit 0;
+        my $in = 0;
+        while(<F>) {
+          if( /^Worst-case path of (\S+) \(cost (\d+)\):/ ) {
+            $in = ($1 eq $func && !defined $est);
+            $est = $2 if $in;
+          } elsif( $in && /^  (\S+)\s+\d+\s+\d+$/ ) {
+            push @path, $1;
+          } elsif( /^$/ ) {
+            $in = 0;
           }
-          return $best;
         }
-
-        my ($est, $via) = ($cost{$func}, "");
-        foreach my $chain (split(/,/, $chains)) {
-          my @fs = map { resolve($_) } split(/>/, $chain);
-          next if !@fs || grep { !defined } @fs;
-          my $sum = $cost{$fs[-1]};
-          $sum += $frame{$_} foreach @fs[0 .. $#fs-1];
-          ($est, $via) = ($sum, $fs[-1]) if $sum > $est;
-        }
+        exit 0 unless defined $est;
+        # path below the task function, max. 4 functions
+        shift @path;
+        my $via = join(">", @path[0 .. ($#path < 3 ? $#path : 3)]) . ($#path > 3 ? ">..." : "");
         printf "%s %s %d %d %s\n", $func, $define, $est, $size, $via;
-      ' "$T/avstack.txt" "$T/stack_sizes.txt" "$func" "$define" "$chains" >> "$OUT/$app/$core.stack"
+      ' "$T/avstack.txt" "$T/stack_sizes.txt" "$func" "$define" >> "$OUT/$app/$core.stack"
     done
   done
 done
@@ -255,8 +272,8 @@ for APP_DIR in "${APP_DIRS[@]}"; do
 done
 
 say
-say "Task stacks (static estimate: avstack.pl plus callback chains, +64 bytes for interrupts):"
-sayf "%-24s %-18s %-24s %6s %6s %5s  %s\n" "Application" "Core" "Task" "est." "size" "use" "deepest callback"
+say "Task stacks (static worst-case estimate of avstack.pl, +64 bytes for the context switch):"
+sayf "%-24s %-18s %-24s %6s %6s %5s  %s\n" "Application" "Core" "Task" "est." "size" "use" "worst-case path"
 for APP_DIR in "${APP_DIRS[@]}"; do
   app=$(basename "$APP_DIR")
   for core in $( cut -d' ' -f1 "$OUT/$app/memusage.txt" ); do
@@ -264,7 +281,11 @@ for APP_DIR in "${APP_DIRS[@]}"; do
       est=$((est + 64))
       pct=$((est * 100 / size))
       flag=""
-      (( pct >= 90 )) && flag="  <-- WARNING"
+      if (( pct > 100 )) && [[ " $STACK_ACCEPTED_CORES " == *" $core "* ]]; then
+        flag="  (accepted worst case)"
+      elif (( pct >= 90 )); then
+        flag="  <-- WARNING"
+      fi
       sayf "%-24s %-18s %-24s %6d %6d %4d%%  %s%s\n" "$app" "$core" "$func" "$est" "$size" "$pct" "${via:--}" "$flag"
     done < "$OUT/$app/$core.stack"
   done
@@ -279,8 +300,15 @@ if [[ $UPDATE -eq 1 ]]; then
     {
       echo "# flash/RAM baseline for bin/ci_memcheck.sh - update with: bin/ci_memcheck.sh --update <app-dir>"
       echo "# toolchain: $TOOLCHAIN"
+      # measured cores, plus the lines of cores that weren't built this time
       sed 's/ warnings=[0-9]*//' "$OUT/$app/memusage.txt"
-    } > "$APP_DIR/memusage_baseline.txt"
+      if [[ -f "$APP_DIR/memusage_baseline.txt" ]]; then
+        grep -v '^#' "$APP_DIR/memusage_baseline.txt" | while read -r line; do
+          grep -q "^${line%% *} " "$OUT/$app/memusage.txt" || echo "$line"
+        done
+      fi
+    } > "$APP_DIR/memusage_baseline.txt.new"
+    mv "$APP_DIR/memusage_baseline.txt.new" "$APP_DIR/memusage_baseline.txt"
     say "Baseline updated: $APP_DIR/memusage_baseline.txt"
   done
   exit $BUILD_FAILED

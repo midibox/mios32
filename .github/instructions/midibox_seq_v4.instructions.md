@@ -106,18 +106,45 @@ The unused 64 KB of CCM RAM on the STM32F4 is the first choice for V4+-only buff
 
 ## Known findings (captured, not fixed; decide with the maintainer)
 
-Stack figures are static estimates of `ci_memcheck.sh`, about ±64 bytes:
-- **V4 on STM32F103/LPC1769: `TASK_Hooks` ~1,500 bytes estimated vs 1,000
-  configured.** Disk page session import/export (`DoSessionCopy*` in
-  `seq_ui_disk.c` `Encoder_Handler`) runs SD operations directly in the
-  hooks task. Confirm on hardware with the terminal `memory` command.
-  The maintainer's own stack test (comment in `mios32_config.h`): store a
-  preset pattern in the Event → Presets page; a too-small stack ends in a
-  hard fault.
-- V4 Lite: uIP task ~690 bytes estimated vs 512 configured.
-- `TASK_Period1mS`, `TASK_Period1mS_LowPrio` and `TASK_MIDI_Hooks` are at
-  96–100% on STM32F103/LPC1769, so there is no stack margin for changes in
-  these paths.
+Proposed fixes that still have to be tried are in
+`midibox_seq_v4.todo.instructions.md` (SEQ-TODO-1: V4+ stacks, SEQ-TODO-2:
+V4 Lite on STM32F4, SEQ-TODO-3: disk operations outside of the UI callbacks).
+
+Stack figures are static upper bounds of `ci_memcheck.sh` (`avstack.pl` with
+the call edges of `ci_memcheck.cfg`), judged on the reference core
+MBHP_CORE_STM32F4. They exceed the configured sizes, partly through paths
+that can't occur together; check them with `avstack.pl --path <task>`.
+Bytes, configured size in brackets:
+
+| Task | V4+ (F4) | V4+ without debug output | V4 Lite (F4) | V4 Lite without debug output |
+|---|---|---|---|---|
+| `TASK_Hooks` | 2732 (2100) | 2308 | 1624 (1000) | 1040 |
+| `TASK_MIDI_Hooks` | 2880 (2100) | 2456 | 2080 (1200) | 1604 |
+| `TASK_MIDI` | 2368 (2100) | 1944 | 1828 (1400) | 1352 |
+| `TASK_Period1mS` | 2748 (2100) | 2324 | 1760 (1400) | 1284 |
+| `TASK_Period1mS_LowPrio` | 2124 (1400) | 1568 | 1968 (1400) | 1512 |
+| uIP task | 1116 (2100) | 544 | 1116 (512) | 544 |
+
+("without debug output" = `MIOS32_MIDI_SendDebug*` and `APP_SendDebugMessage`
+treated as leaf, +64 for the context switch.) On MBHP_CORE_STM32
+(STM32F103, V4 with 1000/1400 byte stacks, e.g. `TASK_Hooks` 2188 vs 1000)
+the worst case is accepted by the maintainer: few users still use this core.
+LPC1769 is within ±16 bytes of the STM32F103, checked only for releases.
+
+- **V4 `TASK_Hooks` (and via remote/BLM buttons `TASK_MIDI_Hooks`,
+  `TASK_Period1mS`)**: the disk page runs SD operations and the MIDI file
+  export directly in the button/encoder callback (`seq_ui_disk.c`
+  `Button_Handler` tail-calls `Encoder_Handler` → `DoMfExport` →
+  `SEQ_MIDEXP_GenerateFile`, which runs the sequencer core). Confirm on
+  hardware with the terminal `memory` command. The maintainer's own stack
+  test (comment in `mios32_config.h`): store a preset pattern in the
+  Event → Presets page; a too-small stack ends in a hard fault.
+- `SEQ_FILE_CreateBackup` (`TASK_Period1mS_LowPrio`) calls the LCD handler
+  of the current page, which can store files itself.
+- Paths that are statically possible but likely infeasible, still part of
+  the estimates (decide with the maintainer before adding `!func` lines):
+  MIDI export → pattern change → mixer → MIDI-IN loopback → recording →
+  MIDI out → OSC → `uip_process` → DHCP app call → `OSC_SERVER_Init`.
 - `APP_SendDebugMessage` (`app.c`): for format strings over 100 characters,
   an uninitialised buffer is sent; `vsprintf` has no length limit.
 - Synced pattern changes do SD reads in the highest-priority task with

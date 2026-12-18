@@ -6,10 +6,20 @@
   "tasks": [
     {
       "label": "MIOS32: memory check",
-      "detail": "Build an application for all cores and compare flash/RAM with its baseline",
+      "detail": "Build an application for MBHP_CORE_STM32F4 (reference core) and compare flash/RAM with its baseline",
       "type": "process",
       "command": "bash",
       "args": ["-c", "bin/ci_memcheck.sh ${input:memcheckApps}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "MIOS32: memory check (all cores, for releases)",
+      "detail": "Build an application for all cores it supports and compare flash/RAM with its baseline",
+      "type": "process",
+      "command": "bash",
+      "args": ["-c", "bin/ci_memcheck.sh --all-cores ${input:memcheckApps}"],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": [],
       "group": "test"
@@ -51,6 +61,15 @@
       "args": ["-c", "source source_me_${input:core} && cd ${input:app} && perl $MIOS32_PATH/bin/avstack.pl | head -60"],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
+    },
+    {
+      "label": "MIOS32: memory report (memusage.pl)",
+      "detail": "Flash/RAM per region, sections and the 20 largest symbols of the last build in the application folder",
+      "type": "process",
+      "command": "bash",
+      "args": ["-c", "source source_me_${input:core} && cd ${input:app} && perl $MIOS32_PATH/bin/memusage.pl --top 20 project_build/project.elf project_build/project.bin $MIOS32_PATH/etc/ld/$MIOS32_FAMILY/$MIOS32_PROCESSOR.ld"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
     }
   ],
   "inputs": [
@@ -77,7 +96,7 @@
       "id": "core",
       "type": "pickString",
       "description": "Core",
-      "options": ["MBHP_CORE_STM32", "MBHP_CORE_LPC17", "MBHP_CORE_STM32F4"],
+      "options": ["MBHP_CORE_STM32F4", "MBHP_CORE_STM32", "MBHP_CORE_LPC17"],
       "default": "MBHP_CORE_STM32F4"
     }
   ]
