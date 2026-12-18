@@ -2,7 +2,7 @@
 
 A 16-track MIDI and CV/gate step sequencer of the MIDIbox platform: V4 on the LPC1769 and STM32F103 core modules, V4+ with more memory on the STM32F407; patterns, songs and the hardware setup are stored on an SD card.
 
-Measured 2026-12-18, commit `8186e533` (`make gen_review`) · AI part 2026-12-18, commit `8186e533`
+Measured 2026-12-18, commit `4ecdba05` (`make gen_review`) · AI part 2026-12-18, commit `4ecdba05`
 
 ## Checklist
 
@@ -24,7 +24,7 @@ Measured 2026-12-18, commit `8186e533` (`make gen_review`) · AI part 2026-12-18
 
 ![Memory consumption](memory.svg)
 
-From the code review (AI, commit `8186e533`):
+From the code review (AI, commit `4ecdba05`):
 
 - The LPC1769 is the memory limit: any new static buffer on V4 must be paid for elsewhere; the STM32F407 (V4+) has plenty of headroom and its 64 KB CCM RAM is unused.
 - The stack estimates exceed the configured sizes partly through paths that can't occur together; on the LPC1769 and STM32F103 this is accepted, on the STM32F407 it is open (SEQ-TODO-1).
