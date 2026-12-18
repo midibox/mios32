@@ -113,9 +113,10 @@ and its `CHANGELOG.txt` to `CHANGELOG.md`:
   --in-place CHANGELOG.md` after the `git mv`; it handles the usual layout
   (`~~~` headings, `o` items, `-` sub items, separators), escapes `<`, `*`, `_`,
   and aborts if words would be lost
-- a CHANGELOG conversion touches nearly every line, so git no longer detects
-  the rename: commit the plain `git mv` first and the conversion in a second
-  commit, so `git log --follow` keeps the history
+- a conversion touches nearly every line (always for a CHANGELOG, mostly for a
+  README), so git no longer detects the rename: commit the plain `git mv`
+  first and the conversion in a second commit, so `git log --follow` keeps
+  the history
 
 ## Every change is tested
 
