@@ -45,6 +45,14 @@ for i in "${configs[@]}"; do
 done
 
 ###############################################################################
+# review pages: update the measured part (builds and runs all tests in a
+# temporary folder), then copy them; open review/index.html in a browser
+echo "Updating the review"
+make gen_review || exit 1
+cp -R review $RELEASE_DIR
+find $RELEASE_DIR/review -name .DS_Store -delete
+
+###############################################################################
 make cleanall
 echo "Done!"
 

@@ -92,6 +92,7 @@ how to add tests.
 - `bin/review_gen.sh` and `bin/review_show.sh` are behind `make gen_review[_all]`
   and `make review`; `bin/review_memory_svg.pl` draws the memory infographic
   from measured values, `bin/review_page.pl` assembles the review page.
+  `release.sh` runs `make gen_review` and copies `review/` into the release.
 - `bin/changelog2md.pl` converts a `CHANGELOG.txt` to Markdown.
 - GitHub Actions ([.github/workflows/mios32_tests.yml](.github/workflows/mios32_tests.yml))
   runs the tests of all applications on every push or pull request that

@@ -57,12 +57,20 @@ application belong in its own `<app>.instructions.md`.
   to `$(PROJECT_OUT)/../other_app/...`, i.e. next to the output folder.
 - `make release VERSION=<version>` runs the application's `release.sh` and
   creates `release/<app>_<version>` (e.g. `release/midibox_seq_v4_098`), with
-  the `.hex` for all cores plus README, CHANGELOG and config files.
+  the `.hex` for all cores plus README, CHANGELOG, config files and the
+  review pages (`review/index.html`).
   `make release RELEASE_DIR=<dir>` chooses the folder; an existing folder is
   an error. Applications without `release.sh` report that they aren't
   prepared for automated releases. `release.sh` builds serially and ends
   with `make cleanall` in the application folder. Release folders aren't
   committed. Run `make test-all` before a release.
+- Every `release.sh` (when you create or edit one) ends, after the builds
+  and before `make cleanall`, with `make gen_review || exit 1` (updates the
+  measured part of the review and runs all tests) and copies the review
+  with `cp -R review $RELEASE_DIR`. `make gen_review` reports if the AI part
+  is older than the application; run `make gen_review_all` before the
+  release if the purpose or architecture changed. Commit the updated
+  `review/` with the release. Reference: `apps/sequencers/midibox_seq_v4/release.sh`.
 
 ## Memory accounting
 
