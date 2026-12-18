@@ -1,6 +1,45 @@
 # $Id$
 
 ################################################################################
+# MIDIbox SEQ V4 (V4+ on MBHP_CORE_STM32F4)
+#
+# First select the core in bash (sets MIOS32_PATH, the core and the LCD), e.g.:
+#   source ../../../source_me_MBHP_CORE_STM32F4
+# The targets are defined in $(MIOS32_PATH)/include/makefile/common.mk:
+#
+#   make -j10           build project.hex for the selected core
+#                       (objects in project_build/, parallel builds are safe)
+#   make clean          remove project_build/
+#   make cleanall       remove project_build/ and project.hex
+#                       (needed when switching to another core)
+#
+#   make test           compile tests and static checks for the priority
+#                       cores MBHP_CORE_STM32F4 and MBHP_CORE_LPC17: builds,
+#                       flash/RAM and compiler warnings against
+#                       ci/memusage_baseline.txt, task stack estimate
+#   make test-all       the same for all supported cores, incl. MBHP_CORE_STM32
+#   make test-virtual   tests with a virtual prototype (no tests yet)
+#   make test-device    tests with a physical device (no tests yet,
+#                       set MIOS32_TEST_DEVICE)
+#                       The tests build in a temporary folder; project.hex
+#                       and project_build/ are not touched. See ci/README.md
+#
+#   make release VERSION=<version>
+#                       run release.sh: builds all cores and creates
+#                       release/midibox_seq_v4_<version> (run make test-all
+#                       first; ends with make cleanall)
+#   make release RELEASE_DIR=<directory>
+#                       the same with any release folder
+#
+# Helpers for the last build (see $(MIOS32_PATH)/bin):
+#   perl $MIOS32_PATH/bin/memusage.pl --top 20 project_build/project.elf \
+#        project_build/project.bin $MIOS32_PATH/etc/ld/$MIOS32_FAMILY/$MIOS32_PROCESSOR.ld
+#                       flash/RAM per region and the largest symbols
+#   perl $MIOS32_PATH/bin/avstack.pl --path TASK_Hooks
+#                       static stack analysis with the worst-case call path
+################################################################################
+
+################################################################################
 # following setup taken from environment variables
 ################################################################################
 

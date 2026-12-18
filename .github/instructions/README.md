@@ -33,6 +33,8 @@ that folder.
    `bin/ci_memcheck.sh --all-cores --update apps/<category>/<app>` and commit
    `ci/memusage_baseline.txt`. `make test` and CI pick it up automatically
    (see "Tests" in `mios32.instructions.md`).
+4. Add the make target documentation at the top of the app's `Makefile`
+   (see "Makefile header" in `mios32.instructions.md`).
 
 ## TODO lists
 

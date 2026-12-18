@@ -88,6 +88,35 @@ Parallel builds are safe since the fix in `include/makefile/common.mk`. If a
 parallel build fails in a way a serial `make` doesn't, report it as a
 makefile bug; don't fall back to `make` without saying so.
 
+## Makefile documents the make targets
+
+Whenever you edit a MIOS32 application, check that its `Makefile` starts
+with the comment block that documents the make targets (template:
+"Makefile header" in `mios32.instructions.md`). If it's missing or
+outdated, add or update it in the same change, adapted to the application:
+its name, its cores (`ci/ci.cfg`), whether it has tests (`ci/tests`) and
+whether it has `release.sh`.
+
+## README and CHANGELOG files are Markdown
+
+Whenever you edit a MIOS32 application, convert its `README.txt` files
+(including those in subfolders, e.g. `hwcfg/README.txt`) to `README.md`,
+and its `CHANGELOG.txt` to `CHANGELOG.md`:
+- use `git mv`, so the history is kept
+- use Markdown formatting where it helps: headings, lists, links, tables,
+  `code` for file names and commands, notes as block quotes
+- keep the content; don't add statements you can't verify
+- remove the `$Id$` line: it's an old SVN artifact
+- update every reference in the same change, especially `release.sh`
+  (`cp README.txt ...`, `cp CHANGELOG.txt ...`), and other READMEs and docs
+- convert a CHANGELOG with `$MIOS32_PATH/bin/changelog2md.pl --title "<App> Change Log"
+  --in-place CHANGELOG.md` after the `git mv`; it handles the usual layout
+  (`~~~` headings, `o` items, `-` sub items, separators), escapes `<`, `*`, `_`,
+  and aborts if words would be lost
+- a CHANGELOG conversion touches nearly every line, so git no longer detects
+  the rename: commit the plain `git mv` first and the conversion in a second
+  commit, so `git log --follow` keeps the history
+
 ## Every change is tested
 
 - Run `make test` (compile tests and static checks) in each affected application folder (and its variants,
@@ -106,7 +135,9 @@ makefile bug; don't fall back to `make` without saying so.
 ## Code style
 
 Match the surrounding code:
-- 2-space indentation, `// $Id$` file header with the copyright block
+- 2-space indentation, `// $Id$` file header with the copyright block in
+  existing sources (an SVN artifact: don't add it to Markdown files, and
+  remove it when converting a README to Markdown)
 - `/////...` separator lines between sections, with a short comment per function
 - module-prefixed names (`SEQ_CORE_Handler`, `MIOS32_MIDI_SendPackage`),
   functions return `s32` (`< 0` = error), types `u8/u16/u32/s8/s16/s32`

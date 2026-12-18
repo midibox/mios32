@@ -18,7 +18,7 @@ application belong in its own `<app>.instructions.md`.
 | `FreeRTOS/` | RTOS sources |
 | `include/makefile/common.mk` | Common build rules (compiler flags, output folders, targets) |
 | `etc/ld/<family>/<processor>.ld` | Linker scripts with the memory regions |
-| `bin/` | Tools: `avstack.pl`, `memusage.pl`, `ci_memcheck.sh` |
+| `bin/` | Tools: `avstack.pl`, `memusage.pl`, `ci_memcheck.sh`, `ci_run_tests.sh`, `changelog2md.pl` |
 | `source_me_<BOARD>` | Environment for one core |
 | `apps/<category>/<app>/` | Applications: `Makefile`, `mios32/mios32_config.h`, sources, `release.sh`, `CHANGELOG.txt` |
 
@@ -80,6 +80,59 @@ application belong in its own `<app>.instructions.md`.
   `msp_reserve`. `--human` prints a readable report with free memory and the
   sections of each region; `--top N` adds the N largest symbols per region,
   which is the place to look for savings.
+
+## Makefile header
+
+Every application `Makefile` starts (after `# $Id$`) with a comment block
+that documents the make targets, so users don't need other documentation.
+Reference: `apps/sequencers/midibox_seq_v4/Makefile`. Template (adapt the
+parts in `<>`, drop the lines that don't apply):
+
+```
+################################################################################
+# <Application name> (<variant notes, e.g. V4+ on MBHP_CORE_STM32F4>)
+#
+# First select the core in bash (sets MIOS32_PATH, the core and the LCD), e.g.:
+#   source ../../../source_me_MBHP_CORE_STM32F4
+# The targets are defined in $(MIOS32_PATH)/include/makefile/common.mk:
+#
+#   make -j10           build project.hex for the selected core
+#                       (objects in project_build/, parallel builds are safe)
+#   make clean          remove project_build/
+#   make cleanall       remove project_build/ and project.hex
+#                       (needed when switching to another core)
+#
+#   make test           compile tests and static checks for the priority
+#                       cores <CI_CORES>: <what the tests check>
+#   make test-all       the same for all supported cores, incl. <CI_OPTIONAL_CORES>
+#   make test-virtual   tests with a virtual prototype (<status>)
+#   make test-device    tests with a physical device (<status>,
+#                       set MIOS32_TEST_DEVICE)
+#                       The tests build in a temporary folder; project.hex
+#                       and project_build/ are not touched. See ci/README.md
+#
+#   make release VERSION=<version>
+#                       run release.sh: builds all cores and creates
+#                       release/<app>_<version> (run make test-all
+#                       first; ends with make cleanall)
+#   make release RELEASE_DIR=<directory>
+#                       the same with any release folder
+#
+# Helpers for the last build (see $(MIOS32_PATH)/bin):
+#   perl $MIOS32_PATH/bin/memusage.pl --top 20 project_build/project.elf \
+#        project_build/project.bin $MIOS32_PATH/etc/ld/$MIOS32_FAMILY/$MIOS32_PROCESSOR.ld
+#                       flash/RAM per region and the largest symbols
+#   perl $MIOS32_PATH/bin/avstack.pl --path <task or function>
+#                       static stack analysis with the worst-case call path
+################################################################################
+```
+
+- Without `ci/tests`: replace the test lines with "make test: no tests yet
+  (see Tests in .github/instructions/mios32.instructions.md)".
+- Without `release.sh`: replace the release lines with "make release: not
+  prepared for automated releases (no release.sh)".
+- Targets the application defines itself (e.g. its own `clean`) are
+  documented in the block, too.
 
 ## Tests (`make test`)
 
