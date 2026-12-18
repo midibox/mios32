@@ -97,9 +97,15 @@ outdated, add or update it in the same change, adapted to the application:
 its name, its cores (`ci/ci.cfg`), whether it has tests (`ci/tests`) and
 whether it has `release.sh`.
 
-## README and CHANGELOG files are Markdown
+## Documentation is Markdown
 
-Whenever you edit a MIOS32 application, convert its `README.txt` files
+A new MIOS32 application gets its documentation as Markdown files only
+(`README.md`, `CHANGELOG.md`, `hwcfg/README.md` etc.), never as `.txt`, and
+without a `$Id$` line. Its `release.sh` copies the `.md` files. This also
+applies when a new application is created as a copy of an existing one:
+convert the copied `.txt` docs as described below.
+
+Whenever you edit an existing MIOS32 application, convert its `README.txt` files
 (including those in subfolders, e.g. `hwcfg/README.txt`) to `README.md`,
 and its `CHANGELOG.txt` to `CHANGELOG.md`:
 - use `git mv`, so the history is kept
