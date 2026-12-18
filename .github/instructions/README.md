@@ -35,6 +35,8 @@ that folder.
    (see "Tests" in `mios32.instructions.md`).
 4. Add the make target documentation at the top of the app's `Makefile`
    (see "Makefile header" in `mios32.instructions.md`).
+5. Generate the review with `make gen_review_all` (or `/gen_review` in an AI
+   assistant) and commit `review/` (see "Reviews" in `mios32.instructions.md`).
 
 ## TODO lists
 

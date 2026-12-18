@@ -20,7 +20,8 @@ A new source file must be added to `Makefile` (`THUMB_SOURCE`), to the V4 Lite
 `Makefile` if it is shared, and to the macOS Xcode project.
 
 The version is set in `mios32/mios32_config.h` (`MIOS32_LCD_BOOT_MSG_LINE1`).
-Changes are documented in `CHANGELOG.txt`; its end holds the feature wishlist.
+Changes are documented in `CHANGELOG.md`; its end holds the feature wishlist.
+The review (`make review`) is in `review/`.
 
 ## Runtime structure
 

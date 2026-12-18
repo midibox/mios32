@@ -1,0 +1,69 @@
+Region         used      total       free     use
+FLASH        403.7K     512.0K     108.3K   78.9%
+RAM           31.6K      32.0K       0.4K   98.6%
+RAMAHB        30.6K      32.0K       1.4K   95.7%
+
+Sections:
+  FLASH          .isr_vector                     204
+  FLASH          .text                        316996
+  FLASH          .eh_frame                        40
+  FLASH          .ARM.exidx                        8
+  FLASH          .rodata                       78868
+  RAM            .bss                          32056
+  RAM            ._usrstack                      256
+  RAMAHB         .data                           904
+  RAMAHB         .bss_ahb                      30464
+
+FreeRTOS heap (ucHeap):         13312 bytes in RAMAHB (contains the task stacks)
+Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
+
+Largest symbols in FLASH:
+     16384 R mios32_bsl_image
+      8088 T SEQ_FILE_HW_Read
+      5844 t SEQ_FILE_T_Write_Hlp
+      4728 t SEQ_FILE_C_Write_Hlp
+      4696 T SEQ_FILE_C_Read
+      4676 r seq_scale_table
+      4460 T SEQ_CORE_Tick
+      4340 T SEQ_UI_Button_Handler
+      3848 T SEQ_FILE_T_Read
+      3464 T SEQ_TERMINAL_ParseLine
+      3440 t SEQ_FILE_GC_Write_Hlp
+      3264 t SEQ_UI_EDIT_LCD_Handler.part.0
+      3032 T uip_process
+      2820 T SEQ_LAYER_GetEvents
+      2612 t LCD_Handler
+
+Largest symbols in RAM:
+      4096 B seq_trg_layer_value
+      2304 B seq_cc_trk
+      2240 B seq_core_trk
+      2048 b rx_buf
+      2048 b tx_buf
+      1520 B uip_buf
+      1024 b copypaste_par_layer
+      1024 B seq_song_steps
+       992 B seq_groove_templates
+       768 b midi_tracks
+       640 B uip_udp_conns
+       560 b fs
+       548 b file_read
+       548 b file_write
+       512 b tmp_buffer
+
+Largest symbols in RAMAHB:
+     16384 B seq_par_layer_value
+     13312 B ucHeap
+       288 D seq_hwcfg_button
+       256 b rx_buffer
+       256 B seq_mixer_value
+       256 b tx_buffer
+       162 D seq_hwcfg_led
+       108 d list_entries
+        76 D _impure_data
+        16 d euclid_length
+        16 d osc_remote_ip
+        16 d par_layer_range
+        16 d par_val
+        16 d seq_layer_preset_table_drum_notes
+        16 d tpd_logo

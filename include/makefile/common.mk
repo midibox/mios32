@@ -246,6 +246,19 @@ test-virtual:
 test-device:
 	$(MIOS32_PATH)/bin/ci_run_tests.sh --level device .
 
+# review of the application in review/ (purpose, memory, architecture as infographics)
+#   make review          show the pre-generated review, no AI needed (REVIEW_OPEN=0: text only)
+#   make gen_review      update the measured part (builds all cores, runs all tests, no AI, cheap)
+#   make gen_review_all  also let an AI agent rewrite the texts and infographics in review/ai
+#                        (costly, on demand; agent: MIOS32_AI_CMD, see $(MIOS32_PATH)/bin/review_gen.sh)
+.PHONY: review gen_review gen_review_all
+review:
+	@$(MIOS32_PATH)/bin/review_show.sh .
+gen_review:
+	@$(MIOS32_PATH)/bin/review_gen.sh .
+gen_review_all:
+	@$(MIOS32_PATH)/bin/review_gen.sh --all .
+
 
 # for use with graphviz and egypt
 callgraph: egyptall egypt_tidy egypt_all egypt_project

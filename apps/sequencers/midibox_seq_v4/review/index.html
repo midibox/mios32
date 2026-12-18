@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDIbox SEQ V4 - Review</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0 auto; padding: 24px; max-width: 1000px; background: #f4f4f4; color: #191919; font-size: 15px; line-height: 1.5; }
+  h1 { font-size: 26px; } h2 { font-size: 20px; margin-top: 36px; } h3 { font-size: 16px; }
+  p.img img { display: block; max-width: 100%; height: auto; }
+  table { border-collapse: collapse; font-size: 13px; background: #ffffff; margin: 8px 0 16px 0; }
+  td, th { border: 1px solid #dddddd; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f0f0f0; }
+  td:first-child { white-space: nowrap; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; background: #e9e9e9; padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+  a { color: #1a6fcf; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0f0f0f; color: #efefef; }
+    table { background: #191919; } th { background: #222222; }
+    td, th { border-color: #3a3a3a; }
+    code { background: #2a2a2a; }
+    a { color: #5aa2f0; }
+  }
+</style>
+</head>
+<body>
+<h1>MIDIbox SEQ V4 - Review</h1>
+<p>A 16-track MIDI and CV/gate step sequencer of the MIDIbox platform: V4 on the LPC1769 and STM32F103 core modules, V4+ with more memory on the STM32F407; patterns, songs and the hardware setup are stored on an SD card.</p>
+<p>Measured 2026-12-18, commit <code>211afd02</code> + uncommitted changes (<code>make gen_review</code>) · AI part 2026-12-18, commit <code>211afd02</code></p>
+<h2>Checklist</h2>
+<table>
+<tr><th>Result</th><th>Test</th><th>Checks</th><th>Note</th></tr>
+<tr><td>✅ passed</td><td><code>compile/memcheck</code></td><td>builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate</td><td>13s</td></tr>
+<tr><td>⬜ not available</td><td><code>compile/static_check</code></td><td>static code analysis of the sources, new findings fail</td><td>not written yet (MIOS32-TODO-1)</td></tr>
+<tr><td>⬜ not available</td><td><code>virtual/boot</code></td><td>virtual prototype: boot, boot message, a button press, a MIDI note out</td><td>not written yet (MIOS32-TODO-2)</td></tr>
+<tr><td>⬜ not available</td><td><code>device/boot</code></td><td>physical device: boot message, minimum free heap</td><td>not written yet (MIOS32-TODO-3)</td></tr>
+</table>
+<p>4 expected · 1 passed · 0 failed · 3 not run · cores: STM32F407, LPC1769, STM32F103</p>
+<h2>Findings</h2>
+<ul>
+<li>⬜ 3 of 4 tests didn't run: <code>compile/static_check</code>, <code>virtual/boot</code>, <code>device/boot</code>.</li>
+<li>⚠️ Memory nearly full (≥ 90 %): LPC1769: RAM 99 % (0.4 KB free), RAMAHB 96 % (1.4 KB free); STM32F103: RAM 93 % (4.7 KB free).</li>
+<li>⚠️ Stack estimate above the configured size (static worst case): STM32F407 5 of 6 tasks (up to 152 %); LPC1769 6 of 6 tasks (up to 219 %); STM32F103 6 of 6 tasks (up to 219 %). Details: <code>data/stack_&lt;core&gt;.txt</code>.</li>
+<li>ℹ️ Compiler warnings: STM32F407 51, LPC1769 8, STM32F103 6.</li>
+</ul>
+<p class="img"><img src="memory.svg" alt="Memory consumption"></p>
+<p>From the code review (AI, commit <code>211afd02</code>):</p>
+<ul>
+<li>The LPC1769 is the memory limit: any new static buffer on V4 must be paid for elsewhere; the STM32F407 (V4+) has plenty of headroom and its 64 KB CCM RAM is unused.</li>
+<li>The stack estimates exceed the configured sizes partly through paths that can't occur together; on the LPC1769 and STM32F103 this is accepted, on the STM32F407 it is open (SEQ-TODO-1).</li>
+<li>The disk page runs SD operations and the MIDI file export inside the button callback, which drives the worst-case stack of <code>TASK_Hooks</code> (SEQ-TODO-3).</li>
+<li>Synced pattern changes read the SD card in <code>TASK_MIDI</code> with interrupts masked; slow cards can cause MIDI jitter.</li>
+<li>Only compile-level tests exist: sequencing, MIDI timing, UI and SD card behaviour are checked by hand on hardware.</li>
+<li>MIDIbox SEQ V4 Lite shares most of <code>core/</code>: test it as well when the core changes; a new source file also goes into the V4 Lite <code>Makefile</code> and the macOS Xcode project.</li>
+</ul>
+<h2>Architecture overview</h2>
+<p class="img"><img src="ai/purpose.svg" alt="Purpose"></p>
+<p class="img"><img src="ai/architecture.svg" alt="Architecture"></p>
+<ul>
+<li><strong>Hooks and tasks</strong>: <code>core/app.c</code> connects the MIOS32 hooks to the <code>SEQ_*</code> modules; <code>mios32/tasks.c</code> creates the tasks and 5 mutexes.</li>
+<li><strong>Sequencer engine</strong>: <code>core/seq_core.c</code> (ticks, steps, effects chain), data model in <code>seq_layer.c</code>, <code>seq_par.c</code>, <code>seq_trg.c</code>, <code>seq_cc.c</code>.</li>
+<li><strong>Effects</strong>: <code>seq_robotize.c</code>, <code>seq_humanize.c</code>, <code>seq_lfo.c</code>, <code>seq_groove.c</code>, <code>seq_scale.c</code>; echo and limit in <code>seq_core.c</code>.</li>
+<li><strong>MIDI and CV</strong>: <code>seq_midi_in.c</code>, <code>seq_midi_router.c</code>, <code>seq_record.c</code>, <code>seq_live.c</code>, <code>seq_cv.c</code>; MIDI OUT queue and BPM in <code>modules/sequencer</code>.</li>
+<li><strong>User interface</strong>: 53 files <code>core/seq_ui*.c</code>, 58 pages; buttons and LEDs mapped at runtime from <code>MBSEQ_HW.V4</code> (<code>hwcfg/</code>).</li>
+<li><strong>Storage</strong>: <code>core/seq_file*.c</code> (sessions, banks, songs, mixer, grooves, config), <code>seq_midimp.c</code>, <code>seq_midexp.c</code>.</li>
+<li><strong>Remote control</strong>: <code>seq_terminal.c</code>, <code>seq_blm.c</code>, remote UI in <code>seq_ui.c</code>, OSC in <code>modules/uip_task_standard</code>.</li>
+<li><strong>Emulation</strong>: <code>macos/</code> (maintained), <code>ipad/</code> and <code>gnustep/</code> run the same core.</li>
+</ul>
+<table>
+<tr><th>Task</th><th>Priority</th><th>Job</th></tr>
+<tr><td><code>TASK_MIDI</code></td><td>+4, 1 ms</td><td>sequencer engine, MIDI OUT, CV</td></tr>
+<tr><td><code>TASK_Period1mS</code></td><td>+2</td><td>pattern switch, fast LEDs, BLM scan</td></tr>
+<tr><td><code>TASK_Period1mS_LowPrio</code></td><td>+2</td><td>LCD/LED redraw, SD card, deferred save</td></tr>
+<tr><td>uIP task</td><td>+3</td><td>Ethernet, OSC</td></tr>
+<tr><td><code>TASK_Hooks</code>, <code>TASK_MIDI_Hooks</code></td><td>MIOS32</td><td>buttons and encoders; MIDI IN and SysEx</td></tr>
+</table>
+</body>
+</html>

@@ -31,6 +31,11 @@
 #                                               !<function treated as leaf>
 #                                               ..."
 #                             see STACK_TASKS_MIOS32 and STACK_CALLS_MIOS32 below
+#                               CI_EXPECTED_TESTS="<level>/<name>|<what it checks>|<TODO>
+#                                                  ..."
+#                                 tests the review checklist expects (make
+#                                 gen_review), default: EXPECTED_TESTS_MIOS32
+#                                 in bin/review_gen.sh
 #
 # Environment:
 #   MEM_TOLERANCE        allowed growth in bytes before the check fails (default: 0)

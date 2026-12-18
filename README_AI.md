@@ -44,6 +44,7 @@ follow the maintainer's rules in
 | Skill | Claude Code | Copilot | Purpose |
 |---|---|---|---|
 | memcheck | `/memcheck [app-dir ...]` ([.claude/commands/memcheck.md](.claude/commands/memcheck.md)) | `/memcheck` ([.github/prompts/memcheck.prompt.md](.github/prompts/memcheck.prompt.md)) | Build, compare flash/RAM with the baseline, judge the stack estimates |
+| gen_review | `/gen_review [app-dir]` ([.claude/commands/gen_review.md](.claude/commands/gen_review.md)) | `/gen_review` ([.github/prompts/gen_review.prompt.md](.github/prompts/gen_review.prompt.md)) | Write the AI part of an application review: purpose and architecture infographics, texts |
 
 New skills: write the instructions once as `.github/prompts/<name>.prompt.md`
 and import them from a thin `.claude/commands/<name>.md`.
@@ -66,6 +67,9 @@ make test-all      # the same for all supported cores (releases)
 make test-virtual  # tests with a virtual prototype (to be developed)
 make test-device   # tests with a physical device (next step)
 make release VERSION=<version>   # release/<app>_<version> via the app's release.sh
+make review          # show the review of the app (review/), no AI needed
+make gen_review      # update the measured part of the review, runs all tests (no AI, cheap)
+make gen_review_all  # also let an AI agent rewrite texts and infographics (costly, MIOS32_AI_CMD)
 ```
 
 The tests of an application are in `ci/tests/<level>` (`compile`,
@@ -85,6 +89,10 @@ how to add tests.
   lists the largest symbols.
 - `bin/avstack.pl --calls <file> --path <func> [build-dir]` does static stack
   analysis that includes function-pointer callbacks and prints the worst-case path.
+- `bin/review_gen.sh` and `bin/review_show.sh` are behind `make gen_review[_all]`
+  and `make review`; `bin/review_memory_svg.pl` draws the memory infographic
+  from measured values, `bin/review_page.pl` assembles the review page.
+- `bin/changelog2md.pl` converts a `CHANGELOG.txt` to Markdown.
 - GitHub Actions ([.github/workflows/mios32_tests.yml](.github/workflows/mios32_tests.yml))
   runs the tests of all applications on every push or pull request that
   touches the code.

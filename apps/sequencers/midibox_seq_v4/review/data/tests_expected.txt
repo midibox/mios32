@@ -1,0 +1,6 @@
+# expected tests: level/name|what it checks|plan (TODO) if not built yet
+# from: the MIOS32 default in bin/review_gen.sh
+compile/memcheck|builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate|
+compile/static_check|static code analysis of the sources, new findings fail|MIOS32-TODO-1
+virtual/boot|virtual prototype: boot, boot message, a button press, a MIDI note out|MIOS32-TODO-2
+device/boot|physical device: boot message, minimum free heap|MIOS32-TODO-3

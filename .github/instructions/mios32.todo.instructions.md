@@ -47,6 +47,8 @@ GitHub CI runs the `compile` level only.
   `apt install cppcheck`). Run it on `apps/sequencers/midibox_seq_v4`, then
   compare the findings with a review of the code; tune the checks so that
   the false positives stay rare.
+- **Test name:** `ci/tests/compile/static_check.sh` (expected by the review
+  checklist).
 - **Done when:** `make test` runs the check for MIDIbox SEQ V4 and V4 Lite,
   a new finding makes it fail, the baseline is committed, and the check is
   described in `ci/README.md`.
@@ -79,6 +81,8 @@ GitHub CI runs the `compile` level only.
 - **How to try:** build a prototype for one simple MIOS32 tutorial first,
   then for MIDIbox SEQ V4: boot, the boot message on the LCD, one button
   press, and one MIDI note out.
+- **Test name:** `ci/tests/virtual/boot.sh` (expected by the review
+  checklist, see "Reviews" in `mios32.instructions.md`).
 - **Done when:** `make test-virtual` runs at least one real test for
   MIDIbox SEQ V4 on macOS and Linux, documented in `ci/README.md`.
 
@@ -112,6 +116,8 @@ GitHub CI runs the `compile` level only.
   `tools/mios32_terminal`, and send `system` and `memory` from a script. Then
   write the first device test: check the boot message and that the minimum
   free heap is above a limit.
+- **Test name:** `ci/tests/device/boot.sh` (expected by the review
+  checklist).
 - **Done when:** `make test-device` with `MIOS32_TEST_DEVICE` set runs the
   first test against a real device and it is reproducible on macOS. The
   setup is documented in `ci/README.md`.
