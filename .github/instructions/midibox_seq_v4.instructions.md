@@ -1,0 +1,126 @@
+---
+applyTo: "apps/sequencers/midibox_seq_v4/**,apps/sequencers/midibox_seq_v4_lite/**"
+description: "MIDIbox SEQ V4 / V4+ / V4 Lite: architecture, data model, tasks, storage, variants, memory status and known findings"
+---
+
+# MIDIbox SEQ V4 knowledge
+
+Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`.
+
+## Variants
+
+| Variant | How it's selected | Notes |
+|---|---|---|
+| V4 | default on STM32F103 and LPC1769 | full front panel, 2 × 2×40 LCD |
+| V4+ | `MBSEQV4P`, defined automatically on STM32F4 in `mios32/mios32_config.h` | bigger task stacks (2100) and heap (20 KB), extended event handling (`SEQ_LAYER_GetEventsPlus`, up to 83 events per step) |
+| V4 Lite | separate app `apps/sequencers/midibox_seq_v4_lite`, defines `MBSEQV4L` | reuses most of `../midibox_seq_v4/core` plus its own `seq_ui*.c` and `seq_hwcfg.c`; about 120 `#ifdef MBSEQV4L` in the shared core |
+| Emulation | `macos/` (maintained), `ipad/` and `gnustep/` (outdated, e.g. `seq_tpd.c` missing) | same core, Cocoa tasks |
+
+A new source file must be added to `Makefile` (`THUMB_SOURCE`), to the V4 Lite
+`Makefile` if it is shared, and to the macOS Xcode project.
+
+The version is set in `mios32/mios32_config.h` (`MIOS32_LCD_BOOT_MSG_LINE1`).
+Changes are documented in `CHANGELOG.txt`; its end holds the feature wishlist.
+
+## Runtime structure
+
+`core/app.c` connects the MIOS32 hooks to the `SEQ_*` modules. `mios32/tasks.c`
+creates the application tasks and five recursive mutexes (SD card, MIDI IN,
+MIDI OUT, LCD, J16):
+
+| Task | Priority | Work |
+|---|---|---|
+| `TASK_MIDI` → `SEQ_TASK_MIDI` | +4, every 1 ms | holds MIDI OUT mutex; `SEQ_CORE_Handler()`, `SEQ_MIDI_OUT_Handler()`, `SEQ_CV_Update()` |
+| `TASK_Period1mS` → `SEQ_TASK_Period1mS` | +2 | pattern switch (not synced), fast LEDs, menu timers, BPM sweep, BLM/BLM8x8 button scan |
+| `TASK_Period1mS_LowPrio` | +2, `vTaskDelay` | LCD and LED redraw via page callbacks, TPD, MIDI monitor; every 1000 iterations `SEQ_TASK_Period1S`: SD card detection, session load, deferred format/backup/save-all (`seq_ui_*_req` flags) |
+| uIP task (`modules/uip_task_standard`) | +3 | Ethernet/OSC; also started on V4 Lite (uses V4's `tasks.c`) |
+
+Plus the MIOS32 `TASK_Hooks` (buttons, encoders) and `TASK_MIDI_Hooks` (MIDI in, SysEx).
+
+Input paths:
+- buttons → `APP_DIN_NotifyToggle` → `SEQ_UI_Button_Handler` → page callback
+- encoders → `APP_ENC_NotifyChange` → `SEQ_UI_Encoder_Handler` → page callback
+- MIDI → `APP_MIDI_NotifyPackage` → BLM scalar master, or remote UI
+  (`SEQ_UI_REMOTE_MIDI_Receive`), else router + `SEQ_MIDI_IN_Receive`
+  (transposer/arp busses, record, live, page MIDI-in callback)
+- MIDI clock bytes go directly to `SEQ_BPM_NotifyMIDIRx` (direct Rx callback)
+
+## Sequencer engine (`core/seq_core.c`)
+
+- 384 ppqn; a 16th note is 96 ticks; MIDI clock every 16 ticks.
+- `SEQ_CORE_Handler` handles start/stop/continue/song-position requests from
+  `SEQ_BPM` (shared module `modules/sequencer`). It processes all due ticks
+  and may prefetch ticks ahead (pattern switch margin, negative port delays).
+- `SEQ_CORE_Tick` per track: clock divider → direction and step progression
+  (`SEQ_CORE_NextStep`) → `SEQ_LAYER_GetEvents` → effects chain
+  **Robotize → Transpose/Arp → Humanize → LFO → Groove → Force-to-Scale → Limit**
+  → `SEQ_CORE_ScheduleEvent` (roll, echo, delay, Fx MIDI channels) →
+  `SEQ_MIDI_OUT` timestamped queue (256 events).
+- Pattern/song changes happen at tick `96 − pre_ticks` of the last step
+  (`seq_core_pattern_switch_margin_ms`).
+
+## Data model
+
+- 4 groups × 4 tracks = 16 tracks; group g owns tracks 4g..4g+3.
+- `seq_core_trk[16]`: runtime state. `seq_cc_trk[16]`: track configuration.
+- `seq_par_layer_value[16][1024]` (16 KB) and `seq_trg_layer_value[16][256]`
+  (4 KB), partitioned per track as steps × layers × instruments
+  (e.g. 64 steps × 16 layers or 256 × 4).
+- Every track setting is a "CC" `0x00–0x90` (`seq_cc.h`, `SEQ_CC_Set/Get`), used by
+  the UI, MIDI remote, SysEx and the bank file format. Robotize CCs
+  `0x80–0x90` are **not stored** in bank files.
+
+## UI (`core/seq_ui*.c`, 53 files, about half of all code)
+
+`SEQ_UI_PageSet()` clears all callbacks inside a critical section, then the
+page's `*_Init()` installs its button, encoder, LED, LCD, exit, MIDI-in and
+delayed-action callbacks. The page table is in `seq_ui_pages.c` (58 entries).
+Button and LED wiring is configured at runtime from `MBSEQ_HW.V4`
+(`seq_file_hw.c`, examples in `hwcfg/`).
+
+## Storage (`core/seq_file*.c`)
+
+- Session folder `/SESSIONS/<name>/`: `MBSEQ_B1..B4.V4` (pattern banks, 64
+  fixed-size slots, about 384 KB each), `_M` (mixer), `_S` (songs), `_G`
+  (grooves), `_C` (session config), `_BM` (bookmarks). Outside the session:
+  `MBSEQ_GC.V4` (global config), `MBSEQ_HW.V4` (hardware).
+- Bank files are opened once at session load; header and `file_t` cursor are
+  kept. A pattern read is ReOpen → Seek → read → Close, about 7 ms.
+- `SEQ_FILE_B_PatternPeekName` has a one-entry name cache.
+- `SEQ_PATTERN_Handler` takes the SD mutex, then reads inside
+  `portENTER_CRITICAL()`. In synced mode this happens in `TASK_MIDI`.
+
+## Memory status quo (2026-12-18, V4.098, toolchain 12.3.Rel1)
+
+Exact values: `memusage_baseline.txt` in both app folders. Check with
+`bin/ci_memcheck.sh apps/sequencers/midibox_seq_v4 apps/sequencers/midibox_seq_v4_lite`.
+
+| Build | Flash free | RAM free |
+|---|---|---|
+| V4, STM32F103 | 101.7 KB | 4.7 KB |
+| V4, LPC1769 | 108.3 KB | 0.4 KB main, 1.4 KB AHB |
+| V4+, STM32F407 | 550 KB | 55 KB, CCM RAM 64 KB unused |
+| V4 Lite, STM32F103 / LPC1769 / STM32F407 | 260 / 266 / 712 KB | 8.8 / 3.1 / 68 KB |
+
+The unused 64 KB of CCM RAM on the STM32F4 is the first choice for V4+-only buffers (no DMA access).
+
+## Known findings (captured, not fixed; decide with the maintainer)
+
+Stack figures are static estimates of `ci_memcheck.sh`, about ±64 bytes:
+- **V4 on STM32F103/LPC1769: `TASK_Hooks` ~1,500 bytes estimated vs 1,000
+  configured.** Disk page session import/export (`DoSessionCopy*` in
+  `seq_ui_disk.c` `Encoder_Handler`) runs SD operations directly in the
+  hooks task. Confirm on hardware with the terminal `memory` command.
+  The maintainer's own stack test (comment in `mios32_config.h`): store a
+  preset pattern in the Event → Presets page; a too-small stack ends in a
+  hard fault.
+- V4 Lite: uIP task ~690 bytes estimated vs 512 configured.
+- `TASK_Period1mS`, `TASK_Period1mS_LowPrio` and `TASK_MIDI_Hooks` are at
+  96–100% on STM32F103/LPC1769, so there is no stack margin for changes in
+  these paths.
+- `APP_SendDebugMessage` (`app.c`): for format strings over 100 characters,
+  an uninitialised buffer is sent; `vsprintf` has no length limit.
+- Synced pattern changes do SD reads in the highest-priority task with
+  interrupts masked, which can cause MIDI jitter on slow cards.
+- `SEQ_PATTERN_PeekPatternsOfGroup()` (new) has no callers yet. It does 8
+  uncached SD seeks per call, so cache its bitmask if it's used per redraw.

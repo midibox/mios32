@@ -1,0 +1,84 @@
+{
+  // MIOS32 tasks: Terminal > Run Task...
+  // Requirements: bash, perl, make and the Arm GNU Toolchain 12.3.Rel1 (arm-none-eabi-*) in PATH.
+  // See .github/instructions/mios32.instructions.md
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "MIOS32: memory check",
+      "detail": "Build an application for all cores and compare flash/RAM with its baseline",
+      "type": "process",
+      "command": "bash",
+      "args": ["-c", "bin/ci_memcheck.sh ${input:memcheckApps}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "MIOS32: memory check (all applications with baseline)",
+      "detail": "Same as the GitHub CI check",
+      "type": "process",
+      "command": "bash",
+      "args": ["-c", "bin/ci_memcheck.sh $(find apps -name memusage_baseline.txt -exec dirname {} \\; | sort)"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "MIOS32: update memory baseline",
+      "detail": "Only for intended and agreed size changes - commit the new memusage_baseline.txt with a reason",
+      "type": "process",
+      "command": "bash",
+      "args": ["-c", "bin/ci_memcheck.sh --update ${input:memcheckApps}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "MIOS32: build application",
+      "detail": "make cleanall + make in the application folder for one core (writes project.hex there)",
+      "type": "process",
+      "command": "bash",
+      "args": ["-c", "source source_me_${input:core} && cd ${input:app} && make cleanall && make"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "MIOS32: stack analysis (avstack.pl)",
+      "detail": "Static stack usage of the last build in the application folder",
+      "type": "process",
+      "command": "bash",
+      "args": ["-c", "source source_me_${input:core} && cd ${input:app} && perl $MIOS32_PATH/bin/avstack.pl | head -60"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "memcheckApps",
+      "type": "pickString",
+      "description": "Application(s) to check",
+      "options": [
+        { "label": "MIDIbox SEQ V4 + V4 Lite", "value": "apps/sequencers/midibox_seq_v4 apps/sequencers/midibox_seq_v4_lite" },
+        { "label": "MIDIbox SEQ V4", "value": "apps/sequencers/midibox_seq_v4" },
+        { "label": "MIDIbox SEQ V4 Lite", "value": "apps/sequencers/midibox_seq_v4_lite" }
+      ]
+    },
+    {
+      "id": "app",
+      "type": "pickString",
+      "description": "Application folder",
+      "options": [
+        "apps/sequencers/midibox_seq_v4",
+        "apps/sequencers/midibox_seq_v4_lite"
+      ]
+    },
+    {
+      "id": "core",
+      "type": "pickString",
+      "description": "Core",
+      "options": ["MBHP_CORE_STM32", "MBHP_CORE_LPC17", "MBHP_CORE_STM32F4"],
+      "default": "MBHP_CORE_STM32F4"
+    }
+  ]
+}

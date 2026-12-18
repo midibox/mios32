@@ -1,0 +1,79 @@
+# Working rules for AI assistants in the MIOS32 repository
+
+These rules describe how the maintainer works. They apply to every change in
+this repository, for GitHub Copilot and Claude Code alike (CLAUDE.md imports
+this file).
+
+Knowledge is split into layers. Read the layer that matches the files you work on:
+
+| Layer | File | Applies to |
+|---|---|---|
+| Working rules (this file) | `.github/copilot-instructions.md` | everything |
+| General MIOS32 development | `.github/instructions/mios32.instructions.md` | everything |
+| One application | `.github/instructions/<app>.instructions.md` | that application's folders (`applyTo`) |
+
+See `.github/instructions/README.md` for how to add knowledge for another application.
+
+## Memory comes first
+
+All supported cores (STM32F103, LPC1769, STM32F407) are at the edge of their
+RAM, and for some applications of their flash too.
+
+- Always choose the implementation with the smallest RAM, flash and stack
+  footprint. Prefer reusing existing buffers, bitfields, `const` tables in
+  flash, and reading data from SD card on demand over new RAM.
+- For every proposed change, state its effect on RAM (static, heap, task
+  stack) and flash. Measure it where possible (see "Memory check" in
+  `mios32.instructions.md`).
+- **If a change needs more RAM and you can't find an alternative, ask the
+  maintainer before doing it.** This includes caches, buffers, bigger task
+  stacks and new static variables of noticeable size.
+- Features that only fit on the STM32F4 belong behind that core's switch,
+  and only after the maintainer agrees.
+
+## Analysis is not change
+
+- When asked to analyse, review, measure or "capture the status quo", don't
+  modify existing code, including shared tools in `bin/`. Report findings
+  and let the maintainer decide. Workarounds belong in new files, not in
+  existing ones.
+- Report measured values and estimates separately, and say how reliable an
+  estimate is. Don't raise alarms you haven't checked against the code.
+- If a request is ambiguous (which file, which variant, delete what), ask
+  instead of guessing.
+
+## Shared code affects every application
+
+`mios32/`, `modules/`, `programming_models/`, `include/`, `etc/` and `bin/`
+are used by dozens of applications. Keep changes there minimal and
+backward compatible, and mention which other applications could be affected.
+
+## Every variant must keep working
+
+A change in an application must build for every core it supports, and for its
+variants (e.g. MIDIbox SEQ V4, V4+ and V4 Lite). Run the memory check for the
+affected applications before proposing a change as finished. Update a
+baseline only for an intended, agreed size change, and say why in the commit
+message.
+
+## Code style
+
+Match the surrounding code:
+- 2-space indentation, `// $Id$` file header with the copyright block
+- `/////...` separator lines between sections, with a short comment per function
+- module-prefixed names (`SEQ_CORE_Handler`, `MIOS32_MIDI_SendPackage`),
+  functions return `s32` (`< 0` = error), types `u8/u16/u32/s8/s16/s32`
+- debug output via `DEBUG_MSG()` guarded by `DEBUG_VERBOSE_LEVEL`
+- comments in English
+
+## Git
+
+Don't commit or push unless the maintainer asks. Build output (`project_build/`,
+`project.hex`, `release/` folders) is never committed by an assistant.
+
+## Keep this knowledge alive
+
+When the maintainer states a new rule or corrects you, propose adding it to the
+right layer: working rules here, general MIOS32 facts in
+`mios32.instructions.md`, application facts in that application's file. Keep
+facts that are only true for one application out of the general files.

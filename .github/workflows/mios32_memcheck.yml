@@ -1,0 +1,84 @@
+# Builds all MIOS32 applications that have a memusage_baseline.txt for all
+# configured cores and fails if flash or RAM consumption grew.
+# See bin/ci_memcheck.sh and .github/instructions/mios32.instructions.md
+
+name: MIOS32 memory check
+
+on:
+  push:
+    paths:
+      - 'apps/**'
+      - 'mios32/**'
+      - 'modules/**'
+      - 'programming_models/**'
+      - 'include/**'
+      - 'etc/**'
+      - 'drivers/**'
+      - 'FreeRTOS/**'
+      - 'source_me_*'
+      - 'bin/ci_memcheck.sh'
+      - 'bin/memusage.pl'
+      - 'bin/avstack.pl'
+      - '.github/workflows/mios32_memcheck.yml'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'mios32/**'
+      - 'modules/**'
+      - 'programming_models/**'
+      - 'include/**'
+      - 'etc/**'
+      - 'drivers/**'
+      - 'FreeRTOS/**'
+      - 'source_me_*'
+      - 'bin/ci_memcheck.sh'
+      - 'bin/memusage.pl'
+      - 'bin/avstack.pl'
+      - '.github/workflows/mios32_memcheck.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  memcheck:
+    runs-on: ubuntu-24.04
+    env:
+      # must be the same toolchain as used for the committed baselines
+      # (see "# toolchain:" line in memusage_baseline.txt)
+      ARM_TOOLCHAIN: arm-gnu-toolchain-12.3.rel1-x86_64-arm-none-eabi
+      ARM_TOOLCHAIN_URL: https://developer.arm.com/-/media/Files/downloads/gnu/12.3.rel1/binrel/arm-gnu-toolchain-12.3.rel1-x86_64-arm-none-eabi.tar.xz
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache ARM toolchain
+        id: cache-toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/arm-toolchain
+          key: ${{ env.ARM_TOOLCHAIN }}
+
+      - name: Install ARM toolchain
+        if: steps.cache-toolchain.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/arm-toolchain
+          curl -sSfL "$ARM_TOOLCHAIN_URL" | tar -xJ -C ~/arm-toolchain --strip-components=1
+
+      - name: Add toolchain to PATH
+        run: echo "$HOME/arm-toolchain/bin" >> "$GITHUB_PATH"
+
+      - name: Memory check
+        run: |
+          apps=$(find apps -name memusage_baseline.txt -exec dirname {} \; | sort)
+          echo "Applications: $apps"
+          bin/ci_memcheck.sh --out "$RUNNER_TEMP/memcheck" $apps
+
+      - name: Upload report and build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memcheck-report
+          path: |
+            ${{ runner.temp }}/memcheck/report.txt
+            ${{ runner.temp }}/memcheck/**/build.log
+            ${{ runner.temp }}/memcheck/**/avstack.txt

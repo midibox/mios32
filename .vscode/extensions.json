@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "github.copilot-chat",
+    "anthropic.claude-code",
+    "ms-vscode.cpptools"
+  ]
+}
