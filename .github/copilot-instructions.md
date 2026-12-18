@@ -160,6 +160,16 @@ Match the surrounding code:
 Don't commit or push unless the maintainer asks. Build output (`project_build/`,
 `project.hex`, `release/` folders) is never committed by an assistant.
 
+After a push, follow the GitHub Actions pipeline with the GitHub CLI `gh`
+(if it is installed and logged in; `gh auth login` is done by the user, never
+by an assistant):
+- `gh run list --branch <branch> --limit 5` finds the run of the push
+- `gh run watch <run-id> --exit-status` waits for it (exit code 0 = passed);
+  run it in the background, the pipeline takes several minutes
+- on a failure, `gh run view <run-id> --log-failed` shows the failed steps:
+  report the cause and propose a fix (don't push the fix without being asked)
+Without `gh`, ask the user to check the run under *Actions* on GitHub.
+
 ## Keep this knowledge alive
 
 When the maintainer states a new rule or corrects you, propose adding it to the

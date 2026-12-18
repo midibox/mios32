@@ -96,7 +96,10 @@ how to add tests.
 - `bin/changelog2md.pl` converts a `CHANGELOG.txt` to Markdown.
 - GitHub Actions ([.github/workflows/mios32_tests.yml](.github/workflows/mios32_tests.yml))
   runs the tests of all applications on every push or pull request that
-  touches the code.
+  touches the code. With the GitHub CLI (`gh`, logged in with
+  `gh auth login`), an assistant follows the run after a push and reads
+  the log of failed steps: `gh run watch <run-id> --exit-status`,
+  `gh run view <run-id> --log-failed`.
 - VS Code: *Terminal → Run Task → MIOS32: ...* ([.vscode/tasks.json](.vscode/tasks.json)).
 
 Requirements: bash, perl, make, Arm GNU Toolchain 12.3.Rel1 (`arm-none-eabi-*`).
