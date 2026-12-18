@@ -150,6 +150,10 @@ Match the surrounding code:
   functions return `s32` (`< 0` = error), types `u8/u16/u32/s8/s16/s32`
 - debug output via `DEBUG_MSG()` guarded by `DEBUG_VERBOSE_LEVEL`
 - comments in English
+- keep the line endings of a file: many files use CRLF (e.g. the MIDIbox
+  SEQ V4 `Makefile`). Scripted edits must not convert them (Python: open
+  with `newline=""`; check with `file <name>` and `git diff --stat`, which
+  must only count the lines you changed)
 
 ## Git
 
