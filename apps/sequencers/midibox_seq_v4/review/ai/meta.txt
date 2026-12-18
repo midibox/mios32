@@ -1,3 +1,3 @@
 title=MIDIbox SEQ V4
 generated=2026-12-18
-commit=211afd02
+commit=8186e533
