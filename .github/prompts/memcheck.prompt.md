@@ -11,15 +11,18 @@ Run the MIOS32 memory check and report the result.
 2. From the repository root run:
    `bin/ci_memcheck.sh <app-dir> [<app-dir> ...]`
    (needs bash, perl and `arm-none-eabi-gcc` 12.3.Rel1 in PATH). It builds
-   the reference core MBHP_CORE_STM32F4 only. Add `--all-cores` only for a
-   release or when the other cores are asked for.
+   the priority cores MBHP_CORE_STM32F4 and MBHP_CORE_LPC17. Add `--all-cores`
+   only for a release or when the other cores are asked for.
+   (`make test` in the application folder runs this check and the
+   app's other tests.)
 3. Report briefly:
-   - per core: flash and RAM free, and the change against the baseline
+   - per core: flash and RAM free, the change against the baseline, and
+     whether there are new compiler warnings
    - whether the check passed; on growth, which build grew and by how much
    - task stack warnings that are new or worse than the known findings in the
      application's `.github/instructions/<app>.instructions.md`, judged on
-     MBHP_CORE_STM32F4; on MBHP_CORE_STM32 (STM32F103) worst-case overruns are
-     accepted
+     MBHP_CORE_STM32F4; on MBHP_CORE_STM32 (STM32F103) and MBHP_CORE_LPC17
+     worst-case overruns are accepted
 4. Don't change code or baselines. If growth looks intended, say that the
    maintainer can accept it with `bin/ci_memcheck.sh --update <app-dir>` and
-   should commit the new `memusage_baseline.txt` with a reason.
+   should commit the new `ci/memusage_baseline.txt` with a reason.

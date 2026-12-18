@@ -92,8 +92,8 @@ Button and LED wiring is configured at runtime from `MBSEQ_HW.V4`
 
 ## Memory status quo (2026-12-18, V4.098, toolchain 12.3.Rel1)
 
-Exact values: `memusage_baseline.txt` in both app folders. Check with
-`bin/ci_memcheck.sh apps/sequencers/midibox_seq_v4 apps/sequencers/midibox_seq_v4_lite`.
+Exact values: `ci/memusage_baseline.txt` in both app folders. Check with
+`make test` in each app folder (tests: `ci/tests`, see `ci/README.md`).
 
 | Build | Flash free | RAM free |
 |---|---|---|
@@ -111,8 +111,8 @@ Proposed fixes that still have to be tried are in
 V4 Lite on STM32F4, SEQ-TODO-3: disk operations outside of the UI callbacks).
 
 Stack figures are static upper bounds of `ci_memcheck.sh` (`avstack.pl` with
-the call edges of `ci_memcheck.cfg`), judged on the reference core
-MBHP_CORE_STM32F4. They exceed the configured sizes, partly through paths
+the call edges of `ci/ci.cfg`), judged on MBHP_CORE_STM32F4, the core
+with the highest priority. They exceed the configured sizes, partly through paths
 that can't occur together; check them with `avstack.pl --path <task>`.
 Bytes, configured size in brackets:
 
@@ -127,9 +127,10 @@ Bytes, configured size in brackets:
 
 ("without debug output" = `MIOS32_MIDI_SendDebug*` and `APP_SendDebugMessage`
 treated as leaf, +64 for the context switch.) On MBHP_CORE_STM32
-(STM32F103, V4 with 1000/1400 byte stacks, e.g. `TASK_Hooks` 2188 vs 1000)
-the worst case is accepted by the maintainer: few users still use this core.
-LPC1769 is within ±16 bytes of the STM32F103, checked only for releases.
+(STM32F103) and MBHP_CORE_LPC17 (V4 with 1000/1400 byte stacks, e.g.
+`TASK_Hooks` 2188 vs 1000; the LPC1769 is within ±16 bytes of the STM32F103)
+the worst case is accepted by the maintainer: few users still use the
+STM32F103, and the LPC1769 has only 0.4 KB RAM left.
 
 - **V4 `TASK_Hooks` (and via remote/BLM buttons `TASK_MIDI_Hooks`,
   `TASK_Period1mS`)**: the disk page runs SD operations and the MIDI file

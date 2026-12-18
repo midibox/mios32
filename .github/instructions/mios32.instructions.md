@@ -40,10 +40,13 @@ application belong in its own `<app>.instructions.md`.
 - `source_me_<BOARD>` uses `BASH_SOURCE`, so it must be sourced **from bash**.
   In zsh, `MIOS32_PATH` ends up wrong and the build fails with missing `.mk` files.
   ```
-  bash -c 'source ../../../source_me_MBHP_CORE_STM32F4 && make'
+  bash -c 'source ../../../source_me_MBHP_CORE_STM32F4 && make -j10'
   ```
 - `make` in the application folder writes `project.hex` into that folder and
   objects to `project_build/`. `make cleanall` is needed when switching cores.
+- Parallel builds (`make -j10`) are safe: each object rule creates its own
+  output folder, the old `.hex` is removed before linking, and `projectinfo`
+  runs after all output files exist (`include/makefile/common.mk`).
 - `PROJECT_OUT` can be overridden to build elsewhere. The `all` target still
   deletes and writes `project.hex` in the app folder; to leave the working
   copy untouched, build only `$(PROJECT_OUT)/project.bin`:
@@ -72,34 +75,84 @@ application belong in its own `<app>.instructions.md`.
   sections of each region; `--top N` adds the N largest symbols per region,
   which is the place to look for savings.
 
-## Memory check (CI)
+## Tests (`make test`)
+
+Every application can have tests that a developer runs to check that a
+change works, without any AI tool:
+
+```
+source source_me_MBHP_CORE_STM32F4      # sets MIOS32_PATH (bash)
+cd apps/<category>/<app>
+make test          # compile tests + static checks, priority cores
+make test-all      # the same for all supported cores, e.g. before a release
+make test-virtual  # tests with a virtual prototype (to be developed)
+make test-device   # tests with a physical device (set MIOS32_TEST_DEVICE)
+```
+
+- Three test levels, each in its own folder `ci/tests/<level>`:
+
+  | Level | Checks | Needs |
+  |---|---|---|
+  | `compile` | build, flash/RAM, compiler warnings, stack estimate, static checks | ARM toolchain only; runs in GitHub CI |
+  | `virtual` | behaviour on a virtual prototype (emulation) | the virtual prototype (MIOS32-TODO-2) |
+  | `device` | behaviour on a physical device | a connected device; `MIOS32_TEST_DEVICE` (MIOS32-TODO-3) |
+
+  Plans and status of the levels: `mios32.todo.instructions.md`. Device
+  tests exit with 77 (skipped) if `MIOS32_TEST_DEVICE` is empty.
+
+- Core priority for all applications, unless the app's `ci/ci.cfg` says
+  otherwise: MBHP_CORE_STM32F4 first, then MBHP_CORE_LPC17. Other cores
+  (MBHP_CORE_STM32, ...) are nice to have and only run with `make test-all`.
+- Layout in the application folder:
+
+  | Path | Content |
+  |---|---|
+  | `ci/ci.cfg` | Configuration (bash): `CI_CORES` (tested by `make test`), `CI_OPTIONAL_CORES` (added by `make test-all`), stack analysis settings |
+  | `ci/tests/<level>/*.sh` | The tests of a level (`compile`, `virtual`, `device`), run in alphabetical order |
+  | `ci/bin/` | Helper scripts used only by this application's tests |
+  | `ci/memusage_baseline.txt` | Flash/RAM/compiler-warning baseline of the memory check |
+  | `ci/README.md` | What the tests check, for humans |
+
+  Scripts that are useful for all applications go into `$MIOS32_PATH/bin`.
+- A test is a bash script. It exits with 0 = passed, 77 = skipped, anything
+  else = failed. `bin/ci_run_tests.sh` (behind `make test`) runs it with
+  `MIOS32_PATH`, `APP_DIR`, `CI_DIR`, `TEST_LEVEL`, `TEST_CORES`, `TEST_OUT`
+  (an empty output folder) and `MIOS32_TEST_DEVICE`.
+  `ci_run_tests.sh --level <level> <app-dir> <test>` runs a single test.
+- Builds run in a temporary folder. `project.hex` and `project_build/` of the
+  working copy are not touched.
+- GitHub Actions (`.github/workflows/mios32_tests.yml`) runs the `compile`
+  tests of every application that has `ci/tests`. Pushes and pull requests
+  test the priority cores. Started manually with "all cores", it tests all
+  cores.
+- Keep tests understandable without AI help: a comment at the top of each
+  test says what it checks, and `ci/README.md` lists the tests.
+
+## Memory check
 
 `bin/ci_memcheck.sh [--all-cores | --cores "<cores>"] [--update] <app-dir>...`
-builds each application in a temporary folder, without touching the
-working copy: by default for the reference core MBHP_CORE_STM32F4 only;
-with `--all-cores` for all cores of the app's `CI_CORES` (releases, or on
-demand). It
-compares flash and RAM with `<app-dir>/memusage_baseline.txt` and fails on
-any growth (`MEM_TOLERANCE` bytes allowed). It also prints a task stack
+is the generic test behind `ci/tests/compile/memcheck.sh`. It builds each
+application in a temporary folder and compares flash, RAM and the number of
+compiler warnings with `ci/memusage_baseline.txt`. It fails on any growth
+(`MEM_TOLERANCE` bytes allowed for flash/RAM). It also prints a task stack
 estimate (warnings only).
 
-- Run it before proposing a change as finished. The full run of two applications takes well under a minute.
-- An application takes part by committing `memusage_baseline.txt`
-  (`--update --all-cores` for a new app; `--update` keeps the lines of cores
-  that weren't built). GitHub Actions (`.github/workflows/mios32_memcheck.yml`)
-  checks every application that has one on the STM32F4, and all cores when
-  started manually with "all cores".
+- A new application takes part with
+  `bin/ci_memcheck.sh --all-cores --update <app-dir>`. `--update` keeps the
+  baseline lines of cores that weren't built.
 - Stack estimates above the configured size are reported as "accepted worst
-  case" on MBHP_CORE_STM32 (STM32F103, few users left), as WARNING elsewhere.
-- `<app-dir>/ci_memcheck.cfg` (optional, sourced by bash) sets `CI_CORES`,
-  `CI_STACK_TASKS` (the app's own tasks, `task_function:STACK_SIZE_DEFINE`)
-  and `CI_STACK_CALLS` (call edges via function pointers for `avstack.pl
-  --calls`, see below). The MIOS32 tasks and hooks are known by the script.
+  case" on MBHP_CORE_STM32 (STM32F103, few users left) and MBHP_CORE_LPC17
+  (no RAM left), as WARNING elsewhere (STM32F4).
+- `ci/ci.cfg` also sets `CI_STACK_TASKS` (the app's own tasks,
+  `task_function:STACK_SIZE_DEFINE`) and `CI_STACK_CALLS` (call edges via
+  function pointers for `avstack.pl --calls`, see below). The MIOS32 tasks
+  and hooks are known by the script.
 - Update a baseline only for an intended and agreed change, with the same
   toolchain version (the script warns otherwise).
-- VS Code: tasks "MIOS32: memory check" in `.vscode/tasks.json`. Prompt
-  `/memcheck` for Copilot (`.github/prompts/memcheck.prompt.md`) and Claude
-  Code (`.claude/commands/memcheck.md`).
+- VS Code: tasks "MIOS32: make test", "MIOS32: make test-all" and "MIOS32: test
+  all applications" in `.vscode/tasks.json`. Prompt `/memcheck` for Copilot
+  (`.github/prompts/memcheck.prompt.md`) and Claude Code
+  (`.claude/commands/memcheck.md`).
 
 ## Stack analysis
 

@@ -64,9 +64,11 @@ Add new entries at the end and keep the IDs.
 - **Cost:** +5 KB RAM on the STM32F4 (free RAM 55.4 KB → ~50.4 KB). No flash
   change, no code change. STM32F103 and LPC1769 builds are not affected.
 - **How to try:**
-  1. Build: `bash -c 'source source_me_MBHP_CORE_STM32F4 && cd apps/sequencers/midibox_seq_v4 && make'`
-     and check with `bin/ci_memcheck.sh apps/sequencers/midibox_seq_v4`
-     (expected: RAM +5120 bytes, stack table without WARNING).
+  1. Build: `bash -c 'source source_me_MBHP_CORE_STM32F4 && cd apps/sequencers/midibox_seq_v4 && make -j10'`
+     and check with `make test` in the same folder (expected: the memory check
+     fails with RAM +5120 bytes on the STM32F4 only, and the F4 stack table
+     has no WARNING; after agreement, update the baseline with
+     `bin/ci_memcheck.sh --all-cores --update apps/sequencers/midibox_seq_v4`).
   2. Upload `project.hex` with MIOS Studio to a MIDIbox SEQ V4+.
   3. Measure the real stack use **before and after** the change. The
      FreeRTOS stacks are pre-filled with `0xa5` (because
@@ -98,7 +100,7 @@ Add new entries at the end and keep the IDs.
   with date, hardware and the measured values. If the measurements show
   that the current sizes are enough, set the status to `rejected` with the
   values and add the infeasible paths as `!func` lines with a comment to
-  `ci_memcheck.cfg`.
+  `ci/ci.cfg`.
 
 ---
 
@@ -133,4 +135,4 @@ Add new entries at the end and keep the IDs.
   and stays responsive, and that MIDI timing is not disturbed during an export.
 - **Done when:** the static worst case of `TASK_Hooks`, `TASK_MIDI_Hooks` and
   `TASK_Period1mS` no longer contains disk paths, all variants build
-  (`bin/ci_memcheck.sh --all-cores`), and the hardware tests pass.
+  (`make test-all`), and the hardware tests pass.

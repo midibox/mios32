@@ -23,8 +23,9 @@ follow the maintainer's rules in
 [.github/copilot-instructions.md](.github/copilot-instructions.md). In short:
 
 - Memory comes first. Ask the maintainer before any change that needs more RAM.
-- MBHP_CORE_STM32F4 is the reference core. Build and check there first
-  (`source_me_MBHP_CORE_STM32F4`). Check other cores for releases or on demand.
+- Core priority: MBHP_CORE_STM32F4 first (`source_me_MBHP_CORE_STM32F4`),
+  then MBHP_CORE_LPC17. Other cores are nice to have (releases, on demand).
+- Every change is tested with `make test` in the application folder.
 - Analysis is not change. Proposed fixes become TODOs that someone has to
   verify on hardware.
 
@@ -55,17 +56,37 @@ work well here. Use *Explore* for searches across `mios32/`, `modules/` and
 you add an agent, put it in `.claude/agents/<name>.md` (Claude Code) or
 `.github/agents/<name>.agent.md` (Copilot), and list it here.
 
+## Tests (no AI needed)
+
+```
+source source_me_MBHP_CORE_STM32F4
+cd apps/<category>/<app>
+make test          # compile tests + static checks: MBHP_CORE_STM32F4 + MBHP_CORE_LPC17
+make test-all      # the same for all supported cores (releases)
+make test-virtual  # tests with a virtual prototype (to be developed)
+make test-device   # tests with a physical device (next step)
+```
+
+The tests of an application are in `ci/tests/<level>` (`compile`,
+`virtual`, `device`), and `ci/README.md` explains them. The plans for
+the virtual and device levels are in
+[mios32.todo.instructions.md](.github/instructions/mios32.todo.instructions.md). See "Tests" in
+[mios32.instructions.md](.github/instructions/mios32.instructions.md) for
+how to add tests.
+
 ## Tools and checks
 
-- `bin/ci_memcheck.sh <app-dir>...` builds an app and compares flash/RAM with
-  its `memusage_baseline.txt`. It also prints worst-case task stack estimates.
-  `--all-cores` builds every core (for releases).
+- `bin/ci_run_tests.sh` runs the tests of an application (behind `make test`).
+- `bin/ci_memcheck.sh <app-dir>...` builds an app and compares flash, RAM and
+  compiler warnings with its `ci/memusage_baseline.txt`. It also prints
+  worst-case task stack estimates.
 - `bin/memusage.pl --top 20 <elf> <bin> <ld>` reports memory per region and
   lists the largest symbols.
 - `bin/avstack.pl --calls <file> --path <func> [build-dir]` does static stack
   analysis that includes function-pointer callbacks and prints the worst-case path.
-- GitHub Actions ([.github/workflows/mios32_memcheck.yml](.github/workflows/mios32_memcheck.yml))
-  runs the memory check on every push or pull request that touches the code.
+- GitHub Actions ([.github/workflows/mios32_tests.yml](.github/workflows/mios32_tests.yml))
+  runs the tests of all applications on every push or pull request that
+  touches the code.
 - VS Code: *Terminal → Run Task → MIOS32: ...* ([.vscode/tasks.json](.vscode/tasks.json)).
 
 Requirements: bash, perl, make, Arm GNU Toolchain 12.3.Rel1 (`arm-none-eabi-*`).

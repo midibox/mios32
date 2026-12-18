@@ -5,41 +5,41 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "MIOS32: memory check",
-      "detail": "Build an application for MBHP_CORE_STM32F4 (reference core) and compare flash/RAM with its baseline",
+      "label": "MIOS32: make test",
+      "detail": "Run the tests in ci/tests of an application for its priority cores (MBHP_CORE_STM32F4, MBHP_CORE_LPC17)",
       "type": "process",
       "command": "bash",
-      "args": ["-c", "bin/ci_memcheck.sh ${input:memcheckApps}"],
+      "args": ["-c", "bin/ci_run_tests.sh ${input:app}"],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": [],
       "group": "test"
     },
     {
-      "label": "MIOS32: memory check (all cores, for releases)",
-      "detail": "Build an application for all cores it supports and compare flash/RAM with its baseline",
+      "label": "MIOS32: make test-all",
+      "detail": "Run the tests of an application for all supported cores (e.g. before a release)",
       "type": "process",
       "command": "bash",
-      "args": ["-c", "bin/ci_memcheck.sh --all-cores ${input:memcheckApps}"],
+      "args": ["-c", "bin/ci_run_tests.sh --all-cores ${input:app}"],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": [],
       "group": "test"
     },
     {
-      "label": "MIOS32: memory check (all applications with baseline)",
-      "detail": "Same as the GitHub CI check",
+      "label": "MIOS32: test all applications",
+      "detail": "Same as the GitHub CI: the tests of every application with a ci/tests folder",
       "type": "process",
       "command": "bash",
-      "args": ["-c", "bin/ci_memcheck.sh $(find apps -name memusage_baseline.txt -exec dirname {} \\; | sort)"],
+      "args": ["-c", "rc=0; for a in $(find apps -type d -path '*/ci/tests' | sed 's,/ci/tests$,,' | sort); do bin/ci_run_tests.sh $a || rc=1; done; exit $rc"],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": [],
       "group": "test"
     },
     {
       "label": "MIOS32: update memory baseline",
-      "detail": "Only for intended and agreed size changes - commit the new memusage_baseline.txt with a reason",
+      "detail": "Only for intended and agreed changes - commit the new ci/memusage_baseline.txt with a reason",
       "type": "process",
       "command": "bash",
-      "args": ["-c", "bin/ci_memcheck.sh --update ${input:memcheckApps}"],
+      "args": ["-c", "bin/ci_memcheck.sh --all-cores --update ${input:memcheckApps}"],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
     },
@@ -48,7 +48,7 @@
       "detail": "make cleanall + make in the application folder for one core (writes project.hex there)",
       "type": "process",
       "command": "bash",
-      "args": ["-c", "source source_me_${input:core} && cd ${input:app} && make cleanall && make"],
+      "args": ["-c", "source source_me_${input:core} && cd ${input:app} && make cleanall && make -j10"],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": [],
       "group": "build"
@@ -76,7 +76,7 @@
     {
       "id": "memcheckApps",
       "type": "pickString",
-      "description": "Application(s) to check",
+      "description": "Application(s)",
       "options": [
         { "label": "MIDIbox SEQ V4 + V4 Lite", "value": "apps/sequencers/midibox_seq_v4 apps/sequencers/midibox_seq_v4_lite" },
         { "label": "MIDIbox SEQ V4", "value": "apps/sequencers/midibox_seq_v4" },
@@ -96,7 +96,7 @@
       "id": "core",
       "type": "pickString",
       "description": "Core",
-      "options": ["MBHP_CORE_STM32F4", "MBHP_CORE_STM32", "MBHP_CORE_LPC17"],
+      "options": ["MBHP_CORE_STM32F4", "MBHP_CORE_LPC17", "MBHP_CORE_STM32"],
       "default": "MBHP_CORE_STM32F4"
     }
   ]

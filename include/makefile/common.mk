@@ -140,12 +140,14 @@ dirs:
 	@$(NM) -n $< > $@
 
 # rule to create .elf file
-$(PROJECT_OUT)/$(PROJECT).elf: $(ALL_OBJS)
+# (cleanhex is order-only: the old .hex is removed before linking, also with make -j)
+$(PROJECT_OUT)/$(PROJECT).elf: $(ALL_OBJS) | cleanhex
 	@$(CC) $(CFLAGS) $(ALL_OBJS) $(LIBS) $(LDFLAGS) -o$@
 
 
 # rule to output project informations
-projectinfo:
+# (depends on the output files, so that it runs after them with make -j)
+projectinfo: $(PROJECT).hex $(PROJECT_OUT)/$(PROJECT).bin $(PROJECT_OUT)/$(PROJECT).lss $(PROJECT_OUT)/$(PROJECT).sym
 	@echo "-------------------------------------------------------------------------------"
 	@echo "Application successfully built for:"
 	@echo "Processor: $(PROCESSOR)"
@@ -154,7 +156,7 @@ projectinfo:
 	@echo "LCD:       $(LCD)"
 	@echo "-------------------------------------------------------------------------------"
 	$(SIZE) $(PROJECT_OUT)/$(PROJECT).elf
-	@grep -E '__ram_start|__ram_end' project_build/project.sym
+	@grep -E '__ram_start|__ram_end' $(PROJECT_OUT)/$(PROJECT).sym
 
 # default rule for compiling .c programs
 # inspired from the "super makefile" published at http://gpwiki.org/index.php/Make
@@ -163,18 +165,21 @@ projectinfo:
 # outputs assume it will be in the same dir as the source file.
 $(PROJECT_OUT)/%.o: %.c
 	@echo Creating object file for $(notdir $<)
+	@mkdir -p $(dir $@)
 	@$(CC) -Wp,-MMD,$(PROJECT_OUT)/$*.dd $(CFLAGS) -mthumb -c $< -o $@
 	@sed -e '1s/^\(.*\)$$/$(subst /,\/,$(dir $@))\1/' $(PROJECT_OUT)/$*.dd > $(PROJECT_OUT)/$*.d
 	@rm -f $(PROJECT_OUT)/$*.dd
 
 $(PROJECT_OUT)/%.o: %.cpp
 	@echo Creating object file for $(notdir $<)
+	@mkdir -p $(dir $@)
 	@$(CC) -Wp,-MMD,$(PROJECT_OUT)/$*.dd $(CPPFLAGS) -mthumb -c $< -o $@
 	@sed -e '1s/^\(.*\)$$/$(subst /,\/,$(dir $@))\1/' $(PROJECT_OUT)/$*.dd > $(PROJECT_OUT)/$*.d
 	@rm -f $(PROJECT_OUT)/$*.dd
 
 $(PROJECT_OUT)/%.o: %.s
 	@echo Creating object file for $(notdir $<)
+	@mkdir -p $(dir $@)
 	@$(CC) -Wp,-MMD,$(PROJECT_OUT)/$*.dd $(ASFLAGS) -mthumb -c $< -o $@
 	@sed -e '1s/^\(.*\)$$/$(subst /,\/,$(dir $@))\1/' $(PROJECT_OUT)/$*.dd > $(PROJECT_OUT)/$*.d
 	@rm -f $(PROJECT_OUT)/$*.dd
@@ -205,6 +210,22 @@ cleanhex:
 
 # clean temporary files + project image
 cleanall: clean cleanhex
+
+# run the tests of the application in ci/tests/<level> (see $(MIOS32_PATH)/bin/ci_run_tests.sh)
+# builds are done in a temporary folder, project.hex and $(PROJECT_OUT) are not touched
+#   make test          compile tests and static checks, priority cores (CI_CORES in ci/ci.cfg)
+#   make test-all      compile tests and static checks, all supported cores (e.g. before a release)
+#   make test-virtual  tests with a virtual prototype
+#   make test-device   tests with a physical device (set MIOS32_TEST_DEVICE)
+.PHONY: test test-all test-virtual test-device
+test:
+	$(MIOS32_PATH)/bin/ci_run_tests.sh --level compile .
+test-all:
+	$(MIOS32_PATH)/bin/ci_run_tests.sh --level compile --all-cores .
+test-virtual:
+	$(MIOS32_PATH)/bin/ci_run_tests.sh --level virtual .
+test-device:
+	$(MIOS32_PATH)/bin/ci_run_tests.sh --level device .
 
 
 # for use with graphviz and egypt

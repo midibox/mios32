@@ -66,24 +66,42 @@ instead of fixing them right away.
 are used by dozens of applications. Keep changes there minimal and
 backward compatible, and mention which other applications could be affected.
 
-## STM32F4 is the reference core
+## Core priority: STM32F4, then LPC17
 
-- Build and check on **MBHP_CORE_STM32F4** first (`source_me_MBHP_CORE_STM32F4`).
-  Other cores (MBHP_CORE_STM32, MBHP_CORE_LPC17, ...) are checked only for
-  releases or when the maintainer asks for them.
-- Analyses (memory, stack, timing) are judged against the STM32F4.
-- On MBHP_CORE_STM32 (STM32F103), worst-case stack overruns are accepted:
-  few users still use this core module. Report them, but don't propose fixes
-  that cost RAM or flash for it.
+- **MBHP_CORE_STM32F4** has the highest priority: build and check there
+  first (`source_me_MBHP_CORE_STM32F4`), and judge analyses (memory, stack,
+  timing) against it.
+- **MBHP_CORE_LPC17** comes second and is part of every `make test`.
+- Other cores (MBHP_CORE_STM32, ...) are nice to have, unless an
+  application says otherwise in `ci/ci.cfg`. Check them for releases
+  (`make test-all`) or when the maintainer asks.
+- On MBHP_CORE_STM32 (STM32F103) and MBHP_CORE_LPC17, worst-case stack
+  overruns are accepted: few users still use the STM32F103, and the LPC1769
+  has no RAM left for bigger stacks. Report them, but don't propose fixes
+  that cost RAM or flash for these cores.
 
-## Every variant must keep working
+## Building with an AI assistant
 
-A change in an application must keep building for its variants (e.g.
-MIDIbox SEQ V4, V4+ and V4 Lite) on the reference core, and for every core it
-supports before a release. Run the memory check for the affected
-applications before proposing a change as finished. Update a
-baseline only for an intended, agreed size change, and say why in the commit
-message.
+Always build MIOS32 applications with `make -j10` (e.g.
+`bash -c 'source source_me_MBHP_CORE_STM32F4 && cd <app-dir> && make -j10'`).
+Parallel builds are safe since the fix in `include/makefile/common.mk`. If a
+parallel build fails in a way a serial `make` doesn't, report it as a
+makefile bug; don't fall back to `make` without saying so.
+
+## Every change is tested
+
+- Run `make test` (compile tests and static checks) in each affected application folder (and its variants,
+  e.g. MIDIbox SEQ V4 and V4 Lite) before proposing a change as finished.
+  Report failures; don't hide them.
+- New tests go into `ci/tests/<level>` of the application: `compile` (no
+  hardware), `virtual` (virtual prototype) or `device` (physical device). Application-specific
+  helper scripts go into `ci/bin`, and generic scripts for all applications go
+  into `$MIOS32_PATH/bin`.
+- Everything added must be understandable and usable without AI tools:
+  plain bash/perl/make, a comment saying what each test checks, and
+  `ci/README.md`.
+- Update a baseline only for an intended and agreed change, and say why in
+  the commit message.
 
 ## Code style
 

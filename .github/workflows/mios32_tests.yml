@@ -1,10 +1,12 @@
-# Builds all MIOS32 applications that have a memusage_baseline.txt for the
-# reference core MBHP_CORE_STM32F4 (all cores of the app's CI_CORES when
-# started manually with "all cores", e.g. before a release) and fails if
-# flash or RAM consumption grew.
-# See bin/ci_memcheck.sh and .github/instructions/mios32.instructions.md
+# Runs the compile tests (builds and static checks) of all MIOS32 applications
+# that have a ci/tests folder: the same as "make test" in each application
+# folder, see bin/ci_run_tests.sh. The virtual and device test levels need
+# a virtual prototype or hardware and don't run here.
+# Push and pull request: the priority cores of each application (CI_CORES,
+# default MBHP_CORE_STM32F4 and MBHP_CORE_LPC17). Started manually with
+# "all cores": all supported cores (e.g. before a release).
 
-name: MIOS32 memory check
+name: MIOS32 tests
 
 on:
   push:
@@ -18,10 +20,10 @@ on:
       - 'drivers/**'
       - 'FreeRTOS/**'
       - 'source_me_*'
-      - 'bin/ci_memcheck.sh'
+      - 'bin/ci_*.sh'
       - 'bin/memusage.pl'
       - 'bin/avstack.pl'
-      - '.github/workflows/mios32_memcheck.yml'
+      - '.github/workflows/mios32_tests.yml'
   pull_request:
     paths:
       - 'apps/**'
@@ -33,14 +35,14 @@ on:
       - 'drivers/**'
       - 'FreeRTOS/**'
       - 'source_me_*'
-      - 'bin/ci_memcheck.sh'
+      - 'bin/ci_*.sh'
       - 'bin/memusage.pl'
       - 'bin/avstack.pl'
-      - '.github/workflows/mios32_memcheck.yml'
+      - '.github/workflows/mios32_tests.yml'
   workflow_dispatch:
     inputs:
       all_cores:
-        description: 'Build all cores (for releases), not only MBHP_CORE_STM32F4'
+        description: 'Test all supported cores (for releases), not only the priority cores'
         type: boolean
         default: false
 
@@ -48,11 +50,11 @@ permissions:
   contents: read
 
 jobs:
-  memcheck:
+  tests:
     runs-on: ubuntu-24.04
     env:
       # must be the same toolchain as used for the committed baselines
-      # (see "# toolchain:" line in memusage_baseline.txt)
+      # (see "# toolchain:" line in <app>/ci/memusage_baseline.txt)
       ARM_TOOLCHAIN: arm-gnu-toolchain-12.3.rel1-x86_64-arm-none-eabi
       ARM_TOOLCHAIN_URL: https://developer.arm.com/-/media/Files/downloads/gnu/12.3.rel1/binrel/arm-gnu-toolchain-12.3.rel1-x86_64-arm-none-eabi.tar.xz
     steps:
@@ -74,20 +76,25 @@ jobs:
       - name: Add toolchain to PATH
         run: echo "$HOME/arm-toolchain/bin" >> "$GITHUB_PATH"
 
-      - name: Memory check
+      - name: Run tests
         run: |
-          apps=$(find apps -name memusage_baseline.txt -exec dirname {} \; | sort)
-          echo "Applications: $apps"
           cores=""
           [[ "${{ inputs.all_cores }}" == "true" ]] && cores="--all-cores"
-          bin/ci_memcheck.sh $cores --out "$RUNNER_TEMP/memcheck" $apps
+          failed=""
+          for app in $(find apps -type d -path '*/ci/tests' | sed 's,/ci/tests$,,' | sort); do
+            bin/ci_run_tests.sh --level compile $cores --out "$RUNNER_TEMP/tests/$(basename $app)" "$app" || failed="$failed $app"
+          done
+          if [[ -n "$failed" ]]; then
+            echo "Tests failed for:$failed"
+            exit 1
+          fi
 
-      - name: Upload report and build logs
+      - name: Upload reports and build logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: memcheck-report
+          name: test-reports
           path: |
-            ${{ runner.temp }}/memcheck/report.txt
-            ${{ runner.temp }}/memcheck/**/build.log
-            ${{ runner.temp }}/memcheck/**/avstack.txt
+            ${{ runner.temp }}/tests/**/report.txt
+            ${{ runner.temp }}/tests/**/build.log
+            ${{ runner.temp }}/tests/**/avstack.txt

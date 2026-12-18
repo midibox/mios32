@@ -8,6 +8,7 @@ working in this repository. Each fact is written once and read by both tools.
 | `../copilot-instructions.md` | Working rules of the maintainer (memory budget, analysis vs. change, style, git) | Copilot: always. Claude: imported by `/CLAUDE.md` |
 | `mios32.instructions.md` | General MIOS32 development knowledge | Copilot: `applyTo: "**"`. Claude: imported by `/CLAUDE.md` |
 | `<app>.instructions.md` | Knowledge about one application | Copilot: `applyTo` the app folders. Claude: imported by `CLAUDE.md` in the app folder |
+| `mios32.todo.instructions.md` | Open TODOs for all applications (e.g. the planned test levels) | Copilot: `applyTo: "**"`. Claude: imported by `/CLAUDE.md` |
 | `<app>.todo.instructions.md` | Open TODOs of one application: proposals that still have to be tried and verified on hardware | same as `<app>.instructions.md` |
 
 Claude Code reads `CLAUDE.md` files and follows their `@path` imports. A
@@ -26,10 +27,12 @@ that folder.
    Keep general MIOS32 facts out of it; add those to `mios32.instructions.md`.
 2. Create `apps/<category>/<app>/CLAUDE.md` containing
    `@../../../.github/instructions/<app>.instructions.md`.
-3. Optional memory check: add `apps/<category>/<app>/ci_memcheck.cfg` if the
-   app has its own tasks or other cores, run
-   `bin/ci_memcheck.sh --update apps/<category>/<app>` and commit
-   `memusage_baseline.txt`. CI picks it up automatically.
+3. Tests: create `apps/<category>/<app>/ci/tests/compile/` with at least the
+   memory check (copy `ci/tests/compile/memcheck.sh` of MIDIbox SEQ V4), plus `ci/README.md`.
+   Add `ci/ci.cfg` if the app has its own tasks or other cores. Then run
+   `bin/ci_memcheck.sh --all-cores --update apps/<category>/<app>` and commit
+   `ci/memusage_baseline.txt`. `make test` and CI pick it up automatically
+   (see "Tests" in `mios32.instructions.md`).
 
 ## TODO lists
 
