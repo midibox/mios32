@@ -55,8 +55,14 @@ application belong in its own `<app>.instructions.md`.
   ```
 - Source files of another folder (e.g. `../other_app/core/x.c`) are compiled
   to `$(PROJECT_OUT)/../other_app/...`, i.e. next to the output folder.
-- `release.sh <dir>` in an application builds the release `.hex` for all
-  cores. Release folders aren't committed.
+- `make release VERSION=<version>` runs the application's `release.sh` and
+  creates `release/<app>_<version>` (e.g. `release/midibox_seq_v4_098`), with
+  the `.hex` for all cores plus README, CHANGELOG and config files.
+  `make release RELEASE_DIR=<dir>` chooses the folder; an existing folder is
+  an error. Applications without `release.sh` report that they aren't
+  prepared for automated releases. `release.sh` builds serially and ends
+  with `make cleanall` in the application folder. Release folders aren't
+  committed. Run `make test-all` before a release.
 
 ## Memory accounting
 

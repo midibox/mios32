@@ -65,6 +65,7 @@ make test          # compile tests + static checks: MBHP_CORE_STM32F4 + MBHP_COR
 make test-all      # the same for all supported cores (releases)
 make test-virtual  # tests with a virtual prototype (to be developed)
 make test-device   # tests with a physical device (next step)
+make release VERSION=<version>   # release/<app>_<version> via the app's release.sh
 ```
 
 The tests of an application are in `ci/tests/<level>` (`compile`,

@@ -115,8 +115,27 @@ all: dirs cleanhex $(PROJECT).hex $(PROJECT_OUT)/$(PROJECT).bin $(PROJECT_OUT)/$
 # define debug/release target for easier use in codeblocks
 debug: all
 Debug: all
-release: all
 Release: all
+
+# create a release with the release.sh script of the application:
+#   make release VERSION=<version>        creates release/<application>_<version>
+#   make release RELEASE_DIR=<directory>  creates any other directory
+# without release.sh the application is not prepared for automated releases
+RELEASE_APP = $(notdir $(CURDIR))
+.PHONY: release
+release:
+	@if [ ! -f release.sh ]; then \
+	  echo "$(RELEASE_APP) is not prepared for automated releases (no release.sh in $(CURDIR))"; \
+	  exit 1; \
+	fi; \
+	dir="$(RELEASE_DIR)"; \
+	if [ -z "$$dir" ] && [ -n "$(VERSION)" ]; then dir="release/$(RELEASE_APP)_$(VERSION)"; fi; \
+	if [ -z "$$dir" ]; then \
+	  echo "SYNTAX: make release VERSION=<version>        creates release/$(RELEASE_APP)_<version>"; \
+	  echo "        make release RELEASE_DIR=<directory>  creates <directory>"; \
+	  exit 1; \
+	fi; \
+	mkdir -p "$$(dirname "$$dir")" && bash ./release.sh "$$dir"
 
 # create the output directories
 dirs:
