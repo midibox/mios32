@@ -305,6 +305,20 @@ void MiosFileBrowser::setStatus(const String& str)
     }
 }
 
+void MiosFileBrowser::setErrorStatus(const String& str)
+{
+    if( miosStudio->runningInBatchMode() ) {
+        miosStudio->batchError(str);
+
+        // terminate the transfer, otherwise the batch jobs would wait forever
+        stopTimer();
+        currentWriteInProgress = false;
+        currentReadInProgress = false;
+    } else {
+        setStatus(str);
+    }
+}
+
 //==============================================================================
 void MiosFileBrowser::buttonClicked(Button* buttonThatWasClicked)
 {
@@ -837,7 +851,7 @@ bool MiosFileBrowser::uploadFile(String filename)
     std::unique_ptr<FileInputStream> inFileStream = inFile.createInputStream();
     if( !inFileStream || inFileStream->isExhausted() || !inFileStream->getTotalLength() ) {
         if( miosStudio->runningInBatchMode() ) {
-            std::cerr << "The file " << inFile.getFileName() << " doesn't exist!" << std::endl;
+            miosStudio->batchError(String("The file ") + inFile.getFullPathName() + String(" doesn't exist!"));
         } else {
             AlertWindow::showMessageBox(AlertWindow::WarningIcon,
                                         T("The file ") + inFile.getFileName(),
@@ -846,7 +860,7 @@ bool MiosFileBrowser::uploadFile(String filename)
         }
     } else if( inFileStream->isExhausted() ) { // || !inFileStream->getTotalLength() -> disabled, we also want to handle zero-length files
         if( miosStudio->runningInBatchMode() ) {
-            std::cerr << "The file " << inFile.getFileName() << " can't be read!" << std::endl;
+            miosStudio->batchError(String("The file ") + inFile.getFullPathName() + String(" can't be read!"));
         } else {
             AlertWindow::showMessageBox(AlertWindow::WarningIcon,
                                         T("The file ") + inFile.getFileName(),
@@ -938,12 +952,12 @@ void MiosFileBrowser::timerCallback()
 {
     if( currentReadInProgress ) {
         if( currentReadError ) {
-            setStatus(T("Invalid response from MIOS32 core during read operation!"));
+            setErrorStatus(T("Invalid response from MIOS32 core during read operation!"));
         } else {
-            setStatus(T("No response from MIOS32 core during read operation!"));
+            setErrorStatus(T("No response from MIOS32 core during read operation!"));
         }
     } else {
-        setStatus(T("No response from MIOS32 core!"));
+        setErrorStatus(T("No response from MIOS32 core!"));
     }
 }
 
@@ -965,6 +979,7 @@ void MiosFileBrowser::sendCommand(const String& command)
 void MiosFileBrowser::receiveCommand(const String& command)
 {
     String statusMessage;
+    bool statusIsError = false;
 
     stopTimer(); // will be restarted if required
 
@@ -974,6 +989,7 @@ void MiosFileBrowser::receiveCommand(const String& command)
         ////////////////////////////////////////////////////////////////////
         case '?': {
             statusMessage = String(T("Command not supported by MIOS32 application - please check if a firmware update is available!"));
+            statusIsError = true;
         } break;
 
         ////////////////////////////////////////////////////////////////////
@@ -1102,10 +1118,13 @@ void MiosFileBrowser::receiveCommand(const String& command)
                 statusMessage = String(T("There is a write operation in progress - please wait!"));
             } else if( command[1] == '!' ) {
                 statusMessage = String(T("SD Card not mounted!"));
+                statusIsError = true;
             } else if( command[1] == '-' ) {
                 statusMessage = String(T("Failed to access " + currentWriteFileName + "!"));
+                statusIsError = true;
             } else if( command[1] == '~' ) {
                 statusMessage = String(T("FATAL: invalid parameters for write operation!"));
+                statusIsError = true;
             } else if( command[1] == '#' ) {
                 uploadFinished();
                 statusMessage = String(); // status has been updated by uploadFinished()
@@ -1117,7 +1136,7 @@ void MiosFileBrowser::receiveCommand(const String& command)
                     unsigned expectedOffset = currentWriteFirstBlockOffset + (writeBlockSizeDefault*(currentWriteBlockCtr+1));
                     if( addressOffset != expectedOffset ) {
                         currentWriteError = true;
-                        setStatus(String::formatted(T("ERROR: the application has requested file position 0x%08X, but filebrowser expected 0x%08X! Please check with TK!"), addressOffset, expectedOffset));
+                        setErrorStatus(String::formatted(T("ERROR: the application has requested file position 0x%08X, but filebrowser expected 0x%08X! Please check with TK!"), addressOffset, expectedOffset));
                     } else {
                         ++currentWriteBlockCtr; // block received
                     }                    
@@ -1187,11 +1206,15 @@ void MiosFileBrowser::receiveCommand(const String& command)
         ////////////////////////////////////////////////////////////////////
         default:
             statusMessage = String(T("Received unsupported Filebrowser Command! Please update your MIOS Studio installation!"));
+            statusIsError = true;
         }
     }
 
     if( statusMessage.length() ) {
-        setStatus(statusMessage);
+        if( statusIsError )
+            setErrorStatus(statusMessage);
+        else
+            setStatus(statusMessage);
     }
 }
 
@@ -1222,7 +1245,7 @@ void MiosFileBrowser::handleIncomingMidiMessage(const MidiMessage& message, uint
         SysexHelper::isValidMios32Error(data, size, -1) &&
         data[7] == 0x10 ) {
         stopTimer();
-        setStatus(T("Filebrowser access not implemented by this application!"));
+        setErrorStatus(T("Filebrowser access not implemented by this application!"));
     }
 
     if( messageReceived ) {

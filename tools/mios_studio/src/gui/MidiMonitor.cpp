@@ -115,21 +115,27 @@ void MidiMonitor::scanMidiDevices(const String& searchPort)
             miosStudio->setMidiInput(String());
 
             if( searchPort.length() ) {
-                std::cout << "ERROR: MIDI IN Port '" << searchPort << "' not found!" << std::endl;
-                AlertWindow::showMessageBox(AlertWindow::WarningIcon,
-                                            T("Unknown MIDI IN Port"),
-                                            String("MIDI IN Port '") + searchPort + String("' not found!"),
-                                            String());
+                if( miosStudio->runningInBatchMode() ) {
+                    miosStudio->batchError(String("ERROR: MIDI IN Port '") + searchPort + String("' not found!"));
+                } else {
+                    AlertWindow::showMessageBox(AlertWindow::WarningIcon,
+                                                T("Unknown MIDI IN Port"),
+                                                String("MIDI IN Port '") + searchPort + String("' not found!"),
+                                                String());
+                }
             }
         } else {
             miosStudio->setMidiOutput(String());
 
             if( searchPort.length() ) {
-                std::cout << "ERROR: MIDI OUT Port '" << searchPort << "' not found!" << std::endl;
-                AlertWindow::showMessageBox(AlertWindow::WarningIcon,
-                                            T("Unknown MIDI OUT Port"),
-                                            String("MIDI OUT Port '") + searchPort + String("' not found!"),
-                                            String());
+                if( miosStudio->runningInBatchMode() ) {
+                    miosStudio->batchError(String("ERROR: MIDI OUT Port '") + searchPort + String("' not found!"));
+                } else {
+                    AlertWindow::showMessageBox(AlertWindow::WarningIcon,
+                                                T("Unknown MIDI OUT Port"),
+                                                String("MIDI OUT Port '") + searchPort + String("' not found!"),
+                                                String());
+                }
             }
         }
     }

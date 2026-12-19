@@ -35,6 +35,8 @@ MiosStudio::MiosStudio()
     , midiKeyboard(0)
     , initialMidiScanCounter(1) // start step-wise MIDI port scan
     , batchWaitCounter(0)
+    , batchErrors(0)
+    , consoleAllocated(false)
     , initialGuiX(-1) // centered
     , initialGuiY(-1) // centered
 {
@@ -53,11 +55,9 @@ MiosStudio::MiosStudio()
         StringArray commandLineArray = JUCEApplication::getCommandLineParameterArray();
 
         // first search for --batch option
-        for(int i=0; i<commandLineArray.size(); ++i) {
-            if( commandLineArray[i].compare("--batch") == 0 ) {
-                batchMode = true;
-                redirectIOToConsole();
-            }
+        if( isBatchModeRequested() ) {
+            batchMode = true;
+            redirectIOToConsole();
         }
 
         // now for the remaining options
@@ -66,7 +66,8 @@ MiosStudio::MiosStudio()
                 commandLineInfoMessages += "Command Line Parameters:\n";
                 commandLineInfoMessages += "--help                  this page\n";
                 commandLineInfoMessages += "--version               shows version number\n";
-                commandLineInfoMessages += "--batch                 don't open GUI\n";
+                commandLineInfoMessages += "--batch                 don't open GUI (headless mode), exit code 1 on errors\n";
+                commandLineInfoMessages += "--headless              same as --batch\n";
                 commandLineInfoMessages += "--in=<port>             optional search string for MIDI IN port\n";
                 commandLineInfoMessages += "--out=<port>            optional search string for MIDI OUT port\n";
                 commandLineInfoMessages += "--device_id=<id>        sets the device id, should be done before upload if necessary\n";
@@ -107,7 +108,8 @@ MiosStudio::MiosStudio()
                 quitIfBatch = true;
             } else if( commandLineArray[i].compare("--version") == 0 ) {
                 commandLineInfoMessages += String("MIOS Studio ") + String(MIOS_STUDIO_VERSION) + String("\n");
-            } else if( commandLineArray[i].compare("--batch") == 0 ) {
+            } else if( commandLineArray[i].compare("--batch") == 0 ||
+                       commandLineArray[i].compare("--headless") == 0 ) {
                 // already handled above
             } else if( commandLineArray[i].startsWith("--in=") ) {
                 inPortFromCommandLine = commandLineArray[i].substring(5);
@@ -217,13 +219,7 @@ MiosStudio::MiosStudio()
         }
 
         if( runningInBatchMode() && quitIfBatch ) {
-#ifdef _WIN32
-            std::cout << "Press <enter> to quit console." << std::endl;
-            while (GetAsyncKeyState(VK_RETURN) & 0x8000) {}
-            while (!(GetAsyncKeyState(VK_RETURN) & 0x8000)) {}
-#endif
-            JUCEApplication::getInstance()->setApplicationReturnValue(1); // error
-            JUCEApplication::quit();
+            batchQuit(1); // error
         }
 
         if( runningInBatchMode() ) {
@@ -323,42 +319,33 @@ MiosStudio::~MiosStudio()
 #ifdef _WIN32
 // see http://www.rawmaterialsoftware.com/viewtopic.php?f=2&t=9868
 
-// Code taken from here: http://dslweb.nwnexus.com/~ast/dload/guicon.htm
-// Modified to support attaching to an owner console.
+// A GUI application has no console: attach to the console of the calling shell,
+// or open an own console if MIOS Studio wasn't started from a shell (e.g. Explorer).
+// Streams which were redirected by the shell (e.g. "> log.txt") are kept.
 void MiosStudio::redirectIOToConsole()
 {
-    int hConHandle;
-    long lStdHandle;
-    FILE *fp;
-    if (1) // TK: crashes the application: AttachConsole(ATTACH_PARENT_PROCESS) == 0)
-    {
-      // We couldn't obtain a parent console.  Probably application was launched 
-      // from inside Explorer (E.G. the run prompt, or a shortcut).
-      // We'll spawn a new console window instead then!
-      CONSOLE_SCREEN_BUFFER_INFO coninfo;
-      AllocConsole();
-      GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &coninfo);
-      coninfo.dwSize.Y = 500;
-      SetConsoleScreenBufferSize(GetStdHandle(STD_OUTPUT_HANDLE), coninfo.dwSize);
+    if( !AttachConsole(ATTACH_PARENT_PROCESS) ) {
+        if( !AllocConsole() )
+            return;
+        consoleAllocated = true;
+
+        CONSOLE_SCREEN_BUFFER_INFO coninfo;
+        GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &coninfo);
+        coninfo.dwSize.Y = 500;
+        SetConsoleScreenBufferSize(GetStdHandle(STD_OUTPUT_HANDLE), coninfo.dwSize);
     }
-    // redirect unbuffered STDOUT to the console
-    lStdHandle = (long)GetStdHandle(STD_OUTPUT_HANDLE);
-    hConHandle = _open_osfhandle(lStdHandle, _O_TEXT);
-    fp = _fdopen( hConHandle, "w" );
-    *stdout = *fp;
-    setvbuf( stdout, NULL, _IONBF, 0 );
-    // redirect unbuffered STDIN to the console
-    lStdHandle = (long)GetStdHandle(STD_INPUT_HANDLE);
-    hConHandle = _open_osfhandle(lStdHandle, _O_TEXT);
-    fp = _fdopen( hConHandle, "r" );
-    *stdin = *fp;
-    setvbuf( stdin, NULL, _IONBF, 0 );
-    // redirect unbuffered STDERR to the console
-    lStdHandle = (long)GetStdHandle(STD_ERROR_HANDLE);
-    hConHandle = _open_osfhandle(lStdHandle, _O_TEXT);
-    fp = _fdopen( hConHandle, "w" );
-    *stderr = *fp;
-    setvbuf( stderr, NULL, _IONBF, 0 );
+
+    // _fileno() returns -2 if the stream isn't associated with an output (GUI application)
+    FILE *fp;
+    if( _fileno(stdout) < 0 )
+        freopen_s(&fp, "CONOUT$", "w", stdout);
+    if( _fileno(stderr) < 0 )
+        freopen_s(&fp, "CONOUT$", "w", stderr);
+    if( _fileno(stdin) < 0 )
+        freopen_s(&fp, "CONIN$", "r", stdin);
+    setvbuf(stdout, NULL, _IONBF, 0);
+    setvbuf(stderr, NULL, _IONBF, 0);
+
     // make cout, wcout, cin, wcin, wcerr, cerr, wclog and clog
     // point to console as well
     std::ios::sync_with_stdio();
@@ -401,9 +388,38 @@ void MiosStudio::resized()
 
 
 //==============================================================================
+bool MiosStudio::isBatchModeRequested(void)
+{
+    StringArray commandLineArray = JUCEApplication::getCommandLineParameterArray();
+    return commandLineArray.contains("--batch") || commandLineArray.contains("--headless");
+}
+
 bool MiosStudio::runningInBatchMode(void)
 {
     return batchMode;
+}
+
+void MiosStudio::batchError(const String& msg)
+{
+    if( msg.startsWith("ERROR") || msg.startsWith("FATAL") )
+        std::cerr << msg << std::endl;
+    else
+        std::cerr << "ERROR: " << msg << std::endl;
+    ++batchErrors;
+}
+
+void MiosStudio::batchQuit(int returnValue)
+{
+#ifdef _WIN32
+    if( consoleAllocated ) {
+        // otherwise the console window would be closed before the messages can be read
+        std::cout << "Press <enter> to quit console." << std::endl;
+        while (GetAsyncKeyState(VK_RETURN) & 0x8000) {}
+        while (!(GetAsyncKeyState(VK_RETURN) & 0x8000)) {}
+    }
+#endif
+    JUCEApplication::getInstance()->setApplicationReturnValue(returnValue);
+    JUCEApplication::quit();
 }
 
 //==============================================================================
@@ -536,7 +552,8 @@ void MiosStudio::timerCallback()
             // try to query selected core
             audioDeviceManager.addMidiInputCallback(String(), this);
 
-            if( getMidiOutput() != String() )
+            // (not in batch mode after an error, e.g. MIDI port not found)
+            if( getMidiOutput() != String() && !(runningInBatchMode() && batchErrors) )
                 uploadWindow->queryCore();
 
             initialMidiScanCounter = 0; // stop scan
@@ -601,6 +618,11 @@ void MiosStudio::timerCallback()
                        (sysexToolWindow && sysexToolWindow->sendSyxInProgress()) ||
                        (miosFileBrowserWindow && miosFileBrowserWindow->uploadFileInProgress()) ) {
                 // wait...
+            } else if( runningInBatchMode() && batchErrors && batchJobs[0] != "quit" ) {
+                // don't continue after an error (e.g. no terminal command after a failed upload)
+                std::cerr << "Skipping the remaining jobs because of errors." << std::endl;
+                batchJobs.clear();
+                batchJobs.add("quit");
             } else {
                 String job(batchJobs[0]);
                 batchJobs.remove(0);
@@ -608,7 +630,7 @@ void MiosStudio::timerCallback()
                 if( job.startsWithIgnoreCase("device_id ") ) {
                     int id = job.substring(10).getIntValue();
                     if( id < 0 || id > 127 ) {
-                        std::cerr << "ERROR: device ID should be within 0..127!" << std::endl;
+                        batchError("ERROR: device ID should be within 0..127!");
                     } else {
                         std::cout << "Setting Device ID=" << id << std::endl;
                         uploadWindow->setDeviceId(id);
@@ -626,7 +648,7 @@ void MiosStudio::timerCallback()
 
                     std::cout << "Uploading " << filename << "..." << std::endl;
                     if( !miosFileBrowserWindow ) {
-                        miosFileBrowserWindow = new MiosFileBrowserWindow(this);
+                        miosFileBrowserWindow = new MiosFileBrowserWindow(this, !runningInBatchMode());
                         if( !runningInBatchMode() ) {
                             miosFileBrowserWindow->setVisible(true);
                         }
@@ -637,7 +659,7 @@ void MiosStudio::timerCallback()
 
                     std::cout << "Sending SysEx " << filename << "..." << std::endl;
                     if( !sysexToolWindow ) {
-                        sysexToolWindow = new SysexToolWindow(this);
+                        sysexToolWindow = new SysexToolWindow(this, !runningInBatchMode());
                         if( !runningInBatchMode() ) {
                             sysexToolWindow->setVisible(true);
                         }
@@ -657,13 +679,12 @@ void MiosStudio::timerCallback()
                     batchWaitCounter = counter*1000;
                 } else if( job.startsWithIgnoreCase("quit") ) {
                     if( runningInBatchMode() ) {
-#ifdef _WIN32
-                        std::cout << "Press <enter> to quit console." << std::endl;
-                        while (GetAsyncKeyState(VK_RETURN) & 0x8000) {}
-                        while (!(GetAsyncKeyState(VK_RETURN) & 0x8000)) {}
-#endif
-                        JUCEApplication::getInstance()->setApplicationReturnValue(0); // no error
-                        JUCEApplication::quit();
+                        if( batchErrors ) {
+                            std::cerr << "Batch jobs failed!" << std::endl;
+                            batchQuit(1); // error
+                        } else {
+                            batchQuit(0); // no error
+                        }
                     } else {
                         AlertWindow::showMessageBox(AlertWindow::InfoIcon,
                                                     T("Info"),
@@ -671,7 +692,7 @@ void MiosStudio::timerCallback()
                                                     String());
                     }
                 } else {
-                    std::cerr << "ERROR: unknown batch job: '" << job << "'!" << std::endl;
+                    batchError(String("ERROR: unknown batch job: '") + job + String("'!"));
                 }
             }
         }

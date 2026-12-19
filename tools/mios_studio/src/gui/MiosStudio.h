@@ -72,7 +72,10 @@ public:
     void resized();
 
     //==============================================================================
+    static bool isBatchModeRequested(void); // --batch or --headless on the command line
     bool runningInBatchMode(void);
+    void batchError(const String& msg); // prints the error, quits with error code once all jobs are done
+    void batchQuit(int returnValue);
 
     //==============================================================================
     void handleIncomingMidiMessage(MidiInput* source, const MidiMessage& message);
@@ -137,6 +140,8 @@ protected:
 
     StringArray batchJobs;
     unsigned batchWaitCounter;
+    unsigned batchErrors;
+    bool consoleAllocated; // Windows: own console window opened (not started from a shell)
 
     //==============================================================================
     UploadWindow *uploadWindow;

@@ -44,6 +44,7 @@ public:
 
     //==============================================================================
     void setStatus(const String& str);
+    void setErrorStatus(const String& str); // in batch mode: also terminates the ongoing transfer
 
     //==============================================================================
     void buttonClicked(Button* buttonThatWasClicked);
@@ -180,8 +181,8 @@ class MiosFileBrowserWindow
     : public DocumentWindow
 {
 public:
-    MiosFileBrowserWindow(MiosStudio *_miosStudio)
-        : DocumentWindow(T("MIOS File Browser"), Colours::lightgrey, DocumentWindow::allButtons, true)
+    MiosFileBrowserWindow(MiosStudio *_miosStudio, bool addToDesktop = true) // false in batch mode
+        : DocumentWindow(T("MIOS File Browser"), Colours::lightgrey, DocumentWindow::allButtons, addToDesktop)
     {
         miosFileBrowser = new MiosFileBrowser(_miosStudio);
         setContentComponent(miosFileBrowser, true, true);

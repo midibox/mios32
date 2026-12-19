@@ -24,11 +24,11 @@ class MiosStudioWindow
 public:
 
     //==============================================================================
-    MiosStudioWindow() 
+    MiosStudioWindow(bool batchMode)
         : DocumentWindow(String(T("MIOS Studio ")) + String(T(MIOS_STUDIO_VERSION)),
                          Colours::lightgrey, 
                          DocumentWindow::allButtons,
-                         true)
+                         !batchMode) // batch mode: no native window
     {
         // Create an instance of our main content component, and add it 
         // to our window.
@@ -44,10 +44,10 @@ public:
         if( contentComponent->initialGuiTitle.length() )
             setName(contentComponent->initialGuiTitle);
 
-        setMenuBar(contentComponent);
-
-        if( !contentComponent->runningInBatchMode() )
+        if( !batchMode ) {
+            setMenuBar(contentComponent);
             setVisible(true);
+        }
     }
 
     ~MiosStudioWindow()
@@ -103,8 +103,16 @@ public:
     //==============================================================================
     void initialise (const String& commandLine)
     {
+        bool batchMode = MiosStudio::isBatchModeRequested();
+
+#if JUCE_MAC
+        // batch mode: no Dock icon and no menu bar, MIOS Studio doesn't come to the front
+        if( batchMode )
+            Process::setDockIconVisible(false);
+#endif
+
         // create the main window...
-        miosStudioWindow = new MiosStudioWindow();
+        miosStudioWindow = new MiosStudioWindow(batchMode);
 
         /*  ..and now return, which will fall into to the main event
             dispatch loop, and this will run until something calls

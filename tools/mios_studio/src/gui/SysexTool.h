@@ -154,8 +154,8 @@ class SysexToolWindow
     : public DocumentWindow
 {
 public:
-    SysexToolWindow(MiosStudio *_miosStudio)
-        : DocumentWindow(T("SysEx Tool"), Colours::lightgrey, DocumentWindow::allButtons, true)
+    SysexToolWindow(MiosStudio *_miosStudio, bool addToDesktop = true) // false in batch mode
+        : DocumentWindow(T("SysEx Tool"), Colours::lightgrey, DocumentWindow::allButtons, addToDesktop)
     {
         sysexTool = new SysexTool(_miosStudio);
         setContentComponent(sysexTool, true, true);

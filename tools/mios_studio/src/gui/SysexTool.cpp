@@ -168,7 +168,7 @@ bool SysexToolSend::sendSyxFile(const String& filename, const bool& sendImmediat
 
     if( !inFileStream ) {
         if( miosStudio->runningInBatchMode() ) {
-            std::cerr << "ERROR: the file " << inFile.getFileName() << " doesn't exist!" << std::endl;
+            miosStudio->batchError(String("ERROR: the file ") + inFile.getFullPathName() + String(" doesn't exist!"));
         } else {
             AlertWindow::showMessageBox(AlertWindow::WarningIcon,
                                         T("The file ") + inFile.getFileName(),
@@ -180,7 +180,7 @@ bool SysexToolSend::sendSyxFile(const String& filename, const bool& sendImmediat
 
     if( inFileStream->isExhausted() || !inFileStream->getTotalLength() ) {
         if( miosStudio->runningInBatchMode() ) {
-            std::cerr << "ERROR: the file " << inFile.getFileName() << " is empty!" << std::endl;
+            miosStudio->batchError(String("ERROR: the file ") + inFile.getFullPathName() + String(" is empty!"));
         } else {
             AlertWindow::showMessageBox(AlertWindow::WarningIcon,
                                         T("The file ") + inFile.getFileName(),

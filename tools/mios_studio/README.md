@@ -1,0 +1,53 @@
+# MIOS Studio
+
+Currently prepared for JUCE 7.0.8 which can be downloaded from
+https://github.com/juce-framework/JUCE/releases
+
+- MacOS users: unpack it and move it to `~/JUCE` (your home directory)
+- Linux users: unpack it and move it to `~/JUCE` (your home directory)
+- Windows users: unpack it and move it to `C:\JUCE`
+
+Notes:
+- MacOS: we build for MacOS 13 (deployment target in `mios_studio.jucer`).
+
+## Dependencies
+
+Here are (possibly incomplete) lists of required packages to build MIOSStudio:
+
+| Distribution | Packages |
+|---|---|
+| Ubuntu 18.10 | libasound2-dev libcurl4-gnutls-dev libfreetype6-dev libwebkit2gtk-4.0-dev |
+
+## Command Line and Headless Mode
+
+With `--batch` (or its alias `--headless`) MIOS Studio runs without GUI: it
+executes the jobs given on the command line one after another, prints all
+messages to stdout/stderr and quits. `--help` lists all options.
+
+```sh
+MIOS_Studio --batch --in=MIOS32 --out=MIOS32 --query
+MIOS_Studio --batch --upload_hex=project.hex
+MIOS_Studio --batch --upload_file=default.ngc --upload_file=default.ngl
+MIOS_Studio --batch --terminal="help" --wait=1
+```
+
+- Jobs: `--device_id`, `--query`, `--upload_hex`, `--upload_file`, `--send_syx`,
+  `--terminal` and `--wait`; they can be combined and repeated, and are executed
+  in the given order.
+- Exit code: 0 if all jobs succeeded, 1 on errors (unknown option, MIDI port not
+  found, file not found, no response from the core, failed upload...). After an
+  error the remaining jobs are skipped.
+- Without `--in`/`--out` the MIDI ports selected in the last GUI session are used.
+- No dialog is opened in batch mode, so it can be used in scripts and CI.
+
+Platform notes:
+- MacOS: call the binary inside the app bundle, e.g.
+  `MIOS_Studio.app/Contents/MacOS/MIOS_Studio --batch ...`; with `open` the
+  output is lost. No Dock icon and no menu bar are shown in batch mode.
+- Windows: MIOS Studio is a GUI program, so `cmd` doesn't wait for it. Use
+  `start /wait MIOS_Studio.exe --batch ...` (exit code in `%ERRORLEVEL%`). The
+  messages go to the console of the calling shell; if started without a console
+  (e.g. from the Explorer), an own console window is opened, which waits for
+  `<enter>` before it is closed.
+- Linux: MIOS Studio still needs an X server. On a machine without display use
+  `xvfb-run MIOS_Studio --batch ...`.

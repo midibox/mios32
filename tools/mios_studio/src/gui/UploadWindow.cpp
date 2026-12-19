@@ -189,7 +189,7 @@ bool UploadWindow::uploadFileFromExternal(const String& filename)
     File inFile(filename);
     if( !inFile.existsAsFile() ) {
         if( miosStudio->runningInBatchMode() ) {
-            std::cerr << "The .hex file " << filename << " can't be read!" << std::endl;
+            miosStudio->batchError(String("The .hex file ") + filename + String(" can't be read!"));
         } else {
             AlertWindow::showMessageBox(AlertWindow::WarningIcon,
                                         T("Failed to open file"),
@@ -224,7 +224,10 @@ void UploadWindow::setDeviceId(const int& newId)
 void UploadWindow::addQueryEntry(const Colour &colour, const String &textLine)
 {
     if( miosStudio->runningInBatchMode() ) {
-        std::cout << textLine << std::endl;
+        if( colour == Colours::red ) // errors are red
+            miosStudio->batchError(textLine);
+        else
+            std::cout << textLine << std::endl;
     } else {
         uploadQuery->addEntry(colour, textLine);
     }
@@ -233,7 +236,10 @@ void UploadWindow::addQueryEntry(const Colour &colour, const String &textLine)
 void UploadWindow::addLogEntry(const Colour &colour, const String &textLine)
 {
     if( miosStudio->runningInBatchMode() ) {
-        std::cout << textLine << std::endl;
+        if( colour == Colours::red ) // errors are red
+            miosStudio->batchError(textLine);
+        else
+            std::cout << textLine << std::endl;
     } else {
         uploadStatus->addEntry(colour, textLine);
     }
