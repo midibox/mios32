@@ -17,7 +17,9 @@
 #   make test           compile tests and static checks for the priority
 #                       cores MBHP_CORE_STM32F4 and MBHP_CORE_LPC17: builds,
 #                       flash/RAM and compiler warnings against
-#                       ci/memusage_baseline.txt, task stack estimate
+#                       ci/memusage_baseline.txt, task stack estimate;
+#                       static check: every compiler warning of the make
+#                       output against ci/static_check_baseline.txt
 #   make test-all       the same for all supported cores, incl. MBHP_CORE_STM32
 #   make test-virtual   tests with the firmware in the Renode emulator
 #                       (MBHP_CORE_STM32F4: SRIO, button/LED matrix, steps

@@ -188,6 +188,7 @@ make test-device   # tests with a physical device (set MIOS32_TEST_DEVICE)
   | `ci/tests/<level>/*.sh` | The tests of a level (`compile`, `virtual`, `device`), run in alphabetical order |
   | `ci/bin/` | Helper scripts used only by this application's tests |
   | `ci/memusage_baseline.txt` | Flash/RAM/compiler-warning baseline of the memory check |
+  | `ci/static_check_baseline.txt` | Accepted compiler warnings of the static check |
   | `ci/README.md` | What the tests check, for humans |
 
   Scripts that are useful for all applications go into `$MIOS32_PATH/bin`.
@@ -273,6 +274,27 @@ review the application. It has two parts:
   noticeably, or when the user asks for it. Commit the updated `review/`
   together with the change or right after it.
 - Reference: `apps/sequencers/midibox_seq_v4/review`.
+
+## Static check
+
+`bin/ci_static_check.sh [--all-cores | --cores "<cores>"] [--update] <app-dir>`
+is the generic test behind `ci/tests/compile/static_check.sh`. No extra tool:
+it builds the application and compares every compiler warning of the make
+output with `ci/static_check_baseline.txt` (lines
+`<core>|<file>|<-W option>|<message>`). A warning that isn't in the baseline
+fails, even if the number of warnings stays the same.
+
+- No line numbers in the baseline: it stays valid when code moves. A warning
+  in a header counts once, however many files include it.
+- The build runs with `LC_ALL=C` (same messages on macOS and Linux) and keeps
+  the compiler messages (stderr) apart from the progress lines of make
+  (stdout): with `-j` they mix within a line, and make 3.81 of macOS has no
+  `--output-sync`.
+- A new application takes part with
+  `bin/ci_static_check.sh --all-cores --update <app-dir>` and a
+  `ci/tests/compile/static_check.sh` like the one of MIDIbox SEQ V4.
+- Fix a new warning; update the baseline only for a good reason, given in the
+  commit message.
 
 ## Memory check
 

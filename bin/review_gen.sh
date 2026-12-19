@@ -154,7 +154,7 @@ collect_data() {
 # one test per line, "level/name|what it checks|plan (TODO) if not built yet")
 ###############################################################################
 EXPECTED_TESTS_MIOS32="compile/memcheck|builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate|
-compile/static_check|static code analysis of the sources, new findings fail|MIOS32-TODO-1
+compile/static_check|each compiler warning of the make output against the baseline; new warnings fail|MIOS32-TODO-1
 virtual/boot|virtual prototype (Renode): boot, boot message, a button press, MIDI out|MIOS32-TODO-2
 device/boot|physical device: boot message, minimum free heap|MIOS32-TODO-3"
 

@@ -107,6 +107,9 @@ MIDI clock at the right tempo, 16 steps of the default pattern play 4 notes.
 - `bin/ci_memcheck.sh <app-dir>...` builds an app and compares flash, RAM and
   compiler warnings with its `ci/memusage_baseline.txt`. It also prints
   worst-case task stack estimates.
+- `bin/ci_static_check.sh <app-dir>` builds an app and compares every
+  compiler warning of the make output with its `ci/static_check_baseline.txt`:
+  a new warning fails, even if the total stays the same.
 - `bin/memusage.pl --top 20 <elf> <bin> <ld>` reports memory per region and
   lists the largest symbols.
 - `bin/avstack.pl --calls <file> --path <func> [build-dir]` does static stack

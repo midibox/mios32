@@ -18,7 +18,7 @@ Tests of an application are in `ci/tests/<level>/*.sh` and run with
 
 | Level | Make target | Needs | Status |
 |---|---|---|---|
-| `compile` | `make test`, `make test-all` | ARM toolchain | in use: build, flash/RAM, compiler warnings, stack estimate (`bin/ci_memcheck.sh`); more static checks: MIOS32-TODO-1 |
+| `compile` | `make test`, `make test-all` | ARM toolchain | in use: build, flash/RAM, compiler warnings, stack estimate (`bin/ci_memcheck.sh`); static check of each compiler warning (`bin/ci_static_check.sh`, MIOS32-TODO-1) |
 | `virtual` | `make test-virtual` | Renode (`bin/renode_get.sh`) | in use for MBHP_CORE_STM32F4 (`etc/renode/README.md`); extensions: MIOS32-TODO-2 |
 | `device` | `make test-device` | a physical device, `MIOS32_TEST_DEVICE` | next step: MIOS32-TODO-3 |
 
@@ -26,32 +26,24 @@ GitHub CI runs the `compile` and `virtual` levels.
 
 ---
 
-## MIOS32-TODO-1: more static checks in the compile level
+## MIOS32-TODO-1: static checks in the compile level
 
-- **Status:** open
+- **Status:** in use for MIDIbox SEQ V4 and V4 Lite since 2026-12-19. Open:
+  the other applications.
 - **Affected:** all applications with `ci/tests/compile`
-- **Background:** the compile level checks build errors, flash/RAM growth,
-  the number of compiler warnings and a worst-case stack estimate. It
-  doesn't yet check the source code itself.
-- **Proposal:** a generic `bin/ci_static_check.sh <app-dir>` plus
-  `ci/tests/compile/static_check.sh` in each app. It would run
-  - `cppcheck` (or the clang static analyzer) on the application sources,
-    with the MIOS32 include paths and defines of the build
-  - a baseline of findings (like `memusage_baseline.txt`), failing only on new
-    findings, because the existing code has many
-  - an exit with 77 (skipped) if the tool isn't installed, so `make test`
-    still works everywhere
-- **Cost:** none on the target (host tool only). The tool must run on
-  macOS, Linux and, if possible, Windows (bash environment).
-- **How to try:** install the tool (e.g. `brew install cppcheck`,
-  `apt install cppcheck`). Run it on `apps/sequencers/midibox_seq_v4`, then
-  compare the findings with a review of the code; tune the checks so that
-  the false positives stay rare.
+- **Done:** `bin/ci_static_check.sh` (behind
+  `ci/tests/compile/static_check.sh`) builds the application and compares
+  every compiler warning of the make output with
+  `ci/static_check_baseline.txt`; a new warning fails, even if the total stays
+  the same. No extra tool (cppcheck, clang analyzer): maintainer decision,
+  the check uses the make output only. Described in "Static check" of
+  `mios32.instructions.md`.
+- **Extensions (open):** the other applications with `ci/tests/compile`:
+  copy `ci/tests/compile/static_check.sh` of MIDIbox SEQ
+  V4, create the baseline with `bin/ci_static_check.sh --all-cores --update
+  <app-dir>`, describe the test in `ci/README.md`.
 - **Test name:** `ci/tests/compile/static_check.sh` (expected by the review
   checklist).
-- **Done when:** `make test` runs the check for MIDIbox SEQ V4 and V4 Lite,
-  a new finding makes it fail, the baseline is committed, and the check is
-  described in `ci/README.md`.
 
 ---
 

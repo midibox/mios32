@@ -1,0 +1,62 @@
+# compiler warnings accepted by bin/ci_static_check.sh: <core>|<file>|<-W option>|<message>
+# update with: bin/ci_static_check.sh --all-cores --update apps/sequencers/midibox_seq_v4_lite
+# toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626
+MBHP_CORE_LPC17|apps/sequencers/midibox_seq_v4_lite/Makefile|-|overriding commands for target `clean'
+MBHP_CORE_LPC17|apps/sequencers/midibox_seq_v4_lite/mios32/mios32_config.h|-Wimplicit-function-declaration|implicit declaration of function 'FREERTOS_UTILS_PerfCounterInit'
+MBHP_CORE_LPC17|drivers/LPC17xx/usbstack/src/usbcontrol.c|-Wdangling-pointer=|storing the address of local variable 'midi_indicator' in '*ppbData'
+MBHP_CORE_LPC17|drivers/LPC17xx/usbstack/src/usbcontrol.c|-Wunused-but-set-variable|variable 'pb' set but not used
+MBHP_CORE_LPC17|include/makefile/common.mk|-|ignoring old commands for target `clean'
+MBHP_CORE_LPC17|mios32/common/mios32_iic_bs.c|-Wunused-const-variable=|'bs_size' defined but not used
+MBHP_CORE_LPC17|modules/msd/LPC17xx/msc_bot.c|-Wunused-but-set-variable|variable 'iChunk' set but not used
+MBHP_CORE_LPC17|modules/msd/LPC17xx/msc_scsi.c|-Wunused-but-set-variable|variable 'dwLBA' set but not used
+MBHP_CORE_LPC17|modules/uip/uip/pt.h|-Wunused-but-set-variable|variable 'PT_YIELD_FLAG' set but not used
+MBHP_CORE_LPC17|modules/ws2812/ws2812.c|-Wcpp|#warning "WS2812 driver not supported for this derivative yet!"
+MBHP_CORE_LPC17|modules/ws2812/ws2812.c|-Wunused-variable|'ws2812_rgb_values' defined but not used
+MBHP_CORE_LPC17|modules/ws2812/ws2812.c|-Wunused-variable|'ws2812_send_double_buffer' defined but not used
+MBHP_CORE_LPC17|modules/ws2812/ws2812.c|-Wunused-variable|'ws2812_state_ctr' defined but not used
+MBHP_CORE_STM32F4|apps/sequencers/midibox_seq_v4_lite/Makefile|-|overriding commands for target `clean'
+MBHP_CORE_STM32F4|apps/sequencers/midibox_seq_v4_lite/core/seq_file_hw.c|-Wcpp|#warning "please adapt for this MIOS32_FAMILY"
+MBHP_CORE_STM32F4|apps/sequencers/midibox_seq_v4_lite/core/seq_file_hw.c|-Wunused-but-set-variable|variable 'pin_mode' set but not used
+MBHP_CORE_STM32F4|apps/sequencers/midibox_seq_v4_lite/core/seq_file_hw.c|-Wunused-variable|unused variable 'i'
+MBHP_CORE_STM32F4|apps/sequencers/midibox_seq_v4_lite/mios32/mios32_config.h|-Wimplicit-function-declaration|implicit declaration of function 'FREERTOS_UTILS_PerfCounterInit'
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_Device_Library/Core/src/usbd_req.c|-|comparison between pointer and integer
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_Device_Library/Core/src/usbd_req.c|-|comparison between pointer and integer
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_core.c|-Wattributes|'packed' attribute ignored for type 'uint32_t *' {aka 'long unsigned int *'}
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_core.c|-Wattributes|'packed' attribute ignored for type 'uint32_t *' {aka 'long unsigned int *'}
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wuninitialized|'hnptxsts.b.nptxqtop.chnum' is used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wuninitialized|'hptxsts.b.ptxqtop.chnum' is used uninitialized
+MBHP_CORE_STM32F4|include/makefile/common.mk|-|ignoring old commands for target `clean'
+MBHP_CORE_STM32F4|mios32/STM32F4xx/usb_conf.h|-|"__packed" redefined
+MBHP_CORE_STM32F4|mios32/common/mios32_iic_bs.c|-Wunused-const-variable=|'bs_size' defined but not used
+MBHP_CORE_STM32F4|mios32/common/mios32_iic_midi.c|-Wunused-but-set-variable|variable 'GPIO_InitStructure' set but not used
+MBHP_CORE_STM32F4|modules/uip/uip/pt.h|-Wunused-but-set-variable|variable 'PT_YIELD_FLAG' set but not used
+MBHP_CORE_STM32|apps/sequencers/midibox_seq_v4_lite/Makefile|-|overriding commands for target `clean'
+MBHP_CORE_STM32|apps/sequencers/midibox_seq_v4_lite/mios32/mios32_config.h|-Wimplicit-function-declaration|implicit declaration of function 'FREERTOS_UTILS_PerfCounterInit'
+MBHP_CORE_STM32|include/makefile/common.mk|-|ignoring old commands for target `clean'
+MBHP_CORE_STM32|mios32/common/mios32_iic_bs.c|-Wunused-const-variable=|'bs_size' defined but not used
+MBHP_CORE_STM32|mios32/common/mios32_iic_midi.c|-Wunused-but-set-variable|variable 'GPIO_InitStructure' set but not used
+MBHP_CORE_STM32|modules/msd/STM32F10x/msd_memory.c|-Wunused-but-set-variable|variable 'status' set but not used
+MBHP_CORE_STM32|modules/msd/STM32F10x/msd_memory.c|-Wunused-but-set-variable|variable 'status' set but not used
+MBHP_CORE_STM32|modules/uip/uip/pt.h|-Wunused-but-set-variable|variable 'PT_YIELD_FLAG' set but not used
+MBHP_CORE_STM32|modules/ws2812/ws2812.c|-Wcpp|#warning "WS2812 driver not supported for this derivative yet!"
+MBHP_CORE_STM32|modules/ws2812/ws2812.c|-Wunused-variable|'ws2812_rgb_values' defined but not used
+MBHP_CORE_STM32|modules/ws2812/ws2812.c|-Wunused-variable|'ws2812_send_double_buffer' defined but not used
+MBHP_CORE_STM32|modules/ws2812/ws2812.c|-Wunused-variable|'ws2812_state_ctr' defined but not used

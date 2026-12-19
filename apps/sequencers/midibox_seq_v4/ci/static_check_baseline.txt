@@ -1,0 +1,39 @@
+# compiler warnings accepted by bin/ci_static_check.sh: <core>|<file>|<-W option>|<message>
+# update with: bin/ci_static_check.sh --all-cores --update apps/sequencers/midibox_seq_v4
+# toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626
+MBHP_CORE_LPC17|apps/sequencers/midibox_seq_v4/core/seq_ui_util.c|-Wunused-variable|unused variable 'i'
+MBHP_CORE_LPC17|drivers/LPC17xx/usbstack/src/usbcontrol.c|-Wdangling-pointer=|storing the address of local variable 'midi_indicator' in '*ppbData'
+MBHP_CORE_LPC17|drivers/LPC17xx/usbstack/src/usbcontrol.c|-Wunused-but-set-variable|variable 'pb' set but not used
+MBHP_CORE_LPC17|mios32/common/mios32_iic_bs.c|-Wunused-const-variable=|'bs_size' defined but not used
+MBHP_CORE_LPC17|modules/uip/uip/pt.h|-Wunused-but-set-variable|variable 'PT_YIELD_FLAG' set but not used
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_Device_Library/Core/src/usbd_req.c|-|comparison between pointer and integer
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_Device_Library/Core/src/usbd_req.c|-|comparison between pointer and integer
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_core.c|-Wattributes|'packed' attribute ignored for type 'uint32_t *' {aka 'long unsigned int *'}
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_core.c|-Wattributes|'packed' attribute ignored for type 'uint32_t *' {aka 'long unsigned int *'}
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hnptxsts.b.nptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wmaybe-uninitialized|'hptxsts.b.ptxqtop.chnum' may be used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wuninitialized|'hnptxsts.b.nptxqtop.chnum' is used uninitialized
+MBHP_CORE_STM32F4|drivers/STM32F4xx/v1.1.0/STM32_USB_OTG_Driver/src/usb_hcd_int.c|-Wuninitialized|'hptxsts.b.ptxqtop.chnum' is used uninitialized
+MBHP_CORE_STM32F4|mios32/STM32F4xx/usb_conf.h|-|"__packed" redefined
+MBHP_CORE_STM32F4|mios32/common/mios32_iic_bs.c|-Wunused-const-variable=|'bs_size' defined but not used
+MBHP_CORE_STM32F4|mios32/common/mios32_iic_midi.c|-Wunused-but-set-variable|variable 'GPIO_InitStructure' set but not used
+MBHP_CORE_STM32F4|modules/uip/uip/pt.h|-Wunused-but-set-variable|variable 'PT_YIELD_FLAG' set but not used
+MBHP_CORE_STM32|mios32/common/mios32_iic_bs.c|-Wunused-const-variable=|'bs_size' defined but not used
+MBHP_CORE_STM32|mios32/common/mios32_iic_midi.c|-Wunused-but-set-variable|variable 'GPIO_InitStructure' set but not used
+MBHP_CORE_STM32|modules/uip/uip/pt.h|-Wunused-but-set-variable|variable 'PT_YIELD_FLAG' set but not used
