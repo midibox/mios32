@@ -60,3 +60,14 @@ cmake-build-debug
 project_build/
 release/
 project.hex
+
+# macOS and Xcode
+.DS_Store
+project.xcworkspace/
+xcuserdata/
+
+# Release folders (MIOS Studio, BLM, LoopA)
+releases/
+
+# Python
+__pycache__/
