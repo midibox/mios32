@@ -13,6 +13,21 @@
   - `ai set`, `ai clear`: write step values, reset layers
   - `ai cfg <track> <key>=<value> ...`: track settings (length, loop, direction, play mode,
     channel, transpose, step length, layer types, CC numbers, drum notes)
+  - `ai fx <track> [<key>=<value> ...]`: show and change the effects of a track (echo,
+    humanize, robotize, limit, force-to-scale, groove, LFO, duplicate)
+  - `ai global [bpm=<..>] [ramp=<..>] [scale=<..>] [root=<..>]`: show and change the tempo
+    (rejected while an external MIDI clock is master) and the global scale
+  - `ai list scales|grooves|delays|waves|chords1|chords2|chords3`: names of the selectable
+    values, chords with their intervals
+  - values of the parameter layer types chord1/chord2 (`A/2`), roll (`3D10`), roll2 (`4x24`),
+    nth1/nth2 (`Pl4`), probability (`75%`), root (`C#`) and scale (`s3`) are shown and
+    entered in a notation like on the display
+  - `ai cfg` also covers the MODE page (bus, hold, sort, restart, first note, step trigger,
+    sustain), the DIRECTION page progression (forward, jump back, replay, repeat, skip,
+    interval), the DIVIDER page (note values like `div=16`, `8t`, `8d`, sync to measure,
+    manual) and the total transposition `semitones=`; `ai info` shows them
+  - groove styles by name (`groove=shuffle`), `groove_track`, and `ai list groove <name>`
+    shows the offsets of a groove style
   - `ai begin <track>` and `ai undo`: save the track before changes and restore it completely
     (undo buffer of the UTIL page: the Undo button there restores the steps as well, the track
     settings only with option "Paste and Clear button will modify: Complete Track"; not on

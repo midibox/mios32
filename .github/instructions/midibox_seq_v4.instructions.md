@@ -116,6 +116,23 @@ Button and LED wiring is configured at runtime from `MBSEQ_HW.V4`
   same functions as the UI (`SEQ_PAR_Set`, `SEQ_TRG_Set`, `SEQ_CC_Set`,
   `SEQ_LAYER_CopyParLayerPreset` after a layer type change). Not offered:
   event mode, layer partitioning, MIDI port, mute (latched in the UI).
+- Layer values: `ai_par_format()`/`ai_par_parse()` convert the values of
+  chord1/2, roll, roll2, nth1/2, probability, root and scale into the
+  display-like notation (`A/2`, `3D10`, `4x24`, `Pl4`, `75%`, `C#`, `s3`);
+  plain numbers stay raw values. A notation that results in the raw value 0
+  (off) is rejected. chord3 is limited to `SEQ_CHORD_NumGet(2)-1`:
+  `SEQ_CHORD_NoteGet()` doesn't check the chord3 index.
+- `ai cfg` keys of the MODE/DIRECTION/DIVIDER pages are in the table
+  `ai_cfg_keys[]` (same `ai_fx_key_t` conversion as `ai fx`); `ai cfg`
+  writes every key masked (`cc_mask[]`) so flag keys and `step_ticks`/
+  `triplets` in one command don't overwrite each other. `semitones=` is
+  split like `seq_ui_trktran.c` (octave and semitones -8..7, -104..87).
+- `ai fx` is table-driven (`ai_fx_keys[]`: CC, bit mask, conversion kind);
+  add a key there, its output and parsing follow. `ai global` sets the tempo
+  like the BPM page (`seq_core_bpm_preset_tempo[]` + `SEQ_CORE_BPM_Update()`)
+  and the global scale, but never sets `ui_store_file_required` (no SD
+  write). The undo buffer covers CCs 0..127: robotize (CCs 0x80+) and the
+  globals are not restored by `ai undo`.
 - `ai begin`/`ai undo` use the undo buffer of the UTIL page
   (`SEQ_UI_UTIL_UndoUpdate()`, `SEQ_UI_UTIL_UndoTrack()`, which restores the
   CCs regardless of the option `PASTE_CLR_ALL`); not available on LPC17
