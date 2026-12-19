@@ -1,7 +1,7 @@
 Run 1 (bootloader up-to-date), terminal:
   | 
   | ====================
-  | Bootloader 1.018
+  | Bootloader 1.019
   | ====================
   | 
   | Checking Bootloader...
@@ -9,7 +9,7 @@ Run 1 (bootloader up-to-date), terminal:
   | The bootloader is up-to-date!
   | You can upload another application now!
   | Or type 'help' in MIOS Terminal for additional options!
-  | Welcome to Bootloader 1.018!
+  | Welcome to Bootloader 1.019!
   | Following commands are available:
   |   set fastboot <1 or 0>:   if 1, the initial bootloader wait phase will be skipped (current: 1)
   |   set single_usb <1 or 0>: if 1, USB will only be initialized for a single port (current: 0)
@@ -28,17 +28,24 @@ Run 1 (bootloader up-to-date), terminal:
   |   restore:                 restores previous settings from flash
   |   reset:                   resets the MIDIbox (!)
   |   help:                    this page
-  ok      boot message 'Bootloader 1.018' at the terminal
+  | LCD type set to 0x02 (CLCD_PP) after 'store'!
+  | Expecting LCD type between 0x00 and 0xff or a matching LCD name!
+  | Enter 'lcd_types' to get a list of valid IDs!
+  | Expecting LCD type between 0x00 and 0xff or a matching LCD name!
+  | Enter 'lcd_types' to get a list of valid IDs!
+  ok      boot message 'Bootloader 1.019' at the terminal
   ok      'Checking Bootloader...'
   ok      'No mismatches found.' and 'The bootloader is up-to-date!'
   ok      no update started
   ok      flash sector 0 is the bootloader image (16384 bytes read)
-  ok      terminal: 'help' answers with 'Welcome to Bootloader 1.018!'
+  ok      terminal: 'help' answers with 'Welcome to Bootloader 1.019!'
   ok      terminal: the help page lists the commands, from 'set fastboot' to 'help'
+  ok      terminal: 'set lcd_type CLCD_PP' answers 'LCD type set to 0x02 (CLCD_PP)'
+  ok      terminal: 'set lcd_type nonsense' and 'set lcd_type' (no value) are rejected twice
 Run 2 (damaged bootloader), terminal:
   | 
   | ====================
-  | Bootloader 1.018
+  | Bootloader 1.019
   | ====================
   | 
   | Checking Bootloader...

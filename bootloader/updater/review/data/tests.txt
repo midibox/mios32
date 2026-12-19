@@ -6,4 +6,4 @@ compile|bsl_image|passed|0s
 compile|memcheck|passed|4s
 compile|static_check|passed|3s
 virtual|boot|passed|35s
-device|boot|passed|35s
+device|boot|skipped|MIOS32_TEST_DEVICE not set: no device connected

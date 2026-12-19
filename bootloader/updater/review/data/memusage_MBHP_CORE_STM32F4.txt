@@ -4,7 +4,7 @@ RAM           16.5K     128.0K     111.5K   12.9%
 CCMRAM         0.0K      64.0K      64.0K    0.0%
 
 Sections:
-  FLASH          .text                         44780
+  FLASH          .text                         44812
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       24900
@@ -19,7 +19,7 @@ Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM 
 
 Largest symbols in FLASH:
      16384 R bsl_image
-      1552 t TERMINAL_Parse
+      1572 t TERMINAL_Parse
       1484 t USB_OTG_USBH_handle_hc_n_In_ISR
       1394 t USB_OTG_USBH_handle_hc_n_Out_ISR
       1136 T USBD_OTG_ISR_Handler

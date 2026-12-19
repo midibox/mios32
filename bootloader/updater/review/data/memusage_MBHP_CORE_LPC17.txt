@@ -5,7 +5,7 @@ RAMAHB        10.3K      32.0K      21.7K   32.1%
 
 Sections:
   FLASH          .isr_vector                     204
-  FLASH          .text                         28044
+  FLASH          .text                         28060
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       24740
@@ -20,7 +20,7 @@ Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM 
 Largest symbols in FLASH:
      16384 R bsl_image
      16384 R mios32_bsl_image
-      1552 t TERMINAL_Parse
+      1572 t TERMINAL_Parse
        956 T APP_LCD_TerminalParseLine
        812 T APP_Background
        780 T APP_LCD_Init

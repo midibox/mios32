@@ -1,5 +1,5 @@
 app=bootloader/updater
 generated=2026-12-19
-commit=b7c2a429
+commit=8b7a6670
 uncommitted_changes=yes
 toolchain=arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626

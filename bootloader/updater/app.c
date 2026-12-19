@@ -971,8 +971,9 @@ static s32 TERMINAL_ParseLine(char *input, void *_output_function)
 
 	  if( value < 0 ) { // try the name
 	    u8 lcd_type;
-	    for(lcd_type=0; lcd_type<255; ++lcd_type) {
-	      if( strcasecmp(parameter, MIOS32_LCD_LcdTypeName(lcd_type)) == 0 ) {
+	    for(lcd_type=0; parameter && lcd_type<255; ++lcd_type) {
+	      const char *name = MIOS32_LCD_LcdTypeName(lcd_type);
+	      if( name && strcasecmp(parameter, name) == 0 ) { // NULL: unused type ID
 		value = lcd_type;
 		break;
 	      }

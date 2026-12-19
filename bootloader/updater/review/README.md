@@ -2,7 +2,7 @@
 
 A MIOS32 application that checks the bootloader in flash sector 0 of a core module, installs its built-in bootloader image if it differs, and changes the bootloader settings (fastboot, USB name, device ID, LCD) from the MIOS terminal; for the LPC1768/LPC1769, STM32F103 and STM32F407 core modules.
 
-Measured 2026-12-19, commit `b7c2a429` + uncommitted changes (`make gen_review`) · AI part 2026-12-19, commit `b7c2a429`
+Measured 2026-12-19, commit `8b7a6670` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2026-12-19, commit `b7c2a429`: **2 newer commit(s), may be outdated** (`make gen_review_all`)
 
 ## Checklist
 
@@ -11,10 +11,10 @@ Measured 2026-12-19, commit `b7c2a429` + uncommitted changes (`make gen_review`)
 | ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 4s |
 | ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 3s, 3 of 3 checks ok |
 | ✅ passed | `compile/bsl_image` | the bootloader images of the updater are the same as those linked into every MIOS32 application | 0s, 10 of 10 checks ok |
-| ✅ passed | `virtual/boot` | virtual prototype (Renode): bootloader check, update of a damaged bootloader, flash content and kept settings after the update, terminal commands, settings stored in flash | 35s, 17 of 17 checks ok |
-| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, bootloader check, terminal command | 35s, 9 of 9 checks ok |
+| ✅ passed | `virtual/boot` | virtual prototype (Renode): bootloader check, update of a damaged bootloader, flash content and kept settings after the update, terminal commands, settings stored in flash | 35s, 19 of 19 checks ok |
+| ⏭️ skipped | `device/boot` | physical device (MIOS Studio): upload, bootloader check, terminal command | MIOS32_TEST_DEVICE not set: no device connected |
 
-5 expected · 5 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
+5 expected · 4 passed · 0 failed · 1 not run · cores: STM32F407, LPC1769, STM32F103
 
 <details><summary>Output of <code>compile/memcheck</code>: passed</summary>
 
@@ -81,7 +81,7 @@ OK: no new compiler warnings
 Run 1 (bootloader up-to-date), terminal:
   | 
   | ====================
-  | Bootloader 1.018
+  | Bootloader 1.019
   | ====================
   | 
   | Checking Bootloader...
@@ -89,7 +89,7 @@ Run 1 (bootloader up-to-date), terminal:
   | The bootloader is up-to-date!
   | You can upload another application now!
   | Or type 'help' in MIOS Terminal for additional options!
-  | Welcome to Bootloader 1.018!
+  | Welcome to Bootloader 1.019!
   | Following commands are available:
   |   set fastboot <1 or 0>:   if 1, the initial bootloader wait phase will be skipped (current: 1)
   |   set single_usb <1 or 0>: if 1, USB will only be initialized for a single port (current: 0)
@@ -108,17 +108,24 @@ Run 1 (bootloader up-to-date), terminal:
   |   restore:                 restores previous settings from flash
   |   reset:                   resets the MIDIbox (!)
   |   help:                    this page
-  ok      boot message 'Bootloader 1.018' at the terminal
+  | LCD type set to 0x02 (CLCD_PP) after 'store'!
+  | Expecting LCD type between 0x00 and 0xff or a matching LCD name!
+  | Enter 'lcd_types' to get a list of valid IDs!
+  | Expecting LCD type between 0x00 and 0xff or a matching LCD name!
+  | Enter 'lcd_types' to get a list of valid IDs!
+  ok      boot message 'Bootloader 1.019' at the terminal
   ok      'Checking Bootloader...'
   ok      'No mismatches found.' and 'The bootloader is up-to-date!'
   ok      no update started
   ok      flash sector 0 is the bootloader image (16384 bytes read)
-  ok      terminal: 'help' answers with 'Welcome to Bootloader 1.018!'
+  ok      terminal: 'help' answers with 'Welcome to Bootloader 1.019!'
   ok      terminal: the help page lists the commands, from 'set fastboot' to 'help'
+  ok      terminal: 'set lcd_type CLCD_PP' answers 'LCD type set to 0x02 (CLCD_PP)'
+  ok      terminal: 'set lcd_type nonsense' and 'set lcd_type' (no value) are rejected twice
 Run 2 (damaged bootloader), terminal:
   | 
   | ====================
-  | Bootloader 1.018
+  | Bootloader 1.019
   | ====================
   | 
   | Checking Bootloader...
@@ -148,59 +155,17 @@ Run 2 (damaged bootloader), terminal:
 
 </details>
 
-<details><summary>Output of <code>device/boot</code>: passed</summary>
+<details><summary>Output of <code>device/boot</code>: skipped</summary>
 
 ```text
-  ok      query: the core at 'MIDIbox SEQ V4+' answers (board: MBHP_CORE_STM32F4)
-Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (Bootloader 1.018)
-  ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
-  ok      upload of project.hex (exit code 0)
-Terminal output after the start (12 lines):
-  | Initialize LCD #1
-  | Initialize LCD #2
-  | 
-  | ====================
-  | Bootloader 1.018
-  | ====================
-  | 
-  | Checking Bootloader...
-  | No mismatches found.
-  | The bootloader is up-to-date!
-  | You can upload another application now!
-  | Or type 'help' in MIOS Terminal for additional options!
-  ok      the updater checked the bootloader: up-to-date
-  ok      no error messages (retry, failed)
-  ok      query after the upload: the core runs 'Bootloader 1.018'
-Terminal output of 'help' (19 lines):
-  | Welcome to Bootloader 1.018!
-  | Following commands are available:
-  |   set fastboot <1 or 0>:   if 1, the initial bootloader wait phase will be skipped (current: 1)
-  |   set single_usb <1 or 0>: if 1, USB will only be initialized for a single port (current: 0)
-  |   set spi_midi <1 or 0>:   if 1, SPI MIDI interface will be enabled (current: 0)
-  |   set enforce_usb_device <1 or 0>: if 1, USB device mode will be enforced (current: 0)
-  |   set device_id <value>:   sets MIOS32 Device ID to given value (current: 0 resp. 0x00)
-  |   set usb_name <name>:     sets USB device name (current: '')
-  |   set lcd_type <value>:    sets LCD type ID (current: 0x00 - CLCD)
-  |   set lcd_num_x <value>:   sets number of LCD devices (X direction, current: 2)
-  |   set lcd_num_y <value>:   sets number of LCD devices (Y direction, current: 1)
-  |   set lcd_width <value>:   sets width of a single LCD (current: 16)
-  |   set lcd_height <value>:  sets height of a single LCD (current: 2)
-  |   lcd_types:               lists all known LCD types
-  |   testlcdpin:     type this command to get further informations about this testmode.
-  |   store:                   stores the changed settings in flash (and updates all LCDs)
-  |   restore:                 restores previous settings from flash
-  |   reset:                   resets the MIDIbox (!)
-  |   help:                    this page
-  ok      help: sent (exit code 0)
-  ok      help: 'Welcome to Bootloader 1.018!'
-  ok      help: the commands are listed, from 'set fastboot' to 'help'
-Note: the MIDIbox runs the bootloader updater now; upload the application again.
+MIOS32_TEST_DEVICE isn't set (part of the MIDI port name of the device), skipped
 ```
 
 </details>
 
 ## Findings
 
+- ⬜ 1 of 5 tests didn't run: `device/boot`.
 - ℹ️ Compiler warnings: STM32F407 46, LPC1769 3, STM32F103 2.
 
 ![Memory consumption](memory.svg)

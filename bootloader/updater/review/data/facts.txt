@@ -1,5 +1,5 @@
 # source files and lines per folder (application folder only)
-.                                        files=8 lines=6274
+.                                        files=8 lines=6275
 
 # MIOS32 modules and other makefiles included by the Makefile
 $(MIOS32_PATH)/programming_models/traditional/programming_model.mk

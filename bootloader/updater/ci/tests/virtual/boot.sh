@@ -57,6 +57,10 @@ midi1="$TEST_OUT/midi_out1_uptodate.bin"
   read_flash FLASH_UPTODATE
   renode_terminal_cmd help
   echo 'emulation RunFor "00:00:01"'
+  for cmd in "set lcd_type CLCD_PP" "set lcd_type nonsense" "set lcd_type"; do
+    renode_terminal_cmd "$cmd"
+    echo 'emulation RunFor "00:00:00.5"'
+  done
 } > "$TEST_OUT/commands_uptodate.txt"
 renode_run "$elf" "$TEST_OUT/commands_uptodate.txt" "$TEST_OUT/renode_uptodate.log" || exit 1
 renode_terminal_out "$midi1" > "$TEST_OUT/terminal_uptodate.txt"
@@ -74,6 +78,10 @@ check "flash sector 0 is the bootloader image ($(wc -l < "$TEST_OUT/flash_uptoda
 check "terminal: 'help' answers with 'Welcome to $boot_msg!'" $(has "$TEST_OUT/terminal_uptodate.txt" "Welcome to $boot_msg!")
 check "terminal: the help page lists the commands, from 'set fastboot' to 'help'" \
   $(grep -q '^  set fastboot ' "$TEST_OUT/terminal_uptodate.txt" && grep -q '^  help: *this page' "$TEST_OUT/terminal_uptodate.txt" && echo 1 || echo 0)
+check "terminal: 'set lcd_type CLCD_PP' answers 'LCD type set to 0x02 (CLCD_PP)'" \
+  $(grep -qF "LCD type set to 0x02 (CLCD_PP) after 'store'!" "$TEST_OUT/terminal_uptodate.txt" && echo 1 || echo 0)
+check "terminal: 'set lcd_type nonsense' and 'set lcd_type' (no value) are rejected twice" \
+  $([[ $(grep -cF "Expecting LCD type between 0x00 and 0xff" "$TEST_OUT/terminal_uptodate.txt") -eq 2 ]] && echo 1 || echo 0)
 
 ###############################################################################
 # run 2: a damaged bootloader is updated

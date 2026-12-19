@@ -1,3 +1,3 @@
-MBHP_CORE_STM32F4 flash_used=135360 flash_total=1048576 ram_used=16848 ram_total=131072 ram2_name=CCMRAM ram2_used=0 ram2_total=65536 heap_size=10240 msp_reserve=256 warnings=46
-MBHP_CORE_LPC17 flash_used=69448 flash_total=524288 ram_used=2600 ram_total=32768 ram2_name=RAMAHB ram2_used=10520 ram2_total=32768 heap_size=10240 msp_reserve=256 warnings=3
-MBHP_CORE_STM32 flash_used=74112 flash_total=524288 ram_used=12944 ram_total=65536 heap_size=10240 msp_reserve=256 warnings=2
+MBHP_CORE_STM32F4 flash_used=135392 flash_total=1048576 ram_used=16848 ram_total=131072 ram2_name=CCMRAM ram2_used=0 ram2_total=65536 heap_size=10240 msp_reserve=256 warnings=46
+MBHP_CORE_LPC17 flash_used=69464 flash_total=524288 ram_used=2600 ram_total=32768 ram2_name=RAMAHB ram2_used=10520 ram2_total=32768 heap_size=10240 msp_reserve=256 warnings=3
+MBHP_CORE_STM32 flash_used=74144 flash_total=524288 ram_used=12944 ram_total=65536 heap_size=10240 msp_reserve=256 warnings=2

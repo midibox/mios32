@@ -1,4 +1,4 @@
-# Bootloader Update V1.018
+# Bootloader Update V1.019
 
 Copyright (C) 2014 Thorsten Klose (tk@midibox.org)
 Licensed for personal non-commercial use only.
@@ -45,7 +45,7 @@ If the bootloader is up-to-date, you will get following messages:
 
 ```
 ====================
-Bootloader V1.018
+Bootloader V1.019
 ====================
 
 Checking Bootloader...
@@ -60,7 +60,7 @@ messages:
 
 ```
 ====================
-Bootloader V1.018
+Bootloader V1.019
 ====================
 
 Checking Bootloader...
@@ -236,6 +236,15 @@ set lcd_height 64
 store
 ```
 
+Example4: character displays which work at 3.3V and need push-pull outputs
+instead of open-drain outputs (for example character OLEDs). Use the
+LCD type `CLCD_PP` (0x02, available since V1.019) instead of `CLCD`:
+
+```
+set lcd_type CLCD_PP
+store
+```
+
 Please note: some applications (like MIDIbox SEQ V4) could overrule the
 predefined parameters if they can't handle smaller (or larger) LCD sizes.
 
@@ -244,6 +253,16 @@ different LCD driver (`MIOS32_LCD != "universal"`) which don't consider
 these parameters. It's up to the developer to document this limitation.
 
 In any case, please enter `help` in MIOS Terminal to get more informations.
+
+---
+
+## Version history
+
+- V1.019: the bootloader is unchanged (same image as V1.018). The updater
+  is built with the current MIOS32 sources, so it supports the LCD type
+  `CLCD_PP` (`set lcd_type CLCD_PP`, `lcd_types`, display output).
+  Fixed: `set lcd_type` with an unknown name or without a value.
+- V1.018: option `set spi_midi`.
 
 ---
 

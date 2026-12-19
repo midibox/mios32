@@ -41,9 +41,16 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
   into sector 0 (section `.mios32_bsl`). Both are generated from the
   bootloader binary of `bootloader/src` by `bootloader/src/gen_inc_file.pl`.
   The test `ci/tests/compile/bsl_image.sh` compares them (all 5 images,
-  V1.018 since 2014).
+  unchanged since 2014, V1.018).
 - Version: `MIOS32_LCD_BOOT_MSG_LINE1` in `mios32_config.h`
-  ("Bootloader 1.018", 16 chars) and README.md.
+  ("Bootloader 1.019", 16 chars) and README.md (title, messages, version
+  history).
+- A release is more than the image: the updater links the current MIOS32
+  (LCD driver, type names of `MIOS32_LCD_LcdTypeName()`). V1.018 (2014)
+  didn't know the LCD type `CLCD_PP` (added 2015-01), so OLED users couldn't
+  select it; V1.019 (2026-12) is a rebuild with the same image. After
+  changes in `mios32_lcd`/`app_lcd/universal` or the info range, release a
+  new version (`./release.sh release/mios32_bootloader_v1_0xx`).
 
 ## Tests
 
