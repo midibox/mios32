@@ -101,7 +101,7 @@
 <text class="bt" x="730" y="242">Remote control</text>
 <text class="t" x="730" y="262">OSC over Ethernet</text>
 <text class="t" x="730" y="278">BLM button/LED matrices</text>
-<text class="t" x="730" y="294">terminal (e.g. MIOS Studio)</text>
+<text class="t" x="730" y="294">terminal: MIOS Studio, AI</text>
 
 <text class="h" x="30" y="350">Hardware</text>
 

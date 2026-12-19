@@ -4,7 +4,7 @@
 - **MIDI and CV**: `seq_midi_in.c`, `seq_midi_router.c`, `seq_record.c`, `seq_live.c`, `seq_cv.c`; MIDI OUT queue and BPM in `modules/sequencer`.
 - **User interface**: 53 files `core/seq_ui*.c`, 58 pages; buttons and LEDs mapped at runtime from `MBSEQ_HW.V4` (`hwcfg/`).
 - **Storage**: `core/seq_file*.c` (sessions, banks, songs, mixer, grooves, config), `seq_midimp.c`, `seq_midexp.c`.
-- **Remote control**: `seq_terminal.c`, `seq_blm.c`, remote UI in `seq_ui.c`, OSC in `modules/uip_task_standard`.
+- **Remote control**: terminal in `seq_terminal.c` (incl. the `ai ...` commands for scripts and AI assistants, `doc/AI_COMPOSE.md`), `seq_blm.c`, remote UI in `seq_ui.c`, OSC in `modules/uip_task_standard`.
 - **Emulation**: `macos/` (maintained), `ipad/` and `gnustep/` run the same core.
 
 | Task | Priority | Job |

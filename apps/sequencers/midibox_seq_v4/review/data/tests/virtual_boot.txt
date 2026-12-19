@@ -1,5 +1,5 @@
 LCD after 1.5 s:
-  | MIDIbox SEQ V4+.098 (C) 2026 T. Klose                                           
+  | MIDIbox SEQ V4+.099 (C) 2026 T. Klose                                           
   | Searching for SD Card...                                                        
 LCD after 4 s:
   | G1T1   Def. Chn. 1    PA:Note   TA:Gate Step  1   C-3  Vel:100 Len: 75%    NoCat
@@ -7,8 +7,8 @@ LCD after 4 s:
   ok      boot message 'MIDIbox SEQ V4' after 1.5 s
   ok      no SD card error after 4 s
   ok      edit page of G1T1 after 4 s
-Terminal output of 'help' (51 lines):
-  | Welcome to MIDIbox SEQ V4+.098!
+Terminal output of 'help' (52 lines):
+  | Welcome to MIDIbox SEQ V4+.099!
   | Following commands are available:
   |   system:         print system info
   |   help:           this page

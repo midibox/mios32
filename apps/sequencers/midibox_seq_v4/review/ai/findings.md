@@ -1,6 +1,6 @@
 - The LPC1769 is the memory limit: any new static buffer on V4 must be paid for elsewhere; the STM32F407 (V4+) has plenty of headroom and its 64 KB CCM RAM is unused.
 - The stack estimates exceed the configured sizes partly through paths that can't occur together; on the LPC1769 and STM32F103 this is accepted, on the STM32F407 it is open (SEQ-TODO-1).
 - The disk page runs SD operations and the MIDI file export inside the button callback, which drives the worst-case stack of `TASK_Hooks` (SEQ-TODO-3).
-- Synced pattern changes read the SD card in `TASK_MIDI` with interrupts masked; slow cards can cause MIDI jitter.
-- Only compile-level tests exist: sequencing, MIDI timing, UI and SD card behaviour are checked by hand on hardware.
+- The `ai` terminal commands (`core/seq_terminal.c`) are an interface for scripts and the skill `seq-compose`: an incompatible change of their output needs a new `AI_PROTOCOL_VERSION` and an update of the skill and `doc/AI_COMPOSE.md`; `ai undo` isn't available on the LPC1769 and in V4 Lite.
+- Tests check build, memory, warnings and that the firmware boots and answers terminal commands (virtual in Renode, physical via MIOS Studio); sequencing, MIDI timing, UI and SD card behaviour are still checked by hand.
 - MIDIbox SEQ V4 Lite shares most of `core/`: test it as well when the core changes; a new source file also goes into the V4 Lite `Makefile` and the macOS Xcode project.
