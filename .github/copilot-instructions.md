@@ -28,6 +28,10 @@ RAM, and for some applications of their flash too.
 - **If a change needs more RAM and you can't find an alternative, ask the
   maintainer before doing it.** This includes caches, buffers, bigger task
   stacks and new static variables of noticeable size.
+- **Flash is less critical**: growth of up to 50 KB per change is accepted
+  without asking. State it, keep the code reasonably compact, and update the
+  memcheck baseline together with the change. Ask only if a change needs
+  more than 50 KB of flash.
 - Features that only fit on the STM32F4 belong behind that core's switch,
   and only after the maintainer agrees.
 

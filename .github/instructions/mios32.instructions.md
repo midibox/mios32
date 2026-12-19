@@ -87,7 +87,9 @@ uploads, reviews, memory check, application setup) are skills in
 - `make test` (skill `app-tests`), `make upload`/`make test-device` (skill
   `device-upload`), `make review`/`make gen_review` (skill `gen-review`),
   `make release VERSION=<version>` (runs `release.sh`, see skill
-  `app-setup`). Every application `Makefile` documents its targets in a
+  `app-setup`). A release tag (name = package name, e.g.
+  `midibox_seq_v4_098`) is created only together with such a release
+  package, when the maintainer asks for it. Every application `Makefile` documents its targets in a
   header block (template: skill `app-setup`).
 
 ## Memory accounting
@@ -149,7 +151,11 @@ and save memory.
   command is parsed (`SEQ_TERMINAL_Parse()`, `mios32/common/mios32_midi.c`): messages
   of other tasks, e.g. from the SD card handler, still go to the default
   port.
-- Several applications build for macOS/iOS emulation
+- `sprintf`, `vsprintf` and the debug messages use the small MIOS32 printf
+  (`mios32/common/printf-stdarg.c`): only `%s %d %u %x %X %b %c` with the
+  flags `-` and `0` and a width. No precision (`%.20s`, `%.*s` print
+  garbage such as `*s`), no `*`, no `%f`, no `l`/`ll` sizes: trim strings
+  into a buffer, print floats as integers (e.g. BPM × 10).- Several applications build for macOS/iOS emulation
   (`MIOS32_FAMILY_EMULATION`), where tasks and mutexes are replaced. Shared
   core code must therefore use the task/mutex macros, never FreeRTOS calls
   directly.

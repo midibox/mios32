@@ -167,3 +167,11 @@ and its `CHANGELOG.txt` to `CHANGELOG.md`:
   is older than the application; run `make gen_review_all` before the
   release if the purpose or architecture changed. Commit the updated
   `review/` with the release. Reference: `apps/sequencers/midibox_seq_v4/release.sh`.
+- **Tag**: a release tag is created only when the maintainer asks for a new
+  release package with `release.sh` (`make release VERSION=<version>`). The
+  tag name is the name of the package folder, e.g. `midibox_seq_v4_098` for
+  `release/midibox_seq_v4_098`. It is a lightweight tag like the existing ones
+  (`git tag <name> <commit>`) on the commit the package was built from (the
+  release commit on master, pushed), then `git push origin <name>`. Never
+  create a tag for other changes or releases in GitHub (skill
+  `github-release`).
