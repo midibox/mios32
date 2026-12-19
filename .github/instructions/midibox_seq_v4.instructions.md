@@ -103,6 +103,27 @@ Button and LED wiring is configured at runtime from `MBSEQ_HW.V4`
 - `SEQ_PATTERN_Handler` takes the SD mutex, then reads inside
   `portENTER_CRITICAL()`. In synced mode this happens in `TASK_MIDI`.
 
+## Terminal commands for AI assistants (`ai ...`, since V4.099)
+
+- `TERMINAL_ParseAI()` and the `ai_*` functions in `core/seq_terminal.c`,
+  protocol version `AI_PROTOCOL_VERSION` (`ai v1`): machine-readable
+  `key=value` lines, every reply ends with `#end ok` or `#end error <reason>`
+  (`tools/mios32_terminal --send --end`). Output lines stay below 100
+  characters (`APP_SendDebugMessage`); command lines longer than 99
+  characters are rejected (`SEQ_TERMINAL_Parse()`, overflow marked by
+  `line_ix = STRING_MAX`, no extra RAM).
+- `ai set` and `ai cfg` validate everything before they write; writes use the
+  same functions as the UI (`SEQ_PAR_Set`, `SEQ_TRG_Set`, `SEQ_CC_Set`,
+  `SEQ_LAYER_CopyParLayerPreset` after a layer type change). Not offered:
+  event mode, layer partitioning, MIDI port, mute (latched in the UI).
+- `ai begin`/`ai undo` use the undo buffer of the UTIL page
+  (`SEQ_UI_UTIL_UndoUpdate()`, `SEQ_UI_UTIL_UndoTrack()`, which restores the
+  CCs regardless of the option `PASTE_CLR_ALL`); not available on LPC17
+  (`UNDO_ENABLED 0`) and V4 Lite (undo via SD card files).
+- The procedure for assistants is the skill `seq-compose` in this app
+  folder (`.claude/skills/seq-compose/SKILL.md`). Change it together with
+  the protocol, and raise `AI_PROTOCOL_VERSION` on incompatible changes.
+
 ## Memory status quo (2026-12-18, V4.098, toolchain 12.3.Rel1)
 
 Exact values: `ci/memusage_baseline.txt` in both app folders. Check with

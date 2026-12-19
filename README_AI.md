@@ -61,6 +61,11 @@ description.
 | [app-setup](.claude/skills/app-setup/SKILL.md) | `/app-setup [app-dir]` | Prepare an application: knowledge file, tests, Makefile header, Markdown docs, `release.sh`, VS Code, review |
 | [mios-studio](.claude/skills/mios-studio/SKILL.md) | `/mios-studio [debug\|release\|test\|install\|run <options>\|<change>]` | Build, test, run or install MIOS Studio (JUCE host application for macOS, Linux, Windows), or change its sources |
 | [github-release](.claude/skills/github-release/SKILL.md) | `/github-release [branch]` | Release a change on GitHub: commit on the topic branch, merge into master, push, delete the branch, follow CI (no GitHub Releases entry, no tag) |
+| [seq-compose](apps/sequencers/midibox_seq_v4/.claude/skills/seq-compose/SKILL.md) | `/seq-compose [track] <request>` | MIDIbox SEQ V4 (app folder skill): compose and change tracks of a connected sequencer via the terminal commands `ai ...` and `tools/mios32_terminal` |
+
+Skills that belong to one application are in its folder
+(`<app>/.claude/skills/<name>/`); assistants find them when the application
+folder is opened as the workspace.
 
 New skills: create `.claude/skills/<name>/SKILL.md` (see
 [.github/instructions/README.md](.github/instructions/README.md), "Instructions or skill?").
