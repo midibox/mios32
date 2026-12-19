@@ -1,14 +1,14 @@
 Region         used      total       free     use
-FLASH        403.7K     512.0K     108.3K   78.9%
+FLASH        419.0K     512.0K      93.0K   81.8%
 RAM           31.6K      32.0K       0.4K   98.6%
 RAMAHB        30.6K      32.0K       1.4K   95.7%
 
 Sections:
   FLASH          .isr_vector                     204
-  FLASH          .text                        316996
+  FLASH          .text                        325896
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       78868
+  FLASH          .rodata                       85656
   RAM            .bss                          32056
   RAM            ._usrstack                      256
   RAMAHB         .data                           904
@@ -20,6 +20,7 @@ Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM 
 Largest symbols in FLASH:
      16384 R mios32_bsl_image
       8088 T SEQ_FILE_HW_Read
+      6812 t TERMINAL_ParseAI.isra.0
       5844 t SEQ_FILE_T_Write_Hlp
       4728 t SEQ_FILE_C_Write_Hlp
       4696 T SEQ_FILE_C_Read
@@ -27,12 +28,11 @@ Largest symbols in FLASH:
       4460 T SEQ_CORE_Tick
       4340 T SEQ_UI_Button_Handler
       3848 T SEQ_FILE_T_Read
-      3464 T SEQ_TERMINAL_ParseLine
+      3492 T SEQ_TERMINAL_ParseLine
       3440 t SEQ_FILE_GC_Write_Hlp
       3264 t SEQ_UI_EDIT_LCD_Handler.part.0
       3032 T uip_process
       2820 T SEQ_LAYER_GetEvents
-      2612 t LCD_Handler
 
 Largest symbols in RAM:
       4096 B seq_trg_layer_value

@@ -82,7 +82,7 @@
 
 <rect class="b1" x="818" y="94" width="152" height="86" rx="6"/>
 <text class="bt" x="830" y="116">Remote control</text>
-<text class="t" x="830" y="136">core/seq_terminal.c</text>
+<text class="t" x="830" y="136">seq_terminal.c (ai)</text>
 <text class="s" x="830" y="154">seq_blm.c, remote UI</text>
 <text class="s" x="830" y="170">in seq_ui.c</text>
 

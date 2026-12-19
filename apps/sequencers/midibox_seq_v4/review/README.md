@@ -1,17 +1,17 @@
 # MIDIbox SEQ V4 - Review
 
-A 16-track MIDI and CV/gate step sequencer of the MIDIbox platform: V4 on the LPC1769 and STM32F103 core modules, V4+ with more memory on the STM32F407; patterns, songs and the hardware setup are stored on an SD card.
+A 16-track MIDI and CV/gate step sequencer of the MIDIbox platform: V4 on the LPC1769 and STM32F103 core modules, V4+ with more memory on the STM32F407; patterns, songs and the hardware setup are stored on an SD card, and terminal commands (`ai ...`) let scripts and AI assistants compose on it.
 
-Measured 2026-12-19, commit `6771ce24` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2026-12-18, commit `4ecdba05`: **4 newer commit(s), may be outdated** (`make gen_review_all`)
+Measured 2026-12-19, commit `c9d7d2ab` + uncommitted changes (`make gen_review`) · AI part 2026-12-19, commit `c9d7d2ab`
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
-| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 12s |
+| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 13s |
 | ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 10s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 28s, 9 of 9 checks ok |
-| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 23s, 7 of 7 checks ok |
+| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 16s, 9 of 9 checks ok |
+| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 25s, 7 of 7 checks ok |
 
 4 expected · 4 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
@@ -26,9 +26,9 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midibox_seq_v4           MBHP_CORE_STM32F4   473.4K/1024.0K   550.6K    72.6K/128.0K    55.4K    0.0K/64.0K       0       0     51/51
-midibox_seq_v4           MBHP_CORE_LPC17      403.7K/512.0K   108.3K     31.6K/32.0K     0.4K   30.6K/32.0K       0       0       8/8
-midibox_seq_v4           MBHP_CORE_STM32      410.3K/512.0K   101.7K     59.3K/64.0K     4.7K             -       0       0       6/6
+midibox_seq_v4           MBHP_CORE_STM32F4   488.7K/1024.0K   535.3K    72.6K/128.0K    55.4K    0.0K/64.0K       0       0     51/51
+midibox_seq_v4           MBHP_CORE_LPC17      419.0K/512.0K    93.0K     31.6K/32.0K     0.4K   30.6K/32.0K       0       0       8/8
+midibox_seq_v4           MBHP_CORE_STM32      425.6K/512.0K    86.4K     59.3K/64.0K     4.7K             -       0       0       6/6
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
@@ -79,7 +79,7 @@ OK: no new compiler warnings
 
 ```text
 LCD after 1.5 s:
-  | MIDIbox SEQ V4+.098 (C) 2026 T. Klose                                           
+  | MIDIbox SEQ V4+.099 (C) 2026 T. Klose                                           
   | Searching for SD Card...                                                        
 LCD after 4 s:
   | G1T1   Def. Chn. 1    PA:Note   TA:Gate Step  1   C-3  Vel:100 Len: 75%    NoCat
@@ -87,8 +87,8 @@ LCD after 4 s:
   ok      boot message 'MIDIbox SEQ V4' after 1.5 s
   ok      no SD card error after 4 s
   ok      edit page of G1T1 after 4 s
-Terminal output of 'help' (51 lines):
-  | Welcome to MIDIbox SEQ V4+.098!
+Terminal output of 'help' (52 lines):
+  | Welcome to MIDIbox SEQ V4+.099!
   | Following commands are available:
   |   system:         print system info
   |   help:           this page
@@ -107,12 +107,12 @@ Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step
 
 ```text
   ok      query: the core at 'MIDIbox SEQ V4+' answers (board: MBHP_CORE_STM32F4)
-Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4+.098)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4+.099)
   ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
   ok      upload of project.hex (exit code 0)
-  ok      query after the upload: the core runs 'MIDIbox SEQ V4+.098'
-Terminal output of 'help' (53 lines):
-  | Welcome to MIDIbox SEQ V4+.098!
+  ok      query after the upload: the core runs 'MIDIbox SEQ V4+.099'
+Terminal output of 'help' (54 lines):
+  | Welcome to MIDIbox SEQ V4+.099!
   | Following commands are available:
   |   system:         print system info
   |   memory:         print memory allocation info
@@ -122,6 +122,7 @@ Terminal output of 'help' (53 lines):
   |   config:         print local session configuration
   |   tracks:         print overview of all tracks
   |   track <track>:  print info about a specific track
+  |   ai [help]:      commands for AI assistants and scripts (machine-readable)
   |   mixer:          print current mixer map
   |   song:           print current song info
   |   grooves:        print groove templates
@@ -163,11 +164,11 @@ Terminal output of 'help' (53 lines):
   |   screen_saver:   enables the screen saver immediately
   |   reset:          resets the MIDIbox SEQ (!)
   |   help:           this page
-  | Loading session 20260920
+  | Loading session 20261219
   | Init DHCP
   ok      help: sent (exit code 0)
-  ok      help: 'Welcome to MIDIbox SEQ V4+.098!'
-  ok      help: 49 commands listed, from 'system' to 'help'
+  ok      help: 'Welcome to MIDIbox SEQ V4+.099!'
+  ok      help: 50 commands listed, from 'system' to 'help'
 ```
 
 </details>
@@ -180,13 +181,13 @@ Terminal output of 'help' (53 lines):
 
 ![Memory consumption](memory.svg)
 
-From the code review (AI, commit `4ecdba05`):
+From the code review (AI, commit `c9d7d2ab`):
 
 - The LPC1769 is the memory limit: any new static buffer on V4 must be paid for elsewhere; the STM32F407 (V4+) has plenty of headroom and its 64 KB CCM RAM is unused.
 - The stack estimates exceed the configured sizes partly through paths that can't occur together; on the LPC1769 and STM32F103 this is accepted, on the STM32F407 it is open (SEQ-TODO-1).
 - The disk page runs SD operations and the MIDI file export inside the button callback, which drives the worst-case stack of `TASK_Hooks` (SEQ-TODO-3).
-- Synced pattern changes read the SD card in `TASK_MIDI` with interrupts masked; slow cards can cause MIDI jitter.
-- Only compile-level tests exist: sequencing, MIDI timing, UI and SD card behaviour are checked by hand on hardware.
+- The `ai` terminal commands (`core/seq_terminal.c`) are an interface for scripts and the skill `seq-compose`: an incompatible change of their output needs a new `AI_PROTOCOL_VERSION` and an update of the skill and `doc/AI_COMPOSE.md`; `ai undo` isn't available on the LPC1769 and in V4 Lite.
+- Tests check build, memory, warnings and that the firmware boots and answers terminal commands (virtual in Renode, physical via MIOS Studio); sequencing, MIDI timing, UI and SD card behaviour are still checked by hand.
 - MIDIbox SEQ V4 Lite shares most of `core/`: test it as well when the core changes; a new source file also goes into the V4 Lite `Makefile` and the macOS Xcode project.
 
 ## Architecture overview
@@ -201,7 +202,7 @@ From the code review (AI, commit `4ecdba05`):
 - **MIDI and CV**: `seq_midi_in.c`, `seq_midi_router.c`, `seq_record.c`, `seq_live.c`, `seq_cv.c`; MIDI OUT queue and BPM in `modules/sequencer`.
 - **User interface**: 53 files `core/seq_ui*.c`, 58 pages; buttons and LEDs mapped at runtime from `MBSEQ_HW.V4` (`hwcfg/`).
 - **Storage**: `core/seq_file*.c` (sessions, banks, songs, mixer, grooves, config), `seq_midimp.c`, `seq_midexp.c`.
-- **Remote control**: `seq_terminal.c`, `seq_blm.c`, remote UI in `seq_ui.c`, OSC in `modules/uip_task_standard`.
+- **Remote control**: terminal in `seq_terminal.c` (incl. the `ai ...` commands for scripts and AI assistants, `doc/AI_COMPOSE.md`), `seq_blm.c`, remote UI in `seq_ui.c`, OSC in `modules/uip_task_standard`.
 - **Emulation**: `macos/` (maintained), `ipad/` and `gnustep/` run the same core.
 
 | Task | Priority | Job |

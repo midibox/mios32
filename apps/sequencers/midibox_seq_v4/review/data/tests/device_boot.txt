@@ -1,10 +1,10 @@
   ok      query: the core at 'MIDIbox SEQ V4+' answers (board: MBHP_CORE_STM32F4)
-Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4+.098)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4+.099)
   ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
   ok      upload of project.hex (exit code 0)
-  ok      query after the upload: the core runs 'MIDIbox SEQ V4+.098'
-Terminal output of 'help' (53 lines):
-  | Welcome to MIDIbox SEQ V4+.098!
+  ok      query after the upload: the core runs 'MIDIbox SEQ V4+.099'
+Terminal output of 'help' (54 lines):
+  | Welcome to MIDIbox SEQ V4+.099!
   | Following commands are available:
   |   system:         print system info
   |   memory:         print memory allocation info
@@ -14,6 +14,7 @@ Terminal output of 'help' (53 lines):
   |   config:         print local session configuration
   |   tracks:         print overview of all tracks
   |   track <track>:  print info about a specific track
+  |   ai [help]:      commands for AI assistants and scripts (machine-readable)
   |   mixer:          print current mixer map
   |   song:           print current song info
   |   grooves:        print groove templates
@@ -55,8 +56,8 @@ Terminal output of 'help' (53 lines):
   |   screen_saver:   enables the screen saver immediately
   |   reset:          resets the MIDIbox SEQ (!)
   |   help:           this page
-  | Loading session 20260920
+  | Loading session 20261219
   | Init DHCP
   ok      help: sent (exit code 0)
-  ok      help: 'Welcome to MIDIbox SEQ V4+.098!'
-  ok      help: 49 commands listed, from 'system' to 'help'
+  ok      help: 'Welcome to MIDIbox SEQ V4+.099!'
+  ok      help: 50 commands listed, from 'system' to 'help'
