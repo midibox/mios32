@@ -1,0 +1,10 @@
+Building midibox_seq_v4           for MBHP_CORE_STM32F4  ... ok (28 warnings)
+Building midibox_seq_v4           for MBHP_CORE_LPC17    ... ok (5 warnings)
+Building midibox_seq_v4           for MBHP_CORE_STM32    ... ok (3 warnings)
+
+Warnings in the make output, compared with ci/static_check_baseline.txt:
+  ok      MBHP_CORE_STM32F4: no new warnings (28, 0 of them in apps/sequencers/midibox_seq_v4)
+  ok      MBHP_CORE_LPC17: no new warnings (5, 1 of them in apps/sequencers/midibox_seq_v4)
+  ok      MBHP_CORE_STM32: no new warnings (3, 0 of them in apps/sequencers/midibox_seq_v4)
+
+OK: no new compiler warnings

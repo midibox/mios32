@@ -30,16 +30,16 @@
 <body>
 <h1>MIDIbox SEQ V4 - Review</h1>
 <p>A 16-track MIDI and CV/gate step sequencer of the MIDIbox platform: V4 on the LPC1769 and STM32F103 core modules, V4+ with more memory on the STM32F407; patterns, songs and the hardware setup are stored on an SD card.</p>
-<p>Measured 2026-12-19, commit <code>e04b752a</code> + uncommitted changes (<code>make gen_review</code>) · ⚠️ AI part 2026-12-18, commit <code>4ecdba05</code>: <strong>1 newer commit(s), may be outdated</strong> (<code>make gen_review_all</code>)</p>
+<p>Measured 2026-12-19, commit <code>86ffad43</code> + uncommitted changes (<code>make gen_review</code>) · ⚠️ AI part 2026-12-18, commit <code>4ecdba05</code>: <strong>3 newer commit(s), may be outdated</strong> (<code>make gen_review_all</code>)</p>
 <h2>Checklist</h2>
 <table>
 <tr><th>Result</th><th>Test</th><th>Checks</th><th>Note</th></tr>
 <tr><td>✅ passed</td><td><code>compile/memcheck</code></td><td>builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate</td><td>12s</td></tr>
-<tr><td>⬜ not available</td><td><code>compile/static_check</code></td><td>static code analysis of the sources, new findings fail</td><td>not written yet (MIOS32-TODO-1)</td></tr>
+<tr><td>✅ passed</td><td><code>compile/static_check</code></td><td>each compiler warning of the make output against the baseline; new warnings fail</td><td>9s, 3 of 3 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>virtual/boot</code></td><td>virtual prototype (Renode): boot, boot message, a button press, MIDI out</td><td>27s, 7 of 7 checks ok</td></tr>
 <tr><td>⬜ not available</td><td><code>device/boot</code></td><td>physical device: boot message, minimum free heap</td><td>not written yet (MIOS32-TODO-3)</td></tr>
 </table>
-<p>4 expected · 2 passed · 0 failed · 2 not run · cores: STM32F407, LPC1769, STM32F103</p>
+<p>4 expected · 3 passed · 0 failed · 1 not run · cores: STM32F407, LPC1769, STM32F103</p>
 <details><summary>Output of <code>compile/memcheck</code>: passed</summary>
 <pre><code>Building midibox_seq_v4           for MBHP_CORE_STM32F4  ... ok
 Building midibox_seq_v4           for MBHP_CORE_LPC17    ... ok
@@ -78,6 +78,18 @@ midibox_seq_v4           MBHP_CORE_STM32    TASK_Period1mS_LowPrio     2124   14
 
 OK: no flash/RAM growth and no new compiler warnings compared to the baseline (missing baselines are reported as 'new')</code></pre>
 </details>
+<details><summary>Output of <code>compile/static_check</code>: passed</summary>
+<pre><code>Building midibox_seq_v4           for MBHP_CORE_STM32F4  ... ok (28 warnings)
+Building midibox_seq_v4           for MBHP_CORE_LPC17    ... ok (5 warnings)
+Building midibox_seq_v4           for MBHP_CORE_STM32    ... ok (3 warnings)
+
+Warnings in the make output, compared with ci/static_check_baseline.txt:
+  ok      MBHP_CORE_STM32F4: no new warnings (28, 0 of them in apps/sequencers/midibox_seq_v4)
+  ok      MBHP_CORE_LPC17: no new warnings (5, 1 of them in apps/sequencers/midibox_seq_v4)
+  ok      MBHP_CORE_STM32: no new warnings (3, 0 of them in apps/sequencers/midibox_seq_v4)
+
+OK: no new compiler warnings</code></pre>
+</details>
 <details><summary>Output of <code>virtual/boot</code>: passed</summary>
 <pre><code>LCD after 1.5 s:
   | MIDIbox SEQ V4+.098 (C) 2026 T. Klose                                           
@@ -96,7 +108,7 @@ Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step
 </details>
 <h2>Findings</h2>
 <ul>
-<li>⬜ 2 of 4 tests didn't run: <code>compile/static_check</code>, <code>device/boot</code>.</li>
+<li>⬜ 1 of 4 tests didn't run: <code>device/boot</code>.</li>
 <li>⚠️ Memory nearly full (≥ 90 %): LPC1769: RAM 99 % (0.4 KB free), RAMAHB 96 % (1.4 KB free); STM32F103: RAM 93 % (4.7 KB free).</li>
 <li>⚠️ Stack estimate above the configured size (static worst case): STM32F407 5 of 6 tasks (up to 152 %); LPC1769 6 of 6 tasks (up to 219 %); STM32F103 6 of 6 tasks (up to 219 %). Details: <code>data/stack_&lt;core&gt;.txt</code>.</li>
 <li>ℹ️ Compiler warnings: STM32F407 51, LPC1769 8, STM32F103 6.</li>
