@@ -26,6 +26,10 @@ follow the maintainer's rules in
 - Core priority: MBHP_CORE_STM32F4 first (`source_me_MBHP_CORE_STM32F4`),
   then MBHP_CORE_LPC17. Other cores are nice to have (releases, on demand).
 - Every change is tested with `make test` in the application folder.
+- Uploads to a MIDIbox: only a build for the board the device reports
+  (`MIOS_Studio --batch --query`, line `Board: MBHP_CORE_...`). AI
+  assistants run the virtual prototype first and upload only if the
+  firmware boots and answers terminal commands there (see below).
 - Analysis is not change. Proposed fixes become TODOs that someone has to
   verify on hardware.
 
@@ -67,7 +71,8 @@ cd apps/<category>/<app>
 make test          # compile tests + static checks: MBHP_CORE_STM32F4 + MBHP_CORE_LPC17
 make test-all      # the same for all supported cores (releases)
 make test-virtual  # the firmware in the Renode emulator (MBHP_CORE_STM32F4)
-make test-device   # tests with a physical device (next step)
+make test-device   # a MIDIbox via MIOS Studio (set MIOS32_TEST_DEVICE)
+make upload        # the same: quick upload of a code change to the MIDIbox
 make release VERSION=<version>   # release/<app>_<version> via the app's release.sh
 make review          # show the review of the app (review/), no AI needed
 make gen_review      # update the measured part of the review, runs all tests (no AI, cheap)
@@ -88,8 +93,9 @@ MBHP_CORE_STM32F4) in the [Renode](https://renode.io) emulator, without
 hardware. The firmware boots like on the device: the bootloader with its
 "fastboot" option, then the application. A test presses buttons and sends
 MIDI IN1, then checks the LCD text, the LEDs, MIDI OUT1 and RAM, e.g. for
-MIDIbox SEQ V4: boot message, SD card mounted, PLAY sends MIDI Start and
-MIDI clock at the right tempo, 16 steps of the default pattern play 4 notes.
+MIDIbox SEQ V4: boot message, SD card mounted, the terminal command `help`
+answers, PLAY sends MIDI Start and MIDI clock at the right tempo, 16 steps
+of the default pattern play 4 notes.
 
 - No setup: `bin/renode_get.sh` installs a pinned Renode version into
   `~/.cache/mios32` on the first run (macOS on Apple silicon, Linux; Windows
@@ -97,18 +103,57 @@ MIDI clock at the right tempo, 16 steps of the default pattern play 4 notes.
 - Emulated: MIDI IN1/OUT1, the SRIO chain (buttons, LEDs), an SD card with
   an empty FAT16 image. Not emulated: USB MIDI, the LCD (tests read the LCD
   buffer in RAM), MBHP_CORE_LPC17 and MBHP_CORE_STM32.
+- The MIOS terminal works like with MIOS Studio: a test sends a command as
+  debug SysEx to MIDI IN1 and reads the answer at MIDI OUT1
+  (`renode_terminal_cmd`, `renode_terminal_out`). This shows that the
+  firmware boots and stays responsive, the precondition for an upload to a
+  real MIDIbox. `DEBUG_MSG()` output of other tasks goes to the default
+  debug port (USB, not emulated).
 - Tests with emulated time give the same result on every machine; about
-  10-15 s per test. GitHub CI runs them too.
+  15-35 s per test. GitHub CI runs them too.
+- An application can be busy for some seconds after the boot and ignore
+  buttons meanwhile, e.g. MIDIbox SEQ V4 Lite formats an empty SD card
+  automatically. A test presses buttons only after such phases.
 - Apps with virtual tests: MIDIbox SEQ V4, MIDIbox SEQ V4 Lite, tutorial 001. How it works, the
   models and how to write a test:
   [etc/renode/README.md](etc/renode/README.md).
+
+### Physical device (`make test-device`, `make upload`)
+
+`make test-device` tests the working copy on a real MIDIbox, connected via
+USB MIDI. It uses the installed MIOS Studio in batch mode (no GUI): MacOS
+`/Applications/MIOS_Studio.app`, Linux `MIOS_Studio` in PATH (with
+`xvfb-run` without a display), Windows `MIOS_Studio.exe` (untested);
+`MIOS_STUDIO=<binary>` selects another one. The test queries the core,
+builds `project.hex` for the board it reports (in a temporary folder),
+uploads it, checks the boot message after the upload and runs the terminal
+command `help`. `make upload` runs the same test: a quick way to bring a
+code change onto the MIDIbox.
+
+```
+MIOS32_TEST_DEVICE="MIDIbox SEQ V4+" make upload   # a part of the MIDI port name
+```
+
+- The test replaces the firmware of the device.
+- Board check: nothing is uploaded unless the `.hex` was built for exactly
+  the board the device reports (`MIOS32_BOARD_STR` of the running
+  application). Another application for the same board may be uploaded
+  (e.g. MIDIbox SEQ V4 Lite onto a MBHP_CORE_STM32F4 that runs SEQ V4).
+- AI assistants run `make test-virtual` first. A firmware that hangs during
+  initialisation can't answer the next upload request, and the MIDIbox has
+  to be opened to start the bootloader with its button.
+- Without `MIOS32_TEST_DEVICE` or MIOS Studio the device tests are skipped.
+  They never run in GitHub CI, which has no device (`GITHUB_ACTIONS=true`
+  skips them, and the workflow runs only the compile and virtual levels).
+- Apps with device tests: MIDIbox SEQ V4 and MIDIbox SEQ V4 Lite (tested on
+  MBHP_CORE_STM32F4 with MacOS).
 
 ## Tools and checks
 
 - `bin/ci_run_tests.sh` runs the tests of an application (behind `make test`).
 - `bin/ci_memcheck.sh <app-dir>...` builds an app and compares flash, RAM and
-  compiler warnings with its `ci/memusage_baseline.txt`. It also prints
-  worst-case task stack estimates.
+  compiler warnings with its `ci/memusage_baseline.txt` (make's own warnings
+  aren't counted). It also prints worst-case task stack estimates.
 - `bin/ci_static_check.sh <app-dir>` builds an app and compares every
   compiler warning of the make output with its `ci/static_check_baseline.txt`:
   a new warning fails, even if the total stays the same.
@@ -120,10 +165,16 @@ MIDI clock at the right tempo, 16 steps of the default pattern play 4 notes.
   and `make review`; `bin/review_memory_svg.pl` draws the memory infographic
   from measured values, `bin/review_page.pl` assembles the review page.
   `release.sh` runs `make gen_review` and copies `review/` into the release.
+- `bin/device_lib.sh` is behind `make test-device`: it finds the installed
+  MIOS Studio and runs it in batch mode (query, upload, terminal commands)
+  with the MIDI port `MIOS32_TEST_DEVICE`. It uploads only a build for the
+  board the device reports (`device_upload`; never call `--upload_hex`
+  directly in a test).
 - `bin/changelog2md.pl` converts a `CHANGELOG.txt` to Markdown.
 - `bin/renode_get.sh`, `bin/renode_lib.sh` and `bin/mkfatimg.py` are behind
-  `make test-virtual`: install Renode, run the firmware with test commands,
-  create an SD card image.
+  `make test-virtual`: install Renode, run the firmware with test commands
+  (buttons, MIDI, terminal commands, function traces), create an SD card
+  image.
 - GitHub Actions ([.github/workflows/mios32_tests.yml](.github/workflows/mios32_tests.yml))
   runs the compile and virtual tests of all applications on every push or pull request that
   touches the code. With the GitHub CLI (`gh`, logged in with
@@ -133,7 +184,8 @@ MIDI clock at the right tempo, 16 steps of the default pattern play 4 notes.
 - VS Code: *Terminal → Run Task → MIOS32: ...* ([.vscode/tasks.json](.vscode/tasks.json)).
 
 Requirements: bash, perl, make, Arm GNU Toolchain 12.3.Rel1 (`arm-none-eabi-*`);
-for `make test-virtual` also python3 and curl.
+for `make test-virtual` also python3 and curl; for `make test-device` an
+installed MIOS Studio and a MIDIbox with the MIOS32 bootloader.
 
 ## Contributing knowledge
 

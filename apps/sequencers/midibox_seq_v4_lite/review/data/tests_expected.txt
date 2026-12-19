@@ -2,5 +2,5 @@
 # from: CI_EXPECTED_TESTS in ci/ci.cfg
 compile/memcheck|builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate|
 compile/static_check|each compiler warning of the make output against the baseline; new warnings fail|MIOS32-TODO-1
-virtual/boot|virtual prototype (Renode): boot, button/LED matrix, steps set with GP buttons, PLAY, MIDI clock and notes|MIOS32-TODO-2
-device/boot|physical device: boot, minimum free heap|MIOS32-TODO-3
+virtual/boot|virtual prototype (Renode): boot, button/LED matrix, terminal command, SD card auto-format, steps set with GP buttons, PLAY, MIDI clock and notes|MIOS32-TODO-2
+device/boot|physical device (MIOS Studio): upload, boot message, terminal command|MIOS32-TODO-3

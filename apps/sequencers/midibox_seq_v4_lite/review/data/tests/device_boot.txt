@@ -1,0 +1,84 @@
+  ok      query: the core at 'MIDIbox SEQ V4+' answers (board: MBHP_CORE_STM32F4)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4L.092)
+  ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
+  ok      upload of project.hex (exit code 0)
+  ok      query after the upload: the core runs 'MIDIbox SEQ V4L.092'
+Terminal output of 'help' (75 lines):
+  | Welcome to MIDIbox SEQ V4L.092!
+  | Following commands are available:
+  |   system:         print system info
+  |   memory:         print memory allocation info
+  |   sdcard:         print SD Card info
+  |   sdcard_format:  formats the SD Card (you will be asked for confirmation)
+  |   global:         print global configuration
+  |   config:         print local session configuration
+  |   tracks:         print overview of all tracks
+  |   track <track>:  print info about a specific track
+  |   mixer:          print current mixer map
+  |   song:           print current song info
+  |   grooves:        print groove templates
+  |   bookmarks:      print bookmarks
+  |   router:         print MIDI router info
+  |   tpd <string>:   print a scrolled text on the TPD
+  |   set router <node> <in-port> <off|channel|all> <out-port> <off|channel|all>: change router setting
+  |   set mclk_in  <in-port>  <on|off>: change MIDI IN Clock setting
+  |   set mclk_out <out-port> <on|off>: change MIDI OUT Clock setting
+  |   set din_testmode <on|off>: change DIN (button/encoder) testmode (current: off)
+  |   set blm_port <off|in-port>: change BLM input port (same port is used for output)
+  |   set rec_quantisation <1..100>: change record quantisation (default: 10%, current: 10%)
+  |   set seq_pattern_log_load_time <on|off>: log pattern load time (current: off)
+  |   testaoutpin:    type this command to get further informations about this testmode.
+  |   caliaout:       type this command to get further informations about this testmode.
+  |   testlcdpin:     type this command to get further informations about this testmode.
+  |   network:                          print network info
+  |   set dhcp <on|off>:                enables/disables DHCP
+  |   set ip <address>:                 changes IP address
+  |   set netmask <mask>:               changes netmask
+  |   set gateway <address>:            changes gateway address
+  |   set osc_remote <con> <address>:   changes OSC Remote Address
+  |   set osc_remote_port <con> <port>: changes OSC Remote Port (1024..65535)
+  |   set osc_local_port <con> <port>:  changes OSC Local Port (1024..65535)
+  |   set osc_mode <con> <mode>:        changes OSC Transfer Mode (0..4)
+  |   set udpmon <0..4>:                enables UDP monitor (verbose level: 0)
+  |   play or start:  emulates the PLAY button
+  |   stop:           emulates the STOP button
+  |   store or save:  stores session under the current name on SD Card
+  |   restore:        restores complete session from SD Card
+  |   saveas <name>:  saves the current session under a new name
+  |   new <name>:     creates a new session
+  |   delete <name>:  deletes a session
+  |   backup:         creates a .tar file of the entire SD card
+  |   session:        prints the current session name
+  |   sessions:       prints all available sessions
+  |   dbg_record:     prints active notes which are recorded
+  |   reset:          resets the MIDIbox SEQ (!)
+  |   help:           this page
+  | Loading session 20260920
+  | [SEQ_FILE_GC] ERROR wrong CV channel 8 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 9 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 10 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 11 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 12 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 13 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 14 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 15 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 16 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 17 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 18 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 19 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 20 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 21 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 22 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 23 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 24 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 25 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 26 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 27 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 28 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 29 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 30 for parameter 'CV_PinMode'
+  | [SEQ_FILE_GC] ERROR wrong CV channel 31 for parameter 'CV_PinMode'
+  | Init DHCP
+  ok      help: sent (exit code 0)
+  ok      help: 'Welcome to MIDIbox SEQ V4L.092!'
+  ok      help: 47 commands listed, from 'system' to 'help'

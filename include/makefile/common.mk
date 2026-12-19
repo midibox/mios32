@@ -236,7 +236,10 @@ cleanall: clean cleanhex
 #   make test-all      compile tests and static checks, all supported cores (e.g. before a release)
 #   make test-virtual  tests with a virtual prototype
 #   make test-device   tests with a physical device (set MIOS32_TEST_DEVICE)
-.PHONY: test test-all test-virtual test-device
+#   make upload        the same, as a quick way to bring a code change onto the
+#                      MIDIbox: the device tests build project.hex for the core
+#                      of the device and upload it with MIOS Studio
+.PHONY: test test-all test-virtual test-device upload
 test:
 	$(MIOS32_PATH)/bin/ci_run_tests.sh --level compile .
 test-all:
@@ -244,6 +247,17 @@ test-all:
 test-virtual:
 	$(MIOS32_PATH)/bin/ci_run_tests.sh --level virtual .
 test-device:
+	$(MIOS32_PATH)/bin/ci_run_tests.sh --level device .
+upload:
+	@if [ -z "$$MIOS32_TEST_DEVICE" ]; then \
+	  echo "ERROR: set MIOS32_TEST_DEVICE to a part of the MIDI port name of your MIDIbox, e.g.:"; \
+	  echo "       MIOS32_TEST_DEVICE=\"MIDIbox SEQ V4+\" make upload"; \
+	  exit 1; \
+	fi
+	@if [ ! -d ci/tests/device ]; then \
+	  echo "ERROR: this application has no device tests (ci/tests/device), which do the upload"; \
+	  exit 1; \
+	fi
 	$(MIOS32_PATH)/bin/ci_run_tests.sh --level device .
 
 # review of the application in review/ (purpose, memory, architecture as infographics)

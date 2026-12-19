@@ -23,6 +23,10 @@ rows at DOUT SR1, buttons at DIN SR1, LEDs at DOUT SR2). As long as no
 is matrix button 32. Its default pattern is empty: the note tracks start in
 Combined mode without gates (live/step recording), the GP buttons toggle the
 16th steps of G1T1. The virtual test `ci/tests/virtual/boot.sh` relies on this.
+On an empty SD card V4 Lite (only) creates the session DEF_V4L automatically
+(`SEQ_TASK_Period1S()` in `core/app.c`, `SEQ_FILE_Format()`); this takes some
+seconds, and the buttons don't react meanwhile (Renode: 6.4 s to 9.4 s after
+the start). Its virtual test therefore presses the buttons at 11 s.
 
 A new source file must be added to `Makefile` (`THUMB_SOURCE`), to the V4 Lite
 `Makefile` if it is shared, and to the macOS Xcode project.

@@ -7,7 +7,8 @@ source ../../../source_me_MBHP_CORE_STM32F4   # in bash, from this application f
 make test          # compile tests: MBHP_CORE_STM32F4 (V4+) and MBHP_CORE_LPC17
 make test-all      # also MBHP_CORE_STM32 (STM32F103), e.g. before a release
 make test-virtual  # virtual prototype: the firmware in the Renode emulator
-make test-device   # physical device (no tests yet; set MIOS32_TEST_DEVICE)
+make test-device   # physical device via MIOS Studio (set MIOS32_TEST_DEVICE)
+make upload        # the same: quick upload of a code change to the MIDIbox
 ```
 
 Requirements: bash, perl, make and the Arm GNU Toolchain 12.3.Rel1
@@ -24,10 +25,26 @@ A change in `core/` affects MIDIbox SEQ V4 Lite as well: run `make test` in
 |---|---|---|---|
 | compile | `tests/compile/memcheck.sh` | Builds the application per core and compares flash, RAM and the number of compiler warnings with `memusage_baseline.txt`; prints the static task stack estimates | a build fails, flash or RAM grew, or there are new compiler warnings |
 | compile | `tests/compile/static_check.sh` | Builds the application per core and compares each compiler warning of the make output (file, `-W` option and message, without the line number) with `static_check_baseline.txt` | a build fails, or a warning isn't in the baseline (also if another one is gone, so the number stays the same) |
-| virtual | `tests/virtual/boot.sh` | Boots the MBHP_CORE_STM32F4 firmware in Renode with an empty FAT16 SD card: boot message on the LCD, SD card mounted, edit page, PLAY button sends MIDI Start and MIDI clock (140 BPM) at MIDI OUT1, 16 steps of the default pattern play 4 notes (C-3 on steps 1, 5, 9, 13; taken from `SEQ_MIDI_OUT_Send()`, since the track port is USB) | the LCD text or the MIDI output differ, or the firmware hangs |
-| device | (planned) | e.g. boot message, terminal `system`/`memory` (minimum free heap), real stack use of the tasks (SEQ-TODO-1) | |
+| virtual | `tests/virtual/boot.sh` | Boots the MBHP_CORE_STM32F4 firmware in Renode with an empty FAT16 SD card: boot message on the LCD, SD card mounted, edit page, the terminal command `help` (debug SysEx at MIDI IN1, like MIOS Studio) prints the help page at MIDI OUT1, PLAY button sends MIDI Start and MIDI clock (140 BPM) at MIDI OUT1, 16 steps of the default pattern play 4 notes (C-3 on steps 1, 5, 9, 13; taken from `SEQ_MIDI_OUT_Send()`, since the track port is USB) | the LCD text, the terminal answer or the MIDI output differ, or the firmware hangs |
+| device | `tests/device/boot.sh` | Queries the MIDIbox at `MIOS32_TEST_DEVICE`, builds `project.hex` for its core, uploads it with MIOS Studio (batch mode), checks the boot message of the query and the help page of the terminal command `help` | the core doesn't answer, the upload fails, the core runs another firmware, or the help page is missing |
+| device | (planned) | terminal `system`/`memory` (minimum free heap), real stack use of the tasks (SEQ-TODO-1) | |
 
-The virtual prototype is described in `etc/renode/README.md`, the device
+The device test replaces the firmware of the connected MIDIbox by the build
+of the working copy. It needs MIOS Studio (`bin/device_lib.sh` in the
+repository root finds it) and is skipped without `MIOS32_TEST_DEVICE`:
+
+```
+MIOS32_TEST_DEVICE="MIDIbox SEQ V4+" make test-device
+```
+
+`make upload` runs the same test: a quick way to bring a code change onto
+the MIDIbox. It stops with a hint if `MIOS32_TEST_DEVICE` isn't set. Tip:
+`export MIOS32_TEST_DEVICE="MIDIbox SEQ V4+"` in your shell.
+
+Nothing is uploaded if the device is another board (MBHP_CORE_*). Another
+application for the same board is replaced, e.g. MIDIbox SEQ V4 Lite.
+
+The virtual prototype is described in `etc/renode/README.md`, more device
 tests are planned in `.github/instructions/mios32.todo.instructions.md`
 (MIOS32-TODO-3) in the repository root.
 

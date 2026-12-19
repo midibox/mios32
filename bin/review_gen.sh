@@ -155,8 +155,8 @@ collect_data() {
 ###############################################################################
 EXPECTED_TESTS_MIOS32="compile/memcheck|builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate|
 compile/static_check|each compiler warning of the make output against the baseline; new warnings fail|MIOS32-TODO-1
-virtual/boot|virtual prototype (Renode): boot, boot message, a button press, MIDI out|MIOS32-TODO-2
-device/boot|physical device: boot message, minimum free heap|MIOS32-TODO-3"
+virtual/boot|virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out|MIOS32-TODO-2
+device/boot|physical device (MIOS Studio): upload, boot message, terminal command|MIOS32-TODO-3"
 
 ###############################################################################
 # all tests of the application (all levels, all cores) -> review/data/tests.txt

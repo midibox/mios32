@@ -2,6 +2,12 @@
 # Boots MIDIbox SEQ V4 Lite on the virtual prototype (Renode, MBHP_CORE_STM32F4,
 # with an empty FAT16 SD card) and checks:
 #  - the SRIO chain is scanned (16 SRs, about one scan per ms)
+#  - the MIOS terminal answers: "help" (sent like MIOS Studio as debug SysEx
+#    to MIDI IN1) prints the help page at MIDI OUT1
+#  - the empty SD card is formatted automatically (V4 Lite only, see
+#    SEQ_TASK_Period1S() of ../midibox_seq_v4): the session DEF_V4L is created
+#    before the buttons are pressed (in Renode from 6.4 s to 9.4 s, the UI
+#    doesn't react meanwhile)
 #  - the default pattern is empty (V4 Lite tracks start in Combined mode
 #    without gates): GP1, GP5, GP9 and GP13 set the steps 1, 5, 9 and 13 of
 #    G1T1, the GP LEDs show them
@@ -30,10 +36,12 @@ leds=0x$(arm-none-eabi-nm "$elf" | awk '$3 == "seq_blm8x8_led_row" { print $1 }'
 [[ "$leds" != "0x" ]] || { echo "seq_blm8x8_led_row not found in $elf"; exit 1; }
 midi="$TEST_OUT/midi_out1.bin"
 events="$TEST_OUT/seq_midi_out_send.txt"
+session="$TEST_OUT/seq_file_store_session_name.txt"
 play=32 # matrix button and LED: row 4, column 0
 gp="16 20 55 51" # GP1, GP5, GP9, GP13
 
 { renode_trace "$elf" SEQ_MIDI_OUT_Send "$events" || exit 1
+  renode_trace "$elf" SEQ_FILE_StoreSessionName "$session" || exit 1
   cat <<CMDS
 sysbus.usart2 CreateFileBackend @$midi true
 sysbus.spi2.srio Matrix 1 1
@@ -47,6 +55,8 @@ echo "SCAN_LENGTH"
 sysbus.spi2.srio ScanLength
 echo "LEDS_READY"
 sysbus ReadBytes $leds 8
+$(renode_terminal_cmd help)
+emulation RunFor "00:00:07"
 $(for b in $gp; do printf 'sysbus.spi2.srio MatrixPress %d\nemulation RunFor "00:00:00.05"\nsysbus.spi2.srio MatrixRelease %d\nemulation RunFor "00:00:00.05"\n' $b $b; done)
 echo "LEDS_GP"
 sysbus ReadBytes $leds 8
@@ -91,7 +101,20 @@ check "GP1, GP5, GP9, GP13 set 4 steps: their LEDs are on (rows 2/6: ${steps[2]:
 check "PLAY LED off before PLAY" $(( $(led LEDS_GP) == 0 ))
 check "PLAY LED on after PLAY" $(led LEDS_PLAY)
 
-bytes=$(od -An -v -tx1 "$midi" 2>/dev/null | xargs)
+# terminal: the answer to "help" (debug SysEx strings at MIDI OUT1)
+renode_terminal_out "$midi" > "$TEST_OUT/terminal.txt"
+echo "Terminal output of 'help' ($(grep -c . "$TEST_OUT/terminal.txt") lines):"
+sed -n '1,3p;$p' "$TEST_OUT/terminal.txt" | sed 's/^/  | /'
+check "terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4L'" $(grep -q '^Welcome to MIDIbox SEQ V4L' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
+check "terminal: the help page lists the commands, from 'system' to 'help'" \
+  $(grep -q '^  system: ' "$TEST_OUT/terminal.txt" && grep -q '^  help: *this page' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
+# auto-format: the session is stored (virtual time in ms) before the GP presses at 11 s
+stored=$(awk 'NR == 1 { printf "%d", $1 }' "$session")
+check "SD card: initial session created by the auto-format before the buttons are pressed (after ${stored:-?} ms, expected < 11000)" \
+  $(( ${stored:-99999} < 11000 ))
+
+# MIDI OUT1 without the SysEx messages of the terminal
+bytes=$(od -An -v -tx1 "$midi" 2>/dev/null | xargs | perl -pe 's/\bf0 (?:(?!f7)[0-9a-f]{2} )*f7\b ?//g')
 first=${bytes%% *}
 clocks=$(echo "$bytes" | tr ' ' '\n' | grep -c '^f8$')
 check "PLAY: MIDI Start (FA) is the first byte at MIDI OUT1 (got: ${first:-nothing})" $(( $([[ "$first" == "fa" ]] && echo 1 || echo 0) ))

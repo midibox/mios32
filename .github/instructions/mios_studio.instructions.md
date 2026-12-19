@@ -113,6 +113,11 @@ in `README.md` and `--help`.
 - Windows: `redirectIOToConsole()` attaches to the calling console (or opens
   one and waits for `<enter>` at the end). Untested so far.
 - Linux: still needs an X server (`xvfb-run`).
+- Before `--upload_hex`: query the board (`--batch --query`, line
+  `Board: MBHP_CORE_...`, sent by the firmware as `MIOS32_BOARD_STR`) and
+  upload only a `.hex` built for exactly this board (another application
+  for the same board is fine). MIOS Studio itself doesn't check this. Rule and script helper (`device_upload` of
+  `bin/device_lib.sh`): "Cores" in `mios32.instructions.md`.
 
 Rules for changes:
 - Every message box, file chooser or window that can be reached in batch

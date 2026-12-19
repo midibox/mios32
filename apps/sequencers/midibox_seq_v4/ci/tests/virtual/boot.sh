@@ -3,6 +3,9 @@
 # with an empty FAT16 SD card) and checks:
 #  - the boot message on the LCD
 #  - the SD card is mounted (no "SD Card Error") and the edit page is shown
+#  - the MIOS terminal answers: "help" (sent like MIOS Studio as debug SysEx
+#    to MIDI IN1) prints the help page at MIDI OUT1; the precondition for an
+#    upload to a physical device by an AI assistant
 #  - the PLAY button (default: DIN SR1 pin 6, see core/seq_hwcfg.c) starts
 #    the sequencer: MIDI Start and MIDI clock at 140 BPM (default) at
 #    MIDI OUT1 (UART0)
@@ -34,6 +37,8 @@ sysbus ReadBytes $lcd 160
 emulation RunFor "00:00:02.5"
 echo "LCD_READY"
 sysbus ReadBytes $lcd 160
+$(renode_terminal_cmd help)
+emulation RunFor "00:00:02.5"
 sysbus.spi2.srio Press 6
 emulation RunFor "00:00:00.05"
 sysbus.spi2.srio Release 6
@@ -57,7 +62,16 @@ check "boot message 'MIDIbox SEQ V4' after 1.5 s" $(has "$boot" "MIDIbox SEQ V4"
 check "no SD card error after 4 s" $(( $(has "$ready" "SD Card") == 0 ))
 check "edit page of G1T1 after 4 s" $(has "$ready" "G1T1")
 
-bytes=$(od -An -v -tx1 "$midi" 2>/dev/null | xargs)
+# terminal: the answer to "help" (debug SysEx strings at MIDI OUT1)
+renode_terminal_out "$midi" > "$TEST_OUT/terminal.txt"
+echo "Terminal output of 'help' ($(grep -c . "$TEST_OUT/terminal.txt") lines):"
+sed -n '1,3p;$p' "$TEST_OUT/terminal.txt" | sed 's/^/  | /'
+check "terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4'" $(grep -q '^Welcome to MIDIbox SEQ V4' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
+check "terminal: the help page lists the commands, from 'system' to 'help'" \
+  $(grep -q '^  system: ' "$TEST_OUT/terminal.txt" && grep -q '^  help: *this page$' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
+
+# MIDI OUT1 without the SysEx messages of the terminal
+bytes=$(od -An -v -tx1 "$midi" 2>/dev/null | xargs | perl -pe 's/\bf0 (?:(?!f7)[0-9a-f]{2} )*f7\b ?//g')
 first=${bytes%% *}
 clocks=$(echo "$bytes" | tr ' ' '\n' | grep -c '^f8$')
 check "PLAY: MIDI Start (FA) is the first byte at MIDI OUT1 (got: ${first:-nothing})" $(( $([[ "$first" == "fa" ]] && echo 1 || echo 0) ))

@@ -46,7 +46,8 @@
 #
 # Exit code is 1 if a build failed, if flash or RAM consumption grew by more
 # than MEM_TOLERANCE bytes, or if there are more compiler warnings than in the
-# baseline. Stack estimates only print warnings; on the cores
+# baseline (make's own warnings, e.g. "-jN forced in submake" when the test
+# runs under make -j, aren't counted). Stack estimates only print warnings; on the cores
 # of STACK_ACCEPTED_CORES an estimate above the stack size is accepted: the
 # worst case is tolerated there, because few users still use the STM32F103
 # and the LPC1769 has no RAM left for bigger stacks (maintainer decision).
@@ -191,7 +192,7 @@ for APP_DIR in "${APP_DIRS[@]}"; do
       make -s -j"$JOBS" PROJECT_OUT="$O" "$O/project.bin" > "$T/build.log" 2>&1 || exit 1
 
       LD="$MIOS32_PATH/etc/ld/$MIOS32_FAMILY/$MIOS32_PROCESSOR.ld"
-      echo "$core $(perl "$MIOS32_PATH/bin/memusage.pl" "$O/project.elf" "$O/project.bin" "$LD") warnings=$(grep -c 'warning:' "$T/build.log")" >> "$RESULTS"
+      echo "$core $(perl "$MIOS32_PATH/bin/memusage.pl" "$O/project.elf" "$O/project.bin" "$LD") warnings=$(grep 'warning:' "$T/build.log" | grep -vc '^make[^:]*: ')" >> "$RESULTS"
 
       # configured task stack sizes
       if [[ -f mios32/mios32_config.h ]]; then

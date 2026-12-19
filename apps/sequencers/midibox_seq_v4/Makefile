@@ -21,9 +21,14 @@
 #                       output against ci/static_check_baseline.txt
 #   make test-all       the same for all supported cores, incl. MBHP_CORE_STM32
 #   make test-virtual   tests with the firmware in the Renode emulator
-#                       (MBHP_CORE_STM32F4: boot, SD card, PLAY, MIDI clock)
-#   make test-device    tests with a physical device (no tests yet,
-#                       set MIOS32_TEST_DEVICE)
+#                       (MBHP_CORE_STM32F4: boot, SD card, terminal "help",
+#                       PLAY, MIDI clock and notes)
+#   make test-device    tests with a physical device via MIOS Studio
+#                       (upload, boot message, terminal "help"; set
+#                       MIOS32_TEST_DEVICE, e.g. "MIDIbox SEQ V4+")
+#   make upload         the same: a quick way to bring a code change onto
+#                       the MIDIbox (builds and uploads project.hex for the
+#                       core of the device)
 #                       The tests build in a temporary folder; project.hex
 #                       and project_build/ are not touched. See ci/README.md
 #

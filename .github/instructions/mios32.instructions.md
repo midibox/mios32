@@ -33,6 +33,24 @@ application belong in its own `<app>.instructions.md`.
 `source_me_BLUE_PILL` also exists. On the STM32F4 the FPU isn't enabled
 (hard-float leads to a crash, see `common.mk`).
 
+**Never upload a `.hex` to a core module of another board.** A firmware
+for another `MBHP_CORE_*` board must not reach the device (wrong MCU, pins
+and memory layout). Before every upload, ask the device for its board:
+`/Applications/MIOS_Studio.app/Contents/MacOS/MIOS_Studio --batch --query`
+(Linux: `MIOS_Studio --batch --query`) prints e.g.
+`Board: MBHP_CORE_STM32F4`. This line comes from the application on the
+device: `MIOS32_MIDI_SYSEX_Cmd_Query()` (`mios32/common/mios32_midi.c`) sends
+`MIOS32_BOARD_STR`, which is the `$(BOARD)` of its build
+(`-DMIOS32_BOARD_STR` in `mios32/mios32.mk`). Upload only a build for exactly
+this board (`source_me_<board>`). Scripts use `device_upload` of
+`bin/device_lib.sh`: it queries the board right before the upload and also
+checks that the `.hex` contains this `MIOS32_BOARD_STR`; if anything doesn't
+match, nothing is uploaded. Never call `--upload_hex` directly in a test.
+
+Another application for the same board may be uploaded (e.g. MIDIbox SEQ
+V4 Lite onto a MBHP_CORE_STM32F4 that runs MIDIbox SEQ V4): only the board
+decides, not the application on the device.
+
 ## Building
 
 - Toolchain: Arm GNU Toolchain 12.3.Rel1 (`arm-none-eabi-gcc 12.3.1`). The
@@ -116,6 +134,8 @@ parts in `<>`, drop the lines that don't apply):
 #   make test-virtual   tests with a virtual prototype (<status>)
 #   make test-device    tests with a physical device (<status>,
 #                       set MIOS32_TEST_DEVICE)
+#   make upload         the same, to bring a code change onto the device
+#                       (only if the app has device tests)
 #                       The tests build in a temporary folder; project.hex
 #                       and project_build/ are not touched. See ci/README.md
 #
@@ -164,6 +184,7 @@ make test          # compile tests + static checks, priority cores
 make test-all      # the same for all supported cores, e.g. before a release
 make test-virtual  # tests with a virtual prototype (Renode, MBHP_CORE_STM32F4)
 make test-device   # tests with a physical device (set MIOS32_TEST_DEVICE)
+make upload        # the same: build, upload to the device and check that it runs
 ```
 
 - Three test levels, each in its own folder `ci/tests/<level>`:
@@ -172,10 +193,41 @@ make test-device   # tests with a physical device (set MIOS32_TEST_DEVICE)
   |---|---|---|
   | `compile` | build, flash/RAM, compiler warnings, stack estimate, static checks | ARM toolchain only; runs in GitHub CI |
   | `virtual` | behaviour of the original firmware in the Renode emulator: LCD, buttons, LEDs, MIDI IN1/OUT1, SD card | Renode, installed by `bin/renode_get.sh`; runs in GitHub CI; see `etc/renode/README.md` |
-  | `device` | behaviour on a physical device | a connected device; `MIOS32_TEST_DEVICE` (MIOS32-TODO-3) |
+  | `device` | behaviour on a physical device: upload, query, MIOS terminal | a MIDIbox via USB MIDI, MIOS Studio installed (`bin/device_lib.sh`); `MIOS32_TEST_DEVICE`; never in GitHub CI |
 
   Plans and status of the levels: `mios32.todo.instructions.md`. Device
-  tests exit with 77 (skipped) if `MIOS32_TEST_DEVICE` is empty.
+  tests exit with 77 (skipped) if `MIOS32_TEST_DEVICE` is empty, and always
+  in GitHub CI (`GITHUB_ACTIONS=true`, `device_check`): there is no physical
+  device. The workflow `.github/workflows/mios32_tests.yml` runs only the
+  levels `compile` and `virtual`; keep it that way.
+- Device tests use `bin/device_lib.sh`: the installed MIOS Studio in batch
+  mode (`--batch`, see `tools/mios_studio/README.md`): MacOS
+  `/Applications/MIOS_Studio.app/Contents/MacOS/MIOS_Studio`, Linux
+  `MIOS_Studio` in PATH (`xvfb-run` without display), Windows
+  `MIOS_Studio.exe` in PATH from a shell with a Windows console (untested);
+  `MIOS_STUDIO=<binary>` overrides it. `MIOS32_TEST_DEVICE` is a part of the
+  MIDI port name (e.g. "MIDIbox SEQ V4+"). A device test replaces the
+  firmware of the device by the build of the working copy (built in
+  `TEST_OUT`) for the board the device reports, and uploads it only with
+  `device_upload` (board check, see "Cores"). `make upload` runs the device
+  tests. After a boot the core also sends its own messages to the terminal
+  (e.g. "Init DHCP"): look for the expected lines, don't rely on their
+  position. Example: `apps/sequencers/midibox_seq_v4/ci/tests/device/boot.sh`.
+- AI assistants (Copilot, Claude) may test a change on a physical device
+  with MIOS Studio in batch mode (`make upload`, `make test-device`), but
+  only in this order:
+  1. Virtual prototype first (`make test-virtual`, MBHP_CORE_STM32F4): the
+     changed firmware must boot and answer terminal commands (the virtual
+     tests send `help` with `renode_terminal_cmd` and check the help page
+     with `renode_terminal_out`, see `etc/renode/README.md`). Without a
+     virtual test for this, don't upload.
+  2. Only if that passes: upload to the device (with the board check).
+
+  Reason: a firmware that hangs during initialisation can't answer the
+  upload request of MIOS Studio any more. Then the MIDIbox can only be
+  updated again after opening it and starting the bootloader with the
+  bootloader button. The virtual test makes sure that the application is
+  responsive, so the next update is possible.
 
 - Core priority for all applications, unless the app's `ci/ci.cfg` says
   otherwise: MBHP_CORE_STM32F4 first, then MBHP_CORE_LPC17. Other cores
@@ -399,6 +451,11 @@ and save memory.
 
 - `DEBUG_MSG()` sends text to the MIOS Studio terminal (usually mapped to a
   mutex-protected `APP_SendDebugMessage`).
+  It goes to the debug port (`MIOS32_MIDI_DebugPortGet()`, default USB0).
+  A terminal command switches it to the port of the command only while the
+  command is parsed (`SEQ_TERMINAL_Parse()`, `mios32/common/mios32_midi.c`): messages
+  of other tasks, e.g. from the SD card handler, still go to the default
+  port.
 - Several applications build for macOS/iOS emulation
   (`MIOS32_FAMILY_EMULATION`), where tasks and mutexes are replaced. Shared
   core code must therefore use the task/mutex macros, never FreeRTOS calls

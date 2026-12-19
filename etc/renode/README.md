@@ -72,6 +72,13 @@ function with the emulated time and its first four arguments, e.g.
 `apps/sequencers/midibox_seq_v4_lite/ci/tests/virtual/boot.sh` (button
 matrix: `sysbus.spi2.srio Matrix`, `MatrixPress`, `MatrixRelease`, see
 `MIOS32_SRIO.cs`).
+`renode_terminal_cmd <command>` sends a MIOS terminal command like MIOS Studio
+(debug SysEx `F0 00 00 7E 32 00 0D 00 <text> F7` at MIDI IN1, one byte per
+ms), `renode_terminal_out <midi_out1.bin>` prints the answer, one line per
+debug SysEx message (`F0 00 00 7E 32 <id> 0D 40 <text> F7`) without
+control characters. Example: `help` in the SEQ V4 and V4 Lite tests. The
+answer comes at the port of the command; `DEBUG_MSG()` of other tasks still
+goes to the default debug port (USB, not emulated).
 
 Notes:
 
@@ -87,4 +94,9 @@ Notes:
 - Renode's DMA increments the memory address even if the firmware disables
   the memory increment: the dummy bytes of an SPI transfer without a send
   buffer aren't 0xff. The SD card and the SRIO chain don't care.
+- An application can be busy for some seconds after the boot, e.g. MIDIbox
+  SEQ V4 Lite formats an empty SD card automatically (session DEF_V4L, in
+  Renode from 6.4 s to 9.4 s): its UI doesn't react meanwhile. Press the
+  buttons after such phases (`renode_trace` of a function at their end shows
+  the time), not during them.
 - MBHP_CORE_LPC17 and MBHP_CORE_STM32 have no Renode platform yet.

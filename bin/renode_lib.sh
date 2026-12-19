@@ -33,6 +33,17 @@
 #   renode_text <log> <marker> <columns>
 #       prints that array as text lines of <columns> characters (bit 7 ignored),
 #       e.g. an LCD buffer
+#   renode_terminal_cmd <command> [<device id>]
+#       prints monitor commands that send <command> as MIOS terminal command
+#       (MIOS32 debug SysEx F0 00 00 7E 32 <id> 0D 00 <command> \n F7, like
+#       MIOS Studio) to MIDI IN1 (UART0), one byte per ms; device id
+#       default 0
+#   renode_terminal_out <midi file>
+#       prints the terminal output (debug SysEx strings F0 00 00 7E 32 <id> 0D
+#       40 <text> F7) in the MIDI OUT bytes of <midi file> (CreateFileBackend);
+#       one line per message; realtime bytes (e.g. MIDI clock) within the
+#       SysEx are skipped. The
+#       firmware answers on the port that received the command (OUT1)
 #
 # Useful monitor commands for the commands file:
 #   emulation RunFor "00:00:01.5"     run 1.5 s of emulated time
@@ -181,4 +192,22 @@ renode_trace() {
   : > "$file"
   # one line of Python, compiled once by Renode (execfile() per call is slow)
   echo "cpu AddHook 0x$addr \"r = [self.GetRegisterUnsafe(i).RawValue for i in range(4)]; f = open('$file', 'a'); f.write('%.3f %08x %08x %08x %08x' % (machine.LocalTimeSource.ElapsedVirtualTime.TotalMilliseconds, r[0], r[1], r[2], r[3]) + chr(10)); f.close()\""
+}
+
+renode_terminal_cmd() {
+  local cmd="$1" id="${2:-0}" b
+  for b in 0xf0 0x00 0x00 0x7e 0x32 $(printf '0x%02x' "$id") 0x0d 0x00 \
+           $(printf '%s\n' "$cmd" | od -An -v -tx1 | sed 's/[0-9a-f][0-9a-f]/0x&/g') 0xf7; do
+    echo "sysbus.usart2 WriteChar $b"
+    echo 'emulation RunFor "00:00:00.001"'   # like MIDI: 0.32 ms per byte
+  done
+}
+
+renode_terminal_out() {
+  LC_ALL=C perl -0777 -ne '
+    s/[\xf8-\xff]//g;                     # realtime bytes may come anywhere
+    while( /\xf0\x00\x00\x7e\x32.\x0d\x40([^\xf0\xf7]*)\xf7/gs ) {
+      my $l = $1; $l =~ s/[\x00-\x08\x0b-\x1f\x7f]//g; $l =~ s/\s+$//;
+      print "$l\n";                       # one line per message, without control chars
+    }' "$1"
 }

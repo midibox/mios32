@@ -7,6 +7,13 @@ LCD after 4 s:
   ok      boot message 'MIDIbox SEQ V4' after 1.5 s
   ok      no SD card error after 4 s
   ok      edit page of G1T1 after 4 s
+Terminal output of 'help' (51 lines):
+  | Welcome to MIDIbox SEQ V4+.098!
+  | Following commands are available:
+  |   system:         print system info
+  |   help:           this page
+  ok      terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4'
+  ok      terminal: the help page lists the commands, from 'system' to 'help'
   ok      PLAY: MIDI Start (FA) is the first byte at MIDI OUT1 (got: fa)
   ok      PLAY: 101 MIDI clocks in 1.8 s (140 BPM, expected 100..103)
 Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step13:3c:100 step17:3c:100
