@@ -60,6 +60,9 @@ fi
 
 out="$MIOS32_PATH/compile_commands.json"
 tmp=$(mktemp "${TMPDIR:-/tmp}/compile_commands.XXXXXX")
+# own file per run in the same directory (atomic mv): VS Code may run this
+# task in several windows at once (runOn folderOpen), the last one wins
+new=$(mktemp "$out.XXXXXX") && chmod 644 "$new"
 ok=0; failed=()
 for app in "${APPS[@]}"; do
   dir="$(cd "$MIOS32_PATH" && cd "$app" 2>/dev/null && pwd)" || { failed+=( "$app" ); continue; }
@@ -99,9 +102,9 @@ CC_ABS="$cc" CPP_ABS="$cpp" perl -e '
   }
   flush();
   print "[\n", join(",\n", map { $entry{$_} } @order), "\n]\n";
-' "$tmp" > "$out.new" && mv "$out.new" "$out"
+' "$tmp" > "$new" && mv "$new" "$out"
 rc=$?
-rm -f "$tmp"
+rm -f "$tmp" "$new"
 [[ $rc -eq 0 ]] || { echo "ERROR: compile_commands.json not written"; exit 1; }
 
 echo "compile_commands.json: $(grep -c '"file"' "$out") source files of $ok applications ($CORE)"
