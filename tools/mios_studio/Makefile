@@ -9,6 +9,9 @@
 #   make debug          Debug build
 #   make release        Release build
 #   make clean          remove the build output of both configurations
+#   make install        MacOS: Release build, then copy it to
+#                       /Applications/MIOS_Studio.app (an existing one is
+#                       overwritten; other folder: INSTALL_APP=<path>.app)
 #
 #   make run ARGS="--batch --query"
 #                       build and start the Debug build with the given
@@ -28,7 +31,7 @@ ARGS ?=
 
 UNAME_S := $(shell uname -s)
 
-.PHONY: all debug release clean run help
+.PHONY: all debug release clean run install help
 
 all: debug
 
@@ -64,6 +67,15 @@ release:
 	  echo "Removing dangling symlink $(RELEASE_APP)"; rm "$(RELEASE_APP)"; fi
 	$(XCODEBUILD) -configuration Release build
 
+INSTALL_APP ?= /Applications/MIOS_Studio.app
+
+install: release
+	@if pgrep -x MIOS_Studio >/dev/null; then \
+	  echo "ERROR: MIOS Studio is running - please quit it first!"; exit 1; fi
+	rm -rf "$(INSTALL_APP)"
+	ditto "$(RELEASE_APP)" "$(INSTALL_APP)"
+	@echo "Installed $(INSTALL_APP)"
+
 # (xcodebuild clean refuses to delete build/, which it didn't create)
 clean:
 	rm -rf $(XCODE_SYMROOT)/Debug $(XCODE_SYMROOT)/Release $(XCODE_OBJROOT)
@@ -81,6 +93,9 @@ release:
 clean:
 	$(MAKE) -C Builds/Linux CONFIG=Debug clean
 	$(MAKE) -C Builds/Linux CONFIG=Release clean
+
+install:
+	@echo "ERROR: make install is only available for MacOS"; exit 1
 
 endif
 
