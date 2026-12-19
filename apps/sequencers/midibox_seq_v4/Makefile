@@ -34,8 +34,8 @@
 #
 #   make release VERSION=<version>
 #                       run release.sh: builds all cores and creates
-#                       release/midibox_seq_v4_<version> (run make test-all
-#                       first; ends with make cleanall)
+#                       release/midibox_seq_v4_<version> with the committed
+#                       review (order: skill app-setup, "Release order")
 #   make release RELEASE_DIR=<directory>
 #                       the same with any release folder
 #

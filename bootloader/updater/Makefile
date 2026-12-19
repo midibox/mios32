@@ -38,8 +38,8 @@
 #   make release VERSION=<version>
 #                       run release.sh: builds all cores (LPC1768 and
 #                       LPC1769 separately) and creates
-#                       release/updater_<version> (run make test-all first;
-#                       ends with make cleanall)
+#                       release/updater_<version> with the committed
+#                       review (order: skill app-setup, "Release order")
 #   make release RELEASE_DIR=<directory>
 #                       the same with any release folder
 #
