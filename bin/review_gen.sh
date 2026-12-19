@@ -20,7 +20,7 @@
 #                   and which might need a re-generation
 #   --all        "make gen_review_all", costly, on demand: step 1, then an AI
 #                agent rewrites review/ai following
-#                .github/prompts/gen_review.prompt.md, then --ai-done
+#                .claude/skills/gen-review/SKILL.md, then --ai-done
 #   --data-only  only step 1
 #   --ai-done    check the files in review/ai, record the commit they were
 #                written for (review/ai/meta.txt), then step 2; run it after
@@ -62,7 +62,7 @@ REL_DIR="${APP_DIR#$ROOT/}"
 REVIEW="$APP_DIR/review"
 DATA="$REVIEW/data"
 AI="$REVIEW/ai"
-PROMPT=".github/prompts/gen_review.prompt.md"
+PROMPT=".claude/skills/gen-review/SKILL.md"
 
 ###############################################################################
 # step 1: measured facts

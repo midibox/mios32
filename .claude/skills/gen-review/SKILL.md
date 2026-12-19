@@ -1,5 +1,7 @@
 ---
-description: "Generate the AI part of the review (infographics and texts) of a MIOS32 application"
+name: gen-review
+description: "Generate the AI part of the review (texts and infographics in <app>/review/ai) of a MIOS32 application; also explains the review system (make review, make gen_review, make gen_review_all, checklist, test results in the review)"
+argument-hint: "[app-dir]"
 ---
 
 Generate the AI part of the review of a MIOS32 application: a short,
@@ -17,8 +19,9 @@ A review has two parts:
 
 ## Input
 
-- The application folder (`apps/<category>/<app>`): use the one named in the
-  request, or else the application of the currently open file.
+- The application folder (`apps/<category>/<app>` or `bootloader/updater`):
+  use the one named in the request (the skill argument), or else the
+  application of the currently open file.
 - `<app>/review/data/` holds the measured facts. If it is missing or older than
   the last change of the application, run `bin/review_gen.sh --data-only <app-dir>`
   first (it builds the cores and needs the ARM toolchain).
@@ -108,3 +111,72 @@ _italic_, [links](url). No HTML, no nested lists, no code blocks.
   `review/README.md` and `review/index.html` (when started by
   `make gen_review_all` this also happens afterwards; running it twice is
   fine).
+
+## Background: the review system (`make review`)
+
+Every application can have a review in `<app>/review`, committed to the
+repo: a short, high-level description for people who want to understand or
+review the application. It has two parts:
+
+| Part | Files | Made by | Cost |
+|---|---|---|---|
+| measured | `data/` (`meta.txt`, `memusage*.txt`, `stack_<core>.txt`, `facts.txt`, `tests.txt`, `tests_expected.txt`), `memory.svg` | `make gen_review`: `bin/review_gen.sh`, `bin/review_memory_svg.pl` | cheap, no AI: run it any time |
+| AI | `ai/`: `meta.txt` (title, date, commit), `summary.md` (one sentence), `findings.md` (at most 6 one-liners), `architecture.md` (building blocks, tasks), `purpose.svg`, `architecture.svg` | `make gen_review_all`: AI agent following this skill (`.claude/skills/gen-review/SKILL.md`) | costly: on demand |
+| page | `README.md` (texts, tables, infographics), `index.html` (the same, rendered as HTML because browsers like Safari show `.md` as plain text) | `bin/review_page.pl`, after both targets | cheap |
+
+- The page is crisp and has the same layout for all applications: title,
+  one-sentence summary, one freshness line (when and for which commit the
+  measured and the AI part were generated; a warning if the AI part is
+  older than the application), then:
+  1. **Checklist**: the expected tests with their results
+  2. **Findings**: measured findings (failed or missing tests, memory regions
+     at 90 % or more, stack estimates above the configured size, compiler
+     warnings), the memory infographic, then the AI findings
+  3. **Architecture overview**: purpose and architecture infographics,
+     building blocks, tasks
+  Details stay in `data/` (largest symbols, stack paths, sources).
+- `make review` (`bin/review_show.sh`) prints `README.md`, then the status
+  of both parts against the current `HEAD`, and opens `index.html` in the
+  browser. No AI and no toolchain needed.
+- `make gen_review` builds all cores of the application (with
+  `ci_memcheck.sh`, in a temporary folder), writes `data/` and `memory.svg`,
+  runs all tests of the application (`ci_run_tests.sh --level all
+  --all-cores`: compile, virtual and device level), and assembles the page
+  with the existing `ai/` part.
+- The checklist shows each expected test with what it checks and its
+  result (passed, FAILED, skipped, not available = not written yet, not
+  run), plus additional tests that ran but aren't expected, and a summary
+  line. The expected tests of every MIOS32
+  application (`EXPECTED_TESTS_MIOS32` in `bin/review_gen.sh`) follow the
+  plan in `mios32.todo.instructions.md`: `compile/memcheck`,
+  `compile/static_check` (MIOS32-TODO-1), `virtual/boot` (MIOS32-TODO-2),
+  `device/boot` (MIOS32-TODO-3). An application can replace the list with
+  `CI_EXPECTED_TESTS` in `ci/ci.cfg` (one test per line:
+  `<level>/<name>|<what it checks>|<TODO if not built yet>`); a new test
+  should use the expected name, so the checklist finds it.
+- A review always runs all tests. Tests that can't run (no tests for a level
+  yet, no device connected for the device level, an aborted run) are listed
+  on the page as "not all tests could be run", with the reason; failed tests
+  are marked as such. `make gen_review` still finishes, so the review shows
+  the state.
+- The review always contains the test results: the checklist (one line per
+  test, with "<n> of <m> checks ok") and the complete output of each test
+  (`review/data/tests/<level>_<name>.txt`, collapsed on the page). A test
+  prints each single check as a line `  ok      <what>` or
+  `  FAILED  <what>`, so the review can count them. After adding or changing
+  tests of an application, run `make gen_review` and commit the updated
+  `review/` together with the tests.
+- `make gen_review_all` does the same and starts an AI agent in between. The
+  agent is the command line in `MIOS32_AI_CMD` (it gets the task as last
+  argument and runs in the repository root); without it, a known agent CLI
+  in `PATH` is used. Without an agent, the measured part is updated and the
+  script prints the task to give to an AI assistant.
+- An AI assistant working in the repository follows this skill directly
+  (Claude Code and Copilot: `/gen-review`) and finishes with
+  `bin/review_gen.sh --ai-done <app-dir>` (checks `ai/`, records the commit,
+  assembles the page). `--data-only` collects the facts only.
+- After a change, `make gen_review` can be run freely. Propose
+  `make gen_review_all` only when the purpose or the architecture changed
+  noticeably, or when the user asks for it. Commit the updated `review/`
+  together with the change or right after it.
+- Reference: `apps/sequencers/midibox_seq_v4/review`.

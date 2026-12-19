@@ -1,0 +1,169 @@
+---
+name: app-setup
+description: "Prepare a MIOS32 application for development with AI assistants and without: knowledge file and CLAUDE.md, ci/ tests and baselines, Makefile header, README/CHANGELOG conversion to Markdown, release.sh, VS Code folder setup, review. Also use it when creating a new application or editing one that lacks any of these."
+argument-hint: "[app-dir]"
+---
+
+Set up an application folder (`apps/<category>/<app>`, `bootloader/updater`)
+the way MIDIbox SEQ V4, V4 Lite and the bootloader updater are set up. Do
+the parts that are missing; check the existing ones. References:
+`apps/sequencers/midibox_seq_v4` and `bootloader/updater`.
+
+## Steps
+
+1. **Branch:** a new branch from `master` (never reuse an old one).
+2. **Knowledge file:** `.github/instructions/<app>.instructions.md` with
+   frontmatter:
+   ```
+   ---
+   applyTo: "apps/<category>/<app>/**"
+   description: "<one line>"
+   ---
+   ```
+   Facts about this application only (what it does, structure, tasks,
+   memory status, risks, tests); general MIOS32 facts go to
+   `mios32.instructions.md`, procedures to a skill. Then
+   `<app>/CLAUDE.md` containing
+   `@../../../.github/instructions/<app>.instructions.md` (adapt the depth).
+   Open findings that need a change go to `<app>.todo.instructions.md`
+   (format: `.github/instructions/README.md`, "TODO lists").
+3. **Tests** (skill `app-tests`): `ci/tests/compile/memcheck.sh` and
+   `static_check.sh` (copies of the MIDIbox SEQ V4 ones), `ci/README.md`,
+   `ci/ci.cfg` if the app has its own tasks, cores or expected tests. Then
+   `bin/ci_memcheck.sh --all-cores --update <app-dir>` and
+   `bin/ci_static_check.sh --all-cores --update <app-dir>`, and commit the
+   baselines. A virtual test (`ci/tests/virtual/boot.sh`) that boots the
+   app in Renode and checks `help`; a device test only after that (skill
+   `device-upload`). `make test` and CI pick the tests up automatically (CI
+   searches `apps` and `bootloader`; for another top folder extend
+   `.github/workflows/mios32_tests.yml` and `bin/vscode_intellisense.sh`).
+4. **Makefile header** (below). Keep the line endings of the Makefile
+   (many use CRLF).
+5. **Docs to Markdown** (below), including the references in `release.sh`.
+6. **release.sh** (below), if the app has one.
+7. **VS Code:** an application folder opened as the VS Code workspace needs
+   its own `.vscode/` (`c_cpp_properties.json`, `tasks.json`,
+   `settings.json`): copy them from `apps/sequencers/midibox_seq_v4/.vscode`
+   and adapt the depth of `../../..` (`bootloader/updater`: `../..`). Paths
+   relative to `${workspaceFolder}`, never `${env:MIOS32_PATH}` (unknown when
+   VS Code is started from the Dock). `settings.json` sets
+   `"chat.useCustomizationsInParentRepositories": true`, so Copilot finds
+   the instructions and skills of the repository root. Check that the compile command of a
+   source file in `compile_commands.json` (`bin/vscode_intellisense.sh`)
+   resolves `mios32.h`.
+8. **Review:** `make gen_review`, then the AI part with the skill
+   `gen-review`; commit `review/`.
+9. **Overview:** add the app to the lists in `README_AI.md` (apps with
+   tests, virtual and device tests) and to the test plan in
+   `.github/instructions/mios32.todo.instructions.md` if it extends a level.
+
+## Makefile header
+
+Every application `Makefile` starts (after `# $Id$`) with a comment block
+that documents the make targets, so users don't need other documentation.
+Reference: `apps/sequencers/midibox_seq_v4/Makefile`. Template (adapt the
+parts in `<>`, drop the lines that don't apply):
+
+```
+################################################################################
+# <Application name> (<variant notes, e.g. V4+ on MBHP_CORE_STM32F4>)
+#
+# First select the core in bash (sets MIOS32_PATH, the core and the LCD), e.g.:
+#   source ../../../source_me_MBHP_CORE_STM32F4
+# The targets are defined in $(MIOS32_PATH)/include/makefile/common.mk:
+#
+#   make -j10           build project.hex for the selected core
+#                       (objects in project_build/, parallel builds are safe)
+#   make clean          remove project_build/
+#   make cleanall       remove project_build/ and project.hex
+#                       (needed when switching to another core)
+#
+#   make test           compile tests and static checks for the priority
+#                       cores <CI_CORES>: <what the tests check>
+#   make test-all       the same for all supported cores, incl. <CI_OPTIONAL_CORES>
+#   make test-virtual   tests with a virtual prototype (<status>)
+#   make test-device    tests with a physical device (<status>,
+#                       set MIOS32_TEST_DEVICE)
+#   make upload         the same, to bring a code change onto the device
+#                       (only if the app has device tests)
+#                       The tests build in a temporary folder; project.hex
+#                       and project_build/ are not touched. See ci/README.md
+#
+#   make release VERSION=<version>
+#                       run release.sh: builds all cores and creates
+#                       release/<app>_<version> (run make test-all
+#                       first; ends with make cleanall)
+#   make release RELEASE_DIR=<directory>
+#                       the same with any release folder
+#
+#   make review         show the review in review/ (purpose, memory and
+#                       architecture as infographics), no AI needed;
+#                       REVIEW_OPEN=0 prints the text only
+#   make gen_review     update the measured part of the review (builds all
+#                       cores, memory infographic and tables, runs all
+#                       tests), no AI, cheap
+#   make gen_review_all also let an AI agent rewrite the texts and
+#                       infographics in review/ai (costly, on demand;
+#                       agent: MIOS32_AI_CMD)
+#
+# Helpers for the last build (see $(MIOS32_PATH)/bin):
+#   perl $MIOS32_PATH/bin/memusage.pl --top 20 project_build/project.elf \
+#        project_build/project.bin $MIOS32_PATH/etc/ld/$MIOS32_FAMILY/$MIOS32_PROCESSOR.ld
+#                       flash/RAM per region and the largest symbols
+#   perl $MIOS32_PATH/bin/avstack.pl --path <task or function>
+#                       static stack analysis with the worst-case call path
+################################################################################
+```
+
+- Without `ci/tests`: replace the test lines with "make test: no tests yet
+  (see the skill app-tests in .claude/skills)".
+- Without `release.sh`: replace the release lines with "make release: not
+  prepared for automated releases (no release.sh)".
+- Targets the application defines itself (e.g. its own `clean`) are
+  documented in the block, too.
+
+## Documentation is Markdown
+
+A new MIOS32 application gets its documentation as Markdown files only
+(`README.md`, `CHANGELOG.md`, `hwcfg/README.md` etc.), never as `.txt`, and
+without a `$Id$` line. Its `release.sh` copies the `.md` files. This also
+applies when a new application is created as a copy of an existing one:
+convert the copied `.txt` docs as described below.
+
+Whenever you edit an existing MIOS32 application, convert its `README.txt` files
+(including those in subfolders, e.g. `hwcfg/README.txt`) to `README.md`,
+and its `CHANGELOG.txt` to `CHANGELOG.md`:
+- use `git mv`, so the history is kept
+- use Markdown formatting where it helps: headings, lists, links, tables,
+  `code` for file names and commands, notes as block quotes
+- keep the content; don't add statements you can't verify
+- remove the `$Id$` line: it's an old SVN artifact
+- update every reference in the same change, especially `release.sh`
+  (`cp README.txt ...`, `cp CHANGELOG.txt ...`), and other READMEs and docs
+- convert a CHANGELOG with `$MIOS32_PATH/bin/changelog2md.pl --title "<App> Change Log"
+  --in-place CHANGELOG.md` after the `git mv`; it handles the usual layout
+  (`~~~` headings, `o` items, `-` sub items, separators), escapes `<`, `*`, `_`,
+  and aborts if words would be lost
+- a conversion touches nearly every line (always for a CHANGELOG, mostly for a
+  README), so git no longer detects the rename: commit the plain `git mv`
+  first and the conversion in a second commit, so `git log --follow` keeps
+  the history
+
+## release.sh
+
+- `make release VERSION=<version>` runs the application's `release.sh` and
+  creates `release/<app>_<version>` (e.g. `release/midibox_seq_v4_098`), with
+  the `.hex` for all cores plus README, CHANGELOG, config files and the
+  review pages (`review/index.html`).
+  `make release RELEASE_DIR=<dir>` chooses the folder; an existing folder is
+  an error. Applications without `release.sh` report that they aren't
+  prepared for automated releases. `release.sh` builds serially and ends
+  with `make cleanall` in the application folder. Release folders aren't
+  committed. Run `make test-all` before a release.
+- Every `release.sh` (when you create or edit one) ends, after the builds
+  and before `make cleanall`, with `make gen_review || exit 1` (updates the
+  measured part of the review and runs all tests) and copies the review
+  with `cp -R review $RELEASE_DIR`. `make gen_review` reports if the AI part
+  is older than the application; run `make gen_review_all` before the
+  release if the purpose or architecture changed. Commit the updated
+  `review/` with the release. Reference: `apps/sequencers/midibox_seq_v4/release.sh`.

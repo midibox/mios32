@@ -1,43 +1,47 @@
 # Knowledge for AI assistants
 
 This folder holds the knowledge that GitHub Copilot and Claude Code use when
-working in this repository. Each fact is written once and read by both tools.
+working in this repository, together with the skills in `/.claude/skills`.
+Each fact is written once and read by both tools.
 
 | File | Content | Used by |
 |---|---|---|
 | `../copilot-instructions.md` | Working rules of the maintainer (memory budget, analysis vs. change, style, git) | Copilot: always. Claude: imported by `/CLAUDE.md` |
-| `mios32.instructions.md` | General MIOS32 development knowledge | Copilot: `applyTo: "**"`. Claude: imported by `/CLAUDE.md` |
+| `mios32.instructions.md` | General MIOS32 development knowledge, safety rules for physical devices, list of skills | Copilot: `applyTo: "**"`. Claude: imported by `/CLAUDE.md` |
 | `<app>.instructions.md` | Knowledge about one application | Copilot: `applyTo` the app folders. Claude: imported by `CLAUDE.md` in the app folder |
 | `mios_studio.instructions.md` | Knowledge about the host tool MIOS Studio (`tools/mios_studio`, JUCE, not firmware) | Copilot: `applyTo: "tools/mios_studio/**"`. Claude: imported by `tools/mios_studio/CLAUDE.md` |
-| `mios32.todo.instructions.md` | Open TODOs for all applications (e.g. the planned test levels) | Copilot: `applyTo: "**"`. Claude: imported by `/CLAUDE.md` |
+| `mios32.todo.instructions.md` | Open TODOs of the test infrastructure (test levels) | Copilot: `applyTo` `ci/`, `bin/`, `etc/renode/`, workflows. Claude: read on demand (skill `app-tests`) |
 | `<app>.todo.instructions.md` | Open TODOs of one application: proposals that still have to be tried and verified on hardware | same as `<app>.instructions.md` |
+| `/.claude/skills/<name>/SKILL.md` | Procedures: `app-tests`, `device-upload`, `memcheck`, `gen-review`, `app-setup`, `mios-studio` | Claude Code and Copilot: the description always, the text when a task matches or with `/<name>` |
 
 Claude Code reads `CLAUDE.md` files and follows their `@path` imports. A
 `CLAUDE.md` in an application folder is loaded when Claude works on files in
 that folder.
 
+## Instructions or skill?
+
+Instructions are loaded in every session (or for every file of an
+application), so they cost context all the time; a skill costs only its
+one-line description until a task needs it.
+
+- **Instruction**: facts and rules needed whenever code is read or changed
+  (layout, cores, memory, tasks, concurrency, style), and rules that must
+  never be missed, even if no skill is loaded: the board check and the
+  virtual-first rule for uploads stay in `mios32.instructions.md` as short
+  lines, with the details in the skill.
+- **Skill**: a procedure for one kind of task (steps, commands, templates,
+  how to report). One folder per skill in `/.claude/skills/<name>/` with a
+  `SKILL.md` (frontmatter `name` = folder name, lowercase with hyphens,
+  `description` saying what it does and when to use it, optional
+  `argument-hint`). `.claude/skills` is the only project folder both tools
+  read (Copilot also reads `.github/skills` and `.agents/skills`, Claude Code
+  doesn't).
+
 ## Adding knowledge for another application
 
-1. Create `.github/instructions/<app>.instructions.md` with frontmatter:
-   ```
-   ---
-   applyTo: "apps/<category>/<app>/**"
-   description: "<one line>"
-   ---
-   ```
-   Keep general MIOS32 facts out of it; add those to `mios32.instructions.md`.
-2. Create `apps/<category>/<app>/CLAUDE.md` containing
-   `@../../../.github/instructions/<app>.instructions.md`.
-3. Tests: create `apps/<category>/<app>/ci/tests/compile/` with at least the
-   memory check (copy `ci/tests/compile/memcheck.sh` of MIDIbox SEQ V4), plus `ci/README.md`.
-   Add `ci/ci.cfg` if the app has its own tasks or other cores. Then run
-   `bin/ci_memcheck.sh --all-cores --update apps/<category>/<app>` and commit
-   `ci/memusage_baseline.txt`. `make test` and CI pick it up automatically
-   (see "Tests" in `mios32.instructions.md`).
-4. Add the make target documentation at the top of the app's `Makefile`
-   (see "Makefile header" in `mios32.instructions.md`).
-5. Generate the review with `make gen_review_all` (or `/gen_review` in an AI
-   assistant) and commit `review/` (see "Reviews" in `mios32.instructions.md`).
+Follow the skill `app-setup` (`/.claude/skills/app-setup/SKILL.md`): knowledge
+file with `applyTo`, `CLAUDE.md` in the app folder, tests, Makefile header,
+Markdown docs, `release.sh`, VS Code, review.
 
 ## TODO lists
 

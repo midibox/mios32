@@ -1,5 +1,5 @@
 ---
-applyTo: "**"
+applyTo: "**/ci/**,bin/**,etc/renode/**,.github/workflows/**"
 description: "Open TODOs for all MIOS32 applications: test infrastructure that is planned but not built yet"
 ---
 
@@ -14,7 +14,7 @@ maintainer asks.
 ## Test levels
 
 Tests of an application are in `ci/tests/<level>/*.sh` and run with
-`bin/ci_run_tests.sh --level <level>` (see "Tests" in `mios32.instructions.md`):
+`bin/ci_run_tests.sh --level <level>` (skill `app-tests`):
 
 | Level | Make target | Needs | Status |
 |---|---|---|---|
@@ -67,8 +67,8 @@ GitHub CI runs the `compile` and `virtual` levels.
   `bootloader/updater/ci/tests/virtual/boot.sh` (bootloader check; update of
   a damaged bootloader with Renode's flash controller; `store`). The terminal check (since
   2026-12-19, `renode_terminal_cmd`/`renode_terminal_out`) is the
-  precondition for uploads to a physical device by AI assistants (see
-  "Tests" in `mios32.instructions.md`).
+  precondition for uploads to a physical device by AI assistants (skill
+  `device-upload`).
   Details and limits:
   `etc/renode/README.md`.
 - **Extensions (open):**
@@ -83,7 +83,7 @@ GitHub CI runs the `compile` and `virtual` levels.
   5. USB MIDI (no model in Renode) and a display model (the tests read the
      LCD buffer in RAM instead).
 - **Test name:** `ci/tests/virtual/boot.sh` (expected by the review
-  checklist, see "Reviews" in `mios32.instructions.md`).
+  checklist, see skill `gen-review`).
 
 ---
 

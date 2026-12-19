@@ -1,7 +1,7 @@
 {
   // MIOS32 tasks: Terminal > Run Task...
   // Requirements: bash, perl, make and the Arm GNU Toolchain 12.3.Rel1 (arm-none-eabi-*) in PATH.
-  // See .github/instructions/mios32.instructions.md
+  // See .claude/skills/app-tests/SKILL.md and .claude/skills/memcheck/SKILL.md
   "version": "2.0.0",
   "tasks": [
     {

@@ -63,5 +63,5 @@ tests are planned in `.github/instructions/mios32.todo.instructions.md`
   and give the reason in the commit message.
 - `tests/<level>/`: the tests, `bin/`: helper scripts of these tests (none yet)
 
-How the tests work and how to add one: `bin/ci_run_tests.sh` and "Tests" in
-`.github/instructions/mios32.instructions.md` in the repository root.
+How the tests work and how to add one: `bin/ci_run_tests.sh` and the skill
+`.claude/skills/app-tests/SKILL.md` in the repository root.

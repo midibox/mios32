@@ -11,6 +11,7 @@ Knowledge is split into layers. Read the layer that matches the files you work o
 | Working rules (this file) | `.github/copilot-instructions.md` | everything |
 | General MIOS32 development | `.github/instructions/mios32.instructions.md` | everything |
 | One application | `.github/instructions/<app>.instructions.md` | that application's folders (`applyTo`) |
+| Procedures (tests, uploads, reviews, memory check, app setup) | `.claude/skills/<name>/SKILL.md` | loaded when a task needs them, or with `/<name>` |
 
 See `.github/instructions/README.md` for how to add knowledge for another application.
 
@@ -23,8 +24,7 @@ RAM, and for some applications of their flash too.
   footprint. Prefer reusing existing buffers, bitfields, `const` tables in
   flash, and reading data from SD card on demand over new RAM.
 - For every proposed change, state its effect on RAM (static, heap, task
-  stack) and flash. Measure it where possible (see "Memory check" in
-  `mios32.instructions.md`).
+  stack) and flash. Measure it where possible (skill `memcheck`).
 - **If a change needs more RAM and you can't find an alternative, ask the
   maintainer before doing it.** This includes caches, buffers, bigger task
   stacks and new static variables of noticeable size.
@@ -88,47 +88,25 @@ Parallel builds are safe since the fix in `include/makefile/common.mk`. If a
 parallel build fails in a way a serial `make` doesn't, report it as a
 makefile bug; don't fall back to `make` without saying so.
 
-## Makefile documents the make targets
+## Makefile header and Markdown docs
 
-Whenever you edit a MIOS32 application, check that its `Makefile` starts
-with the comment block that documents the make targets (template:
-"Makefile header" in `mios32.instructions.md`). If it's missing or
-outdated, add or update it in the same change, adapted to the application:
-its name, its cores (`ci/ci.cfg`), whether it has tests (`ci/tests`) and
-whether it has `release.sh`.
-
-## Documentation is Markdown
-
-A new MIOS32 application gets its documentation as Markdown files only
-(`README.md`, `CHANGELOG.md`, `hwcfg/README.md` etc.), never as `.txt`, and
-without a `$Id$` line. Its `release.sh` copies the `.md` files. This also
-applies when a new application is created as a copy of an existing one:
-convert the copied `.txt` docs as described below.
-
-Whenever you edit an existing MIOS32 application, convert its `README.txt` files
-(including those in subfolders, e.g. `hwcfg/README.txt`) to `README.md`,
-and its `CHANGELOG.txt` to `CHANGELOG.md`:
-- use `git mv`, so the history is kept
-- use Markdown formatting where it helps: headings, lists, links, tables,
-  `code` for file names and commands, notes as block quotes
-- keep the content; don't add statements you can't verify
-- remove the `$Id$` line: it's an old SVN artifact
-- update every reference in the same change, especially `release.sh`
-  (`cp README.txt ...`, `cp CHANGELOG.txt ...`), and other READMEs and docs
-- convert a CHANGELOG with `$MIOS32_PATH/bin/changelog2md.pl --title "<App> Change Log"
-  --in-place CHANGELOG.md` after the `git mv`; it handles the usual layout
-  (`~~~` headings, `o` items, `-` sub items, separators), escapes `<`, `*`, `_`,
-  and aborts if words would be lost
-- a conversion touches nearly every line (always for a CHANGELOG, mostly for a
-  README), so git no longer detects the rename: commit the plain `git mv`
-  first and the conversion in a second commit, so `git log --follow` keeps
-  the history
+Whenever you edit a MIOS32 application, check two things and fix them in
+the same change (details and template: skill `app-setup`):
+- its `Makefile` starts with the comment block that documents the make
+  targets, adapted to the application (name, cores in `ci/ci.cfg`, tests,
+  `release.sh`)
+- its docs are Markdown: `README.txt` and `CHANGELOG.txt` (also in
+  subfolders) become `.md` with `git mv`, without the `$Id$` line, and
+  `release.sh` and other references are updated; commit the plain `git mv`
+  first and the conversion in a second commit. New applications get `.md`
+  docs only.
 
 ## Every change is tested
 
-- Run `make test` (compile tests and static checks) in each affected application folder (and its variants,
-  e.g. MIDIbox SEQ V4 and V4 Lite) before proposing a change as finished.
-  Report failures; don't hide them.
+- Run `make test` (compile tests and static checks, skill `app-tests`) in
+  each affected application folder (and its variants, e.g. MIDIbox SEQ V4
+  and V4 Lite) before proposing a change as finished. Report failures;
+  don't hide them.
 - New tests go into `ci/tests/<level>` of the application: `compile` (no
   hardware), `virtual` (virtual prototype) or `device` (physical device). Application-specific
   helper scripts go into `ci/bin`, and generic scripts for all applications go
@@ -174,5 +152,6 @@ Without `gh`, ask the user to check the run under *Actions* on GitHub.
 
 When the maintainer states a new rule or corrects you, propose adding it to the
 right layer: working rules here, general MIOS32 facts in
-`mios32.instructions.md`, application facts in that application's file. Keep
-facts that are only true for one application out of the general files.
+`mios32.instructions.md`, application facts in that application's file,
+steps of a procedure in its skill. Keep facts that are only true for one
+application out of the general files.

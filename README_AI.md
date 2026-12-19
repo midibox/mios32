@@ -37,23 +37,32 @@ follow the maintainer's rules in
 
 | What | Where |
 |---|---|
-| General MIOS32 knowledge (cores, build, memory, tasks, stack analysis) | [.github/instructions/mios32.instructions.md](.github/instructions/mios32.instructions.md) |
+| General MIOS32 knowledge (cores, build, memory, tasks, safety rules for devices) | [.github/instructions/mios32.instructions.md](.github/instructions/mios32.instructions.md) |
 | Knowledge per application | `.github/instructions/<app>.instructions.md`, e.g. [MIDIbox SEQ V4](.github/instructions/midibox_seq_v4.instructions.md) |
 | Knowledge about MIOS Studio (host tool, JUCE) | [.github/instructions/mios_studio.instructions.md](.github/instructions/mios_studio.instructions.md) |
 | Open TODOs per application (to be tried and verified) | `.github/instructions/<app>.todo.instructions.md`, e.g. [MIDIbox SEQ V4](.github/instructions/midibox_seq_v4.todo.instructions.md) |
 | How to add knowledge for another application | [.github/instructions/README.md](.github/instructions/README.md) |
+| Procedures (tests, uploads, memory check, review, app setup, MIOS Studio) | [.claude/skills](.claude/skills), see "Skills" |
 | Entry points for Claude Code | [CLAUDE.md](CLAUDE.md) and `CLAUDE.md` in application folders (imports the files above) |
 
 ## Skills
 
-| Skill | Claude Code | Copilot | Purpose |
-|---|---|---|---|
-| memcheck | `/memcheck [app-dir ...]` ([.claude/commands/memcheck.md](.claude/commands/memcheck.md)) | `/memcheck` ([.github/prompts/memcheck.prompt.md](.github/prompts/memcheck.prompt.md)) | Build, compare flash/RAM with the baseline, judge the stack estimates |
-| gen_review | `/gen_review [app-dir]` ([.claude/commands/gen_review.md](.claude/commands/gen_review.md)) | `/gen_review` ([.github/prompts/gen_review.prompt.md](.github/prompts/gen_review.prompt.md)) | Write the AI part of an application review: purpose and architecture infographics, texts |
-| mios_studio | `/mios_studio [debug\|release\|test\|install\|run <options>\|<change>]` ([.claude/commands/mios_studio.md](.claude/commands/mios_studio.md)) | `/mios_studio` ([.github/prompts/mios_studio.prompt.md](.github/prompts/mios_studio.prompt.md)) | Build, test, run or install MIOS Studio (JUCE host application for macOS, Linux, Windows), or change its sources |
+Procedures are skills in [.claude/skills](.claude/skills), one folder each
+with a `SKILL.md`. Claude Code and GitHub Copilot both read them: start one
+with `/<name>`, or the assistant loads it when the task matches its
+description.
 
-New skills: write the instructions once as `.github/prompts/<name>.prompt.md`
-and import them from a thin `.claude/commands/<name>.md`.
+| Skill | Command | Purpose |
+|---|---|---|
+| [app-tests](.claude/skills/app-tests/SKILL.md) | `/app-tests [app-dir] [level]` | Run and write tests (`make test`, compile/virtual/device levels, static check, baselines, CI) |
+| [device-upload](.claude/skills/device-upload/SKILL.md) | `/device-upload [app-dir]` | Upload to a physical MIDIbox and run device tests: board check, virtual prototype first |
+| [memcheck](.claude/skills/memcheck/SKILL.md) | `/memcheck [app-dir ...]` | Build, compare flash/RAM with the baseline, judge the stack estimates |
+| [gen-review](.claude/skills/gen-review/SKILL.md) | `/gen-review [app-dir]` | Write the AI part of an application review: purpose and architecture infographics, texts |
+| [app-setup](.claude/skills/app-setup/SKILL.md) | `/app-setup [app-dir]` | Prepare an application: knowledge file, tests, Makefile header, Markdown docs, `release.sh`, VS Code, review |
+| [mios-studio](.claude/skills/mios-studio/SKILL.md) | `/mios-studio [debug\|release\|test\|install\|run <options>\|<change>]` | Build, test, run or install MIOS Studio (JUCE host application for macOS, Linux, Windows), or change its sources |
+
+New skills: create `.claude/skills/<name>/SKILL.md` (see
+[.github/instructions/README.md](.github/instructions/README.md), "Instructions or skill?").
 
 ## Agents
 
@@ -82,9 +91,8 @@ make gen_review_all  # also let an AI agent rewrite texts and infographics (cost
 The tests of an application are in `ci/tests/<level>` (`compile`,
 `virtual`, `device`), and `ci/README.md` explains them. The plans for
 the next steps are in
-[mios32.todo.instructions.md](.github/instructions/mios32.todo.instructions.md). See "Tests" in
-[mios32.instructions.md](.github/instructions/mios32.instructions.md) for
-how to add tests.
+[mios32.todo.instructions.md](.github/instructions/mios32.todo.instructions.md). See the skill
+[app-tests](.claude/skills/app-tests/SKILL.md) for how to add tests.
 
 ### Virtual prototype (`make test-virtual`)
 
@@ -202,6 +210,7 @@ keeping, add it to the matching file above:
 
 - general MIOS32 facts → `mios32.instructions.md`
 - application facts → `<app>.instructions.md`
+- steps of a procedure → its skill in `.claude/skills/<name>/SKILL.md`
 - changes still to be tried → `<app>.todo.instructions.md`
 
 Don't duplicate it in `CLAUDE.md` or in private assistant memories.

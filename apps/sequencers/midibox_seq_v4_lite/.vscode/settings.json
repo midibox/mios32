@@ -3,4 +3,5 @@
         "editor.tabSize": 8,
         "editor.indentSize": 2,
         "git.ignoreLimitWarning": true,
+        "chat.useCustomizationsInParentRepositories": true,
 }

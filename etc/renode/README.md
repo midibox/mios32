@@ -46,8 +46,8 @@ isn't changed.
 
 ## Writing a test
 
-A test is `<app>/ci/tests/virtual/<name>.sh` (see "Tests" in
-`.github/instructions/mios32.instructions.md`). It uses
+A test is `<app>/ci/tests/virtual/<name>.sh` (see
+`.claude/skills/app-tests/SKILL.md`). It uses
 `bin/renode_lib.sh`:
 
 ```bash

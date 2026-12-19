@@ -1,5 +1,7 @@
 ---
-description: "Build, test, run or install MIOS Studio (JUCE host application), or work on its sources"
+name: mios-studio
+description: "Build, test, run or install MIOS Studio (JUCE host application in tools/mios_studio), or work on its sources"
+argument-hint: "[debug|release|test|install|run <options>|<change request>]"
 ---
 
 Work on MIOS Studio in `tools/mios_studio`. Read
@@ -27,15 +29,13 @@ memory budget, cores and MIOS32 tests don't apply.
    - an upload (`--upload_hex`): first `--batch --query` and compare its
      `Board: MBHP_CORE_...` line with the board the `.hex` was built for;
      never upload a `.hex` for another board; another application for the
-     same board is allowed (see "Cores" in
-     `.github/instructions/mios32.instructions.md`)
+     same board is allowed (skill `device-upload`)
    - testing a firmware change on a physical device (headless,
      `make upload` / `make test-device` in the app folder): run the virtual
      prototype first (`make test-virtual`): the firmware must boot and answer
      terminal commands there. Upload only if that passes. A firmware that
      hangs during initialisation can't be updated any more without opening
-     the MIDIbox and pressing the bootloader button (see "Tests" in
-     `.github/instructions/mios32.instructions.md`)
+     the MIDIbox and pressing the bootloader button (skill `device-upload`)
    - a change request: make the change as described in the knowledge file
      (Projucer for new files and settings, batch mode rules, line endings),
      then build Debug and run `make test`; for GUI changes also start
