@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="636" viewBox="0 0 960 636" role="img" aria-labelledby="t d">
+<title id="t">MIDIbox SEQ V4 Lite - what it is</title>
+<desc id="d">Purpose, main features and hardware of the MIDIbox SEQ V4 Lite step sequencer.</desc>
+<style>
+  svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bg { fill: #ffffff; }
+  .title { font-size: 20px; font-weight: 600; fill: #191919; }
+  .sub, .s { font-size: 12px; fill: #666666; }
+  .sub { font-size: 13px; }
+  .h { font-size: 15px; font-weight: 600; fill: #191919; }
+  .bt { font-size: 14px; font-weight: 600; fill: #191919; }
+  .t { font-size: 12px; fill: #191919; }
+  .b1, .b2, .b3, .b4 { fill-opacity: 0.08; stroke-width: 1.5; }
+  .b1 { fill: #257de0; stroke: #257de0; }
+  .b2 { fill: #f47230; stroke: #f47230; }
+  .b3 { fill: #00b894; stroke: #00b894; }
+  .b4 { fill: #f2a600; stroke: #f2a600; }
+  .b0 { fill: none; stroke: #999999; stroke-width: 1.5; }
+  .m1 { fill: #257de0; }
+  .arrow { stroke: #666666; stroke-width: 2; fill: none; }
+  .head { fill: #666666; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    .title, .h, .bt, .t { fill: #efefef; }
+    .sub, .s { fill: #9c9c9c; }
+    .b1 { fill: #338ced; stroke: #338ced; }
+    .b2 { fill: #e76624; stroke: #e76624; }
+    .b3 { fill: #00a888; stroke: #00a888; }
+    .b4 { fill: #d28e05; stroke: #d28e05; }
+    .m1 { fill: #338ced; }
+    .b0 { stroke: #777777; }
+    .arrow { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="head" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+
+<text class="title" x="30" y="40">MIDIbox SEQ V4 Lite - what it is</text>
+<text class="sub" x="30" y="64">A compact MIDI step sequencer without LCD, built from the MIDIbox SEQ V4 core: everything is done with buttons and LEDs.</text>
+
+<text class="h" x="30" y="100">Main features (blue)</text>
+<rect class="b1" x="30" y="112" width="216" height="94" rx="6"/>
+<rect class="m1" x="30" y="112" width="4" height="94" rx="2"/>
+<text class="bt" x="46" y="136">2 sequences</text>
+<text class="t" x="46" y="156">Seq1 and Seq2, 8 tracks each</text>
+<text class="t" x="46" y="172">tracks 1-3: notes</text>
+<text class="t" x="46" y="188">track 4: pitch bend, 5-8: CCs</text>
+<rect class="b1" x="258" y="112" width="216" height="94" rx="6"/>
+<rect class="m1" x="258" y="112" width="4" height="94" rx="2"/>
+<text class="bt" x="274" y="136">Steps</text>
+<text class="t" x="274" y="156">16 GP buttons and LEDs</text>
+<text class="t" x="274" y="172">= 16 steps per bar</text>
+<text class="t" x="274" y="188">timing kept at 64th resolution</text>
+<rect class="b1" x="486" y="112" width="216" height="94" rx="6"/>
+<rect class="m1" x="486" y="112" width="4" height="94" rx="2"/>
+<text class="bt" x="502" y="136">Recording</text>
+<text class="t" x="502" y="156">step, live and poly</text>
+<text class="t" x="502" y="172">recording from MIDI IN</text>
+<text class="t" x="502" y="188">in-out forwarding, transpose</text>
+<rect class="b1" x="714" y="112" width="216" height="94" rx="6"/>
+<rect class="m1" x="714" y="112" width="4" height="94" rx="2"/>
+<text class="bt" x="730" y="136">Track functions</text>
+<text class="t" x="730" y="156">progression, groove, echo,</text>
+<text class="t" x="730" y="172">humanizer, LFO, scale,</text>
+<text class="t" x="730" y="188">mute, MIDI channel</text>
+<rect class="b1" x="30" y="218" width="216" height="94" rx="6"/>
+<rect class="m1" x="30" y="218" width="4" height="94" rx="2"/>
+<text class="bt" x="46" y="242">Patterns</text>
+<text class="t" x="46" y="262">64 patterns per sequence</text>
+<text class="t" x="46" y="278">on the SD card</text>
+<text class="t" x="46" y="294">copy, paste, clear, undo</text>
+<rect class="b1" x="258" y="218" width="216" height="94" rx="6"/>
+<rect class="m1" x="258" y="218" width="4" height="94" rx="2"/>
+<text class="bt" x="274" y="242">Tempo and clock</text>
+<text class="t" x="274" y="262">BPM encoder, tap tempo</text>
+<text class="t" x="274" y="278">step length 64th to 1,</text>
+<text class="t" x="274" y="294">also triplets; MIDI clock</text>
+<rect class="b1" x="486" y="218" width="216" height="94" rx="6"/>
+<rect class="m1" x="486" y="218" width="4" height="94" rx="2"/>
+<text class="bt" x="502" y="242">Sessions</text>
+<text class="t" x="502" y="262">several sessions</text>
+<text class="t" x="502" y="278">on the SD card</text>
+<text class="t" x="502" y="294">(terminal: new, save, load)</text>
+<rect class="b1" x="714" y="218" width="216" height="94" rx="6"/>
+<rect class="m1" x="714" y="218" width="4" height="94" rx="2"/>
+<text class="bt" x="730" y="242">Remote control</text>
+<text class="t" x="730" y="262">terminal (e.g. MIOS Studio),</text>
+<text class="t" x="730" y="278">BLM button/LED matrices,</text>
+<text class="t" x="730" y="294">OSC over Ethernet</text>
+
+<text class="h" x="30" y="350">Hardware</text>
+
+<rect class="b2" x="30" y="364" width="270" height="136" rx="6"/>
+<text class="bt" x="46" y="388">Front panel (orange)</text>
+<text class="t" x="46" y="410">16 GP buttons and LEDs,</text>
+<text class="t" x="46" y="426">function buttons and LEDs</text>
+<text class="t" x="46" y="446">1 encoder (BPM), no LCD</text>
+<text class="t" x="46" y="466">button/LED matrix: BLM_CHEAPO</text>
+<text class="t" x="46" y="482">at J15 or SRIO (DIN/DOUT)</text>
+
+<rect class="b0" x="340" y="380" width="280" height="104" rx="6"/>
+<text class="bt" x="356" y="404">MIOS32 core module</text>
+<text class="t" x="356" y="426">LPC1769, STM32F103 or STM32F407</text>
+<text class="t" x="356" y="446">one build per core</text>
+<text class="t" x="356" y="466">firmware: MIOS32 and FreeRTOS</text>
+
+<rect class="b3" x="660" y="364" width="270" height="136" rx="6"/>
+<text class="bt" x="676" y="388">MIDI and network (aqua)</text>
+<text class="t" x="676" y="410">USB MIDI, 4 ports</text>
+<text class="t" x="676" y="428">MIDI IN/OUT ports (UART)</text>
+<text class="t" x="676" y="446">default output: several ports</text>
+<text class="t" x="676" y="464">at once (0xc0)</text>
+<text class="t" x="676" y="482">Ethernet: OSC</text>
+
+<rect class="b4" x="340" y="528" width="280" height="64" rx="6"/>
+<text class="bt" x="356" y="552">SD card (yellow)</text>
+<text class="t" x="356" y="574">sessions, patterns, MBSEQ_HW.V4L</text>
+
+<line class="arrow" x1="302" y1="432" x2="338" y2="432" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<line class="arrow" x1="622" y1="432" x2="658" y2="432" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<line class="arrow" x1="480" y1="486" x2="480" y2="526" marker-start="url(#ah)" marker-end="url(#ah)"/>
+
+<text class="s" x="30" y="620">Sources: core/seq_ui.c, core/seq_ui_pages.c, core/seq_hwcfg.c, mios32/mios32_config.h, CHANGELOG.md, ../midibox_seq_v4/core/seq_trg.c</text>
+</svg>

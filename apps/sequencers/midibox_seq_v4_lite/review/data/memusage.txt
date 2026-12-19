@@ -1,0 +1,3 @@
+MBHP_CORE_STM32F4 flash_used=319744 flash_total=1048576 ram_used=61056 ram_total=131072 ram2_name=CCMRAM ram2_used=0 ram2_total=65536 heap_size=13312 msp_reserve=256 warnings=57
+MBHP_CORE_LPC17 flash_used=251584 flash_total=524288 ram_used=29640 ram_total=32768 ram2_name=RAMAHB ram2_used=31280 ram2_total=32768 heap_size=13312 msp_reserve=256 warnings=16
+MBHP_CORE_STM32 flash_used=257720 flash_total=524288 ram_used=56576 ram_total=65536 heap_size=13312 msp_reserve=256 warnings=15

@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="894" viewBox="0 0 1000 894" role="img" aria-labelledby="t d">
+<title id="t">MIDIbox SEQ V4 Lite - how it is built</title>
+<desc id="d">Layers of MIDIbox SEQ V4 Lite from the hardware to the application, the shared MIDIbox SEQ V4 core, its FreeRTOS tasks and the main event flows.</desc>
+<style>
+  svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bg { fill: #ffffff; }
+  .title { font-size: 20px; font-weight: 600; fill: #191919; }
+  .sub, .s { font-size: 12px; fill: #666666; }
+  .sub { font-size: 13px; }
+  .h { font-size: 15px; font-weight: 600; fill: #191919; }
+  .lt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .bt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .t { font-size: 12px; fill: #191919; }
+  .tt { font-size: 12px; font-weight: 600; fill: #191919; }
+  .sep { stroke: #e3e3e3; stroke-width: 1; }
+  .b1, .b2, .b3, .b4, .b5, .b6 { fill-opacity: 0.08; stroke-width: 1.5; }
+  .b1 { fill: #257de0; stroke: #257de0; }
+  .b2 { fill: #f47230; stroke: #f47230; }
+  .b3 { fill: #00b894; stroke: #00b894; }
+  .b4 { fill: #f2a600; stroke: #f2a600; }
+  .b5 { fill: #ee7fac; stroke: #ee7fac; }
+  .b6 { fill: #008a17; stroke: #008a17; }
+  .badge { fill: #191919; }
+  .bn { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  .arrow { stroke: #666666; stroke-width: 2; fill: none; }
+  .head { fill: #666666; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    .title, .h, .lt, .bt, .t, .tt { fill: #efefef; }
+    .sub, .s { fill: #9c9c9c; }
+    .sep { stroke: #3a3a3a; }
+    .b1 { fill: #338ced; stroke: #338ced; }
+    .b2 { fill: #e76624; stroke: #e76624; }
+    .b3 { fill: #00a888; stroke: #00a888; }
+    .b4 { fill: #d28e05; stroke: #d28e05; }
+    .b5 { fill: #e24d8b; stroke: #e24d8b; }
+    .b6 { fill: #0aac23; stroke: #0aac23; }
+    .badge { fill: #efefef; }
+    .bn { fill: #191919; }
+    .arrow { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="head" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+
+<text class="title" x="30" y="40">MIDIbox SEQ V4 Lite - how it is built</text>
+<text class="sub" x="30" y="64">Layers from the hardware (bottom) to the application (top). Numbered badges mark the main event flows explained below.</text>
+
+<!-- ============ Application: own files ============ -->
+<text class="lt" x="30" y="112">V4 Lite</text>
+<text class="s" x="30" y="130">core/, mios32/</text>
+<text class="s" x="30" y="146">blue</text>
+
+<rect class="b1" x="150" y="94" width="200" height="78" rx="6"/>
+<text class="bt" x="162" y="116">User interface</text>
+<text class="t" x="162" y="136">core/seq_ui.c</text>
+<text class="s" x="162" y="154">seq_ui_pages.c (17 pages)</text>
+<circle class="badge" cx="350" cy="94" r="9"/><text class="bn" x="346" y="98">1</text>
+
+<rect class="b1" x="366" y="94" width="200" height="78" rx="6"/>
+<text class="bt" x="378" y="116">Copy, paste, clear, undo</text>
+<text class="t" x="378" y="136">core/seq_ui_util.c</text>
+
+<rect class="b1" x="582" y="94" width="200" height="78" rx="6"/>
+<text class="bt" x="594" y="116">Hardware configuration</text>
+<text class="t" x="594" y="136">core/seq_hwcfg.c</text>
+<text class="s" x="594" y="154">core/seq_file_hw.c (.V4L)</text>
+
+<rect class="b1" x="798" y="94" width="172" height="78" rx="6"/>
+<text class="bt" x="810" y="116">Configuration</text>
+<text class="t" x="810" y="136">mios32/</text>
+<text class="s" x="810" y="154">mios32_config.h</text>
+
+<line class="sep" x1="30" y1="190" x2="970" y2="190"/>
+
+<!-- ============ Shared core ============ -->
+<text class="lt" x="30" y="222">Shared core</text>
+<text class="s" x="30" y="240">../midibox_seq_v4</text>
+<text class="s" x="30" y="256">MBSEQV4L, green</text>
+
+<rect class="b6" x="150" y="204" width="200" height="78" rx="6"/>
+<text class="bt" x="162" y="226">Hooks and tasks</text>
+<text class="t" x="162" y="246">core/app.c</text>
+<text class="s" x="162" y="264">mios32/tasks.c</text>
+
+<rect class="b6" x="366" y="204" width="200" height="78" rx="6"/>
+<text class="bt" x="378" y="226">Sequencer engine</text>
+<text class="t" x="378" y="246">core/seq_core.c, effects</text>
+<text class="s" x="378" y="264">seq_layer.c, seq_trg.c, ...</text>
+<circle class="badge" cx="566" cy="204" r="9"/><text class="bn" x="562" y="208">3</text>
+
+<rect class="b6" x="582" y="204" width="200" height="78" rx="6"/>
+<text class="bt" x="594" y="226">MIDI and recording</text>
+<text class="t" x="594" y="246">seq_midi_in.c, seq_record.c</text>
+<text class="s" x="594" y="264">seq_midi_router.c, seq_live.c</text>
+<circle class="badge" cx="782" cy="204" r="9"/><text class="bn" x="778" y="208">2</text>
+
+<rect class="b6" x="798" y="204" width="172" height="78" rx="6"/>
+<text class="bt" x="810" y="226">Storage, remote</text>
+<text class="t" x="810" y="246">seq_file*.c</text>
+<text class="s" x="810" y="264">seq_terminal.c, seq_blm.c</text>
+
+<rect class="b6" x="150" y="292" width="416" height="28" rx="6"/><text class="t" x="162" y="311">front panel matrix and LEDs: seq_blm8x8.c (SRIO), seq_led.c</text>
+
+<line class="sep" x1="30" y1="338" x2="970" y2="338"/>
+
+<!-- ============ Tasks ============ -->
+<text class="lt" x="30" y="370">FreeRTOS tasks</text>
+<text class="s" x="30" y="388">mios32/tasks.c</text>
+<text class="s" x="30" y="404">orange</text>
+
+<rect class="b2" x="150" y="352" width="116" height="66" rx="6"/>
+<text class="tt" x="160" y="372">TASK_MIDI</text>
+<text class="s" x="160" y="390">priority +4, 1 ms</text>
+<text class="t" x="160" y="408">engine, MIDI OUT</text>
+<circle class="badge" cx="266" cy="352" r="9"/><text class="bn" x="262" y="356">3</text>
+
+<rect class="b2" x="272" y="352" width="140" height="66" rx="6"/>
+<text class="tt" x="282" y="372">TASK_Period1mS</text>
+<text class="s" x="282" y="390">priority +2</text>
+<text class="t" x="282" y="408">patterns, matrices</text>
+<circle class="badge" cx="412" cy="352" r="9"/><text class="bn" x="408" y="356">1</text>
+
+<rect class="b2" x="418" y="352" width="176" height="66" rx="6"/>
+<text class="tt" x="428" y="372">TASK_Period1mS_LowPrio</text>
+<text class="s" x="428" y="390">priority +2</text>
+<text class="t" x="428" y="408">LED update, SD card</text>
+
+<rect class="b2" x="600" y="352" width="96" height="66" rx="6"/>
+<text class="tt" x="610" y="372">uIP task</text>
+<text class="s" x="610" y="390">priority +3</text>
+<text class="t" x="610" y="408">Ethernet, OSC</text>
+
+<rect class="b2" x="702" y="352" width="122" height="66" rx="6"/>
+<text class="tt" x="712" y="372">TASK_Hooks</text>
+<text class="s" x="712" y="390">MIOS32 task</text>
+<text class="t" x="712" y="408">BPM encoder</text>
+
+<rect class="b2" x="830" y="352" width="140" height="66" rx="6"/>
+<text class="tt" x="840" y="372">TASK_MIDI_Hooks</text>
+<text class="s" x="840" y="390">MIOS32 task</text>
+<text class="t" x="840" y="408">MIDI IN, SysEx</text>
+<circle class="badge" cx="970" cy="352" r="9"/><text class="bn" x="966" y="356">2</text>
+
+<line class="sep" x1="30" y1="436" x2="970" y2="436"/>
+
+<!-- ============ MIOS32 modules ============ -->
+<text class="lt" x="30" y="468">MIOS32 modules</text>
+<text class="s" x="30" y="486">modules/</text>
+<text class="s" x="30" y="502">aqua</text>
+
+<rect class="b3" x="150" y="450" width="218" height="28" rx="6"/><text class="t" x="160" y="469">sequencer (BPM, MIDI OUT queue)</text>
+<rect class="b3" x="376" y="450" width="96" height="28" rx="6"/><text class="t" x="386" y="469">fatfs, file</text>
+<rect class="b3" x="480" y="450" width="200" height="28" rx="6"/><text class="t" x="490" y="469">blm_cheapo (J15 matrix)</text>
+<rect class="b3" x="688" y="450" width="150" height="28" rx="6"/><text class="t" x="698" y="469">blm_scalar_master</text>
+<rect class="b3" x="846" y="450" width="124" height="28" rx="6"/><text class="t" x="856" y="469">msd (USB disk)</text>
+<rect class="b3" x="150" y="486" width="200" height="28" rx="6"/><text class="t" x="160" y="505">uip, uip_task_standard (OSC)</text>
+<rect class="b3" x="358" y="486" width="80" height="28" rx="6"/><text class="t" x="368" y="505">midifile</text>
+<rect class="b3" x="446" y="486" width="86" height="28" rx="6"/><text class="t" x="456" y="505">notestack</text>
+<rect class="b3" x="540" y="486" width="70" height="28" rx="6"/><text class="t" x="550" y="505">random</text>
+<rect class="b3" x="618" y="486" width="106" height="28" rx="6"/><text class="t" x="628" y="505">freertos_utils</text>
+
+<line class="sep" x1="30" y1="532" x2="970" y2="532"/>
+
+<!-- ============ MIOS32 core ============ -->
+<text class="lt" x="30" y="564">MIOS32 core</text>
+<text class="s" x="30" y="582">drivers, FreeRTOS</text>
+<text class="s" x="30" y="598">yellow</text>
+
+<rect class="b4" x="150" y="546" width="200" height="78" rx="6"/>
+<text class="bt" x="162" y="568">Programming model</text>
+<text class="t" x="162" y="588">"traditional": calls the</text>
+<text class="t" x="162" y="606">APP_* hooks of core/app.c</text>
+
+<rect class="b4" x="358" y="546" width="380" height="78" rx="6"/>
+<text class="bt" x="370" y="568">Drivers (mios32/)</text>
+<text class="t" x="370" y="588">SRIO (DIN/DOUT), encoder, MIDI (USB, UART),</text>
+<text class="t" x="370" y="606">SD card, Ethernet; no LCD (J15 for BLM_CHEAPO)</text>
+
+<rect class="b4" x="746" y="546" width="224" height="78" rx="6"/>
+<text class="bt" x="758" y="568">FreeRTOS</text>
+<text class="t" x="758" y="588">tasks, heap with the task stacks</text>
+<text class="t" x="758" y="606">mutexes (SD, MIDI IN/OUT, ...)</text>
+
+<line class="sep" x1="30" y1="642" x2="970" y2="642"/>
+
+<!-- ============ Hardware ============ -->
+<text class="lt" x="30" y="674">Hardware</text>
+<text class="s" x="30" y="692">magenta</text>
+
+<rect class="b5" x="150" y="656" width="160" height="40" rx="6"/><text class="t" x="162" y="680">MIOS32 core module</text>
+<rect class="b5" x="318" y="656" width="250" height="40" rx="6"/><text class="t" x="330" y="680">front panel: J15 matrix or SRIO matrix</text>
+<rect class="b5" x="576" y="656" width="150" height="40" rx="6"/><text class="t" x="588" y="680">MIDI ports, USB</text>
+<rect class="b5" x="734" y="656" width="100" height="40" rx="6"/><text class="t" x="746" y="680">SD card</text>
+<rect class="b5" x="842" y="656" width="128" height="40" rx="6"/><text class="t" x="854" y="680">Ethernet</text>
+
+<!-- ============ Flows ============ -->
+<text class="h" x="30" y="740">Main event flows</text>
+<circle class="badge" cx="40" cy="762" r="9"/><text class="bn" x="36" y="766">1</text>
+<text class="t" x="58" y="766">Buttons: SRIO scan selects a matrix row -&gt; TASK_Period1mS -&gt; SEQ_BLM8X8_ButtonHandler / BLM_CHEAPO_ButtonHandler -&gt; SEQ_UI_Button_Handler -&gt; page</text>
+<circle class="badge" cx="40" cy="788" r="9"/><text class="bn" x="36" y="792">2</text>
+<text class="t" x="58" y="792">MIDI IN: TASK_MIDI_Hooks -&gt; APP_MIDI_NotifyPackage -&gt; BLM, router and SEQ_MIDI_IN_Receive (step, live and poly recording, transpose)</text>
+<circle class="badge" cx="40" cy="814" r="9"/><text class="bn" x="36" y="818">3</text>
+<text class="t" x="58" y="818">Playback: TASK_MIDI every 1 ms -&gt; SEQ_CORE_Handler -&gt; SEQ_CORE_Tick per track -&gt; effects -&gt; MIDI OUT queue -&gt; MIDI ports</text>
+<text class="s" x="58" y="840">The LEDs (GP steps, functions) are set by SEQ_UI_LED_Handler in TASK_Period1mS_LowPrio and shown by the matrix scan.</text>
+
+<text class="s" x="30" y="874">Sources: ../midibox_seq_v4/core/app.c, ../midibox_seq_v4/mios32/tasks.c, core/seq_ui.c, Makefile (modules), .github/instructions/midibox_seq_v4.instructions.md</text>
+</svg>

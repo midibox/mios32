@@ -1,0 +1,3 @@
+title=MIDIbox SEQ V4 Lite
+generated=2026-12-19
+commit=86ffad43

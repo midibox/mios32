@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDIbox SEQ V4 Lite - Review</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0 auto; padding: 24px; max-width: 1000px; background: #f4f4f4; color: #191919; font-size: 15px; line-height: 1.5; }
+  h1 { font-size: 26px; } h2 { font-size: 20px; margin-top: 36px; } h3 { font-size: 16px; }
+  p.img img { display: block; max-width: 100%; height: auto; }
+  table { border-collapse: collapse; font-size: 13px; background: #ffffff; margin: 8px 0 16px 0; }
+  td, th { border: 1px solid #dddddd; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f0f0f0; }
+  td:first-child { white-space: nowrap; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; background: #e9e9e9; padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+  pre { background: #ffffff; border: 1px solid #dddddd; padding: 8px 10px; overflow-x: auto; }
+  pre code { background: none; padding: 0; white-space: pre; font-size: 12px; }
+  details { margin: 4px 0; } summary { cursor: pointer; }
+  a { color: #1a6fcf; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0f0f0f; color: #efefef; }
+    table { background: #191919; } th { background: #222222; }
+    td, th { border-color: #3a3a3a; }
+    code { background: #2a2a2a; }
+    pre { background: #191919; border-color: #3a3a3a; } pre code { background: none; }
+    a { color: #5aa2f0; }
+  }
+</style>
+</head>
+<body>
+<h1>MIDIbox SEQ V4 Lite - Review</h1>
+<p>A compact MIDI step sequencer of the MIDIbox platform without LCD: 2 sequences of 8 tracks, played and recorded with 16 GP buttons and LEDs, built from the MIDIbox SEQ V4 core for the LPC1769, STM32F103 and STM32F407 core modules.</p>
+<p>Measured 2026-12-19, commit <code>86ffad43</code> + uncommitted changes (<code>make gen_review</code>) · AI part 2026-12-19, commit <code>86ffad43</code></p>
+<h2>Checklist</h2>
+<table>
+<tr><th>Result</th><th>Test</th><th>Checks</th><th>Note</th></tr>
+<tr><td>✅ passed</td><td><code>compile/memcheck</code></td><td>builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate</td><td>9s</td></tr>
+<tr><td>⬜ not available</td><td><code>compile/static_check</code></td><td>static code analysis of the sources, new findings fail</td><td>not written yet (MIOS32-TODO-1)</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/boot</code></td><td>virtual prototype (Renode): boot, button/LED matrix, steps set with GP buttons, PLAY, MIDI clock and notes</td><td>26s, 10 of 10 checks ok</td></tr>
+<tr><td>⬜ not available</td><td><code>device/boot</code></td><td>physical device: boot, minimum free heap</td><td>not written yet (MIOS32-TODO-3)</td></tr>
+</table>
+<p>4 expected · 2 passed · 0 failed · 2 not run · cores: STM32F407, LPC1769, STM32F103</p>
+<details><summary>Output of <code>compile/memcheck</code>: passed</summary>
+<pre><code>Building midibox_seq_v4_lite      for MBHP_CORE_STM32F4  ... ok
+Building midibox_seq_v4_lite      for MBHP_CORE_LPC17    ... ok
+Building midibox_seq_v4_lite      for MBHP_CORE_STM32    ... ok
+
+Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626
+
+Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
+--------------------------------------------------------------------------------------------------------------------------------------
+midibox_seq_v4_lite      MBHP_CORE_STM32F4   312.2K/1024.0K   711.8K    59.6K/128.0K    68.4K    0.0K/64.0K       0       0     57/57
+midibox_seq_v4_lite      MBHP_CORE_LPC17      245.7K/512.0K   266.3K     28.9K/32.0K     3.1K   30.5K/32.0K       0       0     16/16
+midibox_seq_v4_lite      MBHP_CORE_STM32      251.7K/512.0K   260.3K     55.2K/64.0K     8.8K             -       0       0     15/15
+
+(warnings: compiler warnings now/baseline, '!' = more than in the baseline)
+
+Task stacks (static worst-case estimate of avstack.pl, +64 bytes for the context switch):
+Application              Core               Task                       est.   size   use  worst-case path
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_Hooks                 1624   1000  162%  MIOS32_DIN_Handler&gt;APP_DIN_NotifyToggle&gt;SEQ_UI_Button_Handler&gt;SEQ_UI_Button_GP&gt;...  &lt;-- WARNING
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_MIDI_Hooks            2080   1200  173%  MIOS32_MIDI_Receive_Handler&gt;MIOS32_MIDI_ReceivePackage&gt;APP_MIDI_NotifyPackage&gt;BLM_SCALAR_MASTER_MIDI_Receive&gt;...  &lt;-- WARNING
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  UIP_TASK_Handler           1116    512  217%  network_device_read&gt;MIOS32_ENC28J60_PackageReceive&gt;MIOS32_MIDI_SendDebugMessage&gt;MIOS32_MIDI_SendDebugString&gt;...  &lt;-- WARNING
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_MIDI                  1828   1400  130%  SEQ_TASK_MIDI&gt;SEQ_CORE_Handler&gt;SEQ_SONG_Reset&gt;SEQ_SONG_FetchPos&gt;...  &lt;-- WARNING
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_Period1mS             1760   1400  125%  SEQ_TASK_Period1mS&gt;SEQ_PATTERN_Handler&gt;SEQ_MIXER_SendAllByChannel&gt;SEQ_MIXER_Send&gt;...  &lt;-- WARNING
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_Period1mS_LowPrio     1968   1400  140%  SEQ_TASK_Period1S&gt;SEQ_FILE_CreateBackup&gt;SEQ_FILE_LoadAllFiles&gt;SEQ_FILE_HW_Load&gt;...  &lt;-- WARNING
+midibox_seq_v4_lite      MBHP_CORE_LPC17    TASK_Hooks                 1624   1000  162%  MIOS32_DIN_Handler&gt;APP_DIN_NotifyToggle&gt;SEQ_UI_Button_Handler&gt;SEQ_UI_Button_GP&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_LPC17    TASK_MIDI_Hooks            2080   1200  173%  MIOS32_MIDI_Receive_Handler&gt;MIOS32_MIDI_ReceivePackage&gt;APP_MIDI_NotifyPackage&gt;BLM_SCALAR_MASTER_MIDI_Receive&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_LPC17    UIP_TASK_Handler           1100    512  214%  UIP_TASK_DHCP_EnableSet&gt;dhcpc_init&gt;MIOS32_MIDI_SendDebugMessage&gt;MIOS32_MIDI_SendDebugString&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_LPC17    TASK_MIDI                  1828   1400  130%  SEQ_TASK_MIDI&gt;SEQ_CORE_Handler&gt;SEQ_SONG_Reset&gt;SEQ_SONG_FetchPos&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_LPC17    TASK_Period1mS             1760   1400  125%  SEQ_TASK_Period1mS&gt;SEQ_PATTERN_Handler&gt;SEQ_MIXER_SendAllByChannel&gt;SEQ_MIXER_Send&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_LPC17    TASK_Period1mS_LowPrio     1968   1400  140%  SEQ_TASK_Period1S&gt;SEQ_FILE_CreateBackup&gt;SEQ_FILE_LoadAllFiles&gt;SEQ_FILE_HW_Load&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_Hooks                 1624   1000  162%  MIOS32_DIN_Handler&gt;APP_DIN_NotifyToggle&gt;SEQ_UI_Button_Handler&gt;SEQ_UI_Button_GP&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_MIDI_Hooks            2080   1200  173%  MIOS32_MIDI_Receive_Handler&gt;MIOS32_MIDI_ReceivePackage&gt;APP_MIDI_NotifyPackage&gt;BLM_SCALAR_MASTER_MIDI_Receive&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    UIP_TASK_Handler           1116    512  217%  network_device_read&gt;MIOS32_ENC28J60_PackageReceive&gt;MIOS32_MIDI_SendDebugMessage&gt;MIOS32_MIDI_SendDebugString&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_MIDI                  1828   1400  130%  SEQ_TASK_MIDI&gt;SEQ_CORE_Handler&gt;SEQ_SONG_Reset&gt;SEQ_SONG_FetchPos&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_Period1mS             1760   1400  125%  SEQ_TASK_Period1mS&gt;SEQ_PATTERN_Handler&gt;SEQ_MIXER_SendAllByChannel&gt;SEQ_MIXER_Send&gt;...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_Period1mS_LowPrio     1968   1400  140%  SEQ_TASK_Period1S&gt;SEQ_FILE_CreateBackup&gt;SEQ_FILE_LoadAllFiles&gt;SEQ_FILE_HW_Load&gt;...  (accepted worst case)
+
+OK: no flash/RAM growth and no new compiler warnings compared to the baseline (missing baselines are reported as 'new')</code></pre>
+</details>
+<details><summary>Output of <code>virtual/boot</code>: passed</summary>
+<pre><code>  ok      SRIO: 16 SRs scanned (got: 16)
+  ok      SRIO: 1000 scans in 1 s (one per ms, expected 990..1010)
+LED rows after 4 s:            0x11 0x00 0x00 0x01 0x0A 0x00 0x00 0x06
+LED rows after GP1/5/9/13:     0x11 0x00 0x11 0x01 0x0A 0x00 0x88 0x06
+LED rows after PLAY:           0x10 0x01 0x11 0x01 0x0D 0x00 0x88 0x06
+  ok      GP LEDs off after 4 s (rows 2/6: 0x00 0x00)
+  ok      GP1, GP5, GP9, GP13 set 4 steps: their LEDs are on (rows 2/6: 0x11 0x88, expected 0x11 0x88)
+  ok      PLAY LED off before PLAY
+  ok      PLAY LED on after PLAY
+  ok      PLAY: MIDI Start (FA) is the first byte at MIDI OUT1 (got: fa)
+  ok      PLAY: 101 MIDI clocks in 1.8 s (140 BPM, expected 100..103)
+Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step13:3c:100 step17:3c:100
+  ok      16 steps played (last step: 17)
+  ok      4 notes in 16 steps: C-3 (3c), velocity 100 on steps 1, 5, 9, 13 (got: step1:3c:100 step5:3c:100 step9:3c:100 step13:3c:100)</code></pre>
+</details>
+<h2>Findings</h2>
+<ul>
+<li>⬜ 2 of 4 tests didn't run: <code>compile/static_check</code>, <code>device/boot</code>.</li>
+<li>⚠️ Memory nearly full (≥ 90 %): LPC1769: RAM 90 % (3.1 KB free), RAMAHB 95 % (1.5 KB free).</li>
+<li>⚠️ Stack estimate above the configured size (static worst case): STM32F407 6 of 6 tasks (up to 218 %); LPC1769 6 of 6 tasks (up to 215 %); STM32F103 6 of 6 tasks (up to 218 %). Details: <code>data/stack_&lt;core&gt;.txt</code>.</li>
+<li>ℹ️ Compiler warnings: STM32F407 57, LPC1769 16, STM32F103 15.</li>
+</ul>
+<p class="img"><img src="memory.svg" alt="Memory consumption"></p>
+<p>From the code review (AI, commit <code>86ffad43</code>):</p>
+<ul>
+<li>Almost all code is shared with MIDIbox SEQ V4 (<code>../midibox_seq_v4/core</code>, built with <code>MBSEQV4L</code>): a change there affects both applications, so run <code>make test</code> in both folders.</li>
+<li>The LPC1769 is the memory limit (both RAM banks nearly full); the STM32F407 has plenty of headroom and its 64 KB CCM RAM is unused.</li>
+<li>On the STM32F407 the task stacks keep the small STM32F103 sizes, and the estimates exceed them (SEQ-TODO-2); the root cause, SD card access from UI callbacks, is SEQ-TODO-3.</li>
+<li>Two front panels are supported, the BLM_CHEAPO matrix at J15 and the SRIO matrix (<code>seq_blm8x8.c</code>); until <code>MBSEQ_HW.V4L</code> is read, <code>app.c</code> and <code>seq_led.c</code> mirror the pins of SR5..8, so check both cases when changing a pin mapping.</li>
+<li>The virtual test covers the SRIO front panel without <code>MBSEQ_HW.V4L</code> on the STM32F407 only: the J15 panel, USB MIDI, the other cores, recording and SD sessions are checked by hand.</li>
+<li>The default pattern is empty (tracks in Combined mode without gates); the "all gates enabled" line for track 1 in <code>SEQ_TRG_Init()</code> (<code>seq_trg.c</code>) is unreachable.</li>
+</ul>
+<h2>Architecture overview</h2>
+<p class="img"><img src="ai/purpose.svg" alt="Purpose"></p>
+<p class="img"><img src="ai/architecture.svg" alt="Architecture"></p>
+<ul>
+<li><strong>Shared core</strong>: <code>../midibox_seq_v4/core</code> (hooks in <code>app.c</code>, sequencer engine, effects, MIDI, storage, terminal) and <code>../midibox_seq_v4/mios32/tasks.c</code>, built with <code>-DMBSEQV4L</code>.</li>
+<li><strong>User interface</strong>: <code>core/seq_ui.c</code> (buttons, LEDs, controller mode), <code>core/seq_ui_pages.c</code> (17 pages selected by buttons, shown on the 16 GP LEDs), <code>core/seq_ui_util.c</code> (copy, paste, clear, undo).</li>
+<li><strong>Hardware configuration</strong>: defaults in <code>core/seq_hwcfg.c</code>, read from <code>MBSEQ_HW.V4L</code> by <code>core/seq_file_hw.c</code>; examples in <code>hwcfg/standard_v4l</code> and <code>hwcfg/srio_v4l</code>.</li>
+<li><strong>Front panel</strong>: BLM_CHEAPO matrix at J15 (<code>modules/blm_cheapo</code>) or the SRIO matrix (<code>../midibox_seq_v4/core/seq_blm8x8.c</code>); LED mapping in <code>seq_led.c</code>.</li>
+<li><strong>Tracks</strong>: per sequence, tracks 1-3 hold notes (64 steps), track 4 pitch bend, tracks 5-8 CCs (256 steps); see <code>SEQ_TRG_Init()</code> and <code>CHANGELOG.md</code>.</li>
+<li><strong>Storage</strong>: SD card via <code>../midibox_seq_v4/core/seq_file*.c</code> (sessions, 64 patterns per sequence); USB mass storage via <code>modules/msd</code>.</li>
+<li><strong>Remote control</strong>: terminal (<code>seq_terminal.c</code>), BLM (<code>seq_blm.c</code>, <code>modules/blm_scalar_master</code>), OSC over Ethernet (<code>modules/uip_task_standard</code>).</li>
+<li><strong>Configuration</strong>: <code>mios32/mios32_config.h</code> (no LCD, 4 USB MIDI ports, up to 23 SRs, task stacks, heap).</li>
+</ul>
+<table>
+<tr><th>Task</th><th>Priority</th><th>Job</th></tr>
+<tr><td><code>TASK_MIDI</code></td><td>+4, 1 ms</td><td>sequencer engine, MIDI OUT</td></tr>
+<tr><td><code>TASK_Period1mS</code></td><td>+2</td><td>pattern switch, button matrices</td></tr>
+<tr><td><code>TASK_Period1mS_LowPrio</code></td><td>+2</td><td>LED update, SD card, deferred save</td></tr>
+<tr><td>uIP task</td><td>+3</td><td>Ethernet, OSC</td></tr>
+<tr><td><code>TASK_Hooks</code>, <code>TASK_MIDI_Hooks</code></td><td>MIOS32</td><td>buttons and encoder; MIDI IN and SysEx</td></tr>
+</table>
+</body>
+</html>

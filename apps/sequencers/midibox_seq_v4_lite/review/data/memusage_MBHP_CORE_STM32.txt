@@ -1,0 +1,51 @@
+Region         used      total       free     use
+FLASH        251.7K     512.0K     260.3K   49.2%
+RAM           55.2K      64.0K       8.8K   86.3%
+
+Sections:
+  FLASH          .mios32_bsl                   16384
+  FLASH          .isr_vector                     484
+  FLASH          .text                        187772
+  FLASH          .eh_frame                        40
+  FLASH          .ARM.exidx                        8
+  FLASH          .rodata                       52140
+  RAM            .data                           880
+  RAM            .bss                          55440
+  RAM            ._usrstack                      256
+
+FreeRTOS heap (ucHeap):         13312 bytes in RAM (contains the task stacks)
+Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
+
+Largest symbols in FLASH:
+     16384 R mios32_bsl_image
+      5844 t SEQ_FILE_T_Write_Hlp
+      4728 t SEQ_FILE_C_Write_Hlp
+      4720 T SEQ_FILE_HW_Read
+      4696 T SEQ_FILE_C_Read
+      4676 r seq_scale_table
+      4440 T SEQ_CORE_Tick
+      3380 T SEQ_TERMINAL_ParseLine
+      3032 T uip_process
+      2648 T SEQ_LAYER_GetEvents
+      2480 t SEQ_BLM_ButtonCallback
+      2176 t SEQ_FILE_GC_Write_Hlp
+      1956 T SEQ_MIDI_IN_Receive
+      1884 T SEQ_UI_PAGES_GP_Button_Handler
+      1860 T SEQ_BLM_LED_Update
+
+Largest symbols in RAM:
+     16384 B seq_par_layer_value
+     13312 B ucHeap
+      4096 B seq_trg_layer_value
+      2304 B seq_cc_trk
+      2240 B seq_core_trk
+      1520 B uip_buf
+      1024 B seq_song_steps
+       992 B seq_groove_templates
+       768 b midi_tracks
+       640 B uip_udp_conns
+       560 b fs
+       548 b file_read
+       548 b file_write
+       512 B enc_state
+       512 b tmp_buffer

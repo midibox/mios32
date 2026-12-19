@@ -1,0 +1,14 @@
+  ok      SRIO: 16 SRs scanned (got: 16)
+  ok      SRIO: 1000 scans in 1 s (one per ms, expected 990..1010)
+LED rows after 4 s:            0x11 0x00 0x00 0x01 0x0A 0x00 0x00 0x06
+LED rows after GP1/5/9/13:     0x11 0x00 0x11 0x01 0x0A 0x00 0x88 0x06
+LED rows after PLAY:           0x10 0x01 0x11 0x01 0x0D 0x00 0x88 0x06
+  ok      GP LEDs off after 4 s (rows 2/6: 0x00 0x00)
+  ok      GP1, GP5, GP9, GP13 set 4 steps: their LEDs are on (rows 2/6: 0x11 0x88, expected 0x11 0x88)
+  ok      PLAY LED off before PLAY
+  ok      PLAY LED on after PLAY
+  ok      PLAY: MIDI Start (FA) is the first byte at MIDI OUT1 (got: fa)
+  ok      PLAY: 101 MIDI clocks in 1.8 s (140 BPM, expected 100..103)
+Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step13:3c:100 step17:3c:100
+  ok      16 steps played (last step: 17)
+  ok      4 notes in 16 steps: C-3 (3c), velocity 100 on steps 1, 5, 9, 13 (got: step1:3c:100 step5:3c:100 step9:3c:100 step13:3c:100)

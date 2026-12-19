@@ -1,0 +1,28 @@
+# source files and lines per folder (application folder only)
+core                                     files=10 lines=5059
+mios32                                   files=1 lines=191
+
+# MIOS32 modules and other makefiles included by the Makefile
+$(MIOS32_PATH)/programming_models/traditional/programming_model.mk
+$(MIOS32_PATH)/modules/app_lcd/$(LCD)/app_lcd.mk
+$(MIOS32_PATH)/modules/aout/aout.mk
+$(MIOS32_PATH)/modules/ws2812/ws2812.mk
+$(MIOS32_PATH)/modules/sequencer/sequencer.mk
+$(MIOS32_PATH)/modules/notestack/notestack.mk
+$(MIOS32_PATH)/modules/blm_cheapo/blm_cheapo.mk
+$(MIOS32_PATH)/modules/blm_scalar_master/blm_scalar_master.mk
+$(MIOS32_PATH)/modules/midifile/midifile.mk
+$(MIOS32_PATH)/modules/fatfs/fatfs.mk
+$(MIOS32_PATH)/modules/file/file.mk
+$(MIOS32_PATH)/modules/random/random.mk
+$(MIOS32_PATH)/modules/msd/msd.mk
+$(MIOS32_PATH)/modules/freertos_utils/freertos_utils.mk
+$(MIOS32_PATH)/modules/uip/uip.mk
+$(MIOS32_PATH)/modules/uip_task_standard/uip_task_standard.mk
+$(MIOS32_PATH)/include/makefile/common.mk
+
+# source files of other folders (Makefile)
+
+# FreeRTOS tasks created by the application (file:line: call)
+
+# application hooks (APP_*) implemented in the application folder

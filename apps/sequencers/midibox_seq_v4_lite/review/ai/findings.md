@@ -1,0 +1,6 @@
+- Almost all code is shared with MIDIbox SEQ V4 (`../midibox_seq_v4/core`, built with `MBSEQV4L`): a change there affects both applications, so run `make test` in both folders.
+- The LPC1769 is the memory limit (both RAM banks nearly full); the STM32F407 has plenty of headroom and its 64 KB CCM RAM is unused.
+- On the STM32F407 the task stacks keep the small STM32F103 sizes, and the estimates exceed them (SEQ-TODO-2); the root cause, SD card access from UI callbacks, is SEQ-TODO-3.
+- Two front panels are supported, the BLM_CHEAPO matrix at J15 and the SRIO matrix (`seq_blm8x8.c`); until `MBSEQ_HW.V4L` is read, `app.c` and `seq_led.c` mirror the pins of SR5..8, so check both cases when changing a pin mapping.
+- The virtual test covers the SRIO front panel without `MBSEQ_HW.V4L` on the STM32F407 only: the J15 panel, USB MIDI, the other cores, recording and SD sessions are checked by hand.
+- The default pattern is empty (tracks in Combined mode without gates); the "all gates enabled" line for track 1 in `SEQ_TRG_Init()` (`seq_trg.c`) is unreachable.
