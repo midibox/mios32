@@ -13,6 +13,10 @@
 #                       /Applications/MIOS_Studio.app (an existing one is
 #                       overwritten; other folder: INSTALL_APP=<path>.app)
 #
+#   make test           build the Debug version and test the headless mode
+#                       (ci/test_headless.sh, see ci/README.md); with a
+#                       core connected also set MIOS_STUDIO_TEST_PORT=<port>
+#
 #   make run ARGS="--batch --query"
 #                       build and start the Debug build with the given
 #                       command line options (see README.md, headless mode)
@@ -31,7 +35,7 @@ ARGS ?=
 
 UNAME_S := $(shell uname -s)
 
-.PHONY: all debug release clean run install help
+.PHONY: all debug release clean run install test help
 
 all: debug
 
@@ -98,6 +102,9 @@ install:
 	@echo "ERROR: make install is only available for MacOS"; exit 1
 
 endif
+
+test: debug
+	ci/test_headless.sh
 
 run: debug
 	$(DEBUG_BINARY) $(ARGS)

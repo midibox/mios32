@@ -8,6 +8,7 @@ working in this repository. Each fact is written once and read by both tools.
 | `../copilot-instructions.md` | Working rules of the maintainer (memory budget, analysis vs. change, style, git) | Copilot: always. Claude: imported by `/CLAUDE.md` |
 | `mios32.instructions.md` | General MIOS32 development knowledge | Copilot: `applyTo: "**"`. Claude: imported by `/CLAUDE.md` |
 | `<app>.instructions.md` | Knowledge about one application | Copilot: `applyTo` the app folders. Claude: imported by `CLAUDE.md` in the app folder |
+| `mios_studio.instructions.md` | Knowledge about the host tool MIOS Studio (`tools/mios_studio`, JUCE, not firmware) | Copilot: `applyTo: "tools/mios_studio/**"`. Claude: imported by `tools/mios_studio/CLAUDE.md` |
 | `mios32.todo.instructions.md` | Open TODOs for all applications (e.g. the planned test levels) | Copilot: `applyTo: "**"`. Claude: imported by `/CLAUDE.md` |
 | `<app>.todo.instructions.md` | Open TODOs of one application: proposals that still have to be tried and verified on hardware | same as `<app>.instructions.md` |
 

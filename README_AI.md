@@ -35,6 +35,7 @@ follow the maintainer's rules in
 |---|---|
 | General MIOS32 knowledge (cores, build, memory, tasks, stack analysis) | [.github/instructions/mios32.instructions.md](.github/instructions/mios32.instructions.md) |
 | Knowledge per application | `.github/instructions/<app>.instructions.md`, e.g. [MIDIbox SEQ V4](.github/instructions/midibox_seq_v4.instructions.md) |
+| Knowledge about MIOS Studio (host tool, JUCE) | [.github/instructions/mios_studio.instructions.md](.github/instructions/mios_studio.instructions.md) |
 | Open TODOs per application (to be tried and verified) | `.github/instructions/<app>.todo.instructions.md`, e.g. [MIDIbox SEQ V4](.github/instructions/midibox_seq_v4.todo.instructions.md) |
 | How to add knowledge for another application | [.github/instructions/README.md](.github/instructions/README.md) |
 | Entry points for Claude Code | [CLAUDE.md](CLAUDE.md) and `CLAUDE.md` in application folders (imports the files above) |
@@ -45,6 +46,7 @@ follow the maintainer's rules in
 |---|---|---|---|
 | memcheck | `/memcheck [app-dir ...]` ([.claude/commands/memcheck.md](.claude/commands/memcheck.md)) | `/memcheck` ([.github/prompts/memcheck.prompt.md](.github/prompts/memcheck.prompt.md)) | Build, compare flash/RAM with the baseline, judge the stack estimates |
 | gen_review | `/gen_review [app-dir]` ([.claude/commands/gen_review.md](.claude/commands/gen_review.md)) | `/gen_review` ([.github/prompts/gen_review.prompt.md](.github/prompts/gen_review.prompt.md)) | Write the AI part of an application review: purpose and architecture infographics, texts |
+| mios_studio | `/mios_studio [debug\|release\|test\|install\|run <options>\|<change>]` ([.claude/commands/mios_studio.md](.claude/commands/mios_studio.md)) | `/mios_studio` ([.github/prompts/mios_studio.prompt.md](.github/prompts/mios_studio.prompt.md)) | Build, test, run or install MIOS Studio (JUCE host application for macOS, Linux, Windows), or change its sources |
 
 New skills: write the instructions once as `.github/prompts/<name>.prompt.md`
 and import them from a thin `.claude/commands/<name>.md`.

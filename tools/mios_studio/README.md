@@ -14,7 +14,8 @@ Notes:
 
 `make debug` or `make release` builds the application with Xcode (MacOS) or
 make (Linux), `make install` copies the Release build to
-`/Applications/MIOS_Studio.app` (MacOS), `make help` lists all targets. Windows: use the Visual Studio
+`/Applications/MIOS_Studio.app` (MacOS), `make test` tests the headless mode
+(see `ci/README.md`), `make help` lists all targets. Windows: use the Visual Studio
 solution in `Builds/VisualStudio2017`.
 
 ## Dependencies
