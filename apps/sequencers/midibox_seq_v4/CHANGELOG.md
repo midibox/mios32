@@ -587,7 +587,7 @@
 ## MIDIboxSEQ V4.084
 
 - the STM32F4 variant of the firmware supports USB Host mode!
-  See also http://midibox.org/forums/topic/18906-usb-host-support-for-mbhp-core-stm32f4/
+  See also https://forum.midibox.org/t/usb-host-support-for-mbhp-core-stm32f4/18441
 
 - If Force-to-Scale is enabled, the edit screen shows the forced keys at the lower line.
   The original value is still displayed at the upper right line.
@@ -1024,7 +1024,7 @@
   - allows to synchronize with Ableton Live clips
 
   The full documentation can be found under:
-  http://svnmios.midibox.org/filedetails.php?repname=svn.mios32&path=%2Ftrunk%2Fapps%2Fsequencers%2Fmidibox_seq_v4%2Fdoc%2Fpattern_remix_manual.txt
+  https://github.com/midibox/mios32/blob/master/apps/sequencers/midibox_seq_v4/doc/pattern_remix_manual.txt
 
   Note that the correct function of this feature requires, that the remix page
   is assigned to a dedicated button. This has to be done in the MBSEQ_HW.V4 file
@@ -2291,7 +2291,7 @@ den / die CC´s auszuwählen, auf welche sich der Humanizer beziehen soll.
 
 ---
 
-Marxon http://midibox.org/forums/topic/17484-suggestion-deincrement-values-in-mixer-mode
+Marxon https://forum.midibox.org/t/suggestion-de-increment-values-in-mixer-mode/17132
 It would be usefull to have a mixer page to send also relative de/increment values.
 
 ---
@@ -2313,27 +2313,27 @@ I have my ssm2044 boards hooked up to the AOUT_NG, and would like to use encoder
 ---
 
 fcebreros: remote control on dedicated MIDI port without the need for a remote key
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?p=160164
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168
 
 ---
 
 Send MTC Timecode
-http://midibox.org/forums/topic/18798-midi-time-code
+https://forum.midibox.org/t/midi-time-code/18335
 
 ---
 
 Allow to send receive LCD messages via SysEx
-http://midibox.org/forums/topic/18813-seq-v4-firmware-question
+https://forum.midibox.org/t/seq-v4-firmware-question/18349
 
 ---
 
 SAVE page, name entry: usability wise, it would be useful if pressing the \<> button (GP#12) toggled cursor position between the first character of the category and the first character of the name.
-http://midibox.org/forums/topic/18999-wishlist-save-pattern-page-improvements/?p=165964
+https://forum.midibox.org/t/wishlist-save-pattern-page-improvements/18532/2
 
 ---
 
 MIDI Remote Control function:
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?p=166123
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/798
 Here's an idea to extend this:  It's really great to be able to quickly set CC values with a midi controller potentiometer.  It's so quick and easy to get the value to where you want it - much faster than an encoder.  It would be great if you could set all the parameter layers this way.  If the SEQ provided external CC controller numbers that were assigned to "adjust parameter layer 1", "...2", "...3" ...16 for the currently held step, then you could use an external midi controller to easily adjust all parameter layers for the currently held step without having to wade through the menus.
 
 For example, you could set up a Korg nanokontrol (has 8 faders and 8 potentiometer knobs) so that each fader and knob controlled one parameter layer - so one fader would control velocity, one length, probability, etc...  Depending on how you initialized your track.  Hold a step, move some faders/knobs on the nanokontrol to quickly adjust parameter layers.
@@ -2359,7 +2359,7 @@ Provide trigger layer function for Random Velocity and CC
 ---
 
 BLM enhancements:
-http://midibox.org/forums/topic/19034-novation-launchpad-blm-features-discussion-thread/?p=166270
+https://forum.midibox.org/t/novation-launchpad-blm-features-discussion-thread/18567/1
 
 - round step buttons along the top light in dim yellow to indicate which steps in the currently visible measure have notes set? and
 - when ALT is held (to switch octaves), round track buttons on the right side light to indicate which octaves have notes set?
@@ -2369,16 +2369,16 @@ http://midibox.org/forums/topic/19034-novation-launchpad-blm-features-discussion
 ---
 
 FTS for Random Generator
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?p=169562
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/873
 
 ---
 
 FTS for Recording Mode
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?p=169705
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/879
 
 ---
 
-http://midibox.org/forums/topic/19018-seqv4-my-collection-of-feature-proposals/?p=170899
+https://forum.midibox.org/t/seqv4-my-collection-of-feature-proposals/18551/11
 Optional Save&Take behaviour:
 while in phrase mode (and using the save&take over patterns function):
 -song 1  „save and take over patterns“: a1-p1
@@ -2388,130 +2388,130 @@ while in phrase mode (and using the save&take over patterns function):
 
 ---
 
-http://midibox.org/forums/topic/19644-muting-independent-drum-lines-notes-via-midi/?p=171143
+https://forum.midibox.org/t/muting-independent-drum-lines-notes-via-midi/19160/3
 Clear individual drum instruments
 
 ---
 
-http://midibox.org/forums/topic/19701-blm-feature-requests/?do=findComment&comment=171522
+https://forum.midibox.org/t/blm-feature-requests/19216/1
 Scale Editor
 
 ---
 
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=172144
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/959
 Transpose key selection mode
 
 ---
 
 Klee Sequencer Tracks:
-http://midibox.org/forums/topic/19806-klee-sequencer-emulation/#comment-172311
+https://forum.midibox.org/t/klee-sequencer-emulation/19319/1
 
 ---
 
 BLM16x16: allow to select two tracks for keyboard playing
-http://midibox.org/forums/topic/19701-blm-feature-requests/?do=findComment&comment=172256
+https://forum.midibox.org/t/blm-feature-requests/19216/4
 
 ---
 
 Change BPM via MIDI
-http://midibox.org/forums/topic/19850-remote-bpm/
+https://web.archive.org/web/20240222172631/http://midibox.org/forums/topic/19850-remote-bpm/
 
 ---
 
 Apply Groove pattern to CV and MIDI clock outputs
-http://midibox.org/forums/topic/19826-mb-seq-v4-clock-feature/?do=findComment&comment=172791
+https://forum.midibox.org/t/mb-seq-v4-clock-feature/19339/6
 
 ---
 
 Clock Dividers for MIDI clock outputs
-http://midibox.org/forums/topic/19826-mb-seq-v4-clock-feature/?do=findComment&comment=172791
+https://forum.midibox.org/t/mb-seq-v4-clock-feature/19339/6
 
 ---
 
 Allow to use BLM fader handling with external controllers
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=172905
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/963
 
 ---
 
 Random generator: allow to select random range (e.g. SELECT button)
-http://midibox.org/forums/topic/19867-random-generator-range/?do=findComment&comment=172921
+https://forum.midibox.org/t/random-generator-range/19376/1
 
 ---
 
 Allow to define number of displayed steps:
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=173142
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/969
 
 ---
 
 Allow to delete presets
-http://midibox.org/forums/topic/19774-question-about-expected-behaviour-in-song-mode/#comment-173653
+https://forum.midibox.org/t/question-about-expected-behaviour-in-song-mode/19288/6
 
 ---
 
 Song Page: add "Mute Pattern" (all 4 tracks) command
-http://midibox.org/forums/topic/19774-question-about-expected-behaviour-in-song-mode/#comment-173653
+https://forum.midibox.org/t/question-about-expected-behaviour-in-song-mode/19288/6
 
 ---
 
 Add command which copies the current pattern configurations into multiple pattern slots (e.g. current patterns -> A1/A2/A3/...)
-http://midibox.org/forums/topic/19774-question-about-expected-behaviour-in-song-mode/#comment-173653
+https://forum.midibox.org/t/question-about-expected-behaviour-in-song-mode/19288/6
 
 ---
 
 Add "tune" knob which sends C-3 to all MIDI and AOUTs
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=174045
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/994
 
 ---
 
 Synced mute/unmute: the countdown should be displayed correctly if in song mode and guide track active
-http://midibox.org/forums/topic/19937-mbseqv4-beginners-user-manual-draft/?do=findComment&comment=174078
+https://forum.midibox.org/t/mbseqv4-beginners-user-manual-draft/19445/14
 
 ---
 
 Jam page: Metronome count-in on recording
-http://midibox.org/forums/topic/19937-mbseqv4-beginners-user-manual-draft/?do=findComment&comment=174078
+https://forum.midibox.org/t/mbseqv4-beginners-user-manual-draft/19445/14
 
 ---
 
 Check Edit pattern handling in Recording page
-http://midibox.org/forums/topic/19937-mbseqv4-beginners-user-manual-draft/?do=findComment&comment=174170
+https://forum.midibox.org/t/mbseqv4-beginners-user-manual-draft/19445/22
 
 ---
 
 Check Clear Track in conjunction with CC recording
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=174052
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/999
 
 ---
 
 AutoSave mode
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=174145
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1002
 
 ---
 
 Multi Loop
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=174145
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1002
 
 ---
 
 Guide track: doesn't work as expected if clock divider is used.
 Background: the guide track defines the measure length in 16th notes unrelated to the track divider settings.
-http://midibox.org/forums/topic/19937-mbseqv4-beginners-user-manual-draft/?do=findComment&comment=174095
+https://forum.midibox.org/t/mbseqv4-beginners-user-manual-draft/19445/19
 
 ---
 
 Muting a track cuts off all playing notes on that track, but muting an individual note layer doesn't do the same for the note that's currently playing in that layer -> hanging notes.
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=174360
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1031
 
 ---
 
 Song Mode: when a new pattern is selected, it would be helpful to sync the appr. tracks to the measures, e.g. to reset the LFO
 Add option for this behaviour.
-http://midibox.org/forums/topic/20066-question-on-lfos/
+https://forum.midibox.org/t/question-on-lfos/19569
 
 ---
 
 Turn off steps by using 8th bit
-http://midibox.org/forums/topic/20182-prgch-and-cc-layers/?do=findComment&comment=175864
+https://forum.midibox.org/t/prgch-and-cc-layers/19683/2
 
 ---
 
@@ -2520,70 +2520,70 @@ BLM: zoom control
 ---
 
 Another small suggestion for the chord handling is as follows:
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=176731
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1129
 
 ---
 
 I'd like to request an item for the wishlist to help with Song composition.
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=176837
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1130
 
 ---
 
 Support for Jog Shuttle
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=177037
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1133
 
 ---
 
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=178870
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1180
 - There would be more performance tricks as in the BPM menue with the "fire preset function" like:
 Selecting loops by holding a start and stop-step button (as already thought for BLM)
 Being able to shift notes without hearing the scrolling (holding a button while scrolling, leaving the button and you hear it) & the same for other edits
 
 ---
 
-http://midibox.org/forums/topic/19701-blm-feature-requests/?do=findComment&comment=177967
+https://forum.midibox.org/t/blm-feature-requests/19216/28
 BLM: I have a 4L and have been using the juice BLM as a faster more accurate way to input notes.  It would be really handy to have a horizontal zoom feature. If the bar display at the bottom were clickable. No boxes =100% zoom and the grid is in its normal current mode displaying 16 1/4 notes. One box lit and you get 200% zoom and you get 16 1/16 notes of the section of the bar you have selected displayed. Selecting two consecutive boxes for 150% zoom to get 16 1/8 notes on the grid of the two adjoining boxes of the bar selected. Maybe there is already a way to do this but all I have been able to come up with in the manual and forums is using a full seq version 4 to set note length with the jog wheel or possibly manually recording in the sequence either from software or another midi device.
 
 ---
 
-http://midibox.org/forums/topic/19701-blm-feature-requests/?do=findComment&comment=178908
+https://forum.midibox.org/t/blm-feature-requests/19216/29
 How are we going with shifting views on on the y axis? It's okay to view just 16 notes, but I find it restricts the usage, especially when using a "polyphonic" track.
 
 ---
 
-http://midibox.org/forums/topic/19701-blm-feature-requests/?do=findComment&comment=178908
+https://forum.midibox.org/t/blm-feature-requests/19216/29
 Perhaps an additional idea: currently the encoder moves just one note up or down when a polyphonic track is enabled. Could the step encoder instead shift the whole shape by semitones?
 
 ---
 
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=178721
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1172
 In the Mute menu, the encoders just duplicate the buttons while the wheel doesn't have any function. It would be great to have an option to combine the Mixer Maps with the Mute menu, so that buttons do the muting, encoders send CCs, wheel selects page. Like this, you could perform with much less menu switching.
 
 ---
 
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=178721
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1172
 The spot erase feature is still a little tricky to use I think. Now, in Live Recording mode, when you hold a key, it gets deleted. It's really easy to accidentally delete notes when recording fast  patterns (with sloppy timing). Also, it means that you always first add a note to delete it again in the second pass. I think it would be better to only delete notes when you press the delete button and a key. EG: Sequencer playing, Live recording on. Hold Clear. Nothing happens. Still holding Clear, press A1, A1 gets deleted until you release either A1 or Clear.
 
 ---
 
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=180296
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1266
 Auto-fill steps while in DRUM track mode,
 Let's say you press GP3 button (fill start) for two seconds, that would invoke FILL mode ( "FILL" flashing above the steps), without (or not?) releasing GP3 press GP11 (fill end) to set the end of the steps to be auto filled: steps 3 to 11.
 
 ---
 
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=183098
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1405
 (Minor) issue:
 I may have discovered a small bug in FW 096-pre4 (hope this is the right place to post). Assume I got a normal notes track. When I first enter notes into layer PE (note layer) then these notes are also entered in PA (note layer) which was empty before. When PA is populated with at least one note then this does not occur.
 
 ---
 
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=185912
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1490
 I was wondering if it would be possible to add additional clock dividers to the analog clock out. Having PPQN is nice, but being able to divide it down further would be really useful for me. In a modular a lot of time I will take 1 PPQN out and send to a clock divider module to create longer intervals. This can be worked around using the trigger out or a gate out but then you loose a track.
 
 ---
 
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=185925
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1492
 Auto-Channel selection during recording.
 Done if "Auto" is selected to Jam Mode MIDI routing config
 The mentioned wait time will be important (e.g. switch only if the last second no event from another MIDI channel has been received)
@@ -2602,7 +2602,7 @@ From talk with Menzman: guide track for synchronized pattern changes
 
 ---
 
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=186032
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1497
 Store currentl morphed pattern into track
 
 ---
@@ -2631,45 +2631,45 @@ Accordingly, resource hungry features could be implemented.
 Here a list:
 
 - Expression Layer:
-http://midibox.org/forums/topic/18732-fr-expression-layer/
+https://forum.midibox.org/t/fr-expression-layer/18274
 
 - Audio metronome function
-http://midibox.org/forums/topic/19300-metronome-audio-out-on-stm32f4discovery/
+https://forum.midibox.org/t/metronome-audio-out-on-stm32f4discovery/18827
 
 - allocate some memory to sort the directory view instead of loading directly from SD Card
-http://midibox.org/forums/topic/19774-question-about-expected-behaviour-in-song-mode/#comment-173653
+https://forum.midibox.org/t/question-about-expected-behaviour-in-song-mode/19288/6
 
 - allow to define delays based on ports & channels instead of only the port.
-http://midibox.org/forums/topic/19774-question-about-expected-behaviour-in-song-mode/#comment-173653
+https://forum.midibox.org/t/question-about-expected-behaviour-in-song-mode/19288/6
 
 - MIDI filter
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=174145
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1002
 
 - Multi Channel Recording
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=175313
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1070
 
 - Interpolate Pitch Bend values (+ more, such as CC?)
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=175313
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1070
 
 - save Robotizer settings
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=175585
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1085
 
-- from http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=175591
+- from https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1086
 1) Enable the option to create a file (on disk) to map "real synthesizer names" to combinations of out-port and channel.
 
 2) In the track events page, offer the option to additionally select by synthesizer name (an abbreviation of 6-8 characters would be enough). When selecting a synthesizer name (or when loading a session), it could then select the according out-port and channel (and display it).
 
 This would help tremendously, if people remap synthesizers to other out ports, if setups grow, etc. I currently have a printed out lookup-table glued next to the synths, so i can find on which wire/channel a synth is :-).
 
-- From http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=176175
+- From https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1096
 -independent bipolar LFO amount to all the destinations
 
 -a Trigger layer that can be configured as a Sample&Hold for the LFO values. When you program that trigger, the LFO value at that moment is being sent out. Alternatively, the different waveforms could just get the option "triggered" (like "SINEtrg") so the value is only sent when there is a note / trigger event.
 
-- record 16 channels simultaneously: http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/?do=findComment&comment=179441
+- record 16 channels simultaneously: https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1206
 
 - Fx Duplicate: make port/channel fully assignable
 Dependency: will require to store CCs >=128
 
 - Multi Record/Live for all tracks:
-http://midibox.org/forums/topic/13137-midibox-seq-v4-release-feedback/page/64/?tab=comments#comment-187507
+https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1574
