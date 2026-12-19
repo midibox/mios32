@@ -8,7 +8,7 @@ All other rights reserved.
 ===============================================================================
 
 Required tools:
-  -> http://svnmios.midibox.org/filedetails.php?repname=svn.mios32&path=%2Ftrunk%2Fdoc%2FMEMO
+  -> https://github.com/midibox/mios32/blob/master/doc/MEMO
 
 Currently only STM32 Primer supported!
 
@@ -24,7 +24,7 @@ Required hardware:
 This application checks the handling of a Button/LED matrix
 
 See also the original PIC based application:
-http://svnmios.midibox.org/listing.php?repname=svn.mios&path=%2Ftrunk%2Fapps%2Fexamples%2Fbutton_duoled_matrix%2F
+https://github.com/midibox/mios8/tree/master/apps/examples/button_duoled_matrix
 
 Note, tat the MIOS32 based BLM driver also supports Single, Duo and Triple (RGB) LEDs
 (see SR definitions in $MIOS32_PATH/modules/blm/blm.h)

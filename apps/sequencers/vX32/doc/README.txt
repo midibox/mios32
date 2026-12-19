@@ -14,7 +14,7 @@ All rights reserved forever and blah blah. No you cannot use this. At all.
 ===============================================================================
 
 Required tools:
-  -> http://svnmios.midibox.org/filedetails.php?repname=svn.mios32&path=%2Ftrunk%2Fdoc%2FMEMO
+  -> https://github.com/midibox/mios32/blob/master/doc/MEMO
 
 ===============================================================================
 

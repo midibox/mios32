@@ -126,7 +126,7 @@ of your application unique (to avoid incompatibilities with other apps), please
 change the numbers after F0
 "F0 00 00 7E" is used by TK's MIDIbox firmwares. Others could use the same
 header where only the last value is changed, but this should be documented under
-http://svnmios.midibox.org/filedetails.php?repname=svn.mios&path=%2Ftrunk%2Fdoc%2FSYSEX_HEADERS
+https://github.com/midibox/mios8/blob/master/doc/SYSEX_HEADERS
 
 <command>: see next chapter
 

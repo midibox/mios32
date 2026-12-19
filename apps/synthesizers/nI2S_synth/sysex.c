@@ -46,7 +46,7 @@ static void SYSEX_Cmd(u8 cmd_state, u8 midi_in);
 #define DATA 			2
 
 // Headers used by MIDIbox applications are documented here:
-// http://svnmios.midibox.org/filedetails.php?repname=svn.mios&path=%2Ftrunk%2Fdoc%2FSYSEX_HEADERS
+// https://github.com/midibox/mios8/blob/master/doc/SYSEX_HEADERS
 const u8 sysex_header[5] = { 0xf0, 0x00, 0x00, 0x7e, 0x4D };
 
 /////////////////////////////////////////////////////////////////////////////
