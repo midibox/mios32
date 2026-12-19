@@ -55,3 +55,8 @@ dkms.conf
 **/.idea
 CMakeLists.txt
 cmake-build-debug
+
+# MIOS32 build and release output
+project_build/
+release/
+project.hex
