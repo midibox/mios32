@@ -73,6 +73,15 @@ decides, not the application on the device.
   ```
 - Source files of another folder (e.g. `../other_app/core/x.c`) are compiled
   to `$(PROJECT_OUT)/../other_app/...`, i.e. next to the output folder.
+- Editors (IntelliSense of VS Code, clangd): `bin/vscode_intellisense.sh
+  [--core <core>]` writes `compile_commands.json` into the repository root
+  (not in git, machine specific). It takes the flags of each application
+  from `make -s print_compile_info` (`common.mk`, builds nothing), 116 apps
+  in about 4 s. `.vscode/c_cpp_properties.json` uses it; the VS Code task
+  "MIOS32: IntelliSense" runs it when the folder is opened. Shared files
+  (`mios32/`, `modules/`) get the flags of `apps/templates/app_skeleton`,
+  then of the apps with `ci/`, so app-specific `mios32_config.h` settings
+  of other apps don't apply there. Rerun after Makefile changes.
 - `make release VERSION=<version>` runs the application's `release.sh` and
   creates `release/<app>_<version>` (e.g. `release/midibox_seq_v4_098`), with
   the `.hex` for all cores plus README, CHANGELOG, config files and the

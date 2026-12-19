@@ -1,0 +1,27 @@
+{
+  "configurations": [
+    {
+      "name": "MIOS32",
+      "compileCommands": "${workspaceFolder}/compile_commands.json",
+      "intelliSenseMode": "gcc-arm",
+      "cStandard": "gnu99",
+      "cppStandard": "gnu++98",
+      "includePath": [
+        "${fileDirname}",
+        "${workspaceFolder}/include/mios32",
+        "${workspaceFolder}/mios32/common",
+        "${workspaceFolder}/mios32/STM32F4xx",
+        "${workspaceFolder}/programming_models/traditional",
+        "${workspaceFolder}/FreeRTOS/Source/include",
+        "${workspaceFolder}/FreeRTOS/Source/portable/GCC/ARM_CM3"
+      ],
+      "defines": [
+        "MIOS32_FAMILY_STM32F4xx",
+        "MIOS32_PROCESSOR_STM32F407VG",
+        "MIOS32_BOARD_MBHP_CORE_STM32F4",
+        "MIOS32_BOARD_STR=\"MBHP_CORE_STM32F4\""
+      ]
+    }
+  ],
+  "version": 4
+}

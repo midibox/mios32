@@ -44,6 +44,26 @@
       "problemMatcher": []
     },
     {
+      "label": "MIOS32: IntelliSense (compile_commands.json)",
+      "detail": "Include paths and defines of all applications for the C/C++ extension (MBHP_CORE_STM32F4); also runs when the folder is opened",
+      "type": "process",
+      "command": "bash",
+      "args": ["-c", "bin/vscode_intellisense.sh"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent" },
+      "runOptions": { "runOn": "folderOpen" }
+    },
+    {
+      "label": "MIOS32: IntelliSense for another core",
+      "detail": "compile_commands.json with the include paths and defines of another core",
+      "type": "process",
+      "command": "bash",
+      "args": ["-c", "bin/vscode_intellisense.sh --core ${input:core}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
       "label": "MIOS32: build application",
       "detail": "make cleanall + make in the application folder for one core (writes project.hex there)",
       "type": "process",

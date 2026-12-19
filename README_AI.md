@@ -170,6 +170,11 @@ MIOS32_TEST_DEVICE="MIDIbox SEQ V4+" make upload   # a part of the MIDI port nam
   with the MIDI port `MIOS32_TEST_DEVICE`. It uploads only a build for the
   board the device reports (`device_upload`; never call `--upload_hex`
   directly in a test).
+- `bin/vscode_intellisense.sh [--core <core>]` writes `compile_commands.json`
+  (include paths and defines of every source file, from the Makefiles of
+  all applications), used by the C/C++ extension of VS Code
+  (`.vscode/c_cpp_properties.json`) and by clangd. VS Code runs it as a task
+  when the folder is opened; rerun it after Makefile changes.
 - `bin/changelog2md.pl` converts a `CHANGELOG.txt` to Markdown.
 - `bin/renode_get.sh`, `bin/renode_lib.sh` and `bin/mkfatimg.py` are behind
   `make test-virtual`: install Renode, run the firmware with test commands

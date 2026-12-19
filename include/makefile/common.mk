@@ -260,6 +260,21 @@ upload:
 	fi
 	$(MIOS32_PATH)/bin/ci_run_tests.sh --level device .
 
+# compiler, flags and sources for editors (bin/vscode_intellisense.sh writes
+# compile_commands.json from it, e.g. for IntelliSense of VS Code)
+#   make -s print_compile_info
+# $(info) prints the flags unchanged (e.g. -DMIOS32_BOARD_STR=\"...\"); the
+# sources are relative to the application folder or absolute
+.PHONY: print_compile_info
+print_compile_info:
+	$(info CC=$(CC))
+	$(info CPP=$(CPP))
+	$(info CFLAGS=$(CFLAGS) -mthumb)
+	$(info CPPFLAGS=$(CPPFLAGS) -mthumb)
+	$(info C_SOURCE=$(THUMB_SOURCE) $(ARM_SOURCE))
+	$(info CPP_SOURCE=$(THUMB_CPP_SOURCE) $(ARM_CPP_SOURCE))
+	@:
+
 # review of the application in review/ (purpose, memory, architecture as infographics)
 #   make review          show the pre-generated review, no AI needed (REVIEW_OPEN=0: text only)
 #   make gen_review      update the measured part (builds all cores, runs all tests, no AI, cheap)
