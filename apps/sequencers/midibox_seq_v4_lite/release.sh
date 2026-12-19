@@ -16,11 +16,12 @@ fi
 echo "Creating $RELEASE_DIR"
 
 mkdir $RELEASE_DIR
-cp README.txt $RELEASE_DIR
-cp CHANGELOG.txt $RELEASE_DIR
+cp README.md $RELEASE_DIR
+cp CHANGELOG.md $RELEASE_DIR
 
 mkdir -p $RELEASE_DIR/hwcfg/standard_v4l
 cp hwcfg/standard_v4l/MBSEQ_HW.V4L $RELEASE_DIR/hwcfg/standard_v4l
+cp hwcfg/README.md $RELEASE_DIR/hwcfg
 
 ###############################################################################
 configs=( MBHP_CORE_STM32 MBHP_CORE_LPC17 MBHP_CORE_STM32F4 )
@@ -32,6 +33,14 @@ for i in "${configs[@]}"; do
   make > $RELEASE_DIR/$MIOS32_BOARD/log.txt || exit 1
   cp project.hex $RELEASE_DIR/$MIOS32_BOARD
 done
+
+###############################################################################
+# review pages: update the measured part (builds and runs all tests in a
+# temporary folder), then copy them; open review/index.html in a browser
+echo "Updating the review"
+make gen_review || exit 1
+cp -R review $RELEASE_DIR
+find $RELEASE_DIR/review -name .DS_Store -delete
 
 ###############################################################################
 make cleanall
