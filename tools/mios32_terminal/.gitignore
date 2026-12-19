@@ -1,0 +1,5 @@
+mios32_terminal
+mios32_terminal.dSYM/
+*.o
+*.obj
+*.exe
