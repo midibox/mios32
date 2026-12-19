@@ -7,9 +7,9 @@ argument-hint: "[branch]"
 In this repository, "release in GitHub" means: the change goes onto `master`
 on GitHub. It does **not** mean a GitHub Releases entry (`gh release`), a tag
 or uploaded binaries; the repository uses none of them for its tools. Tags
-like `midibox_seq_v4_097` and firmware packages (`make release
-VERSION=<version>`, `release.sh`, `release/` folder) are made by the
-maintainer for application versions, only when asked for explicitly.
+like `midibox_seq_v4_098` are created only when the maintainer asks for a
+new release package with `release.sh` (`make release VERSION=<version>`),
+and the tag name is the package name (see skill `app-setup`, "release.sh").
 
 The request to release is the maintainer's permission to commit, merge and
 push this change set. It doesn't cover later change sets: ask again for those.

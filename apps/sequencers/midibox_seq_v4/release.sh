@@ -18,6 +18,8 @@ echo "Creating $RELEASE_DIR"
 mkdir $RELEASE_DIR
 cp README.md $RELEASE_DIR
 cp CHANGELOG.md $RELEASE_DIR
+mkdir -p $RELEASE_DIR/doc
+cp doc/AI_COMPOSE.md $RELEASE_DIR/doc
 
 mkdir -p $RELEASE_DIR/hwcfg/standard_v4
 cp hwcfg/standard_v4/MBSEQ_HW.V4 $RELEASE_DIR/hwcfg/standard_v4

@@ -450,6 +450,7 @@ extern s32 SEQ_UI_SONG_EditPosSet(u8 new_edit_pos);
 extern s32 SEQ_UI_BPM_TapTempo(void);
 
 extern s32 SEQ_UI_UTIL_UndoUpdate(u8 track);
+extern s32 SEQ_UI_UTIL_UndoTrack(void);
 
 extern u8 SEQ_UI_UTIL_CopyPasteBeginGet(void);
 extern u8 SEQ_UI_UTIL_CopyPasteEndGet(void);

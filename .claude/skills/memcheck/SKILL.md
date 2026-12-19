@@ -25,9 +25,11 @@ Run the MIOS32 memory check and report the result.
      application's `.github/instructions/<app>.instructions.md`, judged on
      MBHP_CORE_STM32F4; on MBHP_CORE_STM32 (STM32F103) and MBHP_CORE_LPC17
      worst-case overruns are accepted
-4. Don't change code or baselines. If growth looks intended, say that the
-   maintainer can accept it with `bin/ci_memcheck.sh --update <app-dir>` and
-   should commit the new `ci/memusage_baseline.txt` with a reason.
+4. Don't change code. If the growth comes from an intended change with no
+   RAM growth and at most 50 KB more flash, update the baseline with
+   `bin/ci_memcheck.sh --update <app-dir>` and commit it with the change
+   (see "Memory comes first" in `.github/copilot-instructions.md`). RAM
+   growth or more than 50 KB flash: the maintainer decides first.
 
 ## Memory accounting
 
@@ -65,7 +67,8 @@ estimate (warnings only).
   `task_function:STACK_SIZE_DEFINE`) and `CI_STACK_CALLS` (call edges via
   function pointers for `avstack.pl --calls`, see below). The MIOS32 tasks
   and hooks are known by the script.
-- Update a baseline only for an intended and agreed change, with the same
+- Update a baseline only for an intended change (agreed by the maintainer
+  if RAM grows or flash grows by more than 50 KB), with the same
   toolchain version (the script warns otherwise).
 - VS Code: tasks "MIOS32: make test", "MIOS32: make test-all" and "MIOS32: test
   all applications" in `.vscode/tasks.json`.
