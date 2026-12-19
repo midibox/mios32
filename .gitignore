@@ -74,3 +74,4 @@ __pycache__/
 
 # compile_commands.json for editors (bin/vscode_intellisense.sh), machine specific
 /compile_commands.json
+/compile_commands.json.*
