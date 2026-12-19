@@ -1,7 +1,9 @@
 # Runs the compile tests (builds and static checks) of all MIOS32 applications
 # that have a ci/tests folder: the same as "make test" in each application
-# folder, see bin/ci_run_tests.sh. The virtual and device test levels need
-# a virtual prototype or hardware and don't run here.
+# folder, see bin/ci_run_tests.sh. Then the tests with the virtual prototype
+# (Renode, see etc/renode/README.md) of the applications that have a
+# ci/tests/virtual folder: the same as "make test-virtual". The device test
+# level needs hardware and doesn't run here.
 # Push and pull request: the priority cores of each application (CI_CORES,
 # default MBHP_CORE_STM32F4 and MBHP_CORE_LPC17). Started manually with
 # "all cores": all supported cores (e.g. before a release).
@@ -23,6 +25,8 @@ on:
       - 'bin/ci_*.sh'
       - 'bin/memusage.pl'
       - 'bin/avstack.pl'
+      - 'bin/renode_*.sh'
+      - 'bin/mkfatimg.py'
       - '.github/workflows/mios32_tests.yml'
   pull_request:
     paths:
@@ -38,6 +42,8 @@ on:
       - 'bin/ci_*.sh'
       - 'bin/memusage.pl'
       - 'bin/avstack.pl'
+      - 'bin/renode_*.sh'
+      - 'bin/mkfatimg.py'
       - '.github/workflows/mios32_tests.yml'
   workflow_dispatch:
     inputs:
@@ -76,6 +82,17 @@ jobs:
       - name: Add toolchain to PATH
         run: echo "$HOME/arm-toolchain/bin" >> "$GITHUB_PATH"
 
+      # Renode for the virtual prototype tests: the version is pinned in
+      # bin/renode_get.sh, which installs it into ~/.cache/mios32
+      - name: Cache Renode
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mios32
+          key: renode-${{ runner.os }}-${{ hashFiles('bin/renode_get.sh') }}
+
+      - name: Install Renode
+        run: bin/renode_get.sh
+
       - name: Run tests
         run: |
           cores=""
@@ -89,6 +106,18 @@ jobs:
             exit 1
           fi
 
+      - name: Run virtual prototype tests
+        if: always()
+        run: |
+          failed=""
+          for app in $(find apps -type d -path '*/ci/tests/virtual' | sed 's,/ci/tests/virtual$,,' | sort); do
+            bin/ci_run_tests.sh --level virtual --out "$RUNNER_TEMP/tests-virtual/$(basename $app)" "$app" || failed="$failed $app"
+          done
+          if [[ -n "$failed" ]]; then
+            echo "Virtual prototype tests failed for:$failed"
+            exit 1
+          fi
+
       - name: Upload reports and build logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -98,3 +127,5 @@ jobs:
             ${{ runner.temp }}/tests/**/report.txt
             ${{ runner.temp }}/tests/**/build.log
             ${{ runner.temp }}/tests/**/avstack.txt
+            ${{ runner.temp }}/tests-virtual/**/renode.log
+            ${{ runner.temp }}/tests-virtual/**/build.log

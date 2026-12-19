@@ -18,7 +18,8 @@
 #                       flash/RAM and compiler warnings against
 #                       ci/memusage_baseline.txt, task stack estimate
 #   make test-all       the same for all supported cores, incl. MBHP_CORE_STM32
-#   make test-virtual   tests with a virtual prototype (no tests yet)
+#   make test-virtual   tests with the firmware in the Renode emulator
+#                       (MBHP_CORE_STM32F4: boot, SD card, PLAY, MIDI clock)
 #   make test-device    tests with a physical device (no tests yet,
 #                       set MIOS32_TEST_DEVICE)
 #                       The tests build in a temporary folder; project.hex

@@ -1,6 +1,26 @@
 # $Id$
 
 ################################################################################
+# MIOS32 Tutorial #001: Forwarding MIDI
+#
+# First select the core in bash (sets MIOS32_PATH, the core and the LCD), e.g.:
+#   source ../../../source_me_MBHP_CORE_STM32F4
+# The targets are defined in $(MIOS32_PATH)/include/makefile/common.mk:
+#
+#   make -j10           build project.hex for the selected core
+#                       (objects in project_build/, parallel builds are safe)
+#   make clean          remove project_build/
+#   make cleanall       remove project_build/ and project.hex
+#                       (needed when switching to another core)
+#
+#   make test-virtual   tests with the firmware in the Renode emulator
+#                       (MBHP_CORE_STM32F4: FreeRTOS tick, MIDI IN1 toggles
+#                       the status LED), see ci/tests/virtual/boot.sh
+#                       The tests build in a temporary folder; project.hex
+#                       and project_build/ are not touched.
+################################################################################
+
+################################################################################
 # following setup taken from environment variables
 ################################################################################
 

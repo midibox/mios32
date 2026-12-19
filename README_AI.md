@@ -64,7 +64,7 @@ source source_me_MBHP_CORE_STM32F4
 cd apps/<category>/<app>
 make test          # compile tests + static checks: MBHP_CORE_STM32F4 + MBHP_CORE_LPC17
 make test-all      # the same for all supported cores (releases)
-make test-virtual  # tests with a virtual prototype (to be developed)
+make test-virtual  # the firmware in the Renode emulator (MBHP_CORE_STM32F4)
 make test-device   # tests with a physical device (next step)
 make release VERSION=<version>   # release/<app>_<version> via the app's release.sh
 make review          # show the review of the app (review/), no AI needed
@@ -74,10 +74,32 @@ make gen_review_all  # also let an AI agent rewrite texts and infographics (cost
 
 The tests of an application are in `ci/tests/<level>` (`compile`,
 `virtual`, `device`), and `ci/README.md` explains them. The plans for
-the virtual and device levels are in
+the next steps are in
 [mios32.todo.instructions.md](.github/instructions/mios32.todo.instructions.md). See "Tests" in
 [mios32.instructions.md](.github/instructions/mios32.instructions.md) for
 how to add tests.
+
+### Virtual prototype (`make test-virtual`)
+
+`make test-virtual` runs the original firmware (`project.elf` for
+MBHP_CORE_STM32F4) in the [Renode](https://renode.io) emulator, without
+hardware. The firmware boots like on the device: the bootloader with its
+"fastboot" option, then the application. A test presses buttons and sends
+MIDI IN1, then checks the LCD text, the LEDs, MIDI OUT1 and RAM, e.g. for
+MIDIbox SEQ V4: boot message, SD card mounted, PLAY sends MIDI Start and
+MIDI clock at the right tempo, 16 steps of the default pattern play 4 notes.
+
+- No setup: `bin/renode_get.sh` installs a pinned Renode version into
+  `~/.cache/mios32` on the first run (macOS on Apple silicon, Linux; Windows
+  not yet). It also needs python3 and curl.
+- Emulated: MIDI IN1/OUT1, the SRIO chain (buttons, LEDs), an SD card with
+  an empty FAT16 image. Not emulated: USB MIDI, the LCD (tests read the LCD
+  buffer in RAM), MBHP_CORE_LPC17 and MBHP_CORE_STM32.
+- Tests with emulated time give the same result on every machine; about
+  10-15 s per test. GitHub CI runs them too.
+- Apps with virtual tests: MIDIbox SEQ V4, tutorial 001. How it works, the
+  models and how to write a test:
+  [etc/renode/README.md](etc/renode/README.md).
 
 ## Tools and checks
 
@@ -94,15 +116,19 @@ how to add tests.
   from measured values, `bin/review_page.pl` assembles the review page.
   `release.sh` runs `make gen_review` and copies `review/` into the release.
 - `bin/changelog2md.pl` converts a `CHANGELOG.txt` to Markdown.
+- `bin/renode_get.sh`, `bin/renode_lib.sh` and `bin/mkfatimg.py` are behind
+  `make test-virtual`: install Renode, run the firmware with test commands,
+  create an SD card image.
 - GitHub Actions ([.github/workflows/mios32_tests.yml](.github/workflows/mios32_tests.yml))
-  runs the tests of all applications on every push or pull request that
+  runs the compile and virtual tests of all applications on every push or pull request that
   touches the code. With the GitHub CLI (`gh`, logged in with
   `gh auth login`), an assistant follows the run after a push and reads
   the log of failed steps: `gh run watch <run-id> --exit-status`,
   `gh run view <run-id> --log-failed`.
 - VS Code: *Terminal → Run Task → MIOS32: ...* ([.vscode/tasks.json](.vscode/tasks.json)).
 
-Requirements: bash, perl, make, Arm GNU Toolchain 12.3.Rel1 (`arm-none-eabi-*`).
+Requirements: bash, perl, make, Arm GNU Toolchain 12.3.Rel1 (`arm-none-eabi-*`);
+for `make test-virtual` also python3 and curl.
 
 ## Contributing knowledge
 

@@ -162,7 +162,7 @@ source source_me_MBHP_CORE_STM32F4      # sets MIOS32_PATH (bash)
 cd apps/<category>/<app>
 make test          # compile tests + static checks, priority cores
 make test-all      # the same for all supported cores, e.g. before a release
-make test-virtual  # tests with a virtual prototype (to be developed)
+make test-virtual  # tests with a virtual prototype (Renode, MBHP_CORE_STM32F4)
 make test-device   # tests with a physical device (set MIOS32_TEST_DEVICE)
 ```
 
@@ -171,7 +171,7 @@ make test-device   # tests with a physical device (set MIOS32_TEST_DEVICE)
   | Level | Checks | Needs |
   |---|---|---|
   | `compile` | build, flash/RAM, compiler warnings, stack estimate, static checks | ARM toolchain only; runs in GitHub CI |
-  | `virtual` | behaviour on a virtual prototype (emulation) | the virtual prototype (MIOS32-TODO-2) |
+  | `virtual` | behaviour of the original firmware in the Renode emulator: LCD, buttons, LEDs, MIDI IN1/OUT1, SD card | Renode, installed by `bin/renode_get.sh`; runs in GitHub CI; see `etc/renode/README.md` |
   | `device` | behaviour on a physical device | a connected device; `MIOS32_TEST_DEVICE` (MIOS32-TODO-3) |
 
   Plans and status of the levels: `mios32.todo.instructions.md`. Device

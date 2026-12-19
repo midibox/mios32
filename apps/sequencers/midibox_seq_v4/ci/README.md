@@ -6,12 +6,14 @@ Run them before you commit a change:
 source ../../../source_me_MBHP_CORE_STM32F4   # in bash, from this application folder
 make test          # compile tests: MBHP_CORE_STM32F4 (V4+) and MBHP_CORE_LPC17
 make test-all      # also MBHP_CORE_STM32 (STM32F103), e.g. before a release
-make test-virtual  # virtual prototype (no tests yet)
+make test-virtual  # virtual prototype: the firmware in the Renode emulator
 make test-device   # physical device (no tests yet; set MIOS32_TEST_DEVICE)
 ```
 
 Requirements: bash, perl, make and the Arm GNU Toolchain 12.3.Rel1
-(`arm-none-eabi-*`) in PATH. The builds are done in a temporary folder;
+(`arm-none-eabi-*`) in PATH; for `make test-virtual` also python3 and curl
+(Renode is installed on the first run, see `etc/renode/README.md` in the
+repository root). The builds are done in a temporary folder;
 `project.hex` and `project_build/` of this folder are not touched.
 A change in `core/` affects MIDIbox SEQ V4 Lite as well: run `make test` in
 `../midibox_seq_v4_lite` too.
@@ -21,12 +23,12 @@ A change in `core/` affects MIDIbox SEQ V4 Lite as well: run `make test` in
 | Level | Test | Checks | Fails when |
 |---|---|---|---|
 | compile | `tests/compile/memcheck.sh` | Builds the application per core and compares flash, RAM and the number of compiler warnings with `memusage_baseline.txt`; prints the static task stack estimates | a build fails, flash or RAM grew, or there are new compiler warnings |
-| virtual | (planned) | e.g. boot message on the LCD, button press changes the page, MIDI note out | |
+| virtual | `tests/virtual/boot.sh` | Boots the MBHP_CORE_STM32F4 firmware in Renode with an empty FAT16 SD card: boot message on the LCD, SD card mounted, edit page, PLAY button sends MIDI Start and MIDI clock (140 BPM) at MIDI OUT1, 16 steps of the default pattern play 4 notes (C-3 on steps 1, 5, 9, 13; taken from `SEQ_MIDI_OUT_Send()`, since the track port is USB) | the LCD text or the MIDI output differ, or the firmware hangs |
 | device | (planned) | e.g. boot message, terminal `system`/`memory` (minimum free heap), real stack use of the tasks (SEQ-TODO-1) | |
 
-The virtual prototype and the device tests are planned in
-`.github/instructions/mios32.todo.instructions.md` (MIOS32-TODO-2, -3) in the
-repository root.
+The virtual prototype is described in `etc/renode/README.md`, the device
+tests are planned in `.github/instructions/mios32.todo.instructions.md`
+(MIOS32-TODO-3) in the repository root.
 
 ## Files
 

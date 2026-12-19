@@ -1,0 +1,99 @@
+// Renode platform of the MBHP_CORE_STM32F4 module (virtual prototype for
+// "make test-virtual", see bin/renode_lib.sh and etc/renode/README.md)
+//
+// The module is based on the STM32F4DISCOVERY board (STM32F407VG), which
+// Renode models already. Added/changed here:
+// - the 64 KB CCM RAM, which MIOS32 uses (not in Renode's STM32F4 model)
+// - the clocks of the real chip at 168 MHz (8 MHz crystal): Renode's model
+//   runs all timers at 10 MHz and the SysTick at 72 MHz, which made the
+//   MIOS32_DELAY timer (TIM1) and the FreeRTOS tick much too slow
+//     APB2 timers (TIM1, TIM8..TIM11): 168 MHz
+//     APB1 timers (TIM2..TIM7, TIM12..TIM14): 84 MHz
+
+using "platforms/boards/stm32f4_discovery-kit.repl"
+
+ccm: Memory.MappedMemory @ sysbus 0x10000000
+    size: 0x10000
+
+nvic:
+    systickFrequency: 168000000
+
+// USART6: TX of MIOS32 UART2 (MIDI OUT3), missing in Renode's STM32F4 model.
+// Without it, the TX buffer of UART2 never drains, and a firmware which sends
+// to all MIDI OUTs (e.g. the MIDI clock of MIDIbox SEQ V4) hangs
+usart6: UART.STM32_UART @ sysbus <0x40011400, +0x100>
+    -> nvic@71
+
+timer1:
+    frequency: 168000000
+
+timer8:
+    frequency: 168000000
+
+timer9:
+    frequency: 168000000
+
+timer10:
+    frequency: 168000000
+
+timer11:
+    frequency: 168000000
+
+timer2:
+    frequency: 84000000
+
+timer3:
+    frequency: 84000000
+
+timer4:
+    frequency: 84000000
+
+timer5:
+    frequency: 84000000
+
+timer6:
+    frequency: 84000000
+
+timer7:
+    frequency: 84000000
+
+timer12:
+    frequency: 84000000
+
+timer13:
+    frequency: 84000000
+
+timer14:
+    frequency: 84000000
+
+// DMA of the SPI receive side as used by mios32_spi.c (Renode's model only
+// connects SPI2): SPI1 -> DMA2 stream 2, SPI3 -> DMA1 stream 2
+spi1:
+    DMAReceive -> dma2@2
+
+spi3:
+    DMAReceive -> dma1@2
+
+// J16 (SPI1) is shared by the SD card (chip select RC1 = PB2) and an optional
+// ENC28J60 Ethernet chip (RC2 = PD11), both low active. The multiplexer
+// routes the bytes like the chip selects do. The SD card is added at address
+// 0 by bin/renode_lib.sh with the image of the test; address 1 stays empty
+// (no Ethernet chip).
+spi1mux: SPI.SPIMultiplexer @ spi1
+    init:
+        SetActiveLow 0
+        SetActiveLow 1
+
+gpioPortB:
+    2 -> spi1mux@0
+
+gpioPortD:
+    11 -> spi1mux@1
+
+// SRIO chain at J8/J9 (SPI2), latched by J8/9:RC (PB12),
+// model in etc/renode/MIOS32_SRIO.cs (loaded by bin/renode_lib.sh)
+srio: SPI.MIOS32_SRIO @ spi2
+    chainLength: 32
+
+gpioPortB:
+    12 -> srio@0

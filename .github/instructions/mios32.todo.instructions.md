@@ -19,10 +19,10 @@ Tests of an application are in `ci/tests/<level>/*.sh` and run with
 | Level | Make target | Needs | Status |
 |---|---|---|---|
 | `compile` | `make test`, `make test-all` | ARM toolchain | in use: build, flash/RAM, compiler warnings, stack estimate (`bin/ci_memcheck.sh`); more static checks: MIOS32-TODO-1 |
-| `virtual` | `make test-virtual` | a virtual prototype | to be developed: MIOS32-TODO-2 |
+| `virtual` | `make test-virtual` | Renode (`bin/renode_get.sh`) | in use for MBHP_CORE_STM32F4 (`etc/renode/README.md`); extensions: MIOS32-TODO-2 |
 | `device` | `make test-device` | a physical device, `MIOS32_TEST_DEVICE` | next step: MIOS32-TODO-3 |
 
-GitHub CI runs the `compile` level only.
+GitHub CI runs the `compile` and `virtual` levels.
 
 ---
 
@@ -57,34 +57,30 @@ GitHub CI runs the `compile` level only.
 
 ## MIOS32-TODO-2: virtual prototype for tests without hardware
 
-- **Status:** open (to be developed; choose the approach with the maintainer)
+- **Status:** in use for MBHP_CORE_STM32F4 since 2026-12-19 (Renode; QEMU
+  isn't considered, by the maintainer's decision). Open: the extensions below.
 - **Affected:** all applications; first MIDIbox SEQ V4
-- **Background:** behaviour (UI, sequencer, MIDI, SD card) can only be
-  checked on hardware today. A virtual prototype runs the application on
-  the development machine or in CI and checks its outputs.
-- **Options:**
-  1. **MIOSJUCE / host emulation**: the application code compiled for the
-     host, with emulated MIOS32 drivers (`include/makefile/MIOSJUCEcommon.mk`,
-     macOS Xcode emulation in `apps/sequencers/midibox_seq_v4/macos`). Fast
-     and debuggable. It doesn't test the ARM build, and a headless,
-     scriptable variant would still have to be written.
-  2. **Renode**: emulates the STM32F4 and runs the real `project.elf`.
-     Scriptable (Robot Framework). Board peripherals (SRIO shift registers,
-     LCD, SD card, USB MIDI) need models.
-
-  (QEMU isn't considered, by the maintainer's decision.)
-- **Requirements:** runs headless from the command line on macOS and Linux
-  (then Windows). Can inject button, encoder and MIDI events, and can read
-  LCD, LED and MIDI output and the SD card image. Each test is a
-  `ci/tests/virtual/*.sh` script with a clear pass/fail result.
-- **Cost:** none on the target. Development effort for the emulation layer.
-- **How to try:** build a prototype for one simple MIOS32 tutorial first,
-  then for MIDIbox SEQ V4: boot, the boot message on the LCD, one button
-  press, and one MIDI note out.
+- **Done:** `make test-virtual` runs the original `project.elf` in Renode
+  (`etc/renode/`, `bin/renode_get.sh`, `bin/renode_lib.sh`,
+  `bin/mkfatimg.py`) on macOS and Linux and in GitHub CI. Models: SRIO chain
+  (buttons, LEDs), SD card with FAT16 image, MIDI IN1/OUT1. Tests:
+  `apps/tutorials/001_forwarding_midi/ci/tests/virtual/boot.sh` and
+  `apps/sequencers/midibox_seq_v4/ci/tests/virtual/boot.sh` (boot message,
+  SD card, PLAY button, MIDI clock, 4 notes in 16 steps). Details and limits:
+  `etc/renode/README.md`.
+- **Extensions (open):**
+  1. SEQ V4: more tests (page changes with buttons and encoders, a session
+     with patterns on the SD card image, MIDI notes at OUT1 with a track
+     port set to OUT1, MBSEQ_HW.V4 with the LED assignment).
+  2. Encoders (rotary encoders on DIN pins) as functions of the SRIO model.
+  3. Windows host (Renode has a Windows package; `bin/renode_get.sh` doesn't
+     support it yet).
+  4. MBHP_CORE_LPC17: a Renode platform for the LPC1769 (Renode has no
+     ready model), or accept that virtual tests cover the STM32F4 only.
+  5. USB MIDI (no model in Renode) and a display model (the tests read the
+     LCD buffer in RAM instead).
 - **Test name:** `ci/tests/virtual/boot.sh` (expected by the review
   checklist, see "Reviews" in `mios32.instructions.md`).
-- **Done when:** `make test-virtual` runs at least one real test for
-  MIDIbox SEQ V4 on macOS and Linux, documented in `ci/README.md`.
 
 ---
 
