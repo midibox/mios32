@@ -63,7 +63,9 @@ GitHub CI runs the `compile` and `virtual` levels.
   steps) and
   `apps/sequencers/midibox_seq_v4_lite/ci/tests/virtual/boot.sh` (button/LED
   matrix, terminal command `help`, SD card auto-format, 4 steps entered with
-  GP buttons, PLAY, MIDI clock, 4 notes). The terminal check (since
+  GP buttons, PLAY, MIDI clock, 4 notes),
+  `bootloader/updater/ci/tests/virtual/boot.sh` (bootloader check; update of
+  a damaged bootloader with Renode's flash controller; `store`). The terminal check (since
   2026-12-19, `renode_terminal_cmd`/`renode_terminal_out`) is the
   precondition for uploads to a physical device by AI assistants (see
   "Tests" in `mios32.instructions.md`).
@@ -98,7 +100,9 @@ GitHub CI runs the `compile` and `virtual` levels.
   Studio. `apps/sequencers/midibox_seq_v4/ci/tests/device/boot.sh`: query,
   build and upload of `project.hex` for the core of the device, boot message
   after the upload, terminal `help`; `apps/sequencers/midibox_seq_v4_lite`
-  sources the same test. `device_upload` checks the board. Device tests
+  sources the same test; `bootloader/updater/ci/tests/device/boot.sh`
+  checks the updater's result after the upload (`device_upload ...
+  --wait=15`). `device_upload` checks the board. Device tests
   never run in GitHub CI: the workflow runs only `compile` and `virtual`,
   and `device_check` skips them if `GITHUB_ACTIONS=true`.
 - **Extensions (open):**

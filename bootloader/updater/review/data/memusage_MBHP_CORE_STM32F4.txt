@@ -1,0 +1,58 @@
+Region         used      total       free     use
+FLASH        132.2K    1024.0K     891.8K   12.9%
+RAM           16.5K     128.0K     111.5K   12.9%
+CCMRAM         0.0K      64.0K      64.0K    0.0%
+
+Sections:
+  FLASH          .text                         44780
+  FLASH          .eh_frame                        40
+  FLASH          .ARM.exidx                        8
+  FLASH          .rodata                       24900
+  FLASH_SECTOR0  .mios32_bsl                   16384
+  FLASH_SECTOR1  .isr_vector                     392
+  RAM            .data                            96
+  RAM            .bss                          16496
+  RAM            ._usrstack                      256
+
+FreeRTOS heap (ucHeap):         10240 bytes in RAM (contains the task stacks)
+Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
+
+Largest symbols in FLASH:
+     16384 R bsl_image
+      1552 t TERMINAL_Parse
+      1484 t USB_OTG_USBH_handle_hc_n_In_ISR
+      1394 t USB_OTG_USBH_handle_hc_n_Out_ISR
+      1136 T USBD_OTG_ISR_Handler
+       956 T APP_LCD_TerminalParseLine
+       852 T USBH_Process
+       816 T APP_LCD_Init
+       812 T APP_Background
+       772 R GLCD_FONT_NORMAL
+       676 T MIOS32_ENC_UpdateStates
+       636 T USBD_StdDevReq
+       616 T MIOS32_SPI_IO_Init
+       600 T MIOS32_SPI_Init
+       572 T MIOS32_MIDI_ReceivePackage
+
+Largest symbols in FLASH_SECTOR0:
+     16384 R mios32_bsl_image
+
+Largest symbols in FLASH_SECTOR1:
+       392 R g_pfnVectors
+
+Largest symbols in RAM:
+     10240 B ucHeap
+      2708 B USB_OTG_dev
+       512 B USBH_CfgDesc
+       512 B enc_state
+       256 B enc_config
+       256 b rx_buffer
+       256 b rx_buffer
+       256 b tx_buffer
+       256 b tx_buffer
+       132 B USB_Host
+       100 B USBD_StrDesc
+       100 b pxReadyTasksLists
+        80 b line_buffer
+        72 b iic_rec
+        64 B USB_rx_buffer

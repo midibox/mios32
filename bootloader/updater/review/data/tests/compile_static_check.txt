@@ -1,0 +1,10 @@
+Building updater                  for MBHP_CORE_STM32F4  ... ok (26 warnings)
+Building updater                  for MBHP_CORE_LPC17    ... ok (3 warnings)
+Building updater                  for MBHP_CORE_STM32    ... ok (2 warnings)
+
+Warnings in the make output, compared with ci/static_check_baseline.txt:
+  ok      MBHP_CORE_STM32F4: no new warnings (26, 0 of them in bootloader/updater)
+  ok      MBHP_CORE_LPC17: no new warnings (3, 0 of them in bootloader/updater)
+  ok      MBHP_CORE_STM32: no new warnings (2, 0 of them in bootloader/updater)
+
+OK: no new compiler warnings

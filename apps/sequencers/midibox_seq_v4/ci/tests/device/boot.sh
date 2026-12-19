@@ -36,6 +36,7 @@ check "query: the core at '$MIOS32_TEST_DEVICE' answers (board: ${board:-none})"
 
 hex=$(device_build "$board") || exit 1
 boot_msg=$(device_define "$board" MIOS32_LCD_BOOT_MSG_LINE1)
+[[ -n "$boot_msg" ]] || { check "boot message (MIOS32_LCD_BOOT_MSG_LINE1) found in mios32_config.h" 0; exit 1; }
 echo "Build for $board: $hex ($boot_msg)"
 
 hex_board=$(device_hex_board "$hex")

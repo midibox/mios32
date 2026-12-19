@@ -1,6 +1,60 @@
 # $Id$
 
 ################################################################################
+# Bootloader updater: checks the MIOS32 bootloader in flash sector 0 at
+# its start and programs the bootloader image of this application
+# (bsl_image_*.inc) if it differs. Its terminal commands change the bootloader
+# settings (fastboot, USB name, device ID, LCD). See README.md
+#
+# First select the core in bash (sets MIOS32_PATH, the core and the LCD), e.g.:
+#   source ../../source_me_MBHP_CORE_STM32F4
+# The targets are defined in $(MIOS32_PATH)/include/makefile/common.mk:
+#
+#   make -j10           build project.hex for the selected core
+#                       (objects in project_build/, parallel builds are safe)
+#   make clean          remove project_build/
+#   make cleanall       remove project_build/ and project.hex
+#                       (needed when switching to another core)
+#
+#   make test           compile tests and static checks for the priority
+#                       cores MBHP_CORE_STM32F4 and MBHP_CORE_LPC17: builds,
+#                       flash/RAM and compiler warnings against
+#                       ci/memusage_baseline.txt; static check: every compiler
+#                       warning against ci/static_check_baseline.txt; the
+#                       bootloader images are the same as in mios32/
+#   make test-all       the same for all supported cores, incl. MBHP_CORE_STM32
+#   make test-virtual   tests with the firmware in the Renode emulator
+#                       (MBHP_CORE_STM32F4: bootloader check, update of a
+#                       damaged bootloader, terminal "help", "store")
+#   make test-device    tests with a physical device via MIOS Studio
+#                       (upload, bootloader check, terminal "help"; set
+#                       MIOS32_TEST_DEVICE to a part of the MIDI port name).
+#                       CAUTION: writes the bootloader of the device if it
+#                       differs; the device runs the updater afterwards
+#   make upload         the same: brings the updater onto the MIDIbox
+#                       The tests build in a temporary folder; project.hex
+#                       and project_build/ are not touched. See ci/README.md
+#
+#   make release VERSION=<version>
+#                       run release.sh: builds all cores (LPC1768 and
+#                       LPC1769 separately) and creates
+#                       release/updater_<version> (run make test-all first;
+#                       ends with make cleanall)
+#   make release RELEASE_DIR=<directory>
+#                       the same with any release folder
+#
+#   make review         show the review in review/ (purpose, memory and
+#                       architecture as infographics), no AI needed;
+#                       REVIEW_OPEN=0 prints the text only
+#   make gen_review     update the measured part of the review (builds all
+#                       cores, memory infographic and tables, runs all
+#                       tests), no AI, cheap
+#   make gen_review_all also let an AI agent rewrite the texts and
+#                       infographics in review/ai (costly, on demand;
+#                       agent: MIOS32_AI_CMD)
+################################################################################
+
+################################################################################
 # following setup taken from environment variables
 ################################################################################
 

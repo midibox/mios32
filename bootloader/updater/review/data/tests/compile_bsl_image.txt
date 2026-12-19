@@ -1,0 +1,10 @@
+  ok      bsl_image_STM32F4DISCOVERY.inc = mios32/STM32F4xx/mios32_bsl_STM32F4DISCOVERY.inc (16384 bytes, 16 KB expected)
+  ok      bsl_image_MBHP_CORE_STM32.inc = mios32/STM32F10x/mios32_bsl_MBHP_CORE_STM32.inc (16384 bytes, 16 KB expected)
+  ok      bsl_image_MBHP_CORE_STM32_CL.inc = mios32/STM32F10x/mios32_bsl_MBHP_CORE_STM32_CL.inc (16384 bytes, 16 KB expected)
+  ok      bsl_image_LPCXPRESSO_1768.inc = mios32/LPC17xx/mios32_bsl_LPCXPRESSO_1768.inc (16384 bytes, 16 KB expected)
+  ok      bsl_image_LPCXPRESSO_1769.inc = mios32/LPC17xx/mios32_bsl_LPCXPRESSO_1769.inc (16384 bytes, 16 KB expected)
+  ok      bsl_image_LPCXPRESSO_1768.inc (included by app.c) is compared
+  ok      bsl_image_LPCXPRESSO_1769.inc (included by app.c) is compared
+  ok      bsl_image_MBHP_CORE_STM32.inc (included by app.c) is compared
+  ok      bsl_image_MBHP_CORE_STM32_CL.inc (included by app.c) is compared
+  ok      bsl_image_STM32F4DISCOVERY.inc (included by app.c) is compared

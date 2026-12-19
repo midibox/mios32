@@ -1,0 +1,7 @@
+# expected tests: level/name|what it checks|plan (TODO) if not built yet
+# from: CI_EXPECTED_TESTS in ci/ci.cfg
+compile/memcheck|builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate|
+compile/static_check|each compiler warning of the make output against the baseline; new warnings fail|MIOS32-TODO-1
+compile/bsl_image|the bootloader images of the updater are the same as those linked into every MIOS32 application|
+virtual/boot|virtual prototype (Renode): bootloader check, update of a damaged bootloader, flash content and kept settings after the update, terminal commands, settings stored in flash|MIOS32-TODO-2
+device/boot|physical device (MIOS Studio): upload, bootloader check, terminal command|MIOS32-TODO-3

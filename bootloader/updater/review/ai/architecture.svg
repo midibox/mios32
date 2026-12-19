@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="640" viewBox="0 0 970 640" role="img" aria-labelledby="t d">
+<title id="t">Bootloader Updater - how it is built</title>
+<desc id="d">Layers of the bootloader updater: app.c, MIOS32 modules and drivers, hardware; tasks and data flows.</desc>
+<style>
+  svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bg { fill: #ffffff; }
+  .title { font-size: 20px; font-weight: 600; fill: #191919; }
+  .sub, .s { font-size: 12px; fill: #666666; }
+  .sub { font-size: 13px; }
+  .h { font-size: 15px; font-weight: 600; fill: #191919; }
+  .bt { font-size: 14px; font-weight: 600; fill: #191919; }
+  .t { font-size: 12px; fill: #191919; }
+  .b1, .b2, .b3, .b4 { fill-opacity: 0.08; stroke-width: 1.5; }
+  .b1 { fill: #257de0; stroke: #257de0; }
+  .b2 { fill: #f47230; stroke: #f47230; }
+  .b3 { fill: #00b894; stroke: #00b894; }
+  .b4 { fill: #f2a600; stroke: #f2a600; }
+  .b0 { fill: none; stroke: #999999; stroke-width: 1.5; }
+  .m1 { fill: #257de0; }
+  .arrow { stroke: #666666; stroke-width: 2; fill: none; }
+  .head { fill: #666666; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    .title, .h, .bt, .t { fill: #efefef; }
+    .sub, .s { fill: #9c9c9c; }
+    .b1 { fill: #338ced; stroke: #338ced; }
+    .b2 { fill: #e76624; stroke: #e76624; }
+    .b3 { fill: #00a888; stroke: #00a888; }
+    .b4 { fill: #d28e05; stroke: #d28e05; }
+    .m1 { fill: #338ced; }
+    .b0 { stroke: #777777; }
+    .arrow { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="head" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+
+<text class="title" x="30" y="40">Bootloader Updater - how it is built</text>
+<text class="sub" x="30" y="64">One source file (app.c) on the traditional MIOS32 programming model; no own FreeRTOS tasks.</text>
+
+<text class="h" x="30" y="100">Application: app.c (blue)</text>
+<rect class="b1" x="30" y="112" width="210" height="136" rx="6"/>
+<text class="bt" x="44" y="136">Status output</text>
+<text class="t" x="44" y="158">DEBUG_MSG: UART0 + USB0</text>
+<text class="t" x="44" y="176">LCD_Update(): all LCDs</text>
+<text class="t" x="44" y="194">APP_Tick(): status LED</text>
+<text class="t" x="44" y="212">messages of the check, the</text>
+<text class="t" x="44" y="230">update and the terminal</text>
+
+<rect class="b1" x="264" y="112" width="210" height="136" rx="6"/>
+<text class="bt" x="278" y="136">Terminal</text>
+<text class="t" x="278" y="158">TERMINAL_ParseLine()</text>
+<text class="t" x="278" y="176">set ..., store, restore,</text>
+<text class="t" x="278" y="194">lcd_types, reset, help</text>
+<text class="t" x="278" y="212">LCD commands of</text>
+<text class="t" x="278" y="230">app_lcd/universal</text>
+
+<rect class="b1" x="498" y="112" width="210" height="136" rx="6"/>
+<text class="bt" x="512" y="136">Check and update</text>
+<text class="t" x="512" y="158">APP_Background():</text>
+<text class="t" x="512" y="176">CompareBSL() with bsl_image</text>
+<text class="t" x="512" y="194">UpdateBSL(): erase, program,</text>
+<text class="t" x="512" y="212">compare, up to 5 tries</text>
+<text class="t" x="512" y="230">bsl_image_&lt;board&gt;.inc (16 KB)</text>
+
+<rect class="b1" x="732" y="112" width="210" height="136" rx="6"/>
+<text class="bt" x="746" y="136">Settings</text>
+<text class="t" x="746" y="158">RetrieveBootInfos(): reads</text>
+<text class="t" x="746" y="176">the info range into BSL_*</text>
+<text class="t" x="746" y="194">fastboot, USB, device ID,</text>
+<text class="t" x="746" y="212">USB name, LCD parameters</text>
+<text class="t" x="746" y="230">addresses: mios32_sys.h</text>
+
+<line class="arrow" x1="476" y1="160" x2="496" y2="160" marker-end="url(#ah)"/>
+<line class="arrow" x1="710" y1="180" x2="730" y2="180" marker-start="url(#ah)" marker-end="url(#ah)"/>
+
+<text class="h" x="942" y="290" text-anchor="end">MIOS32 modules and drivers (orange)</text>
+<rect class="b2" x="30" y="302" width="210" height="100" rx="6"/>
+<text class="bt" x="44" y="326">LCD and LED</text>
+<text class="t" x="44" y="348">MIOS32_LCD, app_lcd</text>
+<text class="t" x="44" y="366">(universal driver)</text>
+<text class="t" x="44" y="384">MIOS32_BOARD_LED</text>
+
+<rect class="b2" x="264" y="302" width="210" height="100" rx="6"/>
+<text class="bt" x="278" y="326">MIDI</text>
+<text class="t" x="278" y="348">MIOS32_MIDI: SysEx,</text>
+<text class="t" x="278" y="366">debug terminal commands,</text>
+<text class="t" x="278" y="384">USB MIDI and UART</text>
+
+<rect class="b2" x="498" y="302" width="210" height="100" rx="6"/>
+<text class="bt" x="512" y="326">Flash programming</text>
+<text class="t" x="512" y="348">STM32: FLASH_* of the ST</text>
+<text class="t" x="512" y="366">library (F4 sector, F1 pages)</text>
+<text class="t" x="512" y="384">LPC17: IAP of the boot ROM</text>
+
+<rect class="b2" x="732" y="302" width="210" height="100" rx="6"/>
+<text class="bt" x="746" y="326">FreeRTOS tasks</text>
+<text class="t" x="746" y="348">idle hook: APP_Background</text>
+<text class="t" x="746" y="366">TASK_MIDI_Hooks: terminal</text>
+<text class="t" x="746" y="384">TASK_Hooks: APP_Tick</text>
+
+<text class="h" x="942" y="444" text-anchor="end">Hardware (aqua)</text>
+<rect class="b3" x="30" y="456" width="210" height="82" rx="6"/>
+<text class="bt" x="44" y="480">LCDs, status LED</text>
+<text class="t" x="44" y="502">optional; progress and</text>
+<text class="t" x="44" y="520">result of the update</text>
+
+<rect class="b3" x="264" y="456" width="210" height="82" rx="6"/>
+<text class="bt" x="278" y="480">USB, MIDI IN1/OUT1</text>
+<text class="t" x="278" y="502">to MIOS Studio: upload</text>
+<text class="t" x="278" y="520">and terminal</text>
+
+<rect class="b3" x="498" y="456" width="210" height="82" rx="6"/>
+<text class="bt" x="512" y="480">Flash sector 0</text>
+<text class="t" x="512" y="502">bootloader (16 KB), last</text>
+<text class="t" x="512" y="520">256 bytes: info range</text>
+
+<rect class="b3" x="732" y="456" width="210" height="82" rx="6"/>
+<text class="bt" x="746" y="480">CPU</text>
+<text class="t" x="746" y="502">STM32F407, STM32F103,</text>
+<text class="t" x="746" y="520">LPC1768/LPC1769</text>
+
+<line class="arrow" x1="200" y1="250" x2="200" y2="300" marker-end="url(#ah)"/>
+<line class="arrow" x1="434" y1="250" x2="434" y2="300" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<line class="arrow" x1="603" y1="250" x2="603" y2="300" marker-end="url(#ah)"/>
+<line class="arrow" x1="200" y1="404" x2="200" y2="454" marker-end="url(#ah)"/>
+<line class="arrow" x1="434" y1="404" x2="434" y2="454" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<line class="arrow" x1="603" y1="404" x2="603" y2="454" marker-end="url(#ah)"/>
+
+<text class="s" x="30" y="572">Arrows: store starts UpdateBSL(); the settings are read before an update and written back with it.</text>
+<text class="s" x="30" y="592">CompareBSL() and RetrieveBootInfos() read sector 0 directly (pointers); only UpdateBSL() writes it.</text>
+<text class="s" x="30" y="624">Sources: app.c, Makefile, mios32_config.h, include/mios32/mios32_sys.h, programming_models/traditional/main.c</text>
+</svg>

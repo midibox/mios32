@@ -1,0 +1,18 @@
+Building updater                  for MBHP_CORE_STM32F4  ... ok
+Building updater                  for MBHP_CORE_LPC17    ... ok
+Building updater                  for MBHP_CORE_STM32    ... ok
+
+Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626
+
+Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
+--------------------------------------------------------------------------------------------------------------------------------------
+updater                  MBHP_CORE_STM32F4   132.2K/1024.0K   891.8K    16.5K/128.0K   111.5K    0.0K/64.0K       0       0     46/46
+updater                  MBHP_CORE_LPC17       67.8K/512.0K   444.2K      2.5K/32.0K    29.5K   10.3K/32.0K       0       0       3/3
+updater                  MBHP_CORE_STM32       72.4K/512.0K   439.6K     12.6K/64.0K    51.4K             -       0       0       2/2
+
+(warnings: compiler warnings now/baseline, '!' = more than in the baseline)
+
+Task stacks (static worst-case estimate of avstack.pl, +64 bytes for the context switch):
+Application              Core               Task                       est.   size   use  worst-case path
+
+OK: no flash/RAM growth and no new compiler warnings compared to the baseline (missing baselines are reported as 'new')

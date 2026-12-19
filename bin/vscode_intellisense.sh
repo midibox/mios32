@@ -10,7 +10,8 @@
 #   --core <core>  the core whose flags are used (source_me_<core>),
 #                  default MBHP_CORE_STM32F4
 #   <app-dir>      the applications to include, default all applications
-#                  with a Makefile that includes include/makefile/common.mk
+#                  (apps/ and bootloader/updater) with a Makefile that
+#                  includes include/makefile/common.mk
 #
 # The flags come from "make -s print_compile_info" (include/makefile/common.mk)
 # of each application: nothing is built. A source file that several
@@ -30,7 +31,7 @@ APPS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --core) CORE="$2"; shift ;;
-    -h|--help) sed -n "3,24p" "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n "3,25p" "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) APPS+=( "$1" ) ;;
   esac
   shift
@@ -51,7 +52,7 @@ if [[ ${#APPS[@]} -eq 0 ]]; then
   # the maintained applications (with ci/ tests), then the others
   while IFS= read -r app; do
     APPS+=( "$app" )
-  done < <(cd "$MIOS32_PATH" && grep -rl --include=Makefile 'include/makefile/common.mk' apps |
+  done < <(cd "$MIOS32_PATH" && grep -rl --include=Makefile 'include/makefile/common.mk' apps bootloader |
              sed 's,/Makefile$,,' | sort |
              awk '{ p = ($0 == "apps/templates/app_skeleton") ? 0 : (system("test -d \"" $0 "/ci\"") == 0 ? 1 : 2); print p "\t" $0 }' |
              sort -s -k1,1n | cut -f2)

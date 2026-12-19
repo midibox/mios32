@@ -26,10 +26,12 @@
 #       prints the board of a --query in <log>, e.g. MBHP_CORE_STM32F4
 #   device_hex_board <hex>
 #       prints the board a .hex file was built for (its MIOS32_BOARD_STR)
-#   device_upload <hex> <log>
+#   device_upload <hex> <log> [<options...>]
 #       the only way to upload: queries the board of the device right before
 #       the upload and uploads <hex> only if it was built for exactly this
-#       board, else nothing is uploaded (returns 1). A firmware for another
+#       board, else nothing is uploaded (returns 1). <options> are further
+#       MIOS Studio jobs after the upload, e.g. --wait=10: MIOS Studio logs
+#       the terminal messages of the new firmware after its start. A firmware for another
 #       MBHP_CORE_* board must never be uploaded. Another application for the
 #       same board is fine (e.g. MIDIbox SEQ V4 Lite instead of SEQ V4).
 #   device_build <core>
@@ -136,7 +138,7 @@ device_define() {
   (
     source "$MIOS32_PATH/source_me_$1"
     cd "$APP_DIR" || exit 1
-    "$MIOS32_GCC_PREFIX-gcc" -E -dM -x c /dev/null -include mios32/mios32_config.h \
+    "$MIOS32_GCC_PREFIX-gcc" -E -dM -x c /dev/null -I mios32 -I . -include mios32_config.h \
       -DMIOS32_FAMILY_$MIOS32_FAMILY -DMIOS32_PROCESSOR_$MIOS32_PROCESSOR -DMIOS32_BOARD_$MIOS32_BOARD 2>/dev/null |
       awk -v d="$2" '$1 == "#define" && $2 == d { $1 = ""; $2 = ""; sub(/^ +/, ""); gsub(/^"|"$/, ""); print }'
   )
@@ -158,6 +160,7 @@ device_hex_board() {
 
 device_upload() {
   local hex="$1" log="$2" board hex_board
+  shift 2
   : > "$log"
   hex_board=$(device_hex_board "$hex")
   if [[ -z "$hex_board" ]]; then
@@ -176,7 +179,7 @@ device_upload() {
     return 1
   fi
   echo "Board check: device $board, build $hex_board" >> "$log"
-  device_studio "$log.upload" --upload_hex="$hex"
+  device_studio "$log.upload" --upload_hex="$hex" "$@"
   local rc=$?
   cat "$log.upload" >> "$log"
   return $rc

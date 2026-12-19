@@ -1,0 +1,66 @@
+Run 1 (bootloader up-to-date), terminal:
+  | 
+  | ====================
+  | Bootloader 1.018
+  | ====================
+  | 
+  | Checking Bootloader...
+  | No mismatches found.
+  | The bootloader is up-to-date!
+  | You can upload another application now!
+  | Or type 'help' in MIOS Terminal for additional options!
+  | Welcome to Bootloader 1.018!
+  | Following commands are available:
+  |   set fastboot <1 or 0>:   if 1, the initial bootloader wait phase will be skipped (current: 1)
+  |   set single_usb <1 or 0>: if 1, USB will only be initialized for a single port (current: 0)
+  |   set spi_midi <1 or 0>:   if 1, SPI MIDI interface will be enabled (current: 0)
+  |   set enforce_usb_device <1 or 0>: if 1, USB device mode will be enforced (current: 0)
+  |   set device_id <value>:   sets MIOS32 Device ID to given value (current: 0 resp. 0x00)
+  |   set usb_name <name>:     sets USB device name (current: '')
+  |   set lcd_type <value>:    sets LCD type ID (current: 0x00 - CLCD)
+  |   set lcd_num_x <value>:   sets number of LCD devices (X direction, current: 2)
+  |   set lcd_num_y <value>:   sets number of LCD devices (Y direction, current: 1)
+  |   set lcd_width <value>:   sets width of a single LCD (current: 16)
+  |   set lcd_height <value>:  sets height of a single LCD (current: 2)
+  |   lcd_types:               lists all known LCD types
+  |   testlcdpin:     type this command to get further informations about this testmode.
+  |   store:                   stores the changed settings in flash (and updates all LCDs)
+  |   restore:                 restores previous settings from flash
+  |   reset:                   resets the MIDIbox (!)
+  |   help:                    this page
+  ok      boot message 'Bootloader 1.018' at the terminal
+  ok      'Checking Bootloader...'
+  ok      'No mismatches found.' and 'The bootloader is up-to-date!'
+  ok      no update started
+  ok      flash sector 0 is the bootloader image (16384 bytes read)
+  ok      terminal: 'help' answers with 'Welcome to Bootloader 1.018!'
+  ok      terminal: the help page lists the commands, from 'set fastboot' to 'help'
+Run 2 (damaged bootloader), terminal:
+  | 
+  | ====================
+  | Bootloader 1.018
+  | ====================
+  | 
+  | Checking Bootloader...
+  | Mismatch at address 0x3a00
+  | Bootloader requires an update...
+  | Starting Update - don't power off!!!
+  | Checking Bootloader...
+  | The bootloader has been successfully updated!
+  | You can upload another application now!
+  | Or type 'help' in MIOS Terminal for additional options!
+  | Customized USB device name changed to 'MIOS32 CI' after 'store'.
+  | Enter 'store' to permanently save this setting in flash!
+  | New settings stored.
+  | Initialize LCD #1
+  | Initialize LCD #2
+  ok      'Mismatch at address 0x3a00'
+  ok      'Bootloader requires an update...' and 'Starting Update - don't power off!!!'
+  ok      'The bootloader has been successfully updated!'
+  ok      no retries or errors
+  ok      flash sector 0 is the bootloader image again (byte 0x3a00: 0xff)
+  ok      info range kept: fastboot (0x3fd2: 0x42 0x01, expected 0x42 0x01)
+  ok      info range kept: USB device name 'TEST' (expected 'TEST')
+  ok      terminal: 'set usb_name MIOS32 CI' and 'store' answer 'New settings stored.'
+  ok      store: USB device name 'MIOS32 CI' in flash (expected 'MIOS32 CI')
+  ok      store: the bootloader code is unchanged

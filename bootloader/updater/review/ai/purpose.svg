@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="636" viewBox="0 0 960 636" role="img" aria-labelledby="t d">
+<title id="t">Bootloader Updater - what it is</title>
+<desc id="d">Purpose, main features and hardware of the MIOS32 bootloader updater.</desc>
+<style>
+  svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bg { fill: #ffffff; }
+  .title { font-size: 20px; font-weight: 600; fill: #191919; }
+  .sub, .s { font-size: 12px; fill: #666666; }
+  .sub { font-size: 13px; }
+  .h { font-size: 15px; font-weight: 600; fill: #191919; }
+  .bt { font-size: 14px; font-weight: 600; fill: #191919; }
+  .t { font-size: 12px; fill: #191919; }
+  .b1, .b2, .b3, .b4 { fill-opacity: 0.08; stroke-width: 1.5; }
+  .b1 { fill: #257de0; stroke: #257de0; }
+  .b2 { fill: #f47230; stroke: #f47230; }
+  .b3 { fill: #00b894; stroke: #00b894; }
+  .b4 { fill: #f2a600; stroke: #f2a600; }
+  .b0 { fill: none; stroke: #999999; stroke-width: 1.5; }
+  .m1 { fill: #257de0; }
+  .arrow { stroke: #666666; stroke-width: 2; fill: none; }
+  .head { fill: #666666; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    .title, .h, .bt, .t { fill: #efefef; }
+    .sub, .s { fill: #9c9c9c; }
+    .b1 { fill: #338ced; stroke: #338ced; }
+    .b2 { fill: #e76624; stroke: #e76624; }
+    .b3 { fill: #00a888; stroke: #00a888; }
+    .b4 { fill: #d28e05; stroke: #d28e05; }
+    .m1 { fill: #338ced; }
+    .b0 { stroke: #777777; }
+    .arrow { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="head" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+
+<text class="title" x="30" y="40">Bootloader Updater - what it is</text>
+<text class="sub" x="30" y="64">Uploaded like an application: it checks the MIOS32 bootloader in flash sector 0, installs its own image if needed,</text>
+<text class="sub" x="30" y="82">and changes the bootloader settings from the MIOS terminal.</text>
+
+<text class="h" x="30" y="116">Main features (blue)</text>
+<rect class="b1" x="30" y="128" width="216" height="94" rx="6"/>
+<rect class="m1" x="30" y="128" width="4" height="94" rx="2"/>
+<text class="bt" x="46" y="152">Check</text>
+<text class="t" x="46" y="172">compares the 16 KB of sector 0</text>
+<text class="t" x="46" y="188">with the built-in image V1.018</text>
+<text class="t" x="46" y="204">at every start</text>
+<rect class="b1" x="258" y="128" width="216" height="94" rx="6"/>
+<rect class="m1" x="258" y="128" width="4" height="94" rx="2"/>
+<text class="bt" x="274" y="152">Update</text>
+<text class="t" x="274" y="172">erases and programs sector 0</text>
+<text class="t" x="274" y="188">if it differs, without asking;</text>
+<text class="t" x="274" y="204">checks again, up to 5 tries</text>
+<rect class="b1" x="486" y="128" width="216" height="94" rx="6"/>
+<rect class="m1" x="486" y="128" width="4" height="94" rx="2"/>
+<text class="bt" x="502" y="152">Settings kept</text>
+<text class="t" x="502" y="172">the info range (last 256 bytes)</text>
+<text class="t" x="502" y="188">isn't compared and is written</text>
+<text class="t" x="502" y="204">back after the update</text>
+<rect class="b1" x="714" y="128" width="216" height="94" rx="6"/>
+<rect class="m1" x="714" y="128" width="4" height="94" rx="2"/>
+<text class="bt" x="730" y="152">Boot options</text>
+<text class="t" x="730" y="172">fastboot, single USB port,</text>
+<text class="t" x="730" y="188">SPI MIDI, enforced USB device</text>
+<text class="t" x="730" y="204">mode</text>
+<rect class="b1" x="30" y="234" width="216" height="94" rx="6"/>
+<rect class="m1" x="30" y="234" width="4" height="94" rx="2"/>
+<text class="bt" x="46" y="258">Identity</text>
+<text class="t" x="46" y="278">MIOS32 device ID</text>
+<text class="t" x="46" y="294">USB device name, e.g. to tell</text>
+<text class="t" x="46" y="310">several MIDIboxes apart</text>
+<rect class="b1" x="258" y="234" width="216" height="94" rx="6"/>
+<rect class="m1" x="258" y="234" width="4" height="94" rx="2"/>
+<text class="bt" x="274" y="258">LCD setup</text>
+<text class="t" x="274" y="278">type, number and size of the</text>
+<text class="t" x="274" y="294">LCDs for applications with the</text>
+<text class="t" x="274" y="310">universal LCD driver</text>
+<rect class="b1" x="486" y="234" width="216" height="94" rx="6"/>
+<rect class="m1" x="486" y="234" width="4" height="94" rx="2"/>
+<text class="bt" x="502" y="258">Terminal</text>
+<text class="t" x="502" y="278">set ..., store, restore,</text>
+<text class="t" x="502" y="294">lcd_types, reset, help;</text>
+<text class="t" x="502" y="310">a setting needs "store"</text>
+<rect class="b1" x="714" y="234" width="216" height="94" rx="6"/>
+<rect class="m1" x="714" y="234" width="4" height="94" rx="2"/>
+<text class="bt" x="730" y="258">Status</text>
+<text class="t" x="730" y="278">messages at the MIOS terminal</text>
+<text class="t" x="730" y="294">(USB and MIDI OUT1), on the</text>
+<text class="t" x="730" y="310">LCDs and the status LED</text>
+
+<text class="h" x="30" y="366">Hardware</text>
+
+<rect class="b2" x="30" y="380" width="270" height="136" rx="6"/>
+<text class="bt" x="46" y="404">Host (orange)</text>
+<text class="t" x="46" y="426">MIOS Studio uploads the updater</text>
+<text class="t" x="46" y="444">(project.hex) and runs the</text>
+<text class="t" x="46" y="462">terminal commands, via USB MIDI</text>
+<text class="t" x="46" y="480">or MIDI IN1/OUT1</text>
+<text class="t" x="46" y="498">virgin chip: JTAG or COM (project.bin)</text>
+
+<rect class="b0" x="340" y="396" width="280" height="104" rx="6"/>
+<text class="bt" x="356" y="420">MIOS32 core module</text>
+<text class="t" x="356" y="442">MBHP_CORE_STM32F4 (STM32F407)</text>
+<text class="t" x="356" y="460">MBHP_CORE_LPC17 (LPC1768/1769)</text>
+<text class="t" x="356" y="478">MBHP_CORE_STM32 (STM32F103)</text>
+
+<rect class="b3" x="660" y="380" width="270" height="136" rx="6"/>
+<text class="bt" x="676" y="404">Flash sector 0 (aqua)</text>
+<text class="t" x="676" y="426">16 KB: the MIOS32 bootloader,</text>
+<text class="t" x="676" y="444">which starts the application and</text>
+<text class="t" x="676" y="462">receives uploads; its last 256</text>
+<text class="t" x="676" y="480">bytes hold the settings</text>
+<text class="t" x="676" y="498">power loss while written: no BSL</text>
+
+<rect class="b4" x="340" y="544" width="280" height="64" rx="6"/>
+<text class="bt" x="356" y="568">LCDs and status LED (yellow)</text>
+<text class="t" x="356" y="588">progress and result, optional</text>
+
+<line class="arrow" x1="302" y1="448" x2="338" y2="448" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<line class="arrow" x1="622" y1="448" x2="658" y2="448" marker-end="url(#ah)"/>
+<line class="arrow" x1="480" y1="502" x2="480" y2="542" marker-end="url(#ah)"/>
+
+<text class="s" x="30" y="624">Sources: app.c, mios32_config.h, README.md, include/mios32/mios32_sys.h</text>
+</svg>

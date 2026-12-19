@@ -114,7 +114,9 @@ of the default pattern play 4 notes.
 - An application can be busy for some seconds after the boot and ignore
   buttons meanwhile, e.g. MIDIbox SEQ V4 Lite formats an empty SD card
   automatically. A test presses buttons only after such phases.
-- Apps with virtual tests: MIDIbox SEQ V4, MIDIbox SEQ V4 Lite, tutorial 001. How it works, the
+- Apps with virtual tests: MIDIbox SEQ V4, MIDIbox SEQ V4 Lite, tutorial 001,
+  the bootloader updater (`bootloader/updater`: check and update of the
+  bootloader in the emulated flash). How it works, the
   models and how to write a test:
   [etc/renode/README.md](etc/renode/README.md).
 
@@ -146,7 +148,8 @@ MIOS32_TEST_DEVICE="MIDIbox SEQ V4+" make upload   # a part of the MIDI port nam
   They never run in GitHub CI, which has no device (`GITHUB_ACTIONS=true`
   skips them, and the workflow runs only the compile and virtual levels).
 - Apps with device tests: MIDIbox SEQ V4 and MIDIbox SEQ V4 Lite (tested on
-  MBHP_CORE_STM32F4 with MacOS).
+  MBHP_CORE_STM32F4 with MacOS), the bootloader updater (it may write the
+  bootloader of the device).
 
 ## Tools and checks
 

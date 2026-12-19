@@ -1,0 +1,37 @@
+{
+    // IntelliSense of the C/C++ extension when this application folder is
+    // opened in VS Code. The include paths and defines of each file come from
+    // compile_commands.json in the repository root, written by
+    // bin/vscode_intellisense.sh (task "MIOS32: IntelliSense", runs when the
+    // folder is opened) from the Makefiles. No environment variables are
+    // needed: VS Code started from the Dock doesn't know MIOS32_PATH.
+    "configurations": [
+        {
+            "name": "MIOS32",
+            "compileCommands": "${workspaceFolder}/../../compile_commands.json",
+            "intelliSenseMode": "gcc-arm",
+            "cStandard": "gnu99",
+            "cppStandard": "gnu++98",
+            // fallback for files that aren't in compile_commands.json
+            "includePath": [
+                "${workspaceFolder}",
+                "${workspaceFolder}/../../include/mios32",
+                "${workspaceFolder}/../../mios32/common",
+                "${workspaceFolder}/../../mios32/STM32F4xx",
+                "${workspaceFolder}/../../programming_models/traditional",
+                "${workspaceFolder}/../../FreeRTOS/Source/include",
+                "${workspaceFolder}/../../FreeRTOS/Source/portable/GCC/ARM_CM3",
+                "${workspaceFolder}/../../modules/**",
+                "${workspaceFolder}/../../drivers/STM32F4xx/**"
+            ],
+            "defines": [
+                "MIOS32_FAMILY_STM32F4xx",
+                "MIOS32_PROCESSOR_STM32F407VG",
+                "MIOS32_BOARD_MBHP_CORE_STM32F4",
+                "MIOS32_FAMILY_STR=\"STM32F4xx\"",
+                "MIOS32_BOARD_STR=\"MBHP_CORE_STM32F4\""
+            ]
+        }
+    ],
+    "version": 4
+}

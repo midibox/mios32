@@ -1,5 +1,5 @@
 # Runs the compile tests (builds and static checks) of all MIOS32 applications
-# that have a ci/tests folder: the same as "make test" in each application
+# (apps/ and bootloader/updater) that have a ci/tests folder: the same as "make test" in each application
 # folder, see bin/ci_run_tests.sh. Then the tests with the virtual prototype
 # (Renode, see etc/renode/README.md) of the applications that have a
 # ci/tests/virtual folder: the same as "make test-virtual". The device test
@@ -14,6 +14,7 @@ on:
   push:
     paths:
       - 'apps/**'
+      - 'bootloader/**'
       - 'mios32/**'
       - 'modules/**'
       - 'programming_models/**'
@@ -31,6 +32,7 @@ on:
   pull_request:
     paths:
       - 'apps/**'
+      - 'bootloader/**'
       - 'mios32/**'
       - 'modules/**'
       - 'programming_models/**'
@@ -98,7 +100,7 @@ jobs:
           cores=""
           [[ "${{ inputs.all_cores }}" == "true" ]] && cores="--all-cores"
           failed=""
-          for app in $(find apps -type d -path '*/ci/tests' | sed 's,/ci/tests$,,' | sort); do
+          for app in $(find apps bootloader -type d -path '*/ci/tests' | sed 's,/ci/tests$,,' | sort); do
             bin/ci_run_tests.sh --level compile $cores --out "$RUNNER_TEMP/tests/$(basename $app)" "$app" || failed="$failed $app"
           done
           if [[ -n "$failed" ]]; then
@@ -110,7 +112,7 @@ jobs:
         if: always()
         run: |
           failed=""
-          for app in $(find apps -type d -path '*/ci/tests/virtual' | sed 's,/ci/tests/virtual$,,' | sort); do
+          for app in $(find apps bootloader -type d -path '*/ci/tests/virtual' | sed 's,/ci/tests/virtual$,,' | sort); do
             bin/ci_run_tests.sh --level virtual --out "$RUNNER_TEMP/tests-virtual/$(basename $app)" "$app" || failed="$failed $app"
           done
           if [[ -n "$failed" ]]; then

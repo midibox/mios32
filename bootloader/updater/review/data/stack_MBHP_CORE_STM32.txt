@@ -1,0 +1,4 @@
+# task stack_define estimate size use worst_case_path
+# estimate: static worst case of bin/avstack.pl + 64 bytes for the context switch
+# (bytes, as reported by make test); size: configured stack size (bytes);
+# use above 100 % = the worst case could overflow the stack

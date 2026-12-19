@@ -1,0 +1,23 @@
+# source files and lines per folder (application folder only)
+.                                        files=8 lines=6274
+
+# MIOS32 modules and other makefiles included by the Makefile
+$(MIOS32_PATH)/programming_models/traditional/programming_model.mk
+$(MIOS32_PATH)/modules/app_lcd/$(LCD)/app_lcd.mk
+$(MIOS32_PATH)/include/makefile/common.mk
+
+# source files of other folders (Makefile)
+
+# FreeRTOS tasks created by the application (file:line: call)
+
+# application hooks (APP_*) implemented in the application folder
+void APP_AIN_NotifyChange
+void APP_Background
+void APP_DIN_NotifyToggle
+void APP_ENC_NotifyChange
+void APP_Init
+void APP_MIDI_NotifyPackage
+void APP_MIDI_Tick
+void APP_SRIO_ServiceFinish
+void APP_SRIO_ServicePrepare
+void APP_Tick

@@ -1,0 +1,1 @@
+A MIOS32 application that checks the bootloader in flash sector 0 of a core module, installs its built-in bootloader image if it differs, and changes the bootloader settings (fastboot, USB name, device ID, LCD) from the MIOS terminal; for the LPC1768/LPC1769, STM32F103 and STM32F407 core modules.

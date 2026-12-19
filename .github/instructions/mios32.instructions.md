@@ -83,11 +83,11 @@ decides, not the application on the device.
   then of the apps with `ci/`, so app-specific `mios32_config.h` settings
   of other apps don't apply there. Rerun after Makefile changes.
   An application folder opened as the VS Code workspace needs its own
-  `.vscode/` (`c_cpp_properties.json`, `tasks.json`; today MIDIbox SEQ V4
-  and V4 Lite): paths relative to `${workspaceFolder}`, never
+  `.vscode/` (`c_cpp_properties.json`, `tasks.json`; today MIDIbox SEQ V4,
+  V4 Lite and `bootloader/updater`): paths relative to `${workspaceFolder}`, never
   `${env:MIOS32_PATH}` (unknown when VS Code is started from the Dock).
   For another app, copy them from `apps/sequencers/midibox_seq_v4/.vscode`
-  and adapt the depth of `../../..`.
+  and adapt the depth of `../../..` (`bootloader/updater`: `../..`).
 - `make release VERSION=<version>` runs the application's `release.sh` and
   creates `release/<app>_<version>` (e.g. `release/midibox_seq_v4_098`), with
   the `.hex` for all cores plus README, CHANGELOG, config files and the

@@ -1,0 +1,65 @@
+Region         used      total       free     use
+FLASH         67.8K     512.0K     444.2K   13.2%
+RAM            2.5K      32.0K      29.5K    7.9%
+RAMAHB        10.3K      32.0K      21.7K   32.1%
+
+Sections:
+  FLASH          .isr_vector                     204
+  FLASH          .text                         28044
+  FLASH          .eh_frame                        40
+  FLASH          .ARM.exidx                        8
+  FLASH          .rodata                       24740
+  RAM            .bss                           2344
+  RAM            ._usrstack                      256
+  RAMAHB         .data                            24
+  RAMAHB         .bss_ahb                      10496
+
+FreeRTOS heap (ucHeap):         10240 bytes in RAMAHB (contains the task stacks)
+Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
+
+Largest symbols in FLASH:
+     16384 R bsl_image
+     16384 R mios32_bsl_image
+      1552 t TERMINAL_Parse
+       956 T APP_LCD_TerminalParseLine
+       812 T APP_Background
+       780 T APP_LCD_Init
+       772 R GLCD_FONT_NORMAL
+       676 T MIOS32_ENC_UpdateStates
+       656 T MIOS32_SPI_IO_Init
+       572 T MIOS32_MIDI_ReceivePackage
+       520 T UpdateBSL
+       488 T MIOS32_UART_MIDI_PackageReceive
+       464 T APP_LCD_Data
+       428 t MIOS32_MIDI_SYSEX_Cmd.isra.0
+       428 T xTaskCreate
+
+Largest symbols in RAM:
+       512 B enc_state
+       256 B enc_config
+       256 b rx_buffer
+       256 b tx_buffer
+       100 b buffer.0
+       100 b pxReadyTasksLists
+        80 b line_buffer
+        72 b iic_rec
+        64 b _apfnEPIntHandlers
+        32 b BSL_usb_dev_name
+        32 b dma_callback
+        24 b midi_rec
+        20 b xDelayedTaskList1
+        20 b xDelayedTaskList2
+        20 b xPendingReadyList
+
+Largest symbols in RAMAHB:
+     10240 B ucHeap
+       128 b rx_buffer
+       128 b tx_buffer
+         8 d LineCoding
+         4 d uxCriticalNesting
+         1 d debug_port
+         1 d debug_port
+         1 d debug_req.0
+         1 d default_port
+         1 d default_port
+         1 d prev_glcd_selection

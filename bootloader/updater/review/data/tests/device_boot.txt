@@ -1,0 +1,44 @@
+  ok      query: the core at 'MIDIbox SEQ V4+' answers (board: MBHP_CORE_STM32F4)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (Bootloader 1.018)
+  ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
+  ok      upload of project.hex (exit code 0)
+Terminal output after the start (12 lines):
+  | Initialize LCD #1
+  | Initialize LCD #2
+  | 
+  | ====================
+  | Bootloader 1.018
+  | ====================
+  | 
+  | Checking Bootloader...
+  | No mismatches found.
+  | The bootloader is up-to-date!
+  | You can upload another application now!
+  | Or type 'help' in MIOS Terminal for additional options!
+  ok      the updater checked the bootloader: up-to-date
+  ok      no error messages (retry, failed)
+  ok      query after the upload: the core runs 'Bootloader 1.018'
+Terminal output of 'help' (19 lines):
+  | Welcome to Bootloader 1.018!
+  | Following commands are available:
+  |   set fastboot <1 or 0>:   if 1, the initial bootloader wait phase will be skipped (current: 1)
+  |   set single_usb <1 or 0>: if 1, USB will only be initialized for a single port (current: 0)
+  |   set spi_midi <1 or 0>:   if 1, SPI MIDI interface will be enabled (current: 0)
+  |   set enforce_usb_device <1 or 0>: if 1, USB device mode will be enforced (current: 0)
+  |   set device_id <value>:   sets MIOS32 Device ID to given value (current: 0 resp. 0x00)
+  |   set usb_name <name>:     sets USB device name (current: '')
+  |   set lcd_type <value>:    sets LCD type ID (current: 0x00 - CLCD)
+  |   set lcd_num_x <value>:   sets number of LCD devices (X direction, current: 2)
+  |   set lcd_num_y <value>:   sets number of LCD devices (Y direction, current: 1)
+  |   set lcd_width <value>:   sets width of a single LCD (current: 16)
+  |   set lcd_height <value>:  sets height of a single LCD (current: 2)
+  |   lcd_types:               lists all known LCD types
+  |   testlcdpin:     type this command to get further informations about this testmode.
+  |   store:                   stores the changed settings in flash (and updates all LCDs)
+  |   restore:                 restores previous settings from flash
+  |   reset:                   resets the MIDIbox (!)
+  |   help:                    this page
+  ok      help: sent (exit code 0)
+  ok      help: 'Welcome to Bootloader 1.018!'
+  ok      help: the commands are listed, from 'set fastboot' to 'help'
+Note: the MIDIbox runs the bootloader updater now; upload the application again.

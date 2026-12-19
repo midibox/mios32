@@ -68,10 +68,12 @@ useful ones (run time, MIDI IN/OUT, buttons, LEDs, memory).
 function with the emulated time and its first four arguments, e.g.
 `SEQ_MIDI_OUT_Send` for all notes of MIDIbox SEQ V4, also those for USB. Examples:
 `apps/tutorials/001_forwarding_midi/ci/tests/virtual/boot.sh`,
-`apps/sequencers/midibox_seq_v4/ci/tests/virtual/boot.sh` and
+`apps/sequencers/midibox_seq_v4/ci/tests/virtual/boot.sh`,
 `apps/sequencers/midibox_seq_v4_lite/ci/tests/virtual/boot.sh` (button
 matrix: `sysbus.spi2.srio Matrix`, `MatrixPress`, `MatrixRelease`, see
-`MIOS32_SRIO.cs`).
+`MIOS32_SRIO.cs`) and `bootloader/updater/ci/tests/virtual/boot.sh` (flash:
+`sysbus WriteByte`/`ReadBytes` on sector 0; erase and program work with
+Renode's STM32F4 flash controller).
 `renode_terminal_cmd <command>` sends a MIOS terminal command like MIOS Studio
 (debug SysEx `F0 00 00 7E 32 00 0D 00 <text> F7` at MIDI IN1, one byte per
 ms), `renode_terminal_out <midi_out1.bin>` prints the answer, one line per
