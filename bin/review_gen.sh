@@ -221,7 +221,11 @@ run_tests() {
   expected=$(CI_EXPECTED_TESTS=""; [[ -f "$APP_DIR/ci/ci.cfg" ]] && source "$APP_DIR/ci/ci.cfg" > /dev/null 2>&1; echo "$CI_EXPECTED_TESTS")
   {
     echo "# expected tests: level/name|what it checks|plan (TODO) if not built yet"
-    echo "# from: ${expected:+CI_EXPECTED_TESTS in ci/ci.cfg}${expected:-the MIOS32 default in bin/review_gen.sh}"
+    if [[ -n "$expected" ]]; then
+      echo "# from: CI_EXPECTED_TESTS in ci/ci.cfg"
+    else
+      echo "# from: the MIOS32 default in bin/review_gen.sh"
+    fi
     printf "%s\n" "${expected:-$EXPECTED_TESTS_MIOS32}" | sed 's/^[[:space:]]*//' | grep -v '^$'
   } > "$DATA/tests_expected.txt"
 

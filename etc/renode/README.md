@@ -30,7 +30,7 @@ same tests.
 | MIDI OUT2..4 (UART1..3) | `usart3`, `usart6`, `uart5` | `usart6` (OUT3) added, it's missing in Renode's model |
 | SD card at J16 | `MIOS32_SDCard.cs` | Renode's SD card in SPI mode, with the read timing of real cards; chip select RC1 (PB2) via `SPIMultiplexer` |
 | ENC28J60 at J16:RC2 | none | the firmware finds no Ethernet chip |
-| SRIO chain at J8/J9 | `MIOS32_SRIO.cs` | DIN (buttons) and DOUT (LEDs), 32 shift registers, latched by RC (PB12) |
+| SRIO chain at J8/J9 | `MIOS32_SRIO.cs` | DIN (buttons) and DOUT (LEDs), 32 shift registers, latched by RC (PB12); optionally an 8x8 button matrix (row select at a DOUT SR, columns at a DIN SR, e.g. MIDIbox SEQ V4 Lite) |
 | USB | none | USB MIDI ports don't work; use MIDI IN1/OUT1 |
 | LCD | none | read the application's LCD buffer in RAM instead |
 
@@ -67,8 +67,11 @@ useful ones (run time, MIDI IN/OUT, buttons, LEDs, memory).
 `renode_trace <elf> <function> <file>` records each call of a firmware
 function with the emulated time and its first four arguments, e.g.
 `SEQ_MIDI_OUT_Send` for all notes of MIDIbox SEQ V4, also those for USB. Examples:
-`apps/tutorials/001_forwarding_midi/ci/tests/virtual/boot.sh` and
-`apps/sequencers/midibox_seq_v4/ci/tests/virtual/boot.sh`.
+`apps/tutorials/001_forwarding_midi/ci/tests/virtual/boot.sh`,
+`apps/sequencers/midibox_seq_v4/ci/tests/virtual/boot.sh` and
+`apps/sequencers/midibox_seq_v4_lite/ci/tests/virtual/boot.sh` (button
+matrix: `sysbus.spi2.srio Matrix`, `MatrixPress`, `MatrixRelease`, see
+`MIOS32_SRIO.cs`).
 
 Notes:
 

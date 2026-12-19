@@ -18,6 +18,15 @@
 //   sysbus.spi2.srio Scans                number of completed scans
 //   sysbus.spi2.srio ScanLength           number of bytes of the last scan
 //
+// Button matrix (e.g. MIDIbox SEQ V4 Lite, see seq_blm8x8.c): a DOUT SR
+// selects one of 8 rows (low active), a DIN SR reads the 8 columns of the
+// selected row (low active = pressed). The DIN value of a scan belongs to
+// the row latched at the end of the scan before, like on the hardware.
+//   sysbus.spi2.srio Matrix <rowsel SR> <DIN SR>   connect the matrix
+//                                         (SR numbers 1..n, as in MBSEQ_HW.V4L)
+//   sysbus.spi2.srio MatrixPress <button>          button <row>*8+<column> pressed
+//   sysbus.spi2.srio MatrixRelease <button>        button released
+//
 using System;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Logging;
@@ -43,6 +52,10 @@ namespace Antmicro.Renode.Peripherals.SPI
                 dout[i] = 0x00;
                 shifted[i] = 0x00;
             }
+            for(var i = 0; i < matrix.Length; ++i)
+            {
+                matrix[i] = 0xff;
+            }
             position = 0;
             scanLength = 0;
             scans = 0;
@@ -56,7 +69,49 @@ namespace Antmicro.Renode.Peripherals.SPI
                 return 0xff; // longer than the chain: nothing connected
             }
             shifted[position] = data;
-            return din[position++];
+            var value = din[position];
+            if(matrixDinSr > 0 && position == matrixDinSr - 1)
+            {
+                value &= MatrixColumns();
+            }
+            ++position;
+            return value;
+        }
+
+        // columns of the rows selected by the DOUT values of the last scan
+        private byte MatrixColumns()
+        {
+            var n = scanLength - matrixRowselSr;
+            if(n < 0)
+            {
+                return 0xff; // not scanned yet
+            }
+            var rowsel = dout[n]; // MSB first: bit 7 is pin 0 of the SR
+            byte columns = 0xff;
+            for(var row = 0; row < 8; ++row)
+            {
+                if(((rowsel >> (row ^ 7)) & 1) == 0)
+                {
+                    columns &= matrix[row];
+                }
+            }
+            return columns;
+        }
+
+        public void Matrix(int rowselSr, int dinSr)
+        {
+            matrixRowselSr = rowselSr;
+            matrixDinSr = dinSr;
+        }
+
+        public void MatrixPress(int button)
+        {
+            matrix[(button >> 3) & 7] &= (byte)~(1 << (button & 7));
+        }
+
+        public void MatrixRelease(int button)
+        {
+            matrix[(button >> 3) & 7] |= (byte)(1 << (button & 7));
         }
 
         public void FinishTransmission()
@@ -125,6 +180,9 @@ namespace Antmicro.Renode.Peripherals.SPI
         private readonly byte[] din;
         private readonly byte[] dout;
         private readonly byte[] shifted;
+        private readonly byte[] matrix = new byte[8];
+        private int matrixRowselSr;
+        private int matrixDinSr;
         private int position;
         private int scanLength;
         private int scans;

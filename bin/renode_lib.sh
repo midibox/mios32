@@ -40,6 +40,11 @@
 #   sysbus.usart2 CreateFileBackend @<file> true
 #                                     write MIDI OUT1 (UART0) bytes into <file>
 #   sysbus ReadDoubleWord 0x40020C14  read a register or a variable
+#   sysbus.spi2.srio Press <pin>      press the button at DIN <pin> (Release:
+#                                     release it; DoutPin <pin>: LED state)
+#   sysbus.spi2.srio Matrix 1 1       8x8 button matrix: rows selected by DOUT
+#                                     SR1, columns at DIN SR1; then
+#                                     MatrixPress/MatrixRelease <row*8+column>
 #   echo "<marker>"                   mark the next value for renode_value
 #
 # The firmware boots like on the hardware: bootloader, then application.

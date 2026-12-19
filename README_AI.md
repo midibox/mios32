@@ -97,7 +97,7 @@ MIDI clock at the right tempo, 16 steps of the default pattern play 4 notes.
   buffer in RAM), MBHP_CORE_LPC17 and MBHP_CORE_STM32.
 - Tests with emulated time give the same result on every machine; about
   10-15 s per test. GitHub CI runs them too.
-- Apps with virtual tests: MIDIbox SEQ V4, tutorial 001. How it works, the
+- Apps with virtual tests: MIDIbox SEQ V4, MIDIbox SEQ V4 Lite, tutorial 001. How it works, the
   models and how to write a test:
   [etc/renode/README.md](etc/renode/README.md).
 

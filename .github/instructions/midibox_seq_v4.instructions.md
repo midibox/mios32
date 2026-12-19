@@ -16,6 +16,14 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
 | V4 Lite | separate app `apps/sequencers/midibox_seq_v4_lite`, defines `MBSEQV4L` | reuses most of `../midibox_seq_v4/core` plus its own `seq_ui*.c` and `seq_hwcfg.c`; about 120 `#ifdef MBSEQV4L` in the shared core |
 | Emulation | `macos/` (maintained), `ipad/` and `gnustep/` (outdated, e.g. `seq_tpd.c` missing) | same core, Cocoa tasks |
 
+V4 Lite has no LCD. Its buttons and LEDs are an 8x8 matrix (`seq_blm8x8.c`:
+rows at DOUT SR1, buttons at DIN SR1, LEDs at DOUT SR2). As long as no
+`MBSEQ_HW.V4L` was read, the pins of SR5..8 are mirrored
+(`APP_SEQ_BLM8X8_NotifyToggle()`, `SEQ_LED_PinSet()`), e.g. PLAY (SR5 pin 7)
+is matrix button 32. Its default pattern is empty: the note tracks start in
+Combined mode without gates (live/step recording), the GP buttons toggle the
+16th steps of G1T1. The virtual test `ci/tests/virtual/boot.sh` relies on this.
+
 A new source file must be added to `Makefile` (`THUMB_SOURCE`), to the V4 Lite
 `Makefile` if it is shared, and to the macOS Xcode project.
 

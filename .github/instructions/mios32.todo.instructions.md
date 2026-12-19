@@ -63,10 +63,14 @@ GitHub CI runs the `compile` and `virtual` levels.
 - **Done:** `make test-virtual` runs the original `project.elf` in Renode
   (`etc/renode/`, `bin/renode_get.sh`, `bin/renode_lib.sh`,
   `bin/mkfatimg.py`) on macOS and Linux and in GitHub CI. Models: SRIO chain
-  (buttons, LEDs), SD card with FAT16 image, MIDI IN1/OUT1. Tests:
-  `apps/tutorials/001_forwarding_midi/ci/tests/virtual/boot.sh` and
+  (buttons, LEDs, 8x8 button matrix), SD card with FAT16 image, MIDI
+  IN1/OUT1. Tests:
+  `apps/tutorials/001_forwarding_midi/ci/tests/virtual/boot.sh`,
   `apps/sequencers/midibox_seq_v4/ci/tests/virtual/boot.sh` (boot message,
-  SD card, PLAY button, MIDI clock, 4 notes in 16 steps). Details and limits:
+  SD card, PLAY button, MIDI clock, 4 notes in 16 steps) and
+  `apps/sequencers/midibox_seq_v4_lite/ci/tests/virtual/boot.sh` (button/LED
+  matrix, 4 steps entered with GP buttons, PLAY, MIDI clock, 4 notes).
+  Details and limits:
   `etc/renode/README.md`.
 - **Extensions (open):**
   1. SEQ V4: more tests (page changes with buttons and encoders, a session
