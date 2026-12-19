@@ -91,8 +91,8 @@ parts in `<>`, drop the lines that don't apply):
 #
 #   make release VERSION=<version>
 #                       run release.sh: builds all cores and creates
-#                       release/<app>_<version> (run make test-all
-#                       first; ends with make cleanall)
+#                       release/<app>_<version> with the committed
+#                       review (order: skill app-setup, "Release order")
 #   make release RELEASE_DIR=<directory>
 #                       the same with any release folder
 #
@@ -159,14 +159,14 @@ and its `CHANGELOG.txt` to `CHANGELOG.md`:
   an error. Applications without `release.sh` report that they aren't
   prepared for automated releases. `release.sh` builds serially and ends
   with `make cleanall` in the application folder. Release folders aren't
-  committed. Run `make test-all` before a release.
-- Every `release.sh` (when you create or edit one) ends, after the builds
-  and before `make cleanall`, with `make gen_review || exit 1` (updates the
-  measured part of the review and runs all tests) and copies the review
-  with `cp -R review $RELEASE_DIR`. `make gen_review` reports if the AI part
-  is older than the application; run `make gen_review_all` before the
-  release if the purpose or architecture changed. Commit the updated
-  `review/` with the release. Reference: `apps/sequencers/midibox_seq_v4/release.sh`.
+  committed.
+- Every `release.sh` (when you create or edit one) refuses to start when
+  `review/` has uncommitted changes (`git status --porcelain -- review`,
+  right after the check of the release folder), and copies the committed
+  review after the builds and before `make cleanall`: `cp -R review
+  $RELEASE_DIR`. It doesn't run `make gen_review` itself: the review is made
+  and committed before the package (see "Release order").
+  Reference: `apps/sequencers/midibox_seq_v4/release.sh`.
 - **Tag**: a release tag is created only when the maintainer asks for a new
   release package with `release.sh` (`make release VERSION=<version>`). The
   tag name is the name of the package folder, e.g. `midibox_seq_v4_098` for
@@ -175,3 +175,35 @@ and its `CHANGELOG.txt` to `CHANGELOG.md`:
   release commit on master, pushed), then `git push origin <name>`. Never
   create a tag for other changes or releases in GitHub (skill
   `github-release`).
+
+## Release order
+
+A release package always contains the review of exactly the commit it was
+built from. So the review comes first, the package last:
+
+1. **Branch**: a topic branch from master for the release changes (version
+   number, CHANGELOG, baselines, review).
+2. **Tests**: `make test-all`. If a memory baseline of a core that `make test`
+   doesn't cover is outdated, update it only within the budget (skill
+   `memcheck`) and commit it with the release.
+3. **Review**: `make gen_review` with the device connected
+   (`MIOS32_TEST_DEVICE=<part of the MIDI port name>`, so the device test
+   runs and is recorded; it uploads the firmware: skill `device-upload`; stop
+   tools that hold the device's MIDI port, e.g. a `mios32_terminal` server).
+   If the AI part is older than the application, or the purpose or the
+   architecture changed: update it (skill `gen-review`). Check the page
+   (`make review`): all expected tests passed, no new findings.
+4. **Commit and merge**: commit the release changes incl. `review/` on the
+   topic branch, merge into master, push (skill `github-release`), wait for
+   CI.
+5. **Package**: on the pushed master with a clean working tree:
+   `make release VERSION=<version>`. `release.sh` copies the committed
+   review; it fails if `review/` has uncommitted changes.
+6. **Tag**: the package name on this master commit, then push the tag (see
+   "Tag" above).
+
+If a package has to be made again (e.g. a review file changed after it was
+built): delete the old `release/<app>_<version>` folder, run the steps from
+the first one that is affected, and move the tag to the new commit
+(`git tag -f`, `git push -f origin <tag>`) only when the maintainer asked
+for the new package.

@@ -10,6 +10,8 @@ or uploaded binaries; the repository uses none of them for its tools. Tags
 like `midibox_seq_v4_098` are created only when the maintainer asks for a
 new release package with `release.sh` (`make release VERSION=<version>`),
 and the tag name is the package name (see skill `app-setup`, "release.sh").
+For a release package, follow skill `app-setup`, "Release order": the review
+is made and committed before the merge, the package and the tag come after.
 
 The request to release is the maintainer's permission to commit, merge and
 push this change set. It doesn't cover later change sets: ask again for those.

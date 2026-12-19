@@ -2,15 +2,15 @@
 
 A 16-track MIDI and CV/gate step sequencer of the MIDIbox platform: V4 on the LPC1769 and STM32F103 core modules, V4+ with more memory on the STM32F407; patterns, songs and the hardware setup are stored on an SD card, and terminal commands (`ai ...`) let scripts and AI assistants compose on it.
 
-Measured 2026-12-19, commit `c9d7d2ab` + uncommitted changes (`make gen_review`) · AI part 2026-12-19, commit `c9d7d2ab`
+Measured 2026-12-19, commit `5b30e865` + uncommitted changes (`make gen_review`) · AI part 2026-12-19, commit `5b30e865`
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
 | ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 13s |
-| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 10s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 16s, 9 of 9 checks ok |
+| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 11s, 3 of 3 checks ok |
+| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 33s, 9 of 9 checks ok |
 | ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 25s, 7 of 7 checks ok |
 
 4 expected · 4 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
@@ -181,7 +181,7 @@ Terminal output of 'help' (54 lines):
 
 ![Memory consumption](memory.svg)
 
-From the code review (AI, commit `c9d7d2ab`):
+From the code review (AI, commit `5b30e865`):
 
 - The LPC1769 is the memory limit: any new static buffer on V4 must be paid for elsewhere; the STM32F407 (V4+) has plenty of headroom and its 64 KB CCM RAM is unused.
 - The stack estimates exceed the configured sizes partly through paths that can't occur together; on the LPC1769 and STM32F103 this is accepted, on the STM32F407 it is open (SEQ-TODO-1).

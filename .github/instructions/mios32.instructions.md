@@ -87,9 +87,11 @@ uploads, reviews, memory check, application setup) are skills in
 - `make test` (skill `app-tests`), `make upload`/`make test-device` (skill
   `device-upload`), `make review`/`make gen_review` (skill `gen-review`),
   `make release VERSION=<version>` (runs `release.sh`, see skill
-  `app-setup`). A release tag (name = package name, e.g.
-  `midibox_seq_v4_098`) is created only together with such a release
-  package, when the maintainer asks for it. Every application `Makefile` documents its targets in a
+  `app-setup`). Release order: tests, review (`make gen_review` with the
+  device), commit and merge into master, then the package from master, then
+  the tag (skill `app-setup`, "Release order"). A release tag (name =
+  package name, e.g. `midibox_seq_v4_098`) is created only together with
+  such a release package, when the maintainer asks for it. Every application `Makefile` documents its targets in a
   header block (template: skill `app-setup`).
 
 ## Memory accounting

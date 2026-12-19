@@ -23,7 +23,7 @@
 </style>
 <rect class="bg" width="100%" height="100%" rx="8"/>
 <text class="title" x="24" y="34">Memory consumption</text>
-<text class="sub" x="24" y="56">Measured on 2026-12-19 for commit c9d7d2ab, built with Arm GNU Toolchain 12.3.Rel1</text>
+<text class="sub" x="24" y="56">Measured on 2026-12-19 for commit 5b30e865, built with Arm GNU Toolchain 12.3.Rel1</text>
 <text class="core" x="24" y="100">STM32F407 (MBHP_CORE_STM32F4)</text>
 <text class="note" x="506" y="100">FreeRTOS heap (task stacks): 20 KB</text>
 <g><title>Flash MBHP_CORE_STM32F4: 488.7 of 1024 KB used (48 %), 535.3 KB free</title>
