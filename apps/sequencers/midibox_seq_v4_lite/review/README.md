@@ -2,7 +2,7 @@
 
 A compact MIDI step sequencer of the MIDIbox platform without LCD: 2 sequences of 8 tracks, played and recorded with 16 GP buttons and LEDs, built from the MIDIbox SEQ V4 core for the LPC1769, STM32F103 and STM32F407 core modules.
 
-Measured 2026-12-19, commit `4ac09d88` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2026-12-19, commit `86ffad43`: **3 newer commit(s), may be outdated** (`make gen_review_all`)
+Measured 2026-12-19, commit `6771ce24` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2026-12-19, commit `86ffad43`: **4 newer commit(s), may be outdated** (`make gen_review_all`)
 
 ## Checklist
 
@@ -10,7 +10,7 @@ Measured 2026-12-19, commit `4ac09d88` + uncommitted changes (`make gen_review`)
 |---|---|---|---|
 | ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 9s |
 | ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 7s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, button/LED matrix, steps set with GP buttons, PLAY, MIDI clock and notes | 12s, 10 of 10 checks ok |
+| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, button/LED matrix, steps set with GP buttons, PLAY, MIDI clock and notes | 14s, 10 of 10 checks ok |
 | ⬜ not available | `device/boot` | physical device: boot, minimum free heap | not written yet (MIOS32-TODO-3) |
 
 4 expected · 3 passed · 0 failed · 1 not run · cores: STM32F407, LPC1769, STM32F103
@@ -61,14 +61,14 @@ OK: no flash/RAM growth and no new compiler warnings compared to the baseline (m
 <details><summary>Output of <code>compile/static_check</code>: passed</summary>
 
 ```text
-Building midibox_seq_v4_lite      for MBHP_CORE_STM32F4  ... ok (34 warnings)
-Building midibox_seq_v4_lite      for MBHP_CORE_LPC17    ... ok (13 warnings)
-Building midibox_seq_v4_lite      for MBHP_CORE_STM32    ... ok (12 warnings)
+Building midibox_seq_v4_lite      for MBHP_CORE_STM32F4  ... ok (32 warnings)
+Building midibox_seq_v4_lite      for MBHP_CORE_LPC17    ... ok (11 warnings)
+Building midibox_seq_v4_lite      for MBHP_CORE_STM32    ... ok (10 warnings)
 
 Warnings in the make output, compared with ci/static_check_baseline.txt:
-  ok      MBHP_CORE_STM32F4: no new warnings (34, 5 of them in apps/sequencers/midibox_seq_v4_lite)
-  ok      MBHP_CORE_LPC17: no new warnings (13, 2 of them in apps/sequencers/midibox_seq_v4_lite)
-  ok      MBHP_CORE_STM32: no new warnings (12, 2 of them in apps/sequencers/midibox_seq_v4_lite)
+  ok      MBHP_CORE_STM32F4: no new warnings (32, 4 of them in apps/sequencers/midibox_seq_v4_lite)
+  ok      MBHP_CORE_LPC17: no new warnings (11, 1 of them in apps/sequencers/midibox_seq_v4_lite)
+  ok      MBHP_CORE_STM32: no new warnings (10, 1 of them in apps/sequencers/midibox_seq_v4_lite)
 
 OK: no new compiler warnings
 ```

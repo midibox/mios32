@@ -30,6 +30,8 @@
 # valid when code above it moves. A warning in a header file is counted once,
 # even if several source files include it. The build runs with LC_ALL=C, so
 # that the messages are the same on every machine (no localized quotes).
+# Warnings of make itself (Makefile, *.mk) are ignored: their text differs
+# between make versions (3.81 on macOS, 4.x on Linux).
 # build.log holds the compiler messages only (stderr of make).
 #
 # The builds are done in a separate directory, project.hex and project_build/
@@ -95,6 +97,9 @@ extract() { # <core> <build.log>
       chomp;
       next unless /^(\S.*?):(\d+):(?:(\d+):)? warning: (.*?)(?: \[(-W[^\]]+)\])?$/;
       my ($file, $line, $col, $msg, $opt) = ($1, $2, $3 // 0, $4, $5 // "-");
+      # warnings of make itself (e.g. a Makefile overrides a target) are no
+      # compiler warnings; their text differs between make versions
+      next if $file =~ m{(^|/)(GNUmakefile|[Mm]akefile|[^/]+\.mk)$};
       my $abs = ($file =~ m|^/|) ? $file : "$app/$file";
       $abs = realpath($abs) // $abs;
       (my $rel = $abs) =~ s|^\Q$root\E/||;

@@ -4,5 +4,5 @@
 # level|test|result|note   (result: passed, failed, skipped, no-tests, not-run)
 compile|memcheck|passed|9s
 compile|static_check|passed|7s
-virtual|boot|passed|12s
+virtual|boot|passed|14s
 device|-|no-tests|no tests for this level yet

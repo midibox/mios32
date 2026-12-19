@@ -286,6 +286,9 @@ fails, even if the number of warnings stays the same.
 
 - No line numbers in the baseline: it stays valid when code moves. A warning
   in a header counts once, however many files include it.
+- Warnings of make itself (from a `Makefile` or `*.mk`, e.g. the V4 Lite
+  `Makefile` overrides `clean`) are ignored: their text differs between make
+  3.81 (macOS) and make 4.x (Linux, GitHub CI).
 - The build runs with `LC_ALL=C` (same messages on macOS and Linux) and keeps
   the compiler messages (stderr) apart from the progress lines of make
   (stdout): with `-j` they mix within a line, and make 3.81 of macOS has no

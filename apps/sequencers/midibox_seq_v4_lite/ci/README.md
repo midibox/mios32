@@ -25,6 +25,5 @@ Update the baseline only for an intended change, with
 `bin/ci_memcheck.sh --all-cores --update apps/sequencers/midibox_seq_v4_lite`
 (from the repository root), and give the reason in the commit message.
 The same applies to `static_check_baseline.txt` (the accepted compiler
-warnings, also make's warning about the `clean` target of the `Makefile`),
-updated with
+warnings), updated with
 `bin/ci_static_check.sh --all-cores --update apps/sequencers/midibox_seq_v4_lite`.
