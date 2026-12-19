@@ -10,6 +10,12 @@ https://github.com/juce-framework/JUCE/releases
 Notes:
 - MacOS: we build for MacOS 13 (deployment target in `mios_studio.jucer`).
 
+## Build
+
+`make debug` or `make release` builds the application with Xcode (MacOS) or
+make (Linux), `make help` lists all targets. Windows: use the Visual Studio
+solution in `Builds/VisualStudio2017`.
+
 ## Dependencies
 
 Here are (possibly incomplete) lists of required packages to build MIOSStudio:
