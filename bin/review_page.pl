@@ -11,7 +11,8 @@
 #
 # The page has the same layout for all MIOS32 applications:
 #    title, one sentence purpose (AI), one line freshness
-#    1. Checklist               expected tests and their results (measured)
+#    1. Checklist               expected tests and their results (measured),
+#                               then the output of each test (collapsed)
 #    2. Findings                measured findings (failed/missing tests, memory
 #                               regions >= 90 %, stack estimates above the
 #                               configured size, compiler warnings), memory
@@ -22,6 +23,7 @@
 # Input (in <review-dir>):
 #    data/meta.txt, data/memusage.txt, data/stack_<core>.txt,
 #    data/tests.txt, data/tests_expected.txt   measured (make gen_review)
+#    data/tests/<level>_<name>.txt             output of each test (make gen_review)
 #    memory.svg                                memory infographic (make gen_review)
 #    ai/meta.txt (title=, generated=, commit=), ai/summary.md, ai/findings.md,
 #    ai/architecture.md, ai/purpose.svg, ai/architecture.svg
@@ -111,6 +113,19 @@ foreach my $r (grep { $_->[1] ne "-" } @tests) {
   my $id = "$r->[0]/$r->[1]";
   push @check, [$id, "-", $r->[2], "additional test" . ($r->[3] ne "" ? ", $r->[3]" : "")] unless $seen{$id};
 }
+# output of each test: the lines "  ok  <text>" and "  FAILED  <text>" are
+# the single checks of a test, their number goes into the note
+my %output;
+foreach my $c (@check) {
+  (my $f = $c->[0]) =~ s|/|_|;
+  my $out = slurp("$dir/data/tests/$f.txt");
+  next unless defined $out && $out =~ /\S/;
+  $out =~ s/\s+$//;
+  $output{$c->[0]} = $out;
+  my $ok = () = $out =~ /^\s+ok\s{2,}\S/mg;
+  my $bad = () = $out =~ /^\s+FAILED\s{2,}\S/mg;
+  $c->[3] = join(", ", grep { $_ ne "" } $c->[3], sprintf("%d of %d checks ok", $ok, $ok + $bad)) if $ok + $bad;
+}
 my %count;
 $count{$_->[2]}++ foreach @check;
 my @failed  = map { $_->[0] } grep { $_->[2] eq "failed" } @check;
@@ -190,6 +205,11 @@ if( @check ) {
   $md .= sprintf("\n%d expected \xC2\xB7 %d passed \xC2\xB7 %d failed \xC2\xB7 %d not run%s\n\n",
                  scalar(grep { $_->[3] !~ /^additional/ } @check), $count{passed} // 0, $count{failed} // 0, scalar(@not_ran),
                  defined $tests_cores && $tests_cores ne "" ? " \xC2\xB7 cores: " . join(", ", map { $core_short{$_} // $_ } split(/\s+/, $tests_cores)) : "");
+  # output of each test, collapsed (<details> works on GitHub and in index.html)
+  foreach my $c (grep { defined $output{$_->[0]} } @check) {
+    $md .= sprintf("<details><summary>Output of <code>%s</code>: %s</summary>\n\n```text\n%s\n```\n\n</details>\n\n",
+                   $c->[0], $c->[2], $output{$c->[0]});
+  }
 } else {
   $md .= "_Not run yet: `make gen_review`._\n\n";
 }
@@ -230,6 +250,17 @@ sub md2html {
   for(my $i = 0; $i < @l; ) {
     my $x = $l[$i];
     if( $x =~ /^\s*$/ ) { ++$i; next; }
+    if( $x =~ /^<\/?details>|^<details><summary>/ ) {   # collapsed block: HTML passes through
+      push @h, $x; ++$i; next;
+    }
+    if( $x =~ /^```/ ) {   # code block
+      my @c;
+      ++$i;
+      while( $i < @l && $l[$i] !~ /^```/ ) { push @c, html($l[$i++]); }
+      ++$i;
+      push @h, "<pre><code>" . join("\n", @c) . "</code></pre>";
+      next;
+    }
     if( $x =~ /^(#{1,6})\s+(.*)/ ) {
       my $n = length($1);
       push @h, "<h$n>" . md_inline($2) . "</h$n>"; ++$i; next;
@@ -296,12 +327,16 @@ print $o <<"EOF";
   th { background: #f0f0f0; }
   td:first-child { white-space: nowrap; }
   code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; background: #e9e9e9; padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+  pre { background: #ffffff; border: 1px solid #dddddd; padding: 8px 10px; overflow-x: auto; }
+  pre code { background: none; padding: 0; white-space: pre; font-size: 12px; }
+  details { margin: 4px 0; } summary { cursor: pointer; }
   a { color: #1a6fcf; }
   \@media (prefers-color-scheme: dark) {
     body { background: #0f0f0f; color: #efefef; }
     table { background: #191919; } th { background: #222222; }
     td, th { border-color: #3a3a3a; }
     code { background: #2a2a2a; }
+    pre { background: #191919; border-color: #3a3a3a; } pre code { background: none; }
     a { color: #5aa2f0; }
   }
 </style>

@@ -155,7 +155,7 @@ collect_data() {
 ###############################################################################
 EXPECTED_TESTS_MIOS32="compile/memcheck|builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate|
 compile/static_check|static code analysis of the sources, new findings fail|MIOS32-TODO-1
-virtual/boot|virtual prototype: boot, boot message, a button press, a MIDI note out|MIOS32-TODO-2
+virtual/boot|virtual prototype (Renode): boot, boot message, a button press, MIDI out|MIOS32-TODO-2
 device/boot|physical device: boot message, minimum free heap|MIOS32-TODO-3"
 
 ###############################################################################
@@ -200,6 +200,21 @@ run_tests() {
         }' "$log"
     fi
   } > "$DATA/tests.txt"
+
+  # output of each test -> review/data/tests/<level>_<name>.txt (shown on the
+  # review page; the lines "  ok  ..." and "  FAILED  ..." are counted as checks)
+  rm -rf "$DATA/tests"
+  mkdir -p "$DATA/tests"
+  awk -v dir="$DATA/tests" '
+    /^=== [a-z]+\/[^ ]+ ===$/ { split($2, lt, "/"); f = dir "/" lt[1] "_" lt[2] ".txt"; printf "" > f; next }
+    /^=== [a-z]+\/[^ ]+: / { if( f != "" ) close(f); f = ""; next }
+    f != "" { print >> f }' "$log"
+  # absolute paths of the machine aren't useful in the review
+  local t
+  for t in "$DATA"/tests/*.txt; do
+    [[ -f "$t" ]] || continue
+    perl -pi -e 's|\Q'"$out"'\E|<test-output>|g; s|\Q'"$ROOT"'\E|\$MIOS32_PATH|g' "$t"
+  done
 
   # expected tests: CI_EXPECTED_TESTS of ci/ci.cfg, else the MIOS32 default
   local expected

@@ -1,0 +1,14 @@
+LCD after 1.5 s:
+  | MIDIbox SEQ V4+.098 (C) 2026 T. Klose                                           
+  | Searching for SD Card...                                                        
+LCD after 4 s:
+  | G1T1   Def. Chn. 1    PA:Note   TA:Gate Step  1   C-3  Vel:100 Len: 75%    NoCat
+  | C-3 <---- ---- ---- C-3  ---- ---- ---- C-3  ---- ---- ---- C-3  ---- ---- ---- 
+  ok      boot message 'MIDIbox SEQ V4' after 1.5 s
+  ok      no SD card error after 4 s
+  ok      edit page of G1T1 after 4 s
+  ok      PLAY: MIDI Start (FA) is the first byte at MIDI OUT1 (got: fa)
+  ok      PLAY: 101 MIDI clocks in 1.8 s (140 BPM, expected 100..103)
+Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step13:3c:100 step17:3c:100
+  ok      16 steps played (last step: 17)
+  ok      4 notes in 16 steps: C-3 (3c), velocity 100 on steps 1, 5, 9, 13 (got: step1:3c:100 step5:3c:100 step9:3c:100 step13:3c:100)

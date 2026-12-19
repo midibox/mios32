@@ -252,6 +252,13 @@ review the application. It has two parts:
   on the page as "not all tests could be run", with the reason; failed tests
   are marked as such. `make gen_review` still finishes, so the review shows
   the state.
+- The review always contains the test results: the checklist (one line per
+  test, with "<n> of <m> checks ok") and the complete output of each test
+  (`review/data/tests/<level>_<name>.txt`, collapsed on the page). A test
+  prints each single check as a line `  ok      <what>` or
+  `  FAILED  <what>`, so the review can count them. After adding or changing
+  tests of an application, run `make gen_review` and commit the updated
+  `review/` together with the tests.
 - `make gen_review_all` does the same and starts an AI agent in between. The
   agent is the command line in `MIOS32_AI_CMD` (it gets the task as last
   argument and runs in the repository root); without it, a known agent CLI
