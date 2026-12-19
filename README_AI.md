@@ -42,7 +42,7 @@ follow the maintainer's rules in
 | Knowledge about MIOS Studio (host tool, JUCE) | [.github/instructions/mios_studio.instructions.md](.github/instructions/mios_studio.instructions.md) |
 | Open TODOs per application (to be tried and verified) | `.github/instructions/<app>.todo.instructions.md`, e.g. [MIDIbox SEQ V4](.github/instructions/midibox_seq_v4.todo.instructions.md) |
 | How to add knowledge for another application | [.github/instructions/README.md](.github/instructions/README.md) |
-| Procedures (tests, uploads, memory check, review, app setup, MIOS Studio) | [.claude/skills](.claude/skills), see "Skills" |
+| Procedures (tests, uploads, memory check, review, app setup, MIOS Studio, GitHub release) | [.claude/skills](.claude/skills), see "Skills" |
 | Entry points for Claude Code | [CLAUDE.md](CLAUDE.md) and `CLAUDE.md` in application folders (imports the files above) |
 
 ## Skills
@@ -60,6 +60,7 @@ description.
 | [gen-review](.claude/skills/gen-review/SKILL.md) | `/gen-review [app-dir]` | Write the AI part of an application review: purpose and architecture infographics, texts |
 | [app-setup](.claude/skills/app-setup/SKILL.md) | `/app-setup [app-dir]` | Prepare an application: knowledge file, tests, Makefile header, Markdown docs, `release.sh`, VS Code, review |
 | [mios-studio](.claude/skills/mios-studio/SKILL.md) | `/mios-studio [debug\|release\|test\|install\|run <options>\|<change>]` | Build, test, run or install MIOS Studio (JUCE host application for macOS, Linux, Windows), or change its sources |
+| [github-release](.claude/skills/github-release/SKILL.md) | `/github-release [branch]` | Release a change on GitHub: commit on the topic branch, merge into master, push, delete the branch, follow CI (no GitHub Releases entry, no tag) |
 
 New skills: create `.claude/skills/<name>/SKILL.md` (see
 [.github/instructions/README.md](.github/instructions/README.md), "Instructions or skill?").

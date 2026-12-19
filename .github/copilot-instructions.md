@@ -137,6 +137,8 @@ Match the surrounding code:
 
 Don't commit or push unless the maintainer asks. Build output (`project_build/`,
 `project.hex`, `release/` folders) is never committed by an assistant.
+When the maintainer asks to "release" a change "in GitHub", follow the skill
+`github-release` (commit, merge into master, push; no GitHub Releases entry).
 
 After a push, follow the GitHub Actions pipeline with the GitHub CLI `gh`
 (if it is installed and logged in; `gh auth login` is done by the user, never
