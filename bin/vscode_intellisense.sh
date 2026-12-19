@@ -38,6 +38,11 @@ done
 
 [[ -f "$MIOS32_PATH/source_me_$CORE" ]] || { echo "ERROR: unknown core $CORE (no source_me_$CORE)"; exit 1; }
 source "$MIOS32_PATH/source_me_$CORE"
+# VS Code started from the Dock may have a PATH without the toolchain
+for d in /opt/mios32/bin "$HOME/arm-toolchain/bin" /usr/local/bin /opt/homebrew/bin; do
+  command -v "$MIOS32_GCC_PREFIX-gcc" > /dev/null && break
+  [[ -x "$d/$MIOS32_GCC_PREFIX-gcc" ]] && PATH="$PATH:$d"
+done
 cc=$(command -v "$MIOS32_GCC_PREFIX-gcc") || { echo "ERROR: $MIOS32_GCC_PREFIX-gcc not found in PATH"; exit 1; }
 cpp=$(command -v "$MIOS32_GCC_PREFIX-g++") || cpp="$cc"
 
