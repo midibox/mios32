@@ -4,6 +4,25 @@
 
 -> see bottom of this document
 
+## MIDIboxSEQ V4.099
+
+- new terminal commands for AI assistants and scripts (machine-readable output, each reply
+  ends with "#end ok" or "#end error <reason>"):
+  - `ai info [<track>]`: transport, patterns, track settings, layer assignments, drum instruments
+  - `ai get <track> [par|trg <A..P>] [<from>-<to>] [i<inst>]`: step values of the layers
+  - `ai set`, `ai clear`: write step values, reset layers
+  - `ai cfg <track> <key>=<value> ...`: track settings (length, loop, direction, play mode,
+    channel, transpose, step length, layer types, CC numbers, drum notes)
+  - `ai begin <track>` and `ai undo`: save the track before changes and restore it completely
+    (undo buffer of the UTIL page: the Undo button there restores the steps as well, the track
+    settings only with option "Paste and Clear button will modify: Complete Track"; not on
+    LPC17 and V4 Lite)
+  They are used with `tools/mios32_terminal` (`--server`, `--send --end`) and the skill
+  `seq-compose` for AI assistants; documentation with examples: doc/AI_COMPOSE.md
+
+- terminal: a command line longer than 99 characters is no longer executed truncated, it is
+  rejected with an error message
+
 ## MIDIboxSEQ V4.098
 
 - Phrase Mode: if Option 3/33 "Pattern Change Synchronization" is activated, patterns will start

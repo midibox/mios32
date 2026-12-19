@@ -121,7 +121,7 @@ static u16 move_trg_layer[2];
 static s32 COPY_Track(u8 track);
 static s32 PASTE_Track(u8 track, paste_clear_mode_t paste_clear_mode);
 static s32 CLEAR_Track(u8 track, paste_clear_mode_t paste_clear_mode);
-static s32 UNDO_Track(void);
+static s32 UNDO_Track(u8 all_ccs);
 
 static s32 MOVE_StoreStep(u8 track, u16 step, u8 buffer, u8 clr_triggers);
 static s32 MOVE_RestoreStep(u8 track, u16 step, u8 buffer);
@@ -410,7 +410,7 @@ static s32 Button_Handler(seq_ui_button_t button, s32 depressed)
 	  return 0; // ignore as long as other message is displayed
 
 	// undo last change
-	UNDO_Track();
+	UNDO_Track(0);
 	// print message
 	in_menu_msg = MSG_UNDO;
       }
@@ -912,8 +912,9 @@ static s32 CLEAR_Track(u8 track, paste_clear_mode_t paste_clear_mode)
 
 /////////////////////////////////////////////////////////////////////////////
 // UnDo function
+// all_ccs: restore all track settings (CCs), else only with option PASTE_CLR_ALL
 /////////////////////////////////////////////////////////////////////////////
-static s32 UNDO_Track(void)
+static s32 UNDO_Track(u8 all_ccs)
 {
 #if UNDO_ENABLED
   // exit if undo buffer not filled
@@ -933,7 +934,7 @@ static s32 UNDO_Track(void)
   memcpy((u8 *)seq_core_trk[undo_track].name, (u8 *)undo_trk_name, 81);
 
   // copy CCs
-  if( seq_core_options.PASTE_CLR_ALL ) {
+  if( all_ccs || seq_core_options.PASTE_CLR_ALL ) {
     int i;
 
     for(i=0; i<128; ++i)
@@ -948,7 +949,25 @@ static s32 UNDO_Track(void)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+// Restores the track of the UnDo buffer (UTIL page, terminal command "ai undo")
+// returns the restored track (0..15), or -1 if the buffer is empty or undo
+// isn't available (LPC17)
+/////////////////////////////////////////////////////////////////////////////
+s32 SEQ_UI_UTIL_UndoTrack(void)
+{
+#if UNDO_ENABLED
+  if( !undo_buffer_filled )
+    return -1;
+  UNDO_Track(1); // the complete track, independent of option PASTE_CLR_ALL
+  return undo_track;
+#else
+  return -1;
+#endif
+}
+
+/////////////////////////////////////////////////////////////////////////////
 // Updates the UnDo buffer - can also be called from external (e.g. TRKRND)
+// returns -1 if undo isn't available (LPC17)
 /////////////////////////////////////////////////////////////////////////////
 s32 SEQ_UI_UTIL_UndoUpdate(u8 track)
 {
@@ -977,9 +996,10 @@ s32 SEQ_UI_UTIL_UndoUpdate(u8 track)
 
   // notify that undo buffer is filled
   undo_buffer_filled = 1;
-#endif
-
   return 0; // no error
+#else
+  return -1; // undo isn't available
+#endif
 }
 
 /////////////////////////////////////////////////////////////////////////////

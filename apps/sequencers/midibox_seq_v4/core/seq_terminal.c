@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include <seq_midi_out.h>
+#include <seq_bpm.h>
 #include <blm_scalar_master.h>
 #include <ff.h>
 
@@ -104,6 +105,7 @@ static uploading_file_t uploading_file;
 static s32 TERMINAL_ParseFilebrowser(mios32_midi_port_t port, char byte);
 
 static s32 TERMINAL_BrowserUploadCallback(char *filename);
+static s32 TERMINAL_ParseAI(void *_output_function, char **brkt);
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -176,12 +178,22 @@ s32 SEQ_TERMINAL_Parse(mios32_midi_port_t port, char byte)
   if( byte == '\r' ) {
     // ignore
   } else if( byte == '\n' ) {
-    SEQ_TERMINAL_ParseLine(line_buffer, APP_SendDebugMessage);
+    if( line_ix >= STRING_MAX ) {
+      // the line was too long: don't execute the truncated command
+      if( strncmp(line_buffer, "ai ", 3) == 0 )
+	APP_SendDebugMessage("#end error command too long (max. %d characters)", STRING_MAX-1);
+      else
+	APP_SendDebugMessage("ERROR: command too long (max. %d characters) - ignored!", STRING_MAX-1);
+    } else {
+      SEQ_TERMINAL_ParseLine(line_buffer, APP_SendDebugMessage);
+    }
     line_ix = 0;
     line_buffer[line_ix] = 0;
   } else if( line_ix < (STRING_MAX-1) ) {
     line_buffer[line_ix++] = byte;
     line_buffer[line_ix] = 0;
+  } else {
+    line_ix = STRING_MAX; // marks an overflow (nothing is written at this index)
   }
 
   // restore debug port
@@ -889,6 +901,8 @@ s32 SEQ_TERMINAL_ParseLine(char *input, void *_output_function)
 	out("Screen Saver has been disabled in UTIL->OPT - please set delay to >= 1 minute!");
       }
 #endif
+    } else if( strcmp(parameter, "ai") == 0 ) {
+      TERMINAL_ParseAI(out, &brkt);
     } else if( strcmp(parameter, "reset") == 0 ) {
       MIOS32_SYS_Reset();
     } else {
@@ -897,6 +911,616 @@ s32 SEQ_TERMINAL_ParseLine(char *input, void *_output_function)
   }
 
   return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Commands for AI assistants and scripts: "ai ..."
+// The output is machine-readable (key=value), every reply ends with the line
+// "#end ok" or "#end error <reason>" (tools/mios32_terminal --send --end).
+// Each line stays below 100 characters (limit of APP_SendDebugMessage).
+// The protocol is described in .claude/skills/seq-compose/SKILL.md;
+// change AI_PROTOCOL_VERSION with each incompatible change.
+/////////////////////////////////////////////////////////////////////////////
+
+#define AI_PROTOCOL_VERSION 1
+
+static const char ai_par_type_names[SEQ_PAR_NUM_TYPES][12] = {
+  "none", "note", "chord1", "velocity", "length", "cc", "pitchbend", "probability",
+  "delay", "roll", "roll2", "progchange", "nth1", "nth2", "chord2", "aftertouch",
+  "root", "scale", "chord3", "ctrl"
+};
+
+static const char ai_trg_type_names[SEQ_TRG_ASG_NUM][13] = {
+  "gate", "accent", "roll", "glide", "skip", "random_gate", "random_value", "no_fx", "roll_gate"
+};
+
+static const char ai_event_mode_names[5][9] = { "note", "chord", "cc", "drum", "combined" };
+static const char ai_play_mode_names[4][12] = { "off", "normal", "transpose", "arpeggiator" };
+static const char ai_direction_names[7][16] = {
+  "forward", "backward", "pingpong", "pendulum", "random_dir", "random_step", "random_dir_step"
+};
+
+// copies max. len characters of a name, without the spaces at both ends
+static char *ai_trim(char *dst, const char *src, int len)
+{
+  int i;
+  while( len > 0 && *src == ' ' ) {
+    ++src;
+    --len;
+  }
+  for(i=0; i<len && src[i]; ++i)
+    dst[i] = src[i];
+  while( i > 0 && dst[i-1] == ' ' )
+    --i;
+  dst[i] = 0;
+  return dst;
+}
+
+// a track number 1..16, returns 0..15 or -1
+static s32 ai_get_track(char *word)
+{
+  s32 track = get_dec(word);
+  return (track >= 1 && track <= SEQ_CORE_NUM_TRACKS) ? (track - 1) : -1;
+}
+
+// a layer letter A..P, returns 0..15 or -1
+static s32 ai_get_layer(char *word)
+{
+  if( word == NULL || word[1] != 0 )
+    return -1;
+  if( word[0] >= 'A' && word[0] <= 'P' )
+    return word[0] - 'A';
+  if( word[0] >= 'a' && word[0] <= 'p' )
+    return word[0] - 'a';
+  return -1;
+}
+
+// the names of the trigger types assigned to a trigger layer, e.g. "gate,accent"
+static void ai_trg_layer_types(u8 track, u8 trg_layer, char *buffer, int size)
+{
+  unsigned long long asg = seq_cc_trk[track].trg_assignments.ALL;
+  int i;
+
+  buffer[0] = 0;
+  for(i=0; i<SEQ_TRG_ASG_NUM; ++i) {
+    if( ((asg >> (4*i)) & 0xf) == (trg_layer+1) &&
+	strlen(buffer) + strlen(ai_trg_type_names[i]) + 2 <= size ) {
+      if( buffer[0] )
+	strcat(buffer, ",");
+      strcat(buffer, ai_trg_type_names[i]);
+    }
+  }
+  if( !buffer[0] )
+    strcpy(buffer, "none");
+}
+
+static s32 ai_info(void *_output_function, s32 track)
+{
+  void (*out)(char *format, ...) = _output_function;
+  seq_cc_trk_t *tcc = &seq_cc_trk[track];
+  u8 drum_mode = tcc->event_mode == SEQ_EVENT_MODE_Drum;
+  int bpm10 = (int)(SEQ_BPM_EffectiveGet() * 10.0 + 0.5);
+  char buffer[84];
+  int i;
+
+  out("ai v%d", AI_PROTOCOL_VERSION);
+  out("bpm=%d.%d running=%d selected=%d", bpm10 / 10, bpm10 % 10, SEQ_BPM_IsRunning() ? 1 : 0,
+      SEQ_UI_VisibleTrackGet() + 1);
+  for(i=0; i<SEQ_CORE_NUM_GROUPS; ++i) {
+    seq_pattern_t p = seq_pattern[i];
+    out("group=%d pattern=%d:%c%d name=%s", i+1, p.bank+1, (p.lower ? 'a' : 'A') + p.group, p.num+1,
+	ai_trim(buffer, SEQ_PATTERN_NameGet(i), 20));
+  }
+
+  out("track=%d group=%d mode=%s event=%s port=%s chn=%d muted=%d",
+      track+1, track/4 + 1,
+      ai_play_mode_names[tcc->playmode & 3],
+      ai_event_mode_names[(tcc->event_mode < 5) ? tcc->event_mode : 0],
+      SEQ_MIDI_PORT_OutNameGet(SEQ_MIDI_PORT_OutIxGet(tcc->midi_port)),
+      tcc->midi_chn + 1,
+      (seq_core_trk_muted & (1 << track)) ? 1 : 0);
+  out("steps=%d length=%d loop=%d pos=%d dir=%s",
+      SEQ_PAR_NumStepsGet(track), tcc->length + 1, tcc->loop + 1, seq_core_trk[track].step + 1,
+      ai_direction_names[(tcc->dir_mode < 7) ? tcc->dir_mode : 0]);
+  out("step_ticks=%d triplets=%d transpose=%d octave=%d",
+      (tcc->clkdiv.value + 1) * (tcc->clkdiv.TRIPLETS ? 4 : 6), tcc->clkdiv.TRIPLETS ? 1 : 0,
+      (tcc->transpose_semi >= 8) ? (tcc->transpose_semi - 16) : tcc->transpose_semi,
+      (tcc->transpose_oct >= 8) ? (tcc->transpose_oct - 16) : tcc->transpose_oct);
+  out("par_layers=%d trg_layers=%d instruments=%d",
+      SEQ_PAR_NumLayersGet(track), SEQ_TRG_NumLayersGet(track), SEQ_PAR_NumInstrumentsGet(track));
+
+  if( !drum_mode )
+    out("name=%s", ai_trim(buffer, seq_core_trk[track].name, 80));
+
+  for(i=0; i<SEQ_PAR_NumLayersGet(track); ++i) {
+    seq_par_layer_type_t type = SEQ_PAR_AssignmentGet(track, i);
+    const char *name = (type < SEQ_PAR_NUM_TYPES) ? ai_par_type_names[type] : "none";
+    if( !drum_mode && type == SEQ_PAR_Type_CC ) {
+      u8 cc = tcc->lay_const[1*16 + i];
+      if( cc >= 0x80 )
+	out("par %c=%s cc=off", 'A'+i, name);
+      else
+	out("par %c=%s cc=%d", 'A'+i, name, cc);
+    } else {
+      out("par %c=%s", 'A'+i, name);
+    }
+  }
+
+  for(i=0; i<SEQ_TRG_NumLayersGet(track); ++i) {
+    ai_trg_layer_types(track, i, buffer, sizeof(buffer));
+    out("trg %c=%s", 'A'+i, buffer);
+  }
+
+  if( drum_mode ) {
+    for(i=0; i<SEQ_PAR_NumInstrumentsGet(track); ++i) {
+      out("inst=%d note=%d vel=%d vel_accent=%d name=%s", i+1,
+	  tcc->lay_const[0*16 + i], tcc->lay_const[1*16 + i], tcc->lay_const[2*16 + i],
+	  ai_trim(buffer, &seq_core_trk[track].name[5*i], 5));
+    }
+  }
+
+  out("#end ok");
+  return 0;
+}
+
+// prints the steps first..last (0..) of a layer, 16 per line
+static void ai_get_layer_steps(void *_output_function, u8 track, u8 is_trg, u8 layer, u8 instrument, int first, int last)
+{
+  void (*out)(char *format, ...) = _output_function;
+  char line[100];
+  char types[40];
+  int step;
+
+  if( is_trg ) {
+    ai_trg_layer_types(track, layer, types, sizeof(types));
+  } else {
+    seq_par_layer_type_t type = SEQ_PAR_AssignmentGet(track, layer);
+    strcpy(types, (type < SEQ_PAR_NUM_TYPES) ? ai_par_type_names[type] : "none");
+  }
+
+  for(step=first; step<=last; step+=16) {
+    int end = (step + 15 < last) ? (step + 15) : last;
+    int len = sprintf(line, "%s %c i%d %s %d-%d:", is_trg ? "trg" : "par", 'A'+layer, instrument+1,
+		      types, step+1, end+1);
+    int s;
+    for(s=step; s<=end; ++s) {
+      if( is_trg )
+	len += sprintf(&line[len], " %d", SEQ_TRG_Get(track, s, layer, instrument) ? 1 : 0);
+      else
+	len += sprintf(&line[len], " %d", SEQ_PAR_Get(track, s, layer, instrument));
+    }
+    out("%s", line);
+  }
+}
+
+// ai get <track> [par|trg <layer>] [<from>-<to>] [i<instrument>]
+static s32 ai_get(void *_output_function, s32 track, char **brkt)
+{
+  void (*out)(char *format, ...) = _output_function;
+  char *separators = " \t";
+  char *word;
+  int is_trg = -1; // -1: all layers
+  int layer = 0;
+  int instrument = -1; // -1: all instruments
+  int num_steps = SEQ_PAR_NumStepsGet(track);
+  int first = 0;
+  int last = seq_cc_trk[track].length;
+  int num_instruments = SEQ_PAR_NumInstrumentsGet(track);
+
+  while( (word = strtok_r(NULL, separators, brkt)) ) {
+    if( strcmp(word, "par") == 0 || strcmp(word, "trg") == 0 ) {
+      is_trg = word[0] == 't';
+      if( (layer = ai_get_layer(strtok_r(NULL, separators, brkt))) < 0 ) {
+	out("#end error layer: expected A..P");
+	return -1;
+      }
+    } else if( word[0] == 'i' ) {
+      instrument = get_dec(&word[1]) - 1;
+      if( instrument < 0 || instrument >= num_instruments ) {
+	out("#end error instrument: expected i1..i%d", num_instruments);
+	return -1;
+      }
+    } else {
+      char *to = strchr(word, '-');
+      first = get_dec(word) - 1;
+      last = to ? (get_dec(to+1) - 1) : first;
+      if( first < 0 || last < first || last >= num_steps ) {
+	out("#end error steps: expected <from>-<to> within 1-%d", num_steps);
+	return -1;
+      }
+    }
+  }
+
+  if( is_trg >= 0 && layer >= (is_trg ? SEQ_TRG_NumLayersGet(track) : SEQ_PAR_NumLayersGet(track)) ) {
+    out("#end error layer: the track has %d %s layers", is_trg ? SEQ_TRG_NumLayersGet(track) : SEQ_PAR_NumLayersGet(track),
+	is_trg ? "trg" : "par");
+    return -1;
+  }
+  if( last >= num_steps )
+    last = num_steps - 1;
+
+  {
+    int i;
+    for(i=0; i<num_instruments; ++i) {
+      if( instrument >= 0 && i != instrument )
+	continue;
+      if( is_trg >= 0 ) {
+	ai_get_layer_steps(out, track, is_trg, layer, i, first, last);
+      } else {
+	int l;
+	for(l=0; l<SEQ_PAR_NumLayersGet(track); ++l)
+	  ai_get_layer_steps(out, track, 0, l, i, first, last);
+	for(l=0; l<SEQ_TRG_NumLayersGet(track); ++l)
+	  ai_get_layer_steps(out, track, 1, l, i, first, last);
+      }
+    }
+  }
+
+  out("#end ok");
+  return 0;
+}
+
+// V4: the undo buffer of the UTIL page (not on LPC17, there SEQ_UI_UTIL_UndoUpdate returns -1)
+// V4 Lite has a different undo (SD card files of the selected tracks): not used here
+#ifndef MBSEQV4L
+# define AI_UNDO 1
+#else
+# define AI_UNDO 0
+#endif
+
+// a name of a table of fixed-size strings, returns the index or -1
+static s32 ai_find_name(const char *names, int stride, int num, const char *word)
+{
+  int i;
+  for(i=0; i<num; ++i)
+    if( strcmp(&names[i*stride], word) == 0 )
+      return i;
+  return -1;
+}
+
+// parses "par|trg <layer>", returns 0 or -1 (error printed)
+static s32 ai_parse_layer(void *_output_function, u8 track, char **brkt, u8 *is_trg, u8 *layer)
+{
+  void (*out)(char *format, ...) = _output_function;
+  char *word = strtok_r(NULL, " \t", brkt);
+  s32 l, num;
+
+  if( word == NULL || (strcmp(word, "par") != 0 && strcmp(word, "trg") != 0) ) {
+    out("#end error expected par or trg");
+    return -1;
+  }
+  *is_trg = word[0] == 't';
+  num = *is_trg ? SEQ_TRG_NumLayersGet(track) : SEQ_PAR_NumLayersGet(track);
+  if( (l = ai_get_layer(strtok_r(NULL, " \t", brkt))) < 0 || l >= num ) {
+    out("#end error layer: the track has %d %s layers (A..%c)", num, *is_trg ? "trg" : "par", 'A'+num-1);
+    return -1;
+  }
+  *layer = l;
+  return 0;
+}
+
+// ai set <track> par|trg <layer> <step> [i<inst>] <value> ...
+static s32 ai_set(void *_output_function, u8 track, char **brkt)
+{
+  void (*out)(char *format, ...) = _output_function;
+  u8 values[64];
+  int num_values = 0;
+  int instrument = 0;
+  int num_steps = SEQ_PAR_NumStepsGet(track);
+  int step, max, i;
+  u8 is_trg, layer;
+  char *word;
+
+  if( ai_parse_layer(out, track, brkt, &is_trg, &layer) < 0 )
+    return -1;
+  if( is_trg )
+    num_steps = SEQ_TRG_NumStepsGet(track);
+
+  step = get_dec(strtok_r(NULL, " \t", brkt)) - 1;
+  if( step < 0 || step >= num_steps ) {
+    out("#end error step: expected 1..%d", num_steps);
+    return -1;
+  }
+
+  max = is_trg ? 1 : SEQ_PAR_MaxValueGet(SEQ_PAR_AssignmentGet(track, layer));
+  while( (word = strtok_r(NULL, " \t", brkt)) ) {
+    s32 value;
+    if( word[0] == 'i' && num_values == 0 ) {
+      instrument = get_dec(&word[1]) - 1;
+      if( instrument < 0 || instrument >= SEQ_PAR_NumInstrumentsGet(track) ) {
+	out("#end error instrument: expected i1..i%d", SEQ_PAR_NumInstrumentsGet(track));
+	return -1;
+      }
+      continue;
+    }
+    value = get_dec(word);
+    if( value < 0 || value > max ) {
+      out("#end error value %d: '%s', expected 0..%d", num_values+1, word, max);
+      return -1;
+    }
+    if( num_values >= (int)sizeof(values) || step + num_values >= num_steps ) {
+      out("#end error too many values: the track has %d steps", num_steps);
+      return -1;
+    }
+    values[num_values++] = value;
+  }
+  if( num_values == 0 ) {
+    out("#end error no values");
+    return -1;
+  }
+
+  for(i=0; i<num_values; ++i) {
+    if( is_trg )
+      SEQ_TRG_Set(track, step+i, layer, instrument, values[i]);
+    else
+      SEQ_PAR_Set(track, step+i, layer, instrument, values[i]);
+  }
+
+  out("#end ok");
+  return 0;
+}
+
+// ai clear <track> [par|trg <layer>] [i<inst>]: initial values (triggers: 0)
+static s32 ai_clear(void *_output_function, u8 track, char **brkt)
+{
+  void (*out)(char *format, ...) = _output_function;
+  int instrument = -1; // all
+  int num_instruments = SEQ_PAR_NumInstrumentsGet(track);
+  s32 only_trg = -1; // all layers
+  u8 is_trg = 0, layer = 0;
+  char *word;
+  int i, l, s;
+
+  // "par|trg <layer>" first, then "i<inst>"
+  char *rest = *brkt;
+  while( rest && (*rest == ' ' || *rest == '\t') )
+    ++rest;
+  if( rest && (strncmp(rest, "par", 3) == 0 || strncmp(rest, "trg", 3) == 0) ) {
+    if( ai_parse_layer(out, track, brkt, &is_trg, &layer) < 0 )
+      return -1;
+    only_trg = is_trg;
+  }
+  if( (word = strtok_r(NULL, " \t", brkt)) ) {
+    instrument = (word[0] == 'i') ? (get_dec(&word[1]) - 1) : -1;
+    if( instrument < 0 || instrument >= num_instruments ) {
+      out("#end error instrument: expected i1..i%d", num_instruments);
+      return -1;
+    }
+  }
+
+  for(i=0; i<num_instruments; ++i) {
+    if( instrument >= 0 && i != instrument )
+      continue;
+    for(l=0; l<SEQ_PAR_NumLayersGet(track); ++l) {
+      if( only_trg == 1 || (only_trg == 0 && l != layer) )
+	continue;
+      u8 value = SEQ_PAR_InitValueGet(SEQ_PAR_AssignmentGet(track, l), l);
+      for(s=0; s<SEQ_PAR_NumStepsGet(track); ++s)
+	SEQ_PAR_Set(track, s, l, i, value);
+    }
+    for(l=0; l<SEQ_TRG_NumLayersGet(track); ++l) {
+      if( only_trg == 0 || (only_trg == 1 && l != layer) )
+	continue;
+      for(s=0; s<SEQ_TRG_NumStepsGet(track); ++s)
+	SEQ_TRG_Set(track, s, l, i, 0);
+    }
+  }
+
+  out("#end ok");
+  return 0;
+}
+
+// ai cfg <track> <key>=<value> ...
+// all keys are checked before anything is changed
+#define AI_CFG_MAX 16
+static s32 ai_cfg(void *_output_function, u8 track, char **brkt)
+{
+  void (*out)(char *format, ...) = _output_function;
+  seq_cc_trk_t *tcc = &seq_cc_trk[track];
+  u8 drum_mode = tcc->event_mode == SEQ_EVENT_MODE_Drum;
+  int num_steps = SEQ_PAR_NumStepsGet(track);
+  u8 cc[AI_CFG_MAX];
+  u8 cc_value[AI_CFG_MAX];
+  u16 preset_layers = 0; // layers with a new type get the preset values
+  int num = 0;
+  int ticks = -1, triplets = -1;
+  char *word;
+  int i;
+
+  while( (word = strtok_r(NULL, " \t", brkt)) ) {
+    char *value_str = strchr(word, '=');
+    s32 value, id = -1, min = 0, max = 127;
+    if( value_str == NULL ) {
+      out("#end error expected <key>=<value>: '%s'", word);
+      return -1;
+    }
+    *value_str++ = 0;
+    value = get_dec(value_str);
+
+    if( strcmp(word, "length") == 0 ) {
+      id = SEQ_CC_LENGTH; min = 1; max = num_steps; value -= 1; min -= 1; max -= 1;
+    } else if( strcmp(word, "loop") == 0 ) {
+      id = SEQ_CC_LOOP; min = 1; max = num_steps; value -= 1; min -= 1; max -= 1;
+    } else if( strcmp(word, "chn") == 0 ) {
+      id = SEQ_CC_MIDI_CHANNEL; value -= 1; max = 15;
+    } else if( strcmp(word, "dir") == 0 ) {
+      id = SEQ_CC_DIRECTION; max = 6;
+      value = ai_find_name(&ai_direction_names[0][0], sizeof(ai_direction_names[0]), 7, value_str);
+    } else if( strcmp(word, "mode") == 0 ) {
+      id = SEQ_CC_MODE; max = 3;
+      value = ai_find_name(&ai_play_mode_names[0][0], sizeof(ai_play_mode_names[0]), 4, value_str);
+    } else if( strcmp(word, "transpose") == 0 || strcmp(word, "octave") == 0 ) {
+      id = (word[0] == 't') ? SEQ_CC_TRANSPOSE_SEMI : SEQ_CC_TRANSPOSE_OCT;
+      char *end;
+      value = strtol(value_str, &end, 10);
+      if( end == value_str || *end || value < -8 || value > 7 ) {
+	out("#end error %s: expected -8..7", word);
+	return -1;
+      }
+      value &= 0xf; max = 15;
+    } else if( strcmp(word, "step_ticks") == 0 ) {
+      ticks = value;
+      continue;
+    } else if( strcmp(word, "triplets") == 0 ) {
+      if( value < 0 || value > 1 ) {
+	out("#end error triplets: expected 0 or 1");
+	return -1;
+      }
+      triplets = value;
+      continue;
+    } else if( strncmp(word, "par_", 4) == 0 && word[5] == 0 ) {
+      s32 layer = ai_get_layer(&word[4]);
+      if( layer < 0 || layer >= SEQ_PAR_NumLayersGet(track) ) {
+	out("#end error %s: the track has %d par layers", word, SEQ_PAR_NumLayersGet(track));
+	return -1;
+      }
+      id = drum_mode ? (SEQ_CC_PAR_ASG_DRUM_LAYER_A + layer) : (SEQ_CC_LAY_CONST_A1 + layer);
+      value = ai_find_name(&ai_par_type_names[0][0], sizeof(ai_par_type_names[0]), SEQ_PAR_NUM_TYPES, value_str);
+      max = SEQ_PAR_NUM_TYPES - 1;
+      preset_layers |= 1 << layer;
+    } else if( strncmp(word, "cc_", 3) == 0 && word[4] == 0 && !drum_mode ) {
+      s32 layer = ai_get_layer(&word[3]);
+      if( layer < 0 || layer >= SEQ_PAR_NumLayersGet(track) ) {
+	out("#end error %s: the track has %d par layers", word, SEQ_PAR_NumLayersGet(track));
+	return -1;
+      }
+      id = SEQ_CC_LAY_CONST_B1 + layer;
+      if( strcmp(value_str, "off") == 0 )
+	value = max = 0x80;
+    } else if( drum_mode && word[0] && strchr(word, '_') && strncmp(strchr(word, '_'), "_i", 2) == 0 ) {
+      // note_i<n>, vel_i<n>, accent_i<n>
+      s32 inst = get_dec(strchr(word, '_') + 2) - 1;
+      int row = (strncmp(word, "note_", 5) == 0) ? 0 : (strncmp(word, "vel_", 4) == 0) ? 1 : (strncmp(word, "accent_", 7) == 0) ? 2 : -1;
+      if( row < 0 || inst < 0 || inst >= SEQ_PAR_NumInstrumentsGet(track) ) {
+	out("#end error %s: expected note_i<n>, vel_i<n> or accent_i<n>, n=1..%d", word, SEQ_PAR_NumInstrumentsGet(track));
+	return -1;
+      }
+      id = SEQ_CC_LAY_CONST_A1 + 16*row + inst;
+    } else {
+      out("#end error unknown key '%s'", word);
+      return -1;
+    }
+
+    if( value < min || value > max ) {
+      out("#end error %s: invalid value '%s'", word, value_str);
+      return -1;
+    }
+    if( num >= AI_CFG_MAX ) {
+      out("#end error too many keys (max. %d)", AI_CFG_MAX);
+      return -1;
+    }
+    cc[num] = id;
+    cc_value[num++] = value;
+  }
+
+  if( ticks >= 0 || triplets >= 0 ) {
+    seq_core_clkdiv_t clkdiv = tcc->clkdiv;
+    if( triplets >= 0 )
+      clkdiv.TRIPLETS = triplets;
+    if( ticks >= 0 ) {
+      int unit = clkdiv.TRIPLETS ? 4 : 6;
+      if( (ticks % unit) != 0 || ticks < unit || ticks > 256*unit ) {
+	out("#end error step_ticks: expected a multiple of %d, %d..%d", unit, unit, 256*unit);
+	return -1;
+      }
+      clkdiv.value = ticks / unit - 1;
+    }
+    if( num + 2 > AI_CFG_MAX ) {
+      out("#end error too many keys (max. %d)", AI_CFG_MAX);
+      return -1;
+    }
+    cc[num] = SEQ_CC_CLK_DIVIDER;
+    cc_value[num++] = clkdiv.value;
+    cc[num] = SEQ_CC_CLKDIV_FLAGS;
+    cc_value[num++] = clkdiv.flags;
+  }
+
+  for(i=0; i<num; ++i)
+    SEQ_CC_Set(track, cc[i], cc_value[i]);
+  for(i=0; i<16; ++i)
+    if( preset_layers & (1 << i) )
+      SEQ_LAYER_CopyParLayerPreset(track, i);
+
+  out("#end ok");
+  return 0;
+}
+
+static s32 TERMINAL_ParseAI(void *_output_function, char **brkt)
+{
+  void (*out)(char *format, ...) = _output_function;
+  char *separators = " \t";
+  char *cmd = strtok_r(NULL, separators, brkt);
+  char *arg;
+  s32 track;
+
+  if( cmd == NULL || strcmp(cmd, "help") == 0 ) {
+    out("ai v%d: commands for AI assistants and scripts", AI_PROTOCOL_VERSION);
+    out("  ai info [<track>]: transport, patterns, track settings and layers");
+    out("  ai get <track> [par|trg <A..P>] [<from>-<to>] [i<inst>]: step values");
+    out("  ai begin <track>: save the track for ai undo (undo=0: not available)");
+    out("  ai undo: restore the track saved by ai begin");
+    out("  ai set <track> par|trg <A..P> <step> [i<inst>] <value> ...: write steps");
+    out("  ai clear <track> [par|trg <A..P>] [i<inst>]: initial values, triggers off");
+    out("  ai cfg <track> <key>=<value> ...: length loop dir mode chn transpose octave");
+    out("    step_ticks triplets par_<A..P>=<type> cc_<A..P>=<cc|off> note|vel|accent_i<n>");
+    out("#end ok");
+    return 0;
+  }
+
+  if( strcmp(cmd, "info") == 0 ) {
+    arg = strtok_r(NULL, separators, brkt);
+    track = arg ? ai_get_track(arg) : SEQ_UI_VisibleTrackGet();
+    if( track < 0 ) {
+      out("#end error track: expected 1..%d", SEQ_CORE_NUM_TRACKS);
+      return -1;
+    }
+    return ai_info(out, track);
+  }
+
+  if( strcmp(cmd, "get") == 0 ) {
+    if( (track = ai_get_track(strtok_r(NULL, separators, brkt))) < 0 ) {
+      out("#end error track: expected 1..%d", SEQ_CORE_NUM_TRACKS);
+      return -1;
+    }
+    return ai_get(out, track, brkt);
+  }
+
+  if( strcmp(cmd, "undo") == 0 ) {
+#if AI_UNDO
+    s32 undo_track = SEQ_UI_UTIL_UndoTrack();
+    if( undo_track >= 0 ) {
+      out("track=%d", undo_track+1);
+      out("#end ok");
+      return 0;
+    }
+#endif
+    out("#end error nothing to undo (ai begin; not available on LPC17 and V4 Lite)");
+    return -1;
+  }
+
+  if( strcmp(cmd, "begin") == 0 || strcmp(cmd, "set") == 0 || strcmp(cmd, "clear") == 0 || strcmp(cmd, "cfg") == 0 ) {
+    if( (track = ai_get_track(strtok_r(NULL, separators, brkt))) < 0 ) {
+      out("#end error track: expected 1..%d", SEQ_CORE_NUM_TRACKS);
+      return -1;
+    }
+    if( cmd[0] == 's' )
+      return ai_set(out, track, brkt);
+    if( cmd[0] == 'c' && cmd[1] == 'l' )
+      return ai_clear(out, track, brkt);
+    if( cmd[0] == 'c' )
+      return ai_cfg(out, track, brkt);
+#if AI_UNDO
+    out("undo=%d", (SEQ_UI_UTIL_UndoUpdate(track) >= 0) ? 1 : 0);
+#else
+    out("undo=0");
+#endif
+    out("#end ok");
+    return 0;
+  }
+
+  out("#end error unknown command: ai %s", cmd);
+  return -1;
 }
 
 
@@ -914,6 +1538,7 @@ s32 SEQ_TERMINAL_PrintHelp(void *_output_function)
   out("  config:         print local session configuration");
   out("  tracks:         print overview of all tracks");
   out("  track <track>:  print info about a specific track");
+  out("  ai [help]:      commands for AI assistants and scripts (machine-readable)");
   out("  mixer:          print current mixer map");
   out("  song:           print current song info");
   out("  grooves:        print groove templates");
