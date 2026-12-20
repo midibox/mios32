@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #029: Fast Scan Matrix for velocity sensitive Keyboard
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *
@@ -149,7 +149,7 @@ void APP_Background(void)
   // init LCD
   MIOS32_LCD_Clear();
   MIOS32_LCD_CursorSet(0, 0);
-  MIOS32_LCD_PrintString("see README.txt   ");
+  MIOS32_LCD_PrintString("see README.md    ");
   MIOS32_LCD_CursorSet(0, 1);
   MIOS32_LCD_PrintString("for details     ");
 

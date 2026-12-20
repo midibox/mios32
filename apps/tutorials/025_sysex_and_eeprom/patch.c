@@ -1,7 +1,7 @@
 // $Id$
 /*
  * Patch Layer
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

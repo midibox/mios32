@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #021: Graphical LCD Output
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

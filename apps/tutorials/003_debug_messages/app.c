@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #003: Debug Messages
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

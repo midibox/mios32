@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #006: RTOS Tasks
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

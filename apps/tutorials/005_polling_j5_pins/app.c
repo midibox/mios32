@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #005: Polling J5 Pins
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

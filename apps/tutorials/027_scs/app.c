@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #027: Standard Control Surface
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

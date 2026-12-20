@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #009: Controlling up to 128 LEDs with DOUTX4 Modules
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

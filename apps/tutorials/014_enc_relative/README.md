@@ -1,28 +1,23 @@
-$Id$
+# MIOS32 Tutorial #014: Sending relative MIDI events with rotary encoders
 
-MIOS32 Tutorial #014: Sending relative MIDI events with rotary encoders
-===============================================================================
-Copyright (C) 2009 Thorsten Klose (tk@midibox.org)
-Licensed for personal non-commercial use only.
+Copyright (C) 2009 Thorsten Klose (tk@midibox.org)\
+Licensed for personal non-commercial use only.\
 All other rights reserved.
-===============================================================================
 
-Required tools:
-  -> http://www.ucapps.de/mio32_c.html
+## Required tools
 
-===============================================================================
+- [MIOS32 C Programming](https://www.ucapps.de/mios32_c.html)
 
-Required hardware:
-   o MBHP_CORE_STM32 or MBHP_CORE_LPC17 or MBHP_CORE_STM32F4 or similar
-   o at least one MBHP_DINX4 module
-   o 1..64 rotary encoders
+## Required hardware
 
-===============================================================================
+- MBHP_CORE_STM32 or MBHP_CORE_LPC17 or MBHP_CORE_STM32F4 or similar
+- at least one MBHP_DINX4 module
+- 1..64 rotary encoders
 
 Rotary encoders are a nice alternative solution to analog pots, as they
 are behaving like "endless knobs" without absolute position. This is
-especially useful whenever parameter values are changed internally (e.g. 
-on a "patch change") or from an external host (e.g. switching to another 
+especially useful whenever parameter values are changed internally (e.g.\
+on a "patch change") or from an external host (e.g. switching to another
 virtual synth).
 
 Encoders output a quadrature code which allows to determine, into
@@ -37,15 +32,14 @@ is notified whenever an encoder has been moved.
 
 This is done via the APP_ENC_NotifyChange() hook.
 
-
 Each encoder can be configured separately. Usually we configure the
 type and speed mode - see also documentation under:
-  http://www.midibox.org/mios32/manual/group___m_i_o_s32___e_n_c.html
-
+<https://www.midibox.org/mios32/manual/group___m_i_o_s32___e_n_c.html>
 
 Following code in APP_Init() configures 64 encoders. This is the maximum
 configuration for 128 digital pins, provided by four MBHP_DINX4 modules:
--------------------------------------------------------------------------------
+
+```c
   int enc;
   for(enc=0; enc<NUM_ENCODERS; ++enc) {
     u8 pin_sr = enc >> 2; // each DIN SR has 4 encoders connected
@@ -59,27 +53,27 @@ configuration for 128 digital pins, provided by four MBHP_DINX4 modules:
     enc_config.cfg.speed_par = 0;
     MIOS32_ENC_ConfigSet(enc, enc_config);
   }
--------------------------------------------------------------------------------
+```
 
 Note that SR and pin positions are calculated depending on the enc number.
 
 Encoders have to be connected to:
-  o First DIN SR, Pin D0/D1
-  o First DIN SR, Pin D2/D3
-  o First DIN SR, Pin D4/D5
-  o First DIN SR, Pin D6/D7
-  o Second DIN SR, Pin D0/D1
-  o Second DIN SR, Pin D2/D3
+
+- First DIN SR, Pin D0/D1
+- First DIN SR, Pin D2/D3
+- First DIN SR, Pin D4/D5
+- First DIN SR, Pin D6/D7
+- Second DIN SR, Pin D0/D1
+- Second DIN SR, Pin D2/D3\
   ...
-  o Last DIN SR, Pin D6/D7
-
-
+- Last DIN SR, Pin D6/D7
 
 On increments/decrements, APP_ENC_NotifyChange() will notifies about the
 moved encoder and the so called "incrementer", which is positive on
-clockwise turns, and negative on anti-clockwise turns.
+clockwise turns, and negative on anti-clockwise turns.\
 Now we can generate a CC Event based on this value:
--------------------------------------------------------------------------------
+
+```c
 void APP_ENC_NotifyChange(u32 encoder, s32 incrementer)
 {
   // toggle Status LED on each AIN value change
@@ -97,10 +91,7 @@ void APP_ENC_NotifyChange(u32 encoder, s32 incrementer)
   // send event
   MIOS32_MIDI_SendCC(DEFAULT, Chn1, 0x10 + encoder, value);
 }
--------------------------------------------------------------------------------
-
+```
 
 After code upload, move the encoders and check the generated MIDI events
 with the MIDI monitor of MIOS Studio.
-
-===============================================================================

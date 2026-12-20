@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #007: MIOS32 Timer
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *
