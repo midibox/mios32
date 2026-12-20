@@ -1,7 +1,7 @@
 // $Id: app.c 674 2009-07-29 19:54:48Z tk $
 /*
  * 
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *
@@ -110,7 +110,7 @@ void APP_Background(void)
       case PRINT_MSG_INIT:
 		MIOS32_LCD_FontInit((u8 *)GLCD_FONT_NORMAL);
         MIOS32_LCD_CursorSet(0, 0);
-        MIOS32_LCD_PrintString("see README.txt   ");
+        MIOS32_LCD_PrintString("see README.md    ");
         MIOS32_LCD_CursorSet(0, 1);
         MIOS32_LCD_PrintString("for details     ");
 	break;

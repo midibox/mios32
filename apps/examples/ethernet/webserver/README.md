@@ -1,30 +1,24 @@
-$Id: README.txt 388 2009-03-04 23:28:41Z tk $
+# Demo application Webserver
 
-Demo application Webserver
-===============================================================================
-Copyright (C) 2010 Phil Taylor (phil@taylor.org.uk)
-Based on uIP webserver Copyright (c) 2001, Swedish Institute of Computer Science.
-
-Licensed for personal non-commercial use only.
+Copyright (C) 2010 Phil Taylor (phil@taylor.org.uk)\
+Based on uIP webserver Copyright (c) 2001, Swedish Institute of Computer Science.\
+Licensed for personal non-commercial use only.\
 All other rights reserved.
-===============================================================================
 
-Required tools:
-  -> https://github.com/midibox/mios32/blob/master/doc/MEMO
+## Required tools
 
-===============================================================================
+- <https://github.com/midibox/mios32/blob/master/doc/MEMO>
 
-Required hardware:
-   o MBHP_CORE_STM32 or STM32 Primer
-   o MBHP_CORE_ETH module
-     Connected to J16 (no pull resistors, jumpered for 3.3V!)
-   o MBHP_CORE_SDCARD module
-	 Connected as above with card inserted
-	 
+## Required hardware
+
+- MBHP_CORE_STM32 or STM32 Primer
+- MBHP_CORE_ETH module\
+  Connected to J16 (no pull resistors, jumpered for 3.3V!)
+- MBHP_CORE_SDCARD module\
+  Connected as above with card inserted
+
 Optional:
-   o Any other MIDIbox module as at the moment it won't be used!
-   
-===============================================================================
+- Any other MIDIbox module as at the moment it won't be used!
 
 This is a simple webserver application!
 
@@ -35,8 +29,7 @@ to load the script but that seems to randomly fail. The default is to use a stat
 but this limits the maximum size of the script to 2K.
 
 If you want to type the dynamic allocation, add the following to your mios32_config.h:
-#define WEBSERVER_USE_MALLOC				1
 
-
-
-===============================================================================
+```c
+#define WEBSERVER_USE_MALLOC 1
+```
