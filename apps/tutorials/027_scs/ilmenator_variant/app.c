@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #027: Standard Control Surface
- * see README.txt for details
+ * see README.md for details
  *
  * MODIFICATION: buttons and encoders are connected to DIN shift register
  * instead of J10

@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #022: Graphical LCD with Touchpanel
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

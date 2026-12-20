@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #002: Parsing MIDI
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #008: J5 Outputs
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

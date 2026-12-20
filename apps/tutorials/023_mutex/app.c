@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #023: Exclusive access to LCD device (using a Mutex)
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

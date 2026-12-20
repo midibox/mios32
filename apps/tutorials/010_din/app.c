@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #010: Scanning up to 128 buttons connected to DINX4 modules
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

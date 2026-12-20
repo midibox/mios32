@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Tutorial #001: Forwarding MIDI
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *
