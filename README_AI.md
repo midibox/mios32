@@ -18,8 +18,8 @@ the same files, so a rule or finding is written once and used by both.
 
 ## Ground rules
 
-Every MIOS32 core is at the edge of its RAM and flash. Assistants and users
-follow the maintainer's rules in
+A few major applications (e.g. MIDIbox SEQ V4) are at the edge of the RAM
+and flash of their core. Assistants and users follow the maintainer's rules in
 [.github/copilot-instructions.md](.github/copilot-instructions.md). In short:
 
 - Memory comes first. Ask the maintainer before any change that needs more RAM.
@@ -62,6 +62,10 @@ description.
 | [mios-studio](.claude/skills/mios-studio/SKILL.md) | `/mios-studio [debug\|release\|test\|install\|run <options>\|<change>]` | Build, test, run or install MIOS Studio (JUCE host application for macOS, Linux, Windows), or change its sources |
 | [github-release](.claude/skills/github-release/SKILL.md) | `/github-release [branch]` | Release a change on GitHub: commit on the topic branch, merge into master, push, delete the branch, follow CI (no GitHub Releases entry, no tag) |
 | [seq-compose](apps/sequencers/midibox_seq_v4/.claude/skills/seq-compose/SKILL.md) | `/seq-compose [track] <request>` | MIDIbox SEQ V4 (app folder skill): compose and change tracks of a connected sequencer via the terminal commands `ai ...` and `tools/mios32_terminal` |
+| [seq-overview](apps/sequencers/midibox_seq_v4/.claude/skills/seq-overview/SKILL.md) | `/seq-overview [file]` | MIDIbox SEQ V4 (app folder skill): regenerate the application overview (SVG, user point of view) on www.ucapps.de/midibox_seq.html, source `ucapps/midibox_seq.md` in the mios8 repo |
+| [seq-lite-overview](apps/sequencers/midibox_seq_v4_lite/.claude/skills/seq-lite-overview/SKILL.md) | `/seq-lite-overview [file]` | MIDIbox SEQ V4 Lite (app folder skill): regenerate the application overview (SVG, user point of view) on www.ucapps.de/midibox_seq_lite.html, source `ucapps/midibox_seq_lite.md` in the mios8 repo |
+| [ng-overview](apps/controllers/midibox_ng_v1/.claude/skills/ng-overview/SKILL.md) | `/ng-overview [file]` | MIDIbox NG (app folder skill): regenerate the application overview (SVG, user point of view) on www.ucapps.de/midibox_ng.html, source `ucapps/midibox_ng.md` in the mios8 repository |
+| [midio128-overview](apps/controllers/midio128_v3/.claude/skills/midio128-overview/SKILL.md) | `/midio128-overview [file]` | MIDIO128 V3 (app folder skill): regenerate the application overview (SVG, user point of view) on www.ucapps.de/midio128.html, source `ucapps/midio128.md` in the mios8 repository |
 
 Skills that belong to one application are in its folder
 (`<app>/.claude/skills/<name>/`); assistants find them when the application
