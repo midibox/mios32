@@ -17,8 +17,9 @@ See `.github/instructions/README.md` for how to add knowledge for another applic
 
 ## Memory comes first
 
-All supported cores (STM32F103, LPC1769, STM32F407) are at the edge of their
-RAM, and for some applications of their flash too.
+A few major applications (e.g. MIDIbox SEQ V4) are at the edge of the RAM of
+the supported cores (STM32F103, LPC1769, STM32F407), some of them of the flash
+too. Most applications have room left, but follow the same rules.
 
 - Always choose the implementation with the smallest RAM, flash and stack
   footprint. Prefer reusing existing buffers, bitfields, `const` tables in
