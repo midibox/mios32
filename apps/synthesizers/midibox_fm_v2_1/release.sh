@@ -17,7 +17,6 @@ echo "Creating $RELEASE_DIR"
 
 mkdir $RELEASE_DIR
 cp README.md $RELEASE_DIR
-cp CHANGELOG.md $RELEASE_DIR
 cp -r cfg $RELEASE_DIR
 cp -r touchosc $RELEASE_DIR
 find $RELEASE_DIR/cfg -type d | grep .svn$ | xargs rm -rf
