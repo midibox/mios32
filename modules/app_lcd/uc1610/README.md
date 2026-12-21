@@ -1,3 +1,5 @@
+# UC1610 LCD Driver
+
 This is a driver for displays based on the UC1610 controller.
 
 It has only been tested with the DOGXL160-7.

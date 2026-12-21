@@ -1,21 +1,16 @@
-$Id$
+# MBHP_CORE_STM32 module test
 
-MBHP_CORE_STM32 module test
-===============================================================================
-Copyright (C) 2009 Thorsten Klose (tk@midibox.org)
-Licensed for personal non-commercial use only.
+Copyright (C) 2009 Thorsten Klose (tk@midibox.org)\
+Licensed for personal non-commercial use only.\
 All other rights reserved.
-===============================================================================
 
-Required tools:
-  -> https://github.com/midibox/mios32/blob/master/doc/MEMO
+## Required tools
 
-===============================================================================
+- <https://github.com/midibox/mios32/blob/master/doc/MEMO>
 
-Required hardware:
-   o MBHP_CORE_STM32 module
+## Required hardware
 
-===============================================================================
+- MBHP_CORE_STM32 module
 
 This application scans all IO pins of the MBHP_CORE_STM32 module to
 check for shorts/bridges.
@@ -26,5 +21,3 @@ Please open the MIOS Terminal in MIOS Studio to see the test results.
 
 Ensure that no external module/device is connected to the board while
 the test is running (no JTAG Wiggler, no MIDI cables, no LCD, no SD Card, no pots, etc...)
-
-===============================================================================
