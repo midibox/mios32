@@ -1,631 +1,557 @@
-$Id: CHANGELOG.txt 2046 2014-09-04 19:52:54Z tk $
+# MIDIbox FM V2.1 Change Log
 
-MIDIbox NG V1.032
-~~~~~~~~~~~~~~~~~
+## MIDIbox NG V1.032
 
-   o support for mathematical operations in .NGR script.
-     They have to be surrounded with square-brackets ([...])
-     Syntax: [<left-operand><operator><right-operand>]
-     Example:
-        - set LED:2000 [LED:2000 + 1]
-          will increment the value stored in LED:2000
-        - set LED:2000 [LED:2000 - 1]
-          will decrement the value stored in LED:2000
+- support for mathematical operations in .NGR script.
+  They have to be surrounded with square-brackets ([...])
+  Syntax: [\<left-operand>\<operator>\<right-operand>]
+  Example:
+  - set LED:2000 [LED:2000 + 1]
+    will increment the value stored in LED:2000
+  - set LED:2000 [LED:2000 - 1]
+    will decrement the value stored in LED:2000
 
-     Note that nested operations are supported as well, such as:
-        - send CC USB1 1 [LED:2000 + [LED:2001 + [LED:2002 + LED:2003]]]
+  Note that nested operations are supported as well, such as:
+  - send CC USB1 1 [LED:2000 + [LED:2001 + [LED:2002 + LED:2003]]]
 
-     More examples in cfg/tests/runscr5.ngc
+  More examples in cfg/tests/runscr5.ngc
 
-     Support operators: + - * / % & | ^
+  Support operators: + - \* / % & | ^
 
+- number of scanned SRIOs now configurable in .NGC file
+  with 'SRIO sr_num=\<1..32>'
 
-   o number of scanned SRIOs now configurable in .NGC file
-     with 'SRIO sr_num=<1..32>'
+  By default 32 DIN and DOUT shift registers are scanned, which
+  result into an update rate of ca. 420 uS on a STM32F4 based core.
 
-     By default 32 DIN and DOUT shift registers are scanned, which
-     result into an update rate of ca. 420 uS on a STM32F4 based core.
+  With (for example) 'sr_num=8' only up to 8 DIN and 8 DOUT SRs will
+  be scanned anymore, but the update rate is reduced to ca. 110..120 uS
+  (a little bit more than a quarter due to SR handling overhead)
 
-     With (for example) 'sr_num=8' only up to 8 DIN and 8 DOUT SRs will
-     be scanned anymore, but the update rate is reduced to ca. 110..120 uS
-     (a little bit more than a quarter due to SR handling overhead)
-     
+- corrected DebounceCtr parameter (value was not passed to MIOS32)
+  Now also part of the SRIO configuration, use:
+  SRIO debounce_cycles=\<1..255>
 
-    o corrected DebounceCtr parameter (value was not passed to MIOS32)
-      Now also part of the SRIO configuration, use:
-      SRIO debounce_cycles=<1..255>
+## MIDIbox NG V1.031
 
+- the STM32F4 variant of the firmware supports USB Host mode!
+  See also http://midibox.org/forums/topic/18906-usb-host-support-for-mbhp-core-stm32f4/
 
-MIDIbox NG V1.031
-~~~~~~~~~~~~~~~~~
+- MIDI clock input ports now disabled by default to avoid feedback loops
+  in various setups
 
-   o the STM32F4 variant of the firmware supports USB Host mode!
-     See also http://midibox.org/forums/topic/18906-usb-host-support-for-mbhp-core-stm32f4/
+- improved "ain_filter_delay_ms" implementation to support sensors (experimental stage)
 
-   o MIDI clock input ports now disabled by default to avoid feedback loops
-     in various setups
+- Covered new use case which allows to transform velocity values of incoming notes.
+  See cfg/test/conev_6.ngc
+  EVENT_RECEIVER and EVENT_SENDER have to be specified with "key=any", so that any
+  key will be received and sent.
 
-   o improved "ain_filter_delay_ms" implementation to support sensors (experimental stage)
+- support for DIN/DOUT emulation on digital IO ports J10A/J10B (LPC17: J10/J28)
+  See examples in cfg/test/diocfg_1.ngc and cfg/test/diocfg_2.ngc
 
-   o Covered new use case which allows to transform velocity values of incoming notes.
-     See cfg/test/conev_6.ngc
-     EVENT_RECEIVER and EVENT_SENDER have to be specified with "key=any", so that any
-     key will be received and sent.
+## MIDIbox NG V1.030
 
-   o support for DIN/DOUT emulation on digital IO ports J10A/J10B (LPC17: J10/J28)
-     See examples in cfg/test/diocfg_1.ngc and cfg/test/diocfg_2.ngc
+- increased event pool size to 64k for MBHP_CORE_STM32F4
 
+- added ain_mode=Switch for AIN and AINSER events.
+  Can be used if buttons are connected to analog inputs. The event will send the
+  min value if a 30% threshold is reached, and the max value if a 70% threshold
+  is reached.
+  Schematic:  Ground |----o Button o-----> analog input + 10k Pull-Up resistor to 3.3V (AIN) resp. 5V (AINSER)
 
-MIDIbox NG V1.030
-~~~~~~~~~~~~~~~~~
+- .ngr: added "change" command. It works similar to the "set" command, but
+  only changes the value, and doesn't generate a MIDI event.
 
-   o increased event pool size to 64k for MBHP_CORE_STM32F4
+- .ngr: added "set_min" and "set_max" command which allows to modify the
+  min/max range of a EVENT
 
-   o added ain_mode=Switch for AIN and AINSER events.
-     Can be used if buttons are connected to analog inputs. The event will send the
-     min value if a 30% threshold is reached, and the max value if a 70% threshold
-     is reached.
-     Schematic:  Ground |----o Button o-----> analog input + 10k Pull-Up resistor to 3.3V (AIN) resp. 5V (AINSER)
+- added new meta events to control the internal MIDI clock generator:
+  MClkPlay, MClkStop, MClkPlayStop, MClkPause, MClkDecTempo, MClkIncTempo, MClkSetTempo.
+  Example can be found under cfg/test/midiclk.ngc
 
-   o .ngr: added "change" command. It works similar to the "set" command, but
-     only changes the value, and doesn't generate a MIDI event.
+- added new string formatting items:
+  %t to display MIDI clock state (Play/Stop)
+  %T to display tempo (BPM)
 
-   o .ngr: added "set_min" and "set_max" command which allows to modify the
-     min/max range of a EVENT
+- added new MClk menu page to SCS to control the tempo w/o dedicated controllers
 
-   o added new meta events to control the internal MIDI clock generator:
-     MClkPlay, MClkStop, MClkPlayStop, MClkPause, MClkDecTempo, MClkIncTempo, MClkSetTempo.
-     Example can be found under cfg/test/midiclk.ngc
+- fixed AOUT_NG module communication issue if AINSER was used in addition
 
-   o added new string formatting items:
-     %t to display MIDI clock state (Play/Stop)
-     %T to display tempo (BPM)
+- added new meta events:
+  - CvPitchBend14Bit:\<cv-channel>
+  - CvPitchBend7Bit:\<cv-channel>
+  - CvPitchRange:\<cv-channel>
+  - CvTransposeOctave:\<cv-channel>
+  - CvTransposeSemitones:\<cv-channel>
+  see cfg/test/cvtransp.ngc for usage examples
 
-   o added new MClk menu page to SCS to control the tempo w/o dedicated controllers
+- BUTTON toggle function can now also handle with inverted and reduced value ranges
 
-   o fixed AOUT_NG module communication issue if AINSER was used in addition
+## MIDIbox NG V1.029
 
-   o added new meta events:
-       - CvPitchBend14Bit:<cv-channel>
-       - CvPitchBend7Bit:<cv-channel>
-       - CvPitchRange:<cv-channel>
-       - CvTransposeOctave:<cv-channel>
-       - CvTransposeSemitones:<cv-channel>
-     see cfg/test/cvtransp.ngc for usage examples
+- added USB MIDI workaround for Windows
 
-   o BUTTON toggle function can now also handle with inverted and reduced value ranges
+- if a EVENT_SENDER is part of a radio group, and got a new value, it will only
+  send the MIDI event if the new value is matching with the specified range.
+  Usage example: cfg/templates/pg300.ngc
 
+- if EVENT_RECEIVER forwarded to EVENT_AIN, EVENT_AINSER or EVENT_BUTTON,
+  send also MIDI event.
+  Usage example: cfg/templates/pg300.ngc
 
-MIDIbox NG V1.029
-~~~~~~~~~~~~~~~~~
+- support for MBHP_CORE_STM32F4 module
 
-   o added USB MIDI workaround for Windows
+## MIDIbox NG V1.028
 
-   o if a EVENT_SENDER is part of a radio group, and got a new value, it will only
-     send the MIDI event if the new value is matching with the specified range.
-     Usage example: cfg/templates/pg300.ngc
+- DOUT_MATRIX n=8 properly supported
 
-   o if EVENT_RECEIVER forwarded to EVENT_AIN, EVENT_AINSER or EVENT_BUTTON,
-     send also MIDI event.
-     Usage example: cfg/templates/pg300.ngc
+- now up to 16 DOUT_MATRIX and DIN_MATRIX can be configured
 
-   o support for MBHP_CORE_STM32F4 module
+## MIDIbox NG V1.027
 
+- .NGR: added "set_active" command. It can be alternatively used
+  instead of the bank mechanism to activate/deactivate events,
+  e.g. if the same events should be activated in multiple banks under
+  certain conditions.
+  A demo can be found under cfg/tests/multibnk.\*
 
-MIDIbox NG V1.028
-~~~~~~~~~~~~~~~~~
+- it's now possible to set a static forward value independent from the
+  actual value of the event which initiates the forwarding.
 
-   o DOUT_MATRIX n=8 properly supported
+  E.g. with
+  EVENT_xxx fwd_id=SENDER:1:42
+  the SENDER:1 will always get value 42 for additional processing
 
-   o now up to 16 DOUT_MATRIX and DIN_MATRIX can be configured
+- support for multiple MBHP_MF_NG modules in a chain.
+  See cfg/test/mf_multi.ngc for a configuration example
 
+- support for Logic Control Meters
+  Configuration example: see cfg/templates/logictrl.ngc
+  (search for "meter")
 
-MIDIbox NG V1.027
-~~~~~~~~~~~~~~~~~
+- added new GLCD fonts (provided by Pcbatterij): Inverted and Tiny.
+  In order to test these fonts, try following commands in the MIOS Terminal:
+  lcd %C&t@(1:1:1)Tiny Font
+  lcd %C&i@(1:1:1)Inverted Font
 
-   o .NGR: added "set_active" command. It can be alternatively used
-     instead of the bank mechanism to activate/deactivate events,
-     e.g. if the same events should be activated in multiple banks under
-     certain conditions.
-     A demo can be found under cfg/tests/multibnk.*
+- fixed OSC receiver (avoided stack overflow)
 
-   o it's now possible to set a static forward value independent from the
-     actual value of the event which initiates the forwarding.
+- various minor bugfixes
 
-     E.g. with
-        EVENT_xxx fwd_id=SENDER:1:42
-     the SENDER:1 will always get value 42 for additional processing
+## MIDIbox NG V1.026
 
-   o support for multiple MBHP_MF_NG modules in a chain.
-     See cfg/test/mf_multi.ngc for a configuration example
+- support for nrpn_format=MsbOnly (e.g. for MBSEQ V4 NRPNs)
 
-   o support for Logic Control Meters
-     Configuration example: see cfg/templates/logictrl.ngc
-     (search for "meter")
+- new EVENT parameter ain_sensor_mode:
 
-   o added new GLCD fonts (provided by Pcbatterij): Inverted and Tiny.
-     In order to test these fonts, try following commands in the MIOS Terminal:
-     lcd %C&t@(1:1:1)Tiny Font
-     lcd %C&i@(1:1:1)Inverted Font
+  With ain_sensor_mode=NoteOnOff, AIN and AINSER events, which are
+  assigned to Note events, send velocity 0 before a new Note is sent
+  with velocity > 0 to avoid hanging notes.
 
-   o fixed OSC receiver (avoided stack overflow)
+  With ain_sensor_mode=None (default if no sensor mode specified),
+  Note events will be generated as a continuous stream like CCs
 
-   o various minor bugfixes
+## MIDIbox NG V1.025
 
+- new terminal commands:
+  - ngc: allows to execute a .NGC command directly
+  - ngr: allows to execute a .NGR command directly
+  - ngr_section: sets the ^section for .NGR execution
+  - ngr_value: sets the ^value for .NGR execution
+  - run: can now also executed without specified \<section> \<value>
+    (the previously set values will be taken in this case)
 
-MIDIbox NG V1.026
-~~~~~~~~~~~~~~~~~
+- inofficial support for MAX72xx chains - see cfg/tests/max72xx.ngc for
+  a configuration example (no schematic available yet)
 
-   o support for nrpn_format=MsbOnly (e.g. for MBSEQ V4 NRPNs)
+- .NGR: fixed "delay statements in if branches" issue
 
-   o new EVENT parameter ain_sensor_mode:
+- .NGR: added "set_lock" command. It allows to prevent, that received
+  events will overwrite a value of an event.
 
-     With ain_sensor_mode=NoteOnOff, AIN and AINSER events, which are 
-     assigned to Note events, send velocity 0 before a new Note is sent
-     with velocity > 0 to avoid hanging notes.
+- .NGR: the "set" command now also allows to change variables, e.g.:
+  set ^value 1
+  set ^section 2
+  set ^bank 3
+  (etc...)
+  the last one (^bank) will also switch MBNG to the specified bank
 
-     With ain_sensor_mode=None (default if no sensor mode specified),
-     Note events will be generated as a continuous stream like CCs
+- .NGR: added variables ^dev, ^pat, ^bnk, ^ins, ^chn
+  These are the same which can be used in SysEx strings, and which can
+  be changed in a SCS page (e.g. the variables could also be used for
+  different purposes)
 
+- added new SCS menu page to execute the .NGR file with given
+  ^section and ^value
 
-MIDIbox NG V1.025
-~~~~~~~~~~~~~~~~~
+- the AIN command now supports the "resolution" parameter
 
-   o new terminal commands:
-     - ngc: allows to execute a .NGC command directly
-     - ngr: allows to execute a .NGR command directly
-     - ngr_section: sets the ^section for .NGR execution
-     - ngr_value: sets the ^value for .NGR execution
-     - run: can now also executed without specified <section> <value>
-       (the previously set values will be taken in this case)
+- the AINSER command now supports the "muxed" parameter.
+  Use muxed=1 for the AINSER64 module (default), and muxed=0 for the AINSER8 module.
 
-   o inofficial support for MAX72xx chains - see cfg/tests/max72xx.ngc for
-     a configuration example (no schematic available yet)
+- AIN and AINSER events, which are assigned to Note events, send velocity 0
+  before a new Note is sent with velocity > 0 to avoid hanging notes.
 
-   o .NGR: fixed "delay statements in if branches" issue
+- added "ain_filter_delay_ms" to support sensors (experimental stage)
 
-   o .NGR: added "set_lock" command. It allows to prevent, that received
-     events will overwrite a value of an event.
+- EVENT_RECEIVER in conjunction with ^txt or ^txt56: if ^cursor is not specified
+  in the SysEx stream, it will start at offset 0 from the specified lcd_pos=\<device>:\<x>:\<y>
 
-   o .NGR: the "set" command now also allows to change variables, e.g.:
-       set ^value 1
-       set ^section 2
-       set ^bank 3
-       (etc...)
-     the last one (^bank) will also switch MBNG to the specified bank
+- EVENT ... syxdumppos now supports the full receiver range 1..4095 (previously
+  only 1..15)
 
-   o .NGR: added variables ^dev, ^pat, ^bnk, ^ins, ^chn
-     These are the same which can be used in SysEx strings, and which can
-     be changed in a SCS page (e.g. the variables could also be used for
-     different purposes)
+- the MIDI router forwards SysEx messages regardless if channels are filtered,
+  or "All" is used. It's ensured that messages are only sent once if multiple
+  router nodes forward to the same destination port.
 
-   o added new SCS menu page to execute the .NGR file with given
-     ^section and ^value
+## MIDIbox NG V1.024
 
-   o the AIN command now supports the "resolution" parameter
+- bugfix for "single_usb" option
 
-   o the AINSER command now supports the "muxed" parameter.
-     Use muxed=1 for the AINSER64 module (default), and muxed=0 for the AINSER8 module.
+- support for LED Digits (7-segment displays).
+  Configuration examples can be found under cfg/tests/leddig\*.ngc
 
-   o AIN and AINSER events, which are assigned to Note events, send velocity 0
-     before a new Note is sent with velocity > 0 to avoid hanging notes.
+- the DIN_MATRIX and DOUT_MATRIX configuration command now allows to
+  mirror the row pattern with "mirrored_row=1"
 
-   o added "ain_filter_delay_ms" to support sensors (experimental stage)
+- added EVENT_RECEIVER emu_enc_mode and emu_enc_hw_id parameters.
+  See cfg/tests/emu_enc.ngc for an usage example
 
-   o EVENT_RECEIVER in conjunction with ^txt or ^txt56: if ^cursor is not specified
-     in the SysEx stream, it will start at offset 0 from the specified lcd_pos=<device>:<x>:<y>
+- .NGR now allows to cast the ID type: (id) or (hw_id).
+  E.g. (id)LED:1 will search for the EVENT specified with id=1, and
+  (hw_id)LED:1 will search for the EVENT specified with hw_id=1
 
-   o EVENT ... syxdumppos now supports the full receiver range 1..4095 (previously
-     only 1..15)
+  if (hw_id) is used (default if no type specified), and no EVENT with
+  a matching hw_id can be found, a virtual event will access the control
+  element directly. This is currently only relevant for the SET command.
 
-   o the MIDI router forwards SysEx messages regardless if channels are filtered,
-     or "All" is used. It's ensured that messages are only sent once if multiple
-     router nodes forward to the same destination port.
+  This matches with the behaviour of the "EVENT ... fwd_id=\<id>" function.
 
+- added RunStop meta event to stop the execution of a .NGR file
 
-MIDIbox NG V1.024
-~~~~~~~~~~~~~~~~~
+- added "runstop" terminal command
 
-   o bugfix for "single_usb" option
+- new .NGR command: set_rgb \<id> \<r:g:b>
+  E.g. "set_rgb (id)LED:1001 15:8:4"
 
-   o support for LED Digits (7-segment displays).
-     Configuration examples can be found under cfg/tests/leddig*.ngc
+## MIDIbox NG V1.023
 
-   o the DIN_MATRIX and DOUT_MATRIX configuration command now allows to
-     mirror the row pattern with "mirrored_row=1"
+- the current AIN/AINSER pot values can now be taken over by the meta events
+  RetrieveAinValues and RetrieveAinserValues
 
-   o added EVENT_RECEIVER emu_enc_mode and emu_enc_hw_id parameters.
-     See cfg/tests/emu_enc.ngc for an usage example
+- new .NGR command: EXEC_META
 
-   o .NGR now allows to cast the ID type: (id) or (hw_id).
-     E.g. (id)LED:1 will search for the EVENT specified with id=1, and
-     (hw_id)LED:1 will search for the EVENT specified with hw_id=1
+## MIDIbox NG V1.022
 
-     if (hw_id) is used (default if no type specified), and no EVENT with
-     a matching hw_id can be found, a virtual event will access the control
-     element directly. This is currently only relevant for the SET command.
+- support for run scripts.
+  See also the new manual page: http://www.ucapps.de/midibox_ng_manual_ngr.html
 
-     This matches with the behaviour of the "EVENT ... fwd_id=<id>" function.
+- the new SysEx command ^label has been added. It allows to insert the ASCII code
+  of a label string into a SysEx stream.
+  See also cfg/tests/syxlabel.ngc
 
-   o added RunStop meta event to stop the execution of a .NGR file
+- big GLCD font now correctly handled by ^txt and ^txt56 SysEx command
 
-   o added "runstop" terminal command
+- line number now displayed on errors in .NGC, .NGL or .NGR file
 
-   o new .NGR command: set_rgb <id> <r:g:b>
-     E.g. "set_rgb (id)LED:1001 15:8:4"
+- various bugfixes and improvements
 
+## MIDIbox NG V1.021
 
-MIDIbox NG V1.023
-~~~~~~~~~~~~~~~~~
+- support for the "single_usb" option, which can be enabled with the
+  bootloader update application V1.012 ("set usb_single 1")
 
-   o the current AIN/AINSER pot values can now be taken over by the meta events
-     RetrieveAinValues and RetrieveAinserValues
+  Use this option if you are working with a Windows PC which can't handle
+  the 4 USB ports correctly (e.g. stucking MIDI, Filebrowser operations are failing, etc.)
 
-   o new .NGR command: EXEC_META
+- added .NGS file which allows to store and restore values into
+  up to 128 snapshots (0..127).
+  The snapshot can be changed in the "Snap" menu in the SCS
 
+- the "Snap" menu also allows to dump all events (e.g. after a new
+  snapshot has been loaded)
 
-MIDIbox NG V1.022
-~~~~~~~~~~~~~~~~~
+- added new (hopefully selfexplaining) meta events:
+  SetSnapshot, DecSnapshot, IncSnapshot, CycleSnapshot, LoadSnapshot,
+  SaveSnapshot and DumpSnapshot
+  Note that multiple meta commands can be assigned to an event, e.g.
+  to set, auto-load and dump a snapshot from an encoder write:
+  EVENT_ENC ... type=Meta meta=SetSnapshot meta=LoadSnapshot meta=DumpSnapshot
 
-   o support for run scripts.
-     See also the new manual page: http://www.ucapps.de/midibox_ng_manual_ngr.html
+- added "no_dump" parameter to EVENT_xxx
+  It specifies if an EVENT_xxx should be sent during a DumpSnapshot.
 
-   o the new SysEx command ^label has been added. It allows to insert the ASCII code
-     of a label string into a SysEx stream.
-     See also cfg/tests/syxlabel.ngc
+  no_dump=1 is set for EVENT_RECEIVER and EVENT_KB and events which are using
+  type=Meta by default.
+  If such events should be part of the dump, set no_dump=0
 
-   o big GLCD font now correctly handled by ^txt and ^txt56 SysEx command
+  For all other events/types no_dump=0 is set by default, set no_dump=1 if
+  they shouldn't send MIDI events on a snapshot dump.
 
-   o line number now displayed on errors in .NGC, .NGL or .NGR file
+- new label printf-control "%S" prints the snapshot number 0..127
 
-   o various bugfixes and improvements
+## MIDIbox NG V1.020
 
+- added "rgb" parameter.
+  See cfg/tests/rgb_\*.ngc for various examples.
 
-MIDIbox NG V1.021
-~~~~~~~~~~~~~~~~~
+- added "spread_center" option to AIN/AINSER calibration.
+  See cfg/tests/kb_1.ngc for an usage example.
 
-   o support for the "single_usb" option, which can be enabled with the
-     bootloader update application V1.012 ("set usb_single 1")
+- reduced memory consumption of EVENT_\* definitions
 
-     Use this option if you are working with a Windows PC which can't handle
-     the 4 USB ports correctly (e.g. stucking MIDI, Filebrowser operations are failing, etc.)
+- added MIOS Terminal commands: "show id" and "show hw_id"
 
-   o added .NGS file which allows to store and restore values into
-     up to 128 snapshots (0..127).
-     The snapshot can be changed in the "Snap" menu in the SCS
+## MIDIbox NG V1.019
 
-   o the "Snap" menu also allows to dump all events (e.g. after a new
-     snapshot has been loaded)
+- added "Autoload" function: whenever a .NGC file has been uploaded via the
+  MIOS Filebrowser, it will be automatically loaded, so that "load \<file>"
+  doesn't need to be entered in the MIOS Terminal anymore.
 
-   o added new (hopefully selfexplaining) meta events:
-     SetSnapshot, DecSnapshot, IncSnapshot, CycleSnapshot, LoadSnapshot,
-     SaveSnapshot and DumpSnapshot
-     Note that multiple meta commands can be assigned to an event, e.g.
-     to set, auto-load and dump a snapshot from an encoder write:
-     EVENT_ENC ... type=Meta meta=SetSnapshot meta=LoadSnapshot meta=DumpSnapshot
+- EVENT_LED_MATRIX: now expects the 'colour' parameter to address the
+  red (colour=0), green (colour=1) or blue (colour=2) LED.
 
-   o added "no_dump" parameter to EVENT_xxx
-     It specifies if an EVENT_xxx should be sent during a DumpSnapshot.
+  Note that it's still possible to control the LEDs from a single incoming
+  MIDI message, e.g. by assigning the 3 EVENT_LED_MATRIX entries to the
+  same CC number.
 
-     no_dump=1 is set for EVENT_RECEIVER and EVENT_KB and events which are using
-     type=Meta by default.
-     If such events should be part of the dump, set no_dump=0
+  But now it's also possible to address the LEDs independent from each other.
 
-     For all other events/types no_dump=0 is set by default, set no_dump=1 if
-     they shouldn't send MIDI events on a snapshot dump.
+- LEDs can now be dimmed with 16 brightness levels over the value range.
+  This feature has to be enabled with dimmed=1 in the EVENT_\* definition.
+  Configuration example: cfg/tests/dimled.ngc
 
-   o new label printf-control "%S" prints the snapshot number 0..127
+- LEDs in a matrix configuration can be dimmed as well. The dim range is the
+  same (0..15), but the effective dim level is limited by the number of
+  scanned rows:
+  - 4  rows: only 8 levels (0..1, 2..3, 4..5, 6..7, 8..9, 10..11, 12..13, 14..15)
+  - 8  rows: only 4 levels (0..3, 4..7, 8..11, 12..15)
+  - 16 rows: only 2 levels (0..7, 8..15)
+  Configuration example: cfg/tests/dimled_m.ngc
 
+- the new MIOS Terminal command "lcd" allows to directly output a (formatted)
+  string to the LCD(s).
+  E.g. try "lcd @(1:1:1)Hello World!"
 
-MIDIbox NG V1.020
-~~~~~~~~~~~~~~~~~
+  Note that terminal strings can also be sent via SysEx from a DAW:
+  F0 00 00 7E 32 00 0D 00 \<ascii-text> 0A F7
 
-   o added "rgb" parameter.
-     See cfg/tests/rgb_*.ngc for various examples.
+  Accordingly, this SysEx string will print "Hello World!" as well:
+  F0 00 00 7E 32 00 0D 00 6C 63 64 20 40 28 31 3A 31 3A 31 29 48 65 6C 6C 6F 20 57 6F 72 6C 64 21 0A F7
 
-   o added "spread_center" option to AIN/AINSER calibration.
-     See cfg/tests/kb_1.ngc for an usage example.
+## MIDIbox NG V1.018
 
-   o reduced memory consumption of EVENT_* definitions
+- added EVENT_KB. See cfg/tests/kb_\*.ngc for usage examples
 
-   o added MIOS Terminal commands: "show id" and "show hw_id"
+- new LCD formats: %N prints the note name based on the specified MIDI event,
+  and %n based on the event value
 
+- new meta event: SwapValues - it swaps the primary and secondary value of an event.
+  E.g. on a note event, velocity can be swapped with the key value.
+  A usage example can be found in cfg/tests/kb_4.ngc, where the key and velocity
+  value should be output by separate CV channels
 
-MIDIbox NG V1.019
-~~~~~~~~~~~~~~~~~
+- AIN/AINSER configuration: added pinrange parameter.
+  It allows to specify individual ranges for the connected pots to calibrate
+  the physical min/max limits.
 
-   o added "Autoload" function: whenever a .NGC file has been uploaded via the
-     MIOS Filebrowser, it will be automatically loaded, so that "load <file>" 
-     doesn't need to be entered in the MIOS Terminal anymore.
+- SCS configuration: added SCS num_items and lcd_pos parameters
 
+## MIDIbox NG V1.017
 
-   o EVENT_LED_MATRIX: now expects the 'colour' parameter to address the
-     red (colour=0), green (colour=1) or blue (colour=2) LED.
+- it's now possible to use the same hw_id in multiple event definitions.
+  This allows for example to send multiple MIDI events from a single
+  control element (e.g. from a single button)
 
-     Note that it's still possible to control the LEDs from a single incoming
-     MIDI message, e.g. by assigning the 3 EVENT_LED_MATRIX entries to the
-     same CC number.
+- the fwd_id now forwards to the event(s) with the given hw_id
+  (which is the same like the "normal id" if not explicitely specified)
 
-     But now it's also possible to address the LEDs independent from each other.
+- implemented "conditional events".
+  See the user manual (.NGC chapter) for details and examples.
 
+- the new meta event UpdateLcd allows to force a refresh of the complete
+  LCD content. This is especially useful in conjunction with conditional
+  events: whenever a source value has been changed (e.g. a button state),
+  all events which have this value in their condition will print out the
+  label if the specified condition matches.
 
-   o LEDs can now be dimmed with 16 brightness levels over the value range.
-     This feature has to be enabled with dimmed=1 in the EVENT_* definition.
-     Configuration example: cfg/tests/dimled.ngc
+## MIDIbox NG V1.016
 
-   o LEDs in a matrix configuration can be dimmed as well. The dim range is the
-     same (0..15), but the effective dim level is limited by the number of 
-     scanned rows:
-        - 4  rows: only 8 levels (0..1, 2..3, 4..5, 6..7, 8..9, 10..11, 12..13, 14..15)
-        - 8  rows: only 4 levels (0..3, 4..7, 8..11, 12..15)
-        - 16 rows: only 2 levels (0..7, 8..15)
-     Configuration example: cfg/tests/dimled_m.ngc
+- LPC17: robustness of LCD driver has been improved
 
-   o the new MIOS Terminal command "lcd" allows to directly output a (formatted)
-     string to the LCD(s).
-     E.g. try "lcd @(1:1:1)Hello World!"
+## MIDIbox NG V1.015
 
-     Note that terminal strings can also be sent via SysEx from a DAW:
-     F0 00 00 7E 32 00 0D 00 <ascii-text> 0A F7
+- support for GLCD_SSD1306_ROTATED
 
-     Accordingly, this SysEx string will print "Hello World!" as well:
-     F0 00 00 7E 32 00 0D 00 6C 63 64 20 40 28 31 3A 31 3A 31 29 48 65 6C 6C 6F 20 57 6F 72 6C 64 21 0A F7
+- the ^txt and ^txt56 SysEx command now allows to map incoming characters to
+  different cursor positions. An example can be found in cfg/templates/logictrl.ngc
 
+- independent from this map feature, ^txt and ^txt56 now also take lcd_pos=... and
+  label=... into account to set the initial LCD and cursor position, at which the
+  message will start. The label can be used to change the GLCD font before the
+  characters will be print.
+  An example can be found in cfg/templates/logictrl.ngc as well.
 
+## MIDIbox NG V1.014
 
+- the keyboard handler of MIDIbox KB has been integrated.
+  The configuration commands are identical "set kb..." as documented at
+  the MIDIbox KB page: http://www.ucapps.de/midibox_kb.html
 
-MIDIbox NG V1.018
-~~~~~~~~~~~~~~~~~
+- keyboard parameters are also stored in the .NGC file, and can be
+  configured from there.
 
-   o added EVENT_KB. See cfg/tests/kb_*.ngc for usage examples
+- please note that the latency is 10 times higher than in the MIDIbox KB
+  application! Each row is scanned in 320 uS (instead of 32 uS).
+  This has to be considered in the velocity delay configuration.
+  delay_slowest should be 100 (instead of 1000), and delay_fastest should
+  be 5 (instead of 50)
 
-   o new LCD formats: %N prints the note name based on the specified MIDI event,
-     and %n based on the event value
+- DOGM and SSD1306 GLCDs: support for more than 12 displays via DOUT shift
+  registers connected to J28
 
-   o new meta event: SwapValues - it swaps the primary and secondary value of an event.
-     E.g. on a note event, velocity can be swapped with the key value.
-     A usage example can be found in cfg/tests/kb_4.ngc, where the key and velocity
-     value should be output by separate CV channels
+## MIDIbox NG V1.013
 
-   o AIN/AINSER configuration: added pinrange parameter.
-     It allows to specify individual ranges for the connected pots to calibrate
-     the physical min/max limits.
+- overworked LCD handling: there is no buffer limitation anymore, any LCD and GLCD size
+  is accepted, which especially means that GLCD fonts are displayed correctly
+  independent from the specified number of connected devices.
 
-   o SCS configuration: added SCS num_items and lcd_pos parameters
+- this change has freed some RAM which can be used for other purposes in future
 
+## MIDIbox NG V1.012
 
-MIDIbox NG V1.017
-~~~~~~~~~~~~~~~~~
+- The application boots a little bit faster now
 
-   o it's now possible to use the same hw_id in multiple event definitions.
-     This allows for example to send multiple MIDI events from a single
-     control element (e.g. from a single button)
+- support for more than 2 LCDs.
+  A documentation can be found under http://www.ucapps.de/midibox_ng_manual_lcd.html
 
-   o the fwd_id now forwards to the event(s) with the given hw_id
-     (which is the same like the "normal id" if not explicitely specified)
+## MIDIbox NG V1.011
 
-   o implemented "conditional events".
-     See the user manual (.NGC chapter) for details and examples.
+- EVENT_SENDER and EVENT_RECEIVER can now also be assigned to a radio_group.
+  This can not only be used in conjunction with BUTTON/LED radio groups, but also
+  to distribute MIDI events to from receiver to multiple senders without
+  forwarding chains (which then can be used for a different purpose)
 
-   o the new meta event UpdateLcd allows to force a refresh of the complete
-     LCD content. This is especially useful in conjunction with conditional
-     events: whenever a source value has been changed (e.g. a button state),
-     all events which have this value in their condition will print out the
-     label if the specified condition matches.
+- the "sdcard_format" command allows to format the connected SD Card with FAT32
+  from the MIOS Terminal
 
+## MIDIbox NG V1.010
 
-MIDIbox NG V1.016
-~~~~~~~~~~~~~~~~~
+- SysEx: added ^cursor, ^txt and ^txt56 identifiers.
+  They allow to send messages to the LCD via SysEx.
+  A usage example can be found under cfg/templates/logictrl.ngc
 
-   o LPC17: robustness of LCD driver has been improved
+- Labels: ^# allows to terminate a label.
+  E.g. "^label^#MyText" prints "MyText" directly after the specified ^label
 
+## MIDIbox NG V1.009
 
-MIDIbox NG V1.015
-~~~~~~~~~~~~~~~~~
+- with a button assigned to 'type=Meta meta=MidiLearn range=0:1' it's now possible
+  to activate a MIDI Learn mode which allows to assign an incoming MIDI event to any
+  control element
 
-   o support for GLCD_SSD1306_ROTATED
+- with 'type=Meta meta=MidiLearn range=0:2' also NRPN events can be learned (in this case,
+  CC#62 and CC#63 will be ignored!)
 
-   o the ^txt and ^txt56 SysEx command now allows to map incoming characters to
-     different cursor positions. An example can be found in cfg/templates/logictrl.ngc
+- MIDI Learn mode can also be activated in the SCS menu
 
-   o independent from this map feature, ^txt and ^txt56 now also take lcd_pos=... and
-     label=... into account to set the initial LCD and cursor position, at which the
-     message will start. The label can be used to change the GLCD font before the
-     characters will be print.
-     An example can be found in cfg/templates/logictrl.ngc as well.
+## MIDIbox NG V1.008
 
+- DIN_MATRIX with rows=4 now properly supported
 
-MIDIbox NG V1.014
-~~~~~~~~~~~~~~~~~
+- DIN_MATRIX/DOUT_MATRIX: it's now possible to invert the rows as well:
+  inverted=1 or inverted_sel=1 will invert the selection lines
+  inverted_row=1 will invert the row pattern
 
-   o the keyboard handler of MIDIbox KB has been integrated.
-     The configuration commands are identical "set kb..." as documented at
-     the MIDIbox KB page: http://www.ucapps.de/midibox_kb.html
+- configuration examples for the 16x4 Button/Duo-LED matrix are now
+  available under cfg/tests/blm16x4\*.ngc
 
-   o keyboard parameters are also stored in the .NGC file, and can be
-     configured from there.
+## MIDIbox NG V1.007
 
-   o please note that the latency is 10 times higher than in the MIDIbox KB
-     application! Each row is scanned in 320 uS (instead of 32 uS).
-     This has to be considered in the velocity delay configuration.
-     delay_slowest should be 100 (instead of 1000), and delay_fastest should
-     be 5 (instead of 50)
+- changed bank concept: the BANK command has been removed, instead the EVENT
+  command got a new "hw_id" and "bank" parameter.
+  A simple configuration example can be found under cfg/tests/encbanks.ngc
+  More complex configuration examples under cfg/tests/bnk\*.ngc
 
-   o DOGM and SSD1306 GLCDs: support for more than 12 displays via DOUT shift
-     registers connected to J28
+- added meta=CycleBank (increments bank, resets to 1 if last bank reached)
 
+- additional new metas: SetBankOfHwId, DecBankOfHwId, IncBankOfHwId, CycleBankOfHwId
 
-MIDIbox NG V1.013
-~~~~~~~~~~~~~~~~~
+## MIDIbox NG V1.006
 
-   o overworked LCD handling: there is no buffer limitation anymore, any LCD and GLCD size
-     is accepted, which especially means that GLCD fonts are displayed correctly
-     independent from the specified number of connected devices.
+- corrected LED pattern output for the case that the selection lines are inverted.
 
-   o this change has freed some RAM which can be used for other purposes in future
+- the new SCS command allows to assign emulated button/encoder functions if the SCS
+  shows the mainpage.
+  A usage example can be found under cfg/templates/lre8x2.ngc
 
+## MIDIbox NG V1.005
 
-MIDIbox NG V1.012
-~~~~~~~~~~~~~~~~~
+- support for value MAPs.
+  Various examples can be found under cfg/tests/map\*.ngc
 
-   o The application boots a little bit faster now
+- support for EVENT_CV
+  Various examples can be found under cfg/tests/cv\*.ngc
 
-   o support for more than 2 LCDs.
-     A documentation can be found under http://www.ucapps.de/midibox_ng_manual_lcd.html
+- AINSER modules now disabled after RESET_HW
+  They have to be explicitely enabled with the AINSER command
 
+- the AINSER command now supports the "resolution" and "num_pins" parameters
 
-MIDIbox NG V1.011
-~~~~~~~~~~~~~~~~~
+## MIDIbox NG V1.004
 
-   o EVENT_SENDER and EVENT_RECEIVER can now also be assigned to a radio_group.
-     This can not only be used in conjunction with BUTTON/LED radio groups, but also
-     to distribute MIDI events to from receiver to multiple senders without
-     forwarding chains (which then can be used for a different purpose)
+- some minor code cleanup
 
-   o the "sdcard_format" command allows to format the connected SD Card with FAT32
-     from the MIOS Terminal
+## MIDIbox NG V1.003
 
+- added "enc_speed_mode" parameter to EVENT_ENC
+  Valid modes are Auto (speed automatically adapted according to the value range),
+  Slow:0 .. Slow:7 (divides the increments),
+  Normal (no special measure) and
+  Fast:0 .. Fast:7 (accelerates the increments)
+  A configuration example can be found under cfg/tests/encspeed.ngc
 
-MIDIbox NG V1.010
-~~~~~~~~~~~~~~~~~
+## MIDIbox NG V1.002
 
-   o SysEx: added ^cursor, ^txt and ^txt56 identifiers.
-     They allow to send messages to the LCD via SysEx.
-     A usage example can be found under cfg/templates/logictrl.ngc
+- the patterns specified with LED_MATRIX_PATTERN are now reversed so that the
+  bit orientation matches with the hardware.
 
-   o Labels: ^# allows to terminate a label.
-     E.g. "^label^#MyText" prints "MyText" directly after the specified ^label
+- reversed value ranges (min value greater than max value) now properly supported
 
+- support for ain_mode Direct/Snap/Relative/Parallax
 
-MIDIbox NG V1.009
-~~~~~~~~~~~~~~~~~
+- incoming MIDI values can now trigger the output of EVENT labels if the "fwd_to_lcd"
+  option is set to 1 in the related EVENT_\* definitions.
 
-   o with a button assigned to 'type=Meta meta=MidiLearn range=0:1' it's now possible
-     to activate a MIDI Learn mode which allows to assign an incoming MIDI event to any
-     control element
+- support for "Radio Groups": button and LEDs can now be assigned to groups, which
+  handle the same value over multiple elements.
+  A configuration example can be found under: cfg/tests/radiogrp.ngc
 
-   o with 'type=Meta meta=MidiLearn range=0:2' also NRPN events can be learned (in this case,
-     CC#62 and CC#63 will be ignored!)
+## MIDIbox NG V1.001
 
-   o MIDI Learn mode can also be activated in the SCS menu
+- maximum length of DIN/DOUT shift register chain increased to 32.
+  This means that up to 256 digital inputs, and 256 digital outputs are available.
 
+- Number of virtual button and LED functions increased to 1024
 
-MIDIbox NG V1.008
-~~~~~~~~~~~~~~~~~
+- New meta event for speeding up ENC movements (EncFast, see .NGC documentation)
 
-   o DIN_MATRIX with rows=4 now properly supported
+- New meta events for emulating SCS buttons/encoder (see .NGC documentation)
 
-   o DIN_MATRIX/DOUT_MATRIX: it's now possible to invert the rows as well:
-     inverted=1 or inverted_sel=1 will invert the selection lines
-     inverted_row=1 will invert the row pattern
+- Ethernet and OSC setup now stored with ETH/OSC commands in .NGC file
 
-   o configuration examples for the 16x4 Button/Duo-LED matrix are now
-     available under cfg/tests/blm16x4*.ngc
+- SysEx variables are now stored with a SYSEX_VAR command in .NGC file
 
+- EVENT_BUTTON_MATRIX and EVENT_LED_MATRIX now properly supported
+  See cfg/tests/blm8x8.ngc for a simple configuration example
 
-MIDIbox NG V1.007
-~~~~~~~~~~~~~~~~~
+## MIDIbox NG V1.000
 
-   o changed bank concept: the BANK command has been removed, instead the EVENT
-     command got a new "hw_id" and "bank" parameter.
-     A simple configuration example can be found under cfg/tests/encbanks.ngc
-     More complex configuration examples under cfg/tests/bnk*.ngc
+- initial version
 
-   o added meta=CycleBank (increments bank, resets to 1 if last bank reached)
+---
 
-   o additional new metas: SetBankOfHwId, DecBankOfHwId, IncBankOfHwId, CycleBankOfHwId
-
-
-MIDIbox NG V1.006
-~~~~~~~~~~~~~~~~~
-
-   o corrected LED pattern output for the case that the selection lines are inverted.
-
-   o the new SCS command allows to assign emulated button/encoder functions if the SCS
-     shows the mainpage.
-     A usage example can be found under cfg/templates/lre8x2.ngc
-
-
-MIDIbox NG V1.005
-~~~~~~~~~~~~~~~~~
-
-   o support for value MAPs.
-     Various examples can be found under cfg/tests/map*.ngc
-
-   o support for EVENT_CV
-     Various examples can be found under cfg/tests/cv*.ngc
-
-   o AINSER modules now disabled after RESET_HW
-     They have to be explicitely enabled with the AINSER command
-
-   o the AINSER command now supports the "resolution" and "num_pins" parameters
-
-
-MIDIbox NG V1.004
-~~~~~~~~~~~~~~~~~
-
-   o some minor code cleanup
-
-
-MIDIbox NG V1.003
-~~~~~~~~~~~~~~~~~
-
-   o added "enc_speed_mode" parameter to EVENT_ENC
-     Valid modes are Auto (speed automatically adapted according to the value range),
-     Slow:0 .. Slow:7 (divides the increments),
-     Normal (no special measure) and
-     Fast:0 .. Fast:7 (accelerates the increments)
-     A configuration example can be found under cfg/tests/encspeed.ngc
-
-
-MIDIbox NG V1.002
-~~~~~~~~~~~~~~~~~
-
-   o the patterns specified with LED_MATRIX_PATTERN are now reversed so that the
-     bit orientation matches with the hardware.
-
-   o reversed value ranges (min value greater than max value) now properly supported
-
-   o support for ain_mode Direct/Snap/Relative/Parallax
-
-   o incoming MIDI values can now trigger the output of EVENT labels if the "fwd_to_lcd"
-     option is set to 1 in the related EVENT_* definitions.
-
-   o support for "Radio Groups": button and LEDs can now be assigned to groups, which
-     handle the same value over multiple elements.
-     A configuration example can be found under: cfg/tests/radiogrp.ngc
-
-
-MIDIbox NG V1.001
-~~~~~~~~~~~~~~~~~
-
-   o maximum length of DIN/DOUT shift register chain increased to 32.
-     This means that up to 256 digital inputs, and 256 digital outputs are available.
-
-   o Number of virtual button and LED functions increased to 1024
-
-   o New meta event for speeding up ENC movements (EncFast, see .NGC documentation)
-
-   o New meta events for emulating SCS buttons/encoder (see .NGC documentation)
-
-   o Ethernet and OSC setup now stored with ETH/OSC commands in .NGC file
-
-   o SysEx variables are now stored with a SYSEX_VAR command in .NGC file
-
-   o EVENT_BUTTON_MATRIX and EVENT_LED_MATRIX now properly supported
-     See cfg/tests/blm8x8.ngc for a simple configuration example
-
-
-MIDIbox NG V1.000
-~~~~~~~~~~~~~~~~~
-
-   o initial version
-
-
-
---------------------------------------------------------------------------------
-
-Wishlist
-~~~~~~~~
+## Wishlist
 
 automatic .NGC backup: http://midibox.org/forums/topic/18819-enable-midi-in4-and-midi-routing

@@ -1,6 +1,5 @@
-$Id$
+# MIDIbox CV V2 Change Log
 
-MIDIbox CV V2.000
-~~~~~~~~~~~~~~~~~
+## MIDIbox CV V2.000
 
-   o initial version
+- initial version
