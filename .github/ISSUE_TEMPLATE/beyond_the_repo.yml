@@ -1,0 +1,76 @@
+name: "Beyond the Repo: add my project"
+description: Propose a MIOS32 based project for the "Beyond the Repo" page on ucapps.de
+title: "[Beyond the Repo] "
+labels: ["beyond-the-repo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The page https://www.ucapps.de/beyond_the_repo.html lists MIOS32 based projects which are not part of the official repository:
+        pull requests which haven't been merged, forks with modified applications, new applications and tools.
+        Entries are selected by the maintainer, but not tested. Each project is maintained by its author.
+  - type: input
+    id: name
+    attributes:
+      label: Project name
+      placeholder: e.g. MIDIbox SEQ V4+ Emulator for macOS
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the repository, branch or pull request
+      placeholder: https://github.com/<user>/<repo>
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Pull request into mios32
+        - Separate repository
+    validations:
+      required: true
+  - type: input
+    id: based_on
+    attributes:
+      label: Based on
+      description: The official application or module it is derived from, or "from scratch"
+      placeholder: e.g. MIDIbox NG, MIOS32_ENC, from scratch
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware
+      description: Supported core modules and required hardware
+      placeholder: e.g. MBHP_CORE_STM32F4, 2x MBHP_DINX4
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status
+      options:
+        - Experimental
+        - Works for me
+        - Used in live setups / in daily use
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Short description
+      description: Two or three sentences for the page. What does it do, and why is it useful?
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: The project is publicly available and has a README.md which explains how to build and use it.
+          required: true
+        - label: I respect the license of the code my project is based on.
+          required: true
