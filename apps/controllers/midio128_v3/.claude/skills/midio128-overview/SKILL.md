@@ -14,7 +14,7 @@ tasks or other programming details. Inputs left, MIDIO128 in the middle,
 outputs right, SD card and hardware at the bottom.
 
 1. Check the facts: the feature list and the control surface chapter of the page
-   itself, `README.txt`, `CHANGELOG.md`, `src/mios32_config.h` (number of shift
+   itself, `README.md`, `CHANGELOG.md`, `src/mios32_config.h` (number of shift
    registers, MIDI ports, AIN pins, AINSER modules), `src/midio_patch.h` (DIN and
    matrix modes, limits), `src/midio_file_p.c` (.MIO patch keywords), `src/seq.h`
    (MIDI file play modes) and `release.sh` (supported core modules).

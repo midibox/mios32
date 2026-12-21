@@ -1,7 +1,7 @@
 // $Id$
 /*
  * Benchmark for MIDI Out Scheduler
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *

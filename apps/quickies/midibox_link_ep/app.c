@@ -1,6 +1,6 @@
 // $Id$
 /*
- * see README.txt for details
+ * see README.md for details
  *
  * ==========================================================================
  *

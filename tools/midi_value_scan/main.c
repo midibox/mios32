@@ -1,7 +1,7 @@
 // $Id: main.c 597 2009-06-06 19:50:18Z tk $
 /*
  * MIDI Value Scan
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *

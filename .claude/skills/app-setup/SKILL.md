@@ -144,6 +144,11 @@ and its `CHANGELOG.txt` to `CHANGELOG.md`:
   --in-place CHANGELOG.md` after the `git mv`; it handles the usual layout
   (`~~~` headings, `o` items, `-` sub items, separators), escapes `<`, `*`, `_`,
   and aborts if words would be lost
+- convert a README the same way with `$MIOS32_PATH/bin/readme2md.pl --in-place README.md`
+  (`--title "<text>"` if it has no title); it handles the layout of the
+  application template (underlined title, `====` separators, `Required ...:`
+  sections, copyright block, `o` and `->` items) and puts tables, diagrams,
+  commands and C code into code blocks; check the result, e.g. on GitHub
 - a conversion touches nearly every line (always for a CHANGELOG, mostly for a
   README), so git no longer detects the rename: commit the plain `git mv`
   first and the conversion in a second commit, so `git log --follow` keeps

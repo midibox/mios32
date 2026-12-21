@@ -1,7 +1,7 @@
 // $Id$
 /*
  * MIOS32 Scan
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *

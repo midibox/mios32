@@ -1,7 +1,7 @@
 // $Id$
 /*
  * Benchmark for MIOS32_IIC routines
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *
@@ -99,7 +99,7 @@ void APP_Background(void)
     switch( new_msg ) {
       case PRINT_MSG_INIT:
         MIOS32_LCD_CursorSet(0, 0);
-        MIOS32_LCD_PrintString("see README.txt   ");
+        MIOS32_LCD_PrintString("see README.md    ");
         MIOS32_LCD_CursorSet(0, 1);
         MIOS32_LCD_PrintString("for details     ");
 	break;

@@ -114,7 +114,7 @@ void APP_MIDI_NotifyPackage(mios32_midi_port_t port, mios32_midi_package_t midi_
   // 0x40..0x5f: red LED on
   // 0x60..0x7f: both LEDs on
 
-  // MIDI event assignments: see README.txt
+  // MIDI event assignments: see README.md
 
   if( midi_package.event == NoteOff || midi_package.event == NoteOn ) {
     u8 chn = midi_package.chn;
