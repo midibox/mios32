@@ -17,7 +17,10 @@
 #    Title + ==== underline       -> "# Title" (first one), later "## Title"
 #    "==== / ---- / ~~~~" lines   -> removed (section separators)
 #    text between two separators  -> "# Title" (if there is no title yet)
-#    "---" ... "---" (commands)   -> fenced code block
+#    first text line before a
+#    separator or the copyright,
+#    or short + blank line        -> "# Title" (if there is no title yet)
+#    "---" ... "---", "- - -" ... (commands) -> fenced code block
 #    "Required tools:" after a
 #    separator (line ending ":")  -> "## Required tools"
 #    Copyright block              -> lines kept with hard line breaks
@@ -95,7 +98,7 @@ sub esc {
       $p =~ s/([\\<*`])/\\$1/g;
       $p =~ s/(^|[^A-Za-z0-9\\])_/$1\\_/g;
       $p =~ s/^(\s*)([#>+=|])/$1\\$2/;     # would start a heading, quote, list, table
-      $p =~ s/^(\s*)(-{3,4})$/$1\\$2/;     # a single "---" would be a rule
+      $p =~ s/^(\s*)(-{3,4}|(?:- ){2,}-?)$/$1\\$2/;     # a single "---" would be a rule
       $r .= $p;
     }
   }
@@ -121,6 +124,8 @@ sub is_pre_line {
 
 my @out;
 my $title_done = 0;
+my $first_text = 0;   # first line with text (no $Id, no separator)
+++$first_text while $first_text < @lines && ($lines[$first_text] eq "" || $lines[$first_text] =~ /^\s*\$Id/ || is_rule($lines[$first_text]));
 my $after_sep = 1;     # at the start of a section
 my $ctx = "";          # "", "item", "sub"
 my $item_col = -1;
@@ -140,10 +145,10 @@ for(my $i = 0; $i < @lines; ++$i) {
   }
 
   # code between two "---" lines (commands, console output)
-  if( $line =~ /^\s*-{3,4}$/ ) {
+  if( $line =~ /^\s*(?:-{3,4}|(?:- ){3,}-?)$/ ) {
     my $end = $i + 1;
-    ++$end while $end < @lines && $end < $i + 80 && $lines[$end] !~ /^\s*-{3,4}$/;
-    if( $end < @lines && $lines[$end] =~ /^\s*-{3,4}$/ ) {
+    ++$end while $end < @lines && $end < $i + 80 && $lines[$end] !~ /^\s*(?:-{3,4}|(?:- ){3,}-?)$/;
+    if( $end < @lines && $lines[$end] =~ /^\s*(?:-{3,4}|(?:- ){3,}-?)$/ ) {
       my @code = @lines[$i+1 .. $end-1];
       my $min = 1000;
       foreach (grep { $_ ne "" } @code) { my $n = indent($_); $min = $n if $n < $min; }
@@ -151,6 +156,35 @@ for(my $i = 0; $i < @lines; ++$i) {
       push @out, "```", (map { $_ eq "" ? "" : substr($_, $min) } @code), "```", "";
       $i = $end;
       $ctx = "";
+      next;
+    }
+  }
+
+  # the first text line is the title if a separator or the copyright follows,
+  # or a blank line follows a short line ("SID Testtone generator")
+  if( !$title_done && $i == $first_text && $line !~ m{https?://|www\.} ) {
+    my $nx = $i + 1; ++$nx while $nx < @lines && $lines[$nx] eq "";
+    (my $t = $line) =~ s/^\s+//;
+    # title in two lines, then a blank line and a separator
+    if( $i + 3 < @lines && $lines[$i+1] ne "" && !is_rule($lines[$i+1]) && $lines[$i+2] eq "" ) {
+      my $ny = $i + 2; ++$ny while $ny < @lines && $lines[$ny] eq "";
+      if( $ny < @lines && is_rule($lines[$ny]) ) {
+        (my $t2 = $lines[$i+1]) =~ s/^\s+//;
+        blank();
+        push @out, "# " . esc("$t $t2"), "";
+        $title_done = 1;
+        $after_sep = 0;
+        ++$i;
+        next;
+      }
+    }
+    if( ($nx > $i + 1 && $nx < @lines && is_rule($lines[$nx])) ||
+        ($i + 1 < @lines && $lines[$i+1] =~ /^\s*Copyright\b/i) ||
+        ($i + 1 < @lines && $lines[$i+1] eq "" && $nx < @lines && length($t) < 70 && $t !~ /[.:,;]$/ && !is_item($line)) ) {
+      blank();
+      push @out, "# " . esc($t), "";
+      $title_done = 1;
+      $after_sep = 0;
       next;
     }
   }
@@ -205,7 +239,7 @@ for(my $i = 0; $i < @lines; ++$i) {
   if( $text =~ /^Copyright\b/i && $ctx eq "" ) {
     blank();
     my @blk = ($text);
-    while( $i+1 < @lines && $lines[$i+1] ne "" && !is_rule($lines[$i+1]) && $lines[$i+1] !~ /^\s*-{3,4}$/ ) {
+    while( $i+1 < @lines && $lines[$i+1] ne "" && !is_rule($lines[$i+1]) && $lines[$i+1] !~ /^\s*(?:-{3,4}|(?:- ){3,}-?)$/ ) {
       ++$i;
       (my $t = $lines[$i]) =~ s/^\s+//;
       push @blk, $t;
@@ -222,7 +256,7 @@ for(my $i = 0; $i < @lines; ++$i) {
     my $t = $1;
     my $numbered = $text =~ /^\d+[.)]\s/;
     my $marker = $numbered ? "" : "- ";
-    my $body = $numbered ? $t : ($t =~ /^((?:https?|ftp):\/\/\S+)$/ ? "<$1>" : esc($t));
+    my $body = $numbered ? ($t =~ /^(\d+[.)]\s+)(.*)/ ? $1 . esc($2) : $t) : ($t =~ /^((?:https?|ftp):\/\/\S+)$/ ? "<$1>" : esc($t));
     if( ($ctx eq "item" || $ctx eq "sub") && $col > $item_col ) {
       push @out, "  " . $marker . $body;
       $ctx = "sub";
@@ -237,7 +271,7 @@ for(my $i = 0; $i < @lines; ++$i) {
   }
 
   # continuation of a list item
-  if( ($ctx eq "item" || $ctx eq "sub") && $col > $item_col && $line !~ /^\s*-{3,4}$/ && !is_pre_line($i, $col) ) {
+  if( ($ctx eq "item" || $ctx eq "sub") && $col > $item_col && $line !~ /^\s*(?:-{3,4}|(?:- ){3,}-?)$/ && !is_pre_line($i, $col) ) {
     push @out, ($ctx eq "sub" && $col > $sub_col ? "    " : "  ") . esc($text);
     next;
   }
@@ -245,7 +279,7 @@ for(my $i = 0; $i < @lines; ++$i) {
   # block of text up to the next blank line: paragraph or code
   $ctx = "";
   my @blk = ($i);
-  while( $i+1 < @lines && $lines[$i+1] ne "" && !is_rule($lines[$i+1]) && !is_rule($lines[$i+2] // "") && $lines[$i+1] !~ /^\s*-{3,4}$/ && !is_item($lines[$i+1]) ) {
+  while( $i+1 < @lines && $lines[$i+1] ne "" && !is_rule($lines[$i+1]) && !is_rule($lines[$i+2] // "") && $lines[$i+1] !~ /^\s*(?:-{3,4}|(?:- ){3,}-?)$/ && !is_item($lines[$i+1]) ) {
     push @blk, ++$i;
   }
   my $base = indent($lines[$blk[0]]);
@@ -311,7 +345,7 @@ sub words_txt {
     my $l = $orig;
     next if $l =~ /^\s*\$Id.*\$$/;
     next if is_rule($l);
-    next if $l =~ /^\s*-{3,4}$/;
+    next if $l =~ /^\s*(?:-{3,4}|(?:- ){3,}-?)$/;
     $l =~ s/^\s*(o\s+|->\s*|[-*]\s+)//;
     push @w, split(/\s+/, $l);
   }
@@ -319,15 +353,18 @@ sub words_txt {
 }
 sub words_md {
   my @w;
+  my $code = 0;
   shift if defined $title;   # skip the added title
   shift if defined $title;
   foreach my $orig (@_) {
     my $l = $orig;
-    next if $l =~ /^```$/;
-    next if $l =~ /^\\?-{3,4}$/;
-    $l =~ s/^#+ //;
-    $l =~ s/^\s*-\s+//;
-    $l =~ s/\\(.)/$1/g;
+    if( $l =~ /^```$/ ) { $code = !$code; next; }
+    if( !$code ) {
+      next if $l =~ /^\\?(?:-{3,4}|(?:- ){2,}-?)$/;
+      $l =~ s/^#+ //;
+      $l =~ s/^\s*-\s+//;
+      $l =~ s/\\(.)/$1/g;
+    }
     push @w, split(/\s+/, $l);
   }
   return norm(@w);
