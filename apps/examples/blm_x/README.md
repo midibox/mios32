@@ -48,7 +48,7 @@ Note that there's also the choice between debounce mode 1 (global button debounc
 and mode 2 (individual button debouncing). Mode 2 is a bit more resource-consuming.\
 You can set mode by defining it in your mios32_config.h file.
 
-Refer also the README.txt file in the modules/blm_x folder for descriptions to all available
+Refer also the README.md file in the modules/blm_x folder for descriptions to all available
 configuration options.
 
 ## Performance

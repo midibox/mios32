@@ -1,7 +1,7 @@
 // $Id$
 /*
  * OSC->MIDI Proxy
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *

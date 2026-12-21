@@ -16,8 +16,8 @@ fi
 echo "Creating $RELEASE_DIR"
 
 mkdir $RELEASE_DIR
-cp README.txt $RELEASE_DIR
-#cp CHANGELOG.txt $RELEASE_DIR
+cp README.md $RELEASE_DIR
+#cp CHANGELOG.md $RELEASE_DIR
 
 ###############################################################################
 configs=( MBHP_CORE_STM32 MBHP_CORE_LPC17 MBHP_CORE_STM32F4 )

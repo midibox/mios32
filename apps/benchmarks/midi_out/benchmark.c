@@ -1,7 +1,7 @@
 // $Id$
 /*
  * Benchmark for MIDI Out Transfers
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *

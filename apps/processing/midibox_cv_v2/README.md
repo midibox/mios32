@@ -23,4 +23,4 @@ as an SCS
 The MIDIbox CV project is introduced at this webpage:\
 http://ucapps.de/midibox_cv_v2.html
 
-Please read also CHANGELOG.txt for the last changes.
+Please read also CHANGELOG.md for the last changes.

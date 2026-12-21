@@ -1,7 +1,7 @@
 // $Id: app.c 1118 2010-10-24 13:54:51Z tk $
 /*
  * Benchmark for MIDI parser
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *
@@ -79,7 +79,7 @@ void APP_Background(void)
 
   // print message
   MIOS32_LCD_CursorSet(0, 0);
-  MIOS32_LCD_PrintString("see README.txt   ");
+  MIOS32_LCD_PrintString("see README.md    ");
   MIOS32_LCD_CursorSet(0, 1);
   MIOS32_LCD_PrintString("for details     ");
 

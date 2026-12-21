@@ -1,7 +1,7 @@
 // $Id$
 /*
  * Clock Accuracy Tester
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *
@@ -108,7 +108,7 @@ void APP_Background(void)
   MIOS32_LCD_Clear();
 
   MIOS32_LCD_CursorSet(0, 0);
-  MIOS32_LCD_PrintString("see README.txt   ");
+  MIOS32_LCD_PrintString("see README.md    ");
   MIOS32_LCD_CursorSet(0, 1);
   MIOS32_LCD_PrintString("for details     ");
 

@@ -1,7 +1,7 @@
 // $Id$
 /*
  * Benchmark for IIC accesses
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *

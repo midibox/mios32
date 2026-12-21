@@ -1,7 +1,7 @@
 // $Id: benchmark.c 534 2009-05-18 21:08:36Z tk $
 /*
  * Benchmark for MIDI Parser
- * See README.txt for details
+ * See README.md for details
  *
  * ==========================================================================
  *

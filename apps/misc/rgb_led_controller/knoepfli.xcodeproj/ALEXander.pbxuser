@@ -209,7 +209,7 @@
 			sepNavWindowFrame = "{{15, -5}, {1626, 1028}}";
 		};
 	};
-	1180AF840F76F5D600103AD4 /* README.txt */ = {
+	1180AF840F76F5D600103AD4 /* README.md */ = {
 		uiCtxt = {
 			sepNavIntBoundsRect = "{{0, 0}, {1382, 673}}";
 			sepNavSelRange = "{0, 0}";

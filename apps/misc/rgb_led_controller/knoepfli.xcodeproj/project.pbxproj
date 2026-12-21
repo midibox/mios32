@@ -28,7 +28,7 @@
 		1180AF810F76F5D600103AD4 /* mios32_config.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = mios32_config.h; sourceTree = "<group>"; };
 		1180AF820F76F5D600103AD4 /* display.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = display.c; sourceTree = "<group>"; };
 		1180AF830F76F5D600103AD4 /* display_config.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = display_config.c; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.c; };
-		1180AF840F76F5D600103AD4 /* README.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = README.txt; sourceTree = "<group>"; };
+		1180AF840F76F5D600103AD4 /* README.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = README.md; sourceTree = "<group>"; };
 		1180AF850F76F5D600103AD4 /* Makefile */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.make; path = Makefile; sourceTree = "<group>"; };
 		1181F83A0FD81F2F003066A5 /* stm32f10x_exti.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = stm32f10x_exti.c; path = ../../MIOS32/drivers/STM32F10x/v3.0.0/STM32F10x_StdPeriph_Driver/src/stm32f10x_exti.c; sourceTree = SOURCE_ROOT; };
 		1181F83B0FD81F2F003066A5 /* stm32f10x_dac.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = stm32f10x_dac.c; path = ../../MIOS32/drivers/STM32F10x/v3.0.0/STM32F10x_StdPeriph_Driver/src/stm32f10x_dac.c; sourceTree = SOURCE_ROOT; };
@@ -299,7 +299,7 @@
 				11C2CC600F7A63020035B85F /* sysex.h */,
 				11C2CC5F0F7A63020035B85F /* sysex.c */,
 				1180AF850F76F5D600103AD4 /* Makefile */,
-				1180AF840F76F5D600103AD4 /* README.txt */,
+				1180AF840F76F5D600103AD4 /* README.md */,
 				11D01EBC0F8AA52100176485 /* externalheaders.h */,
 				11FD5D2D0F8E8DC1004C68EC /* externalheaders.c */,
 			);
