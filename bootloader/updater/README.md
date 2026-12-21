@@ -8,7 +8,7 @@ All other rights reserved.
 
 ## Required tools
 
-- <http://www.ucapps.de/mios32_c.html>
+- <https://www.ucapps.de/mios32_c.html>
 
 ## Required hardware
 
