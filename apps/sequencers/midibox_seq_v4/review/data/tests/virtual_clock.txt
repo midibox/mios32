@@ -1,0 +1,4 @@
+  ok      15 ms clocks: last tick after 14048 us (expected 14062 +-600)
+  ok      20 ms clocks: last tick after 18954 us (expected 18750 +-600)
+  ok      120 clocks: 1920 ticks, none lost (got <ticks>:<wrong>: 1920:0)
+  ok      delay of MIDI OUT1 follows the tempo (got: 9 11 10 8 ticks, expected 9 11 ... 8|9)

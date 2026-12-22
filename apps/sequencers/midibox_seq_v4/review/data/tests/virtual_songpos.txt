@@ -1,0 +1,11 @@
+Played ticks (<first tick>:<number>): 0:225 0:105 480:105 1536:137 0:256 0:56
+  ok      Master mode: F2 is ignored, no jump (got: 0:225, expected tick 0 and more than 150 ticks)
+  ok      F2 + Start: starts at tick 0 (got: 0:105)
+  ok      F2 + Continue + clock: starts at tick 480 (got: 480:105)
+  ok      F2 + Continue: reference step 5 (got: 0x05 0x00)
+  ok      F2 + Continue + 3 clocks: starts at tick 1536 (got: 1536:137)
+  ok      F2 + Continue + 3 clocks: no clock is lost (got: 1536:137, expected at least 129 ticks)
+  ok      Start, 16 clocks interrupted by 3 x Stop/Continue: 256 ticks from tick 0 (got: 0:256)
+  ok      Stop + Start while running: starts at tick 0 (got: 0:56)
+  ok      MIDI OUT1: Start/Continue/Stop events (got: fa fc fa fc fb fc fb fc fa fc fb fc fb fc fb fc fa fc, expected: fa fc fa fc fb fc fb fc fa fc fb fc fb fc fb fc fa fc)
+  ok      no further jumps (got: none)

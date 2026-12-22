@@ -1,5 +1,5 @@
 # source files and lines per folder (application folder only)
-core                                     files=155 lines=74545
+core                                     files=155 lines=74983
 gnustep                                  files=3 lines=220
 ipad                                     files=2 lines=114
 ipad/Classes                             files=23 lines=704
