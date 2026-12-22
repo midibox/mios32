@@ -38,6 +38,9 @@
 - terminal: a command line longer than 99 characters is no longer executed truncated, it is
   rejected with an error message
 
+- MIDI slave mode: a MIDI Start event (FA) now always starts at the beginning, even if a song
+  position (F2) was received immediately before it
+
 ## MIDIboxSEQ V4.098
 
 - Phrase Mode: if Option 3/33 "Pattern Change Synchronization" is activated, patterns will start

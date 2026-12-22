@@ -487,6 +487,11 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
       bpm_req_start = 1;
       bpm_req_stop = 0;
 
+      // MIDI spec: Start is equivalent to song position 0 + Continue
+      // -> cancel requests which haven't been handled by the sequencer yet
+      bpm_req_song_pos = 0;
+      bpm_req_cont = 0;
+
       // cancel all requested clocks
       bpm_req_clk_ctr = 0;
       sent_clk_ctr = (ppqn/24);
