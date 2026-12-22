@@ -41,12 +41,24 @@ arm-none-eabi-objdump --dwarf=info "$(find "$TEST_OUT/$core" -name seq_song.o)" 
 export RENODE_SDCARD="$TEST_OUT/sdcard.img"
 python3 "$helper" sdcard "$RENODE_SDCARD" || exit 1
 
-# the songs are independent of each other: run them in parallel
+# The songs are independent of each other: run some of them in parallel. An emulator
+# needs more than one CPU core, so only half as many as there are cores (GitHub CI: 2);
+# RENODE_JOBS=<n> overrides it
+cores=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)
+jobs="${RENODE_JOBS:-$(( cores > 3 ? cores / 2 : 1 ))}"
 scenarios=$(python3 "$helper" list)
-pids=""
 for s in $scenarios; do
   python3 "$helper" commands $s "$symbols" > "$TEST_OUT/$s.txt" || exit 1
-  renode_run "$elf" "$TEST_OUT/$s.txt" "$TEST_OUT/$s.log" &
+done
+pids=""
+for (( j=0; j<jobs; ++j )); do
+  ( rc=0; i=0
+    for s in $scenarios; do
+      if [[ $(( i++ % jobs )) -eq $j ]]; then
+        renode_run "$elf" "$TEST_OUT/$s.txt" "$TEST_OUT/$s.log" || rc=1
+      fi
+    done
+    exit $rc ) &
   pids="$pids $!"
 done
 fail=0
