@@ -47,6 +47,10 @@
     changes and "Synch to Measure" match with the external sequencer
   - the song position is ignored in Master mode
 
+- MIDI slave mode: improved handling of Stop (FC)
+  - the sequencer doesn't fall behind the master anymore on Stop/Continue without song position
+  - Stop immediately followed by Start: the Stop event is forwarded to the MIDI clock outputs as well
+
 ## MIDIboxSEQ V4.098
 
 - Phrase Mode: if Option 3/33 "Pattern Change Synchronization" is activated, patterns will start

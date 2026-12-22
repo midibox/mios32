@@ -117,7 +117,8 @@ static u32 incoming_clk_ctr;
 static u32 incoming_clk_delay;
 static u32 incoming_clk_delay_beat;
 static u32 incoming_clk_delay_beat_latched;
-static u32 sent_clk_ctr;
+static u8  sent_clk_ctr; // 0..ppqn/24
+static u8  cont_clk_ctr; // interpolated clocks which were still open when a MIDI Stop event has been received
 static u32 received_clk_beat_ctr;
 static u32 sent_clk_delay;
 
@@ -150,6 +151,7 @@ s32 SEQ_BPM_Init(u32 mode)
   incoming_clk_delay_beat = 0;
   incoming_clk_delay_beat_latched = 0;
   sent_clk_ctr = 0;
+  cont_clk_ctr = 0;
   received_clk_beat_ctr = 0;
   sent_clk_delay = 0;
 
@@ -289,6 +291,7 @@ s32 SEQ_BPM_TickSet(u32 tick)
   // (MIDI spec: clocks received while locating to a song position have to be counted)
   MIOS32_IRQ_Disable();
   bpm_tick = tick + bpm_req_clk_ctr;
+  cont_clk_ctr = 0; // related to the old position
   MIOS32_IRQ_Enable();
 
   return 0; // no error
@@ -470,6 +473,12 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
 	  bpm_req_clk_ctr += open_requests;
 	  bpm_tick += open_requests;
 	}
+      } else if( run_mode == SEQ_BPM_RUN_MODE_Armed ) {
+	// first clock after continue: catch up the clocks which were still open on the stop event,
+	// otherwise the position would fall behind the master with each stop/continue
+	bpm_req_clk_ctr += cont_clk_ctr;
+	bpm_tick += cont_clk_ctr;
+	cont_clk_ctr = 0;
       }
 
       if( run_mode != SEQ_BPM_RUN_MODE_Off ) {
@@ -488,9 +497,10 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
 	run_mode = SEQ_BPM_RUN_MODE_Clocked;
 
     } else if( midi_byte == 0xfa ) { // MIDI Start event
-      // request sequencer start, disable stop request
+      // request sequencer start
+      // a pending stop request isn't cancelled: the sequencer handles it before the start request,
+      // so that connected slaves (which could ignore a start event while playing) are stopped first
       bpm_req_start = 1;
-      bpm_req_stop = 0;
 
       // MIDI spec: Start is equivalent to song position 0 + Continue
       // -> cancel requests which haven't been handled by the sequencer yet
@@ -500,6 +510,7 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
       // cancel all requested clocks
       bpm_req_clk_ctr = 0;
       sent_clk_ctr = (ppqn/24);
+      cont_clk_ctr = 0;
       received_clk_beat_ctr = 0;
       incoming_clk_delay_beat = 0;
 
@@ -517,6 +528,10 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
       run_mode = SEQ_BPM_RUN_MODE_Armed;
     } else { // MIDI Stop event
       bpm_req_stop = 1;
+
+      // remember the clocks which are still open for the current F8 event (-> continue)
+      if( run_mode == SEQ_BPM_RUN_MODE_Clocked )
+	cont_clk_ctr = (sent_clk_ctr < (ppqn/24)) ? ((ppqn/24) - sent_clk_ctr) : 0;
 
       // enter stop state (bpm_tick won't be incremented)
       run_mode = SEQ_BPM_RUN_MODE_Off;
@@ -567,6 +582,7 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
 
 	      // clocks requested for the old position are obsolete
 	      bpm_req_clk_ctr = 0;
+	      cont_clk_ctr = 0;
 
 	      // take over new bpm_tick value immediately (16th notes resolution)
 	      bpm_tick = new_song_pos * (ppqn/4);
