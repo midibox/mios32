@@ -68,6 +68,11 @@
 - song mode: a pattern is also changed if the song step selects the same pattern number from
   another bank
 
+- MBHP_CORE_LPC17: MIDI clock, Start, Stop and Continue received at MIDI IN2..IN4 are assigned to
+  the right port. Before, they were handled as if they were received at IN1, so that the selection
+  of the MIDI clock input port had no effect for these ports. If the MIDI clock is received at
+  IN2..IN4, this port has to be enabled as MIDI clock input
+
 ## MIDIboxSEQ V4.098
 
 - Phrase Mode: if Option 3/33 "Pattern Change Synchronization" is activated, patterns will start
