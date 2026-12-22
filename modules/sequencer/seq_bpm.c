@@ -284,7 +284,12 @@ u32 SEQ_BPM_TickGet(void)
 /////////////////////////////////////////////////////////////////////////////
 s32 SEQ_BPM_TickSet(u32 tick)
 {
-  bpm_tick = tick;
+  // clocks which have been requested, but not handled yet, are played from the
+  // new position: the next SEQ_BPM_ChkReqClk() returns <tick>
+  // (MIDI spec: clocks received while locating to a song position have to be counted)
+  MIOS32_IRQ_Disable();
+  bpm_tick = tick + bpm_req_clk_ctr;
+  MIOS32_IRQ_Enable();
 
   return 0; // no error
 }
@@ -553,10 +558,20 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
 	    // get MSB and send request to update sequencer
 	    receive_song_pos_state = 0;
 	    new_song_pos |= (midi_byte << 7);
-	    bpm_req_song_pos = 1;
 
-	    // take over new bpm_tick value immediately (16th notes resolution)
-	    bpm_tick = new_song_pos * (ppqn/4);
+	    // MIDI spec: ignore song position if not in MIDI sync mode
+	    // (accepted in Auto mode, since the Continue event which changes to slave mode follows)
+	    if( bpm_mode != SEQ_BPM_MODE_Master ) {
+	      MIOS32_IRQ_Disable();
+	      bpm_req_song_pos = 1;
+
+	      // clocks requested for the old position are obsolete
+	      bpm_req_clk_ctr = 0;
+
+	      // take over new bpm_tick value immediately (16th notes resolution)
+	      bpm_tick = new_song_pos * (ppqn/4);
+	      MIOS32_IRQ_Enable();
+	    }
 	  }
 	}
 	break;

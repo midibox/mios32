@@ -63,6 +63,7 @@ typedef union {
     u16 EXT_RESTART_REQ:1;
     u16 LOOP:1;
     u16 FOLLOW:1;
+    u16 KEEP_REF_STEP:1; // first clock after a MIDI song position: don't reset the reference steps
   };
 } seq_core_state_t;
 

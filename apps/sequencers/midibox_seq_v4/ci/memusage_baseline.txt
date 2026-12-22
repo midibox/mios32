@@ -1,5 +1,5 @@
 # flash/RAM/warnings baseline for bin/ci_memcheck.sh - update with: bin/ci_memcheck.sh --update <app-dir>
 # toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626
-MBHP_CORE_STM32F4 flash_used=500456 flash_total=1048576 ram_used=74368 ram_total=131072 ram2_name=CCMRAM ram2_used=0 ram2_total=65536 heap_size=20480 msp_reserve=256 warnings=51
-MBHP_CORE_LPC17 flash_used=429112 flash_total=524288 ram_used=32312 ram_total=32768 ram2_name=RAMAHB ram2_used=31368 ram2_total=32768 heap_size=13312 msp_reserve=256 warnings=8
-MBHP_CORE_STM32 flash_used=435864 flash_total=524288 ram_used=60688 ram_total=65536 heap_size=13312 msp_reserve=256 warnings=6
+MBHP_CORE_STM32F4 flash_used=500528 flash_total=1048576 ram_used=74368 ram_total=131072 ram2_name=CCMRAM ram2_used=0 ram2_total=65536 heap_size=20480 msp_reserve=256 warnings=51
+MBHP_CORE_LPC17 flash_used=429200 flash_total=524288 ram_used=32312 ram_total=32768 ram2_name=RAMAHB ram2_used=31368 ram2_total=32768 heap_size=13312 msp_reserve=256 warnings=8
+MBHP_CORE_STM32 flash_used=435952 flash_total=524288 ram_used=60688 ram_total=65536 heap_size=13312 msp_reserve=256 warnings=6

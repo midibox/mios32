@@ -476,6 +476,7 @@ s32 SEQ_CORE_Handler(void)
       // new position
       u32 new_tick = new_song_pos * (SEQ_BPM_PPQN_Get() / 4);
       SEQ_CORE_Reset(new_tick);
+      seq_core_state.KEEP_REF_STEP = 1; // the position can be within a measure
       SEQ_SONG_Reset(new_tick);
 
 #if 0
@@ -614,6 +615,7 @@ s32 SEQ_CORE_Reset(u32 bpm_start)
 {
   ui_seq_pause = 0;
   seq_core_state.FIRST_CLK = 1;
+  seq_core_state.KEEP_REF_STEP = 0;
 
   // reset latched PB/CC values
   SEQ_LAYER_ResetLatchedValues();
@@ -674,7 +676,7 @@ s32 SEQ_CORE_Reset(u32 bpm_start)
 
   // reset reference step
   seq_core_state.ref_step = (u16)((bpm_start / 96) % ((u32)seq_core_steps_per_measure+1));
-  seq_core_state.ref_step_pattern = seq_core_state.ref_step;
+  seq_core_state.ref_step_pattern = (u16)((bpm_start / 96) % ((u32)seq_core_steps_per_pattern+1));
   if( seq_song_guide_track ) {
     seq_core_state.ref_step_song = (u16)((bpm_start / 96) % ((u32)seq_cc_trk[seq_song_guide_track-1].length+1));
   } else {
@@ -726,27 +728,30 @@ s32 SEQ_CORE_Tick(u32 bpm_tick, s8 export_track, u8 mute_nonloopback_tracks)
     }
     seq_core_state.reset_trkpos_req = 0;
 
-    if( seq_core_state.FIRST_CLK || seq_core_state.FORCE_REF_STEP_RESET ) {
+    if( (seq_core_state.FIRST_CLK && !seq_core_state.KEEP_REF_STEP) || seq_core_state.FORCE_REF_STEP_RESET ) {
       seq_core_state.FORCE_REF_STEP_RESET = 0;
       synch_to_measure_req = 1;
       seq_core_state.ref_step = 0;
       seq_core_state.ref_step_pattern = 0;
       seq_core_state.ref_step_song = 0;
     } else {
-      if( ++seq_core_state.ref_step > seq_core_steps_per_measure ) {
-	seq_core_state.ref_step = 0;
-      }
-
-      if( ++seq_core_state.ref_step_pattern > seq_core_steps_per_pattern ) {
-	seq_core_state.ref_step_pattern = 0;
-      }
-
-      if( seq_song_guide_track ) {
-	if( ++seq_core_state.ref_step_song > seq_cc_trk[seq_song_guide_track-1].length ) {
-	  seq_core_state.ref_step_song = 0;
+      // first clock after a song position: SEQ_CORE_Reset() has set the reference steps already
+      if( !seq_core_state.FIRST_CLK ) {
+	if( ++seq_core_state.ref_step > seq_core_steps_per_measure ) {
+	  seq_core_state.ref_step = 0;
 	}
-      } else {
-	seq_core_state.ref_step_song = seq_core_state.ref_step;
+
+	if( ++seq_core_state.ref_step_pattern > seq_core_steps_per_pattern ) {
+	  seq_core_state.ref_step_pattern = 0;
+	}
+
+	if( seq_song_guide_track ) {
+	  if( ++seq_core_state.ref_step_song > seq_cc_trk[seq_song_guide_track-1].length ) {
+	    seq_core_state.ref_step_song = 0;
+	  }
+	} else {
+	  seq_core_state.ref_step_song = seq_core_state.ref_step;
+	}
       }
 
       if( SEQ_SONG_ActiveGet() ) {
@@ -1594,6 +1599,7 @@ s32 SEQ_CORE_Tick(u32 bpm_tick, s8 export_track, u8 mute_nonloopback_tracks)
 
   // clear "first clock" flag if it was set before
   seq_core_state.FIRST_CLK = 0;
+  seq_core_state.KEEP_REF_STEP = 0;
 
   // if manual trigger function requested stop: stop sequencer at end of reference step
   if( seq_core_state.MANUAL_TRIGGER_STOP_REQ && (bpm_tick % 96) == 95 )

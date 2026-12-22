@@ -41,6 +41,12 @@
 - MIDI slave mode: a MIDI Start event (FA) now always starts at the beginning, even if a song
   position (F2) was received immediately before it
 
+- MIDI slave mode: improved handling of the song position (F2)
+  - MIDI clocks received while the sequencer changes to the new position are not lost anymore
+  - starting within a measure: the position in the measure is kept, so that synchronized pattern
+    changes and "Synch to Measure" match with the external sequencer
+  - the song position is ignored in Master mode
+
 ## MIDIboxSEQ V4.098
 
 - Phrase Mode: if Option 3/33 "Pattern Change Synchronization" is activated, patterns will start
