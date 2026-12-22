@@ -46,6 +46,12 @@
   - starting within a measure: the position in the measure is kept, so that synchronized pattern
     changes and "Synch to Measure" match with the external sequencer
   - the song position is ignored in Master mode
+  - song mode: the sequencer goes to the song step, loop, patterns, guide track, mutes, mixer map
+    and tempo which would be active at this position if the song had been played from the beginning.
+    Before, it always continued with the first song step.
+    Limitations: after a jump to another song, positions are counted from the beginning of that
+    song; if tracks run freely (no guide track, "Restart all Tracks on Pattern Change" disabled)
+    and their length changes with the pattern, their step can differ from playback
 
 - MIDI slave mode: improved handling of Stop (FC)
   - the sequencer doesn't fall behind the master anymore on Stop/Continue without song position
@@ -56,6 +62,11 @@
     accurate timing, they came up to 4 mS too early depending on the tempo
   - the tempo is detected correctly at the start if the master doesn't send clocks while stopped
   - the MIDI port delays are updated if the master changes the tempo
+
+- song mode: guide tracks 5..16 are no longer disabled when a song is loaded from SD Card
+
+- song mode: a pattern is also changed if the song step selects the same pattern number from
+  another bank
 
 ## MIDIboxSEQ V4.098
 
