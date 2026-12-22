@@ -348,7 +348,7 @@ s32 SEQ_FILE_S_SongRead(u8 song)
 
   status |= FILE_ReadBuffer((u8 *)seq_song_name, 20);
   seq_song_guide_track = seq_song_name[19]; // workaround: the last byte of the song name stores seq_song_guide_track
-  if( seq_song_guide_track > SEQ_CORE_NUM_GROUPS )
+  if( seq_song_guide_track > SEQ_CORE_NUM_TRACKS )
     seq_song_guide_track = 0; // 0..16 (0 disables guide track)
   seq_song_name[19] = 0;
   seq_song_name[20] = 0;

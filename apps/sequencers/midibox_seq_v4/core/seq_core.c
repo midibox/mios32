@@ -71,6 +71,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 static s32 SEQ_CORE_ResetTrkPos(u8 track, seq_core_trk_t *t, seq_cc_trk_t *tcc);
+static s32 SEQ_CORE_SongPos(u16 new_song_pos);
 static s32 SEQ_CORE_NextStep(seq_core_trk_t *t, seq_cc_trk_t *tcc, u8 no_progression, u8 reverse);
 
 
@@ -131,6 +132,7 @@ static u32 bpm_tick_prefetched;
 
 static float seq_core_bpm_target;
 static float seq_core_bpm_sweep_inc;
+static float seq_core_clk_delay_bpm; // the port delays have been calculated for this tempo
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -407,6 +409,16 @@ s32 SEQ_CORE_ScheduleEvent(u8 track, seq_core_trk_t *t, seq_cc_trk_t *tcc, mios3
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Updates the port delays for the current tempo
+/////////////////////////////////////////////////////////////////////////////
+static void SEQ_CORE_ClkDelayUpdate(void)
+{
+  seq_core_clk_delay_bpm = SEQ_BPM_EffectiveGet();
+  SEQ_MIDI_PORT_ClkDelayUpdateAll();
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // this sequencer handler is called periodically to check for new requests
 // from BPM generator
 /////////////////////////////////////////////////////////////////////////////
@@ -437,7 +449,7 @@ s32 SEQ_CORE_Handler(void)
       seq_core_slaveclk_mute = SEQ_CORE_SLAVECLK_MUTE_Off;
 
       // update delays
-      SEQ_MIDI_PORT_ClkDelayUpdateAll();
+      SEQ_CORE_ClkDelayUpdate();
 
       // send continue event
       SEQ_MIDI_ROUTER_SendMIDIClockEvent(0xfb, 0);
@@ -451,7 +463,7 @@ s32 SEQ_CORE_Handler(void)
       seq_core_slaveclk_mute = SEQ_CORE_SLAVECLK_MUTE_Off;
 
       // update delays
-      SEQ_MIDI_PORT_ClkDelayUpdateAll();
+      SEQ_CORE_ClkDelayUpdate();
 
       // send start event and reset sequencer
       SEQ_MIDI_ROUTER_SendMIDIClockEvent(0xfa, 0);
@@ -471,15 +483,14 @@ s32 SEQ_CORE_Handler(void)
       seq_core_slaveclk_mute = SEQ_CORE_SLAVECLK_MUTE_Off;
 
       // update delays
-      SEQ_MIDI_PORT_ClkDelayUpdateAll();
+      SEQ_CORE_ClkDelayUpdate();
 
       // new position
-      u32 new_tick = new_song_pos * (SEQ_BPM_PPQN_Get() / 4);
-      SEQ_CORE_Reset(new_tick);
-      SEQ_SONG_Reset(new_tick);
+      SEQ_CORE_SongPos(new_song_pos);
 
 #if 0
       // fast forward to new song position
+      u32 new_tick = new_song_pos * (SEQ_BPM_PPQN_Get() / 4);
       if( new_tick ) {
 	u32 bpm_tick;
 	for(bpm_tick=0; bpm_tick<=new_tick; bpm_tick+=24) {
@@ -506,6 +517,15 @@ s32 SEQ_CORE_Handler(void)
       }
       // invalidate request before a new one will be generated (e.g. via SEQ_SONG_NextPos())
       bpm_tick_prefetch_req = 0;
+
+      // slave mode: update the port delays if the tempo of the external clock has been changed by more than 1%
+      // (checked with each 16th; small variations are ignored to avoid jitter)
+      if( (bpm_tick % 96) == 0 && !SEQ_BPM_IsMaster() ) {
+	float bpm = SEQ_BPM_EffectiveGet();
+	float diff = bpm - seq_core_clk_delay_bpm;
+	if( bpm > 0.0 && (diff > 0.01*bpm || diff < -0.01*bpm) )
+	  SEQ_CORE_ClkDelayUpdate();
+      }
 
       // consider negative delay offsets: preload the appr. number of ticks
       s8 max_negative_offset = SEQ_MIDI_PORT_TickDelayMaxNegativeOffset();	
@@ -608,12 +628,25 @@ s32 SEQ_CORE_PlayOffEvents(void)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Help function: sets the step of a track, pos = number of played steps
+/////////////////////////////////////////////////////////////////////////////
+static void SEQ_CORE_SetTrkStep(seq_core_trk_t *t, seq_cc_trk_t *tcc, u32 pos)
+{
+  u8 pos_step = pos % ((u32)tcc->length+1);
+
+  // depends on forward/backward direction
+  t->step = (tcc->dir_mode == SEQ_CORE_TRKDIR_Backward) ? (tcc->length - pos_step) : pos_step;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // Resets song position of sequencer
 /////////////////////////////////////////////////////////////////////////////
 s32 SEQ_CORE_Reset(u32 bpm_start)
 {
   ui_seq_pause = 0;
   seq_core_state.FIRST_CLK = 1;
+  seq_core_state.KEEP_REF_STEP = 0;
 
   // reset latched PB/CC values
   SEQ_LAYER_ResetLatchedValues();
@@ -644,16 +677,9 @@ s32 SEQ_CORE_Reset(u32 bpm_start)
       // leads to bad result with Logic Audio: it starts one step earlier and assumes 16th steps!
       u32 step_length = 96;
 #endif
-      u32 pos_step = (u8)((bpm_start / step_length) % ((u32)tcc->length+1));
       u32 pos_bar  = (u8)((bpm_start / step_length) / ((u32)tcc->length+1));
 
-      // next part depends on forward/backward direction
-      if( tcc->dir_mode == SEQ_CORE_TRKDIR_Backward ) {
-	t->step = tcc->length - pos_step;
-      } else {
-	t->step = pos_step;
-      }
-
+      SEQ_CORE_SetTrkStep(t, tcc, bpm_start / step_length);
       t->bar = pos_bar;
     }
   }
@@ -674,11 +700,49 @@ s32 SEQ_CORE_Reset(u32 bpm_start)
 
   // reset reference step
   seq_core_state.ref_step = (u16)((bpm_start / 96) % ((u32)seq_core_steps_per_measure+1));
-  seq_core_state.ref_step_pattern = seq_core_state.ref_step;
+  seq_core_state.ref_step_pattern = (u16)((bpm_start / 96) % ((u32)seq_core_steps_per_pattern+1));
   if( seq_song_guide_track ) {
     seq_core_state.ref_step_song = (u16)((bpm_start / 96) % ((u32)seq_cc_trk[seq_song_guide_track-1].length+1));
   } else {
     seq_core_state.ref_step_song = seq_core_state.ref_step;
+  }
+
+  return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Changes to a MIDI song position (in 16th notes)
+// (separate function to save stack space in SEQ_CORE_Handler())
+/////////////////////////////////////////////////////////////////////////////
+static __attribute__((noinline)) s32 SEQ_CORE_SongPos(u16 new_song_pos)
+{
+  u32 new_tick = new_song_pos * (SEQ_BPM_PPQN_Get() / 4);
+  seq_song_locate_t loc;
+  u8 located = 0;
+
+  // the song has to be changed first, because the track lengths depend on the patterns
+  if( new_song_pos && SEQ_SONG_ActiveGet() )
+    located = SEQ_SONG_Locate(new_song_pos, &loc) >= 0;
+  else
+    SEQ_SONG_Reset(0);
+
+  SEQ_CORE_Reset(new_tick);
+  seq_core_state.KEEP_REF_STEP = 1; // the position can be within a measure
+  seq_core_state.FORCE_REF_STEP_RESET = 0; // could still be requested by the last song step
+
+  if( located ) {
+    // the tracks could have been restarted within the song
+    seq_core_state.reset_trkpos_req = 0;
+
+    int track;
+    for(track=0; track<SEQ_CORE_NUM_TRACKS; ++track)
+      SEQ_CORE_SetTrkStep(&seq_core_trk[track], &seq_cc_trk[track], new_song_pos - loc.trk_start[track / SEQ_CORE_NUM_TRACKS_PER_GROUP]);
+
+    u32 ref_pos = new_song_pos - loc.ref_start;
+    seq_core_state.ref_step = ref_pos % ((u32)seq_core_steps_per_measure+1);
+    seq_core_state.ref_step_pattern = ref_pos % ((u32)seq_core_steps_per_pattern+1);
+    seq_core_state.ref_step_song = loc.ref_step_song;
   }
 
   return 0; // no error
@@ -726,27 +790,30 @@ s32 SEQ_CORE_Tick(u32 bpm_tick, s8 export_track, u8 mute_nonloopback_tracks)
     }
     seq_core_state.reset_trkpos_req = 0;
 
-    if( seq_core_state.FIRST_CLK || seq_core_state.FORCE_REF_STEP_RESET ) {
+    if( (seq_core_state.FIRST_CLK && !seq_core_state.KEEP_REF_STEP) || seq_core_state.FORCE_REF_STEP_RESET ) {
       seq_core_state.FORCE_REF_STEP_RESET = 0;
       synch_to_measure_req = 1;
       seq_core_state.ref_step = 0;
       seq_core_state.ref_step_pattern = 0;
       seq_core_state.ref_step_song = 0;
     } else {
-      if( ++seq_core_state.ref_step > seq_core_steps_per_measure ) {
-	seq_core_state.ref_step = 0;
-      }
-
-      if( ++seq_core_state.ref_step_pattern > seq_core_steps_per_pattern ) {
-	seq_core_state.ref_step_pattern = 0;
-      }
-
-      if( seq_song_guide_track ) {
-	if( ++seq_core_state.ref_step_song > seq_cc_trk[seq_song_guide_track-1].length ) {
-	  seq_core_state.ref_step_song = 0;
+      // first clock after a song position: SEQ_CORE_Reset() has set the reference steps already
+      if( !seq_core_state.FIRST_CLK ) {
+	if( ++seq_core_state.ref_step > seq_core_steps_per_measure ) {
+	  seq_core_state.ref_step = 0;
 	}
-      } else {
-	seq_core_state.ref_step_song = seq_core_state.ref_step;
+
+	if( ++seq_core_state.ref_step_pattern > seq_core_steps_per_pattern ) {
+	  seq_core_state.ref_step_pattern = 0;
+	}
+
+	if( seq_song_guide_track ) {
+	  if( ++seq_core_state.ref_step_song > seq_cc_trk[seq_song_guide_track-1].length ) {
+	    seq_core_state.ref_step_song = 0;
+	  }
+	} else {
+	  seq_core_state.ref_step_song = seq_core_state.ref_step;
+	}
       }
 
       if( SEQ_SONG_ActiveGet() ) {
@@ -1594,6 +1661,7 @@ s32 SEQ_CORE_Tick(u32 bpm_tick, s8 export_track, u8 mute_nonloopback_tracks)
 
   // clear "first clock" flag if it was set before
   seq_core_state.FIRST_CLK = 0;
+  seq_core_state.KEEP_REF_STEP = 0;
 
   // if manual trigger function requested stop: stop sequencer at end of reference step
   if( seq_core_state.MANUAL_TRIGGER_STOP_REQ && (bpm_tick % 96) == 95 )

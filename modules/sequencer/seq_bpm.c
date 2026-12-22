@@ -36,9 +36,8 @@
 //!
 //! A timer interrupt with an interval of 250 uS is used to measure 
 //! the delay between two incoming MIDI clock events. The same interrupt
-//! will call the sequencer clock handler with an interval of:
-//!   interval = 250 uS * measured_delay / (ppqn/24)
-//! (e.g. 384 ppqn: 16x interpolated clock)
+//! will call the sequencer clock handler (ppqn/24) times, evenly distributed
+//! over the measured delay (e.g. 384 ppqn: 16x interpolated clock)
 //!
 //! There is a protection (-> sent_clk_ctr) which ensures, that never more
 //! that 16 internal ticks will be triggered between two F8 events to 
@@ -88,6 +87,7 @@ static s32 SEQ_BPM_TimerInit(void);
 static void SEQ_BPM_Timer_Slave(void);
 static void SEQ_BPM_Timer_Master(void);
 static s32 SEQ_BPM_DigitUpdate(void);
+static u32 SEQ_BPM_SlaveBeatDelayGet(void);
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -117,9 +117,10 @@ static u32 incoming_clk_ctr;
 static u32 incoming_clk_delay;
 static u32 incoming_clk_delay_beat;
 static u32 incoming_clk_delay_beat_latched;
-static u32 sent_clk_ctr;
+static u8  sent_clk_ctr; // 0..ppqn/24
+static u8  cont_clk_ctr; // interpolated clocks which were still open when a MIDI Stop event has been received
 static u32 received_clk_beat_ctr;
-static u32 sent_clk_delay;
+static u8  received_clk_valid; // 0: no MIDI clock received yet (or after a pause), 1: got first clock, 2: interval measured
 
 static u16 new_song_pos;
 static u8  receive_song_pos_state;
@@ -150,8 +151,9 @@ s32 SEQ_BPM_Init(u32 mode)
   incoming_clk_delay_beat = 0;
   incoming_clk_delay_beat_latched = 0;
   sent_clk_ctr = 0;
+  cont_clk_ctr = 0;
   received_clk_beat_ctr = 0;
-  sent_clk_delay = 0;
+  received_clk_valid = 0;
 
   // start clock generator with 140 BPM/384 ppqn in Auto mode
   ppqn = 384;
@@ -200,6 +202,17 @@ float SEQ_BPM_Get(void)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+// Slave mode: returns the measured delay of a beat (in TIMER_RATE_SLAVE_MODE_US)
+// If a complete beat hasn't been measured yet, it's derived from the last clock interval
+// Returns 0 if no clock interval has been measured yet
+/////////////////////////////////////////////////////////////////////////////
+static u32 SEQ_BPM_SlaveBeatDelayGet(void)
+{
+  u32 delay_beat = incoming_clk_delay_beat_latched; // (could be changed by interrupt)
+  return delay_beat ? delay_beat : (24*incoming_clk_delay);
+}
+
+/////////////////////////////////////////////////////////////////////////////
 //! Returns the effective BPM rate (Master mode: selected BPM, Slave mode: received BPM)
 //! \return effective bpm rate as float
 /////////////////////////////////////////////////////////////////////////////
@@ -209,7 +222,9 @@ float SEQ_BPM_EffectiveGet(void)
     if( incoming_clk_ctr >= SLAVE_CLK_TIMEOUT_DELAY )
       return 0.0;
 
-    return (60.0 * 1E6) / (float)(incoming_clk_delay_beat_latched * TIMER_RATE_SLAVE_MODE_US);
+    u32 delay_beat = SEQ_BPM_SlaveBeatDelayGet();
+    if( delay_beat )
+      return (60.0 * 1E6) / (float)(delay_beat * TIMER_RATE_SLAVE_MODE_US);
   }
 
   return bpm;
@@ -284,7 +299,13 @@ u32 SEQ_BPM_TickGet(void)
 /////////////////////////////////////////////////////////////////////////////
 s32 SEQ_BPM_TickSet(u32 tick)
 {
-  bpm_tick = tick;
+  // clocks which have been requested, but not handled yet, are played from the
+  // new position: the next SEQ_BPM_ChkReqClk() returns <tick>
+  // (MIDI spec: clocks received while locating to a song position have to be counted)
+  MIOS32_IRQ_Disable();
+  bpm_tick = tick + bpm_req_clk_ctr;
+  cont_clk_ctr = 0; // related to the old position
+  MIOS32_IRQ_Enable();
 
   return 0; // no error
 }
@@ -352,6 +373,10 @@ s32 SEQ_BPM_CheckAutoMaster(void)
 static s32 SEQ_BPM_TimerInit(void)
 {
   if( slave_clk ) {
+    // the next F8 event is the first one
+    received_clk_valid = 0;
+    incoming_clk_ctr = 0;
+
     // in slave mode, the timer will be used to measure the delay between
     // two clocks to generate 16 internal clocks (@384ppqn) on every F8 event.
     // using 250 uS as reference
@@ -386,16 +411,14 @@ static void SEQ_BPM_Timer_Slave(void)
   // increment clock counter, used to measure the delay between two F8 events
   ++incoming_clk_ctr;
 
-  // decrement sent clock delay, send interpolated clock events ((ppqn/24)-1) times
-  if( sent_clk_delay && --sent_clk_delay == 0 ) {
-    if( sent_clk_ctr < (ppqn/24) ) {
-      sent_clk_delay = incoming_clk_delay/(ppqn/24);
-      ++sent_clk_ctr;
+  // send interpolated clock events ((ppqn/24)-1) times, evenly distributed over the measured delay
+  if( sent_clk_ctr < (ppqn/24) && incoming_clk_delay &&
+      (incoming_clk_ctr * (ppqn/24)) >= (sent_clk_ctr * incoming_clk_delay) ) {
+    ++sent_clk_ctr;
 
-      if( run_mode == SEQ_BPM_RUN_MODE_Clocked ) {
-	++bpm_tick;
-	++bpm_req_clk_ctr;
-      }
+    if( run_mode == SEQ_BPM_RUN_MODE_Clocked ) {
+      ++bpm_tick;
+      ++bpm_req_clk_ctr;
     }
   }
   MIOS32_IRQ_Enable();
@@ -443,20 +466,26 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
 
     if( midi_byte == 0xf8 ) { // MIDI clock
 
-      // we've measured a new delay between two F8 events
-      incoming_clk_delay = incoming_clk_ctr;
-      ++received_clk_beat_ctr;
-      if( received_clk_beat_ctr < (4*6) )
-    	incoming_clk_delay_beat += incoming_clk_ctr;
-      else {
+      // first F8 event, or first one after a pause (master doesn't send clocks while it is stopped)?
+      if( received_clk_valid == 0 || incoming_clk_ctr >= SLAVE_CLK_TIMEOUT_DELAY ||
+	  (received_clk_valid == 2 && run_mode != SEQ_BPM_RUN_MODE_Clocked && incoming_clk_ctr > 2*incoming_clk_delay) ) {
+	// don't take the pause into account, use the previous delay until the next F8 event
+	received_clk_valid = 1;
 	received_clk_beat_ctr = 0;
-    	incoming_clk_delay_beat_latched = incoming_clk_delay_beat;
-    	incoming_clk_delay_beat = incoming_clk_ctr;
+	incoming_clk_delay_beat = 0;
+	incoming_clk_delay_beat_latched = 0;
+      } else {
+	// we've measured a new delay between two F8 events
+	received_clk_valid = 2;
+	incoming_clk_delay = incoming_clk_ctr;
+	incoming_clk_delay_beat += incoming_clk_ctr;
+	if( ++received_clk_beat_ctr >= (4*6) ) {
+	  received_clk_beat_ctr = 0;
+	  incoming_clk_delay_beat_latched = incoming_clk_delay_beat;
+	  incoming_clk_delay_beat = 0;
+	}
       }
       incoming_clk_ctr = 0;
-
-      // get new SENT_CLK delay
-      sent_clk_delay = incoming_clk_delay / (ppqn/24);
 
       // how many clocks (still) need to be triggered?
       if( run_mode == SEQ_BPM_RUN_MODE_Clocked ) {
@@ -465,6 +494,12 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
 	  bpm_req_clk_ctr += open_requests;
 	  bpm_tick += open_requests;
 	}
+      } else if( run_mode == SEQ_BPM_RUN_MODE_Armed ) {
+	// first clock after continue: catch up the clocks which were still open on the stop event,
+	// otherwise the position would fall behind the master with each stop/continue
+	bpm_req_clk_ctr += cont_clk_ctr;
+	bpm_tick += cont_clk_ctr;
+	cont_clk_ctr = 0;
       }
 
       if( run_mode != SEQ_BPM_RUN_MODE_Off ) {
@@ -483,13 +518,20 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
 	run_mode = SEQ_BPM_RUN_MODE_Clocked;
 
     } else if( midi_byte == 0xfa ) { // MIDI Start event
-      // request sequencer start, disable stop request
+      // request sequencer start
+      // a pending stop request isn't cancelled: the sequencer handles it before the start request,
+      // so that connected slaves (which could ignore a start event while playing) are stopped first
       bpm_req_start = 1;
-      bpm_req_stop = 0;
+
+      // MIDI spec: Start is equivalent to song position 0 + Continue
+      // -> cancel requests which haven't been handled by the sequencer yet
+      bpm_req_song_pos = 0;
+      bpm_req_cont = 0;
 
       // cancel all requested clocks
       bpm_req_clk_ctr = 0;
       sent_clk_ctr = (ppqn/24);
+      cont_clk_ctr = 0;
       received_clk_beat_ctr = 0;
       incoming_clk_delay_beat = 0;
 
@@ -507,6 +549,10 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
       run_mode = SEQ_BPM_RUN_MODE_Armed;
     } else { // MIDI Stop event
       bpm_req_stop = 1;
+
+      // remember the clocks which are still open for the current F8 event (-> continue)
+      if( run_mode == SEQ_BPM_RUN_MODE_Clocked )
+	cont_clk_ctr = (sent_clk_ctr < (ppqn/24)) ? ((ppqn/24) - sent_clk_ctr) : 0;
 
       // enter stop state (bpm_tick won't be incremented)
       run_mode = SEQ_BPM_RUN_MODE_Off;
@@ -548,10 +594,21 @@ s32 SEQ_BPM_NotifyMIDIRx(u8 midi_byte)
 	    // get MSB and send request to update sequencer
 	    receive_song_pos_state = 0;
 	    new_song_pos |= (midi_byte << 7);
-	    bpm_req_song_pos = 1;
 
-	    // take over new bpm_tick value immediately (16th notes resolution)
-	    bpm_tick = new_song_pos * (ppqn/4);
+	    // MIDI spec: ignore song position if not in MIDI sync mode
+	    // (accepted in Auto mode, since the Continue event which changes to slave mode follows)
+	    if( bpm_mode != SEQ_BPM_MODE_Master ) {
+	      MIOS32_IRQ_Disable();
+	      bpm_req_song_pos = 1;
+
+	      // clocks requested for the old position are obsolete
+	      bpm_req_clk_ctr = 0;
+	      cont_clk_ctr = 0;
+
+	      // take over new bpm_tick value immediately (16th notes resolution)
+	      bpm_tick = new_song_pos * (ppqn/4);
+	      MIOS32_IRQ_Enable();
+	    }
 	  }
 	}
 	break;
@@ -730,8 +787,9 @@ s32 SEQ_BPM_ChkReqSongPos(u16 *song_pos)
 /////////////////////////////////////////////////////////////////////////////
 u32 SEQ_BPM_TicksFor_mS(u16 time_ms)
 {
-  if( slave_clk ) {
-    float time_per_tick = (TIMER_RATE_SLAVE_MODE_US*0.001) * incoming_clk_delay_beat_latched / ppqn;
+  u32 delay_beat = slave_clk ? SEQ_BPM_SlaveBeatDelayGet() : 0;
+  if( delay_beat ) { // otherwise master mode, or tempo of master not known yet
+    float time_per_tick = (TIMER_RATE_SLAVE_MODE_US*0.001) * delay_beat / ppqn;
     return (u32)((float)time_ms / time_per_tick);
   }
 

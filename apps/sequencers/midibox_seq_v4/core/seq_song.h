@@ -82,6 +82,14 @@ typedef union {
   };
 } seq_song_step_t;
 
+// playback state at a song position, filled by SEQ_SONG_Locate()
+// the start positions are 16th notes since the beginning of the song
+typedef struct {
+  u16 trk_start[4];  // where the tracks of a group have been (re)started
+  u16 ref_start;     // where the reference step has been (re)started
+  u16 ref_step_song; // reference step of the song
+} seq_song_locate_t;
+
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -112,6 +120,7 @@ extern s32 SEQ_SONG_LoopCtrGet(void);
 extern s32 SEQ_SONG_LoopCtrMaxGet(void);
 
 extern s32 SEQ_SONG_Reset(u32 bpm_start);
+extern s32 SEQ_SONG_Locate(u16 target, seq_song_locate_t *loc);
 extern s32 SEQ_SONG_FetchPos(u8 force_immediate_change, u8 dont_dump_mixer_map);
 
 extern s32 SEQ_SONG_NextPos(void);

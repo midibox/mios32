@@ -762,6 +762,67 @@ s32 SEQ_FILE_B_PatternWrite(char *session, u8 bank, u8 pattern, u8 source_group,
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Returns the length parameter (0..255) of a track (0..3) which is stored in
+// a pattern without loading the pattern
+// returns < 0 on errors
+/////////////////////////////////////////////////////////////////////////////
+s32 SEQ_FILE_B_PatternPeekTrkLength(u8 bank, u8 pattern, u8 group_track)
+{
+  if( bank >= SEQ_FILE_B_NUM_BANKS )
+    return SEQ_FILE_B_ERR_INVALID_BANK;
+
+  seq_file_b_info_t *info = &seq_file_b_info[bank];
+
+  if( !info->valid )
+    return SEQ_FILE_B_ERR_NO_FILE;
+
+  if( pattern >= info->header.num_patterns )
+    return SEQ_FILE_B_ERR_INVALID_PATTERN;
+
+  // re-open file
+  if( FILE_ReadReOpen((file_t*)&info->file) < 0 )
+    return -1; // file cannot be re-opened
+
+  // number of tracks is stored behind the pattern name
+  u32 offset = 10 + sizeof(seq_file_b_header_t) + pattern * info->header.pattern_size;
+  u8 num_tracks = 0;
+  u8 length = 0;
+  s32 status = FILE_ReadSeek(offset + 20);
+  if( status >= 0 )
+    status = FILE_ReadByte(&num_tracks);
+
+  if( status >= 0 && group_track >= num_tracks )
+    status = SEQ_FILE_B_ERR_READ; // track not stored
+
+  offset += sizeof(seq_file_b_pattern_t);
+  while( status >= 0 ) {
+    // the track name (80 bytes) is followed by the layer configuration (8 bytes), the CCs (128 bytes) and the layers
+    if( !group_track ) {
+      if( (status=FILE_ReadSeek(offset + 88 + SEQ_CC_LENGTH)) >= 0 )
+	status = FILE_ReadByte(&length);
+      break;
+    }
+
+    u8 num[4]; // p_instruments, t_instruments, p_layers, t_layers
+    u16 p_layer_size = 0;
+    u16 t_layer_size = 0;
+    if( (status=FILE_ReadSeek(offset + 80)) >= 0 &&
+	(status=FILE_ReadBuffer(num, 4)) >= 0 &&
+	(status=FILE_ReadHWord(&p_layer_size)) >= 0 &&
+	(status=FILE_ReadHWord(&t_layer_size)) >= 0 ) {
+      offset += 88 + 128 + (u32)num[0]*num[2]*p_layer_size + (u32)num[1]*num[3]*t_layer_size;
+      --group_track;
+    }
+  }
+
+  // close file (so that it can be re-opened)
+  FILE_ReadClose((file_t*)&info->file);
+
+  return (status < 0) ? SEQ_FILE_B_ERR_READ : length;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // returns a pattern name from disk w/o overwriting patterns in RAM
 //
 // used in SAVE menu to display the pattern name which will be overwritten

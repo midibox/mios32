@@ -38,6 +38,36 @@
 - terminal: a command line longer than 99 characters is no longer executed truncated, it is
   rejected with an error message
 
+- MIDI slave mode: a MIDI Start event (FA) now always starts at the beginning, even if a song
+  position (F2) was received immediately before it
+
+- MIDI slave mode: improved handling of the song position (F2)
+  - MIDI clocks received while the sequencer changes to the new position are not lost anymore
+  - starting within a measure: the position in the measure is kept, so that synchronized pattern
+    changes and "Synch to Measure" match with the external sequencer
+  - the song position is ignored in Master mode
+  - song mode: the sequencer goes to the song step, loop, patterns, guide track, mutes, mixer map
+    and tempo which would be active at this position if the song had been played from the beginning.
+    Before, it always continued with the first song step.
+    Limitations: after a jump to another song, positions are counted from the beginning of that
+    song; if tracks run freely (no guide track, "Restart all Tracks on Pattern Change" disabled)
+    and their length changes with the pattern, their step can differ from playback
+
+- MIDI slave mode: improved handling of Stop (FC)
+  - the sequencer doesn't fall behind the master anymore on Stop/Continue without song position
+  - Stop immediately followed by Start: the Stop event is forwarded to the MIDI clock outputs as well
+
+- MIDI slave mode: improved handling of the MIDI clock (F8)
+  - events between two MIDI clocks (groove, echo, rolls, note lengths, ...) are played with a more
+    accurate timing, they came up to 4 mS too early depending on the tempo
+  - the tempo is detected correctly at the start if the master doesn't send clocks while stopped
+  - the MIDI port delays are updated if the master changes the tempo
+
+- song mode: guide tracks 5..16 are no longer disabled when a song is loaded from SD Card
+
+- song mode: a pattern is also changed if the song step selects the same pattern number from
+  another bank
+
 ## MIDIboxSEQ V4.098
 
 - Phrase Mode: if Option 3/33 "Pattern Change Synchronization" is activated, patterns will start
