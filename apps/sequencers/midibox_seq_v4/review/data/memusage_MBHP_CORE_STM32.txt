@@ -1,11 +1,11 @@
 Region         used      total       free     use
-FLASH        425.6K     512.0K      86.4K   83.1%
+FLASH        428.2K     512.0K      83.8K   83.6%
 RAM           59.3K      64.0K       4.7K   92.6%
 
 Sections:
   FLASH          .mios32_bsl                   16384
   FLASH          .isr_vector                     484
-  FLASH          .text                        332032
+  FLASH          .text                        334624
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       85920
@@ -24,7 +24,7 @@ Largest symbols in FLASH:
       4728 t SEQ_FILE_C_Write_Hlp
       4696 T SEQ_FILE_C_Read
       4676 r seq_scale_table
-      4460 T SEQ_CORE_Tick
+      4468 T SEQ_CORE_Tick
       4340 T SEQ_UI_Button_Handler
       3848 T SEQ_FILE_T_Read
       3492 T SEQ_TERMINAL_ParseLine

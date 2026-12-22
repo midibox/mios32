@@ -1,0 +1,6 @@
+  ok      measures: same state as in playback at 10 song positions (3 song steps)
+  ok      ratopc: same state as in playback at 10 song positions (3 song steps)
+  ok      guide: same state as in playback at 12 song positions (3 song steps)
+  ok      guideswitch: same state as in playback at 9 song positions (4 song steps)
+  ok      longmeasure: same state as in playback at 8 song positions (3 song steps)
+  ok      songjump: same state as in playback at 10 song positions (3 song steps)

@@ -6,72 +6,42 @@
 
 ## MIDIboxSEQ V4.099
 
-- new terminal commands for AI assistants and scripts (machine-readable output, each reply
-  ends with "#end ok" or "#end error <reason>"):
-  - `ai info [<track>]`: transport, patterns, track settings, layer assignments, drum instruments
-  - `ai get <track> [par|trg <A..P>] [<from>-<to>] [i<inst>]`: step values of the layers
-  - `ai set`, `ai clear`: write step values, reset layers
-  - `ai cfg <track> <key>=<value> ...`: track settings (length, loop, direction, play mode,
-    channel, transpose, step length, layer types, CC numbers, drum notes)
-  - `ai fx <track> [<key>=<value> ...]`: show and change the effects of a track (echo,
-    humanize, robotize, limit, force-to-scale, groove, LFO, duplicate)
-  - `ai global [bpm=<..>] [ramp=<..>] [scale=<..>] [root=<..>]`: show and change the tempo
-    (rejected while an external MIDI clock is master) and the global scale
-  - `ai list scales|grooves|delays|waves|chords1|chords2|chords3`: names of the selectable
-    values, chords with their intervals
-  - values of the parameter layer types chord1/chord2 (`A/2`), roll (`3D10`), roll2 (`4x24`),
-    nth1/nth2 (`Pl4`), probability (`75%`), root (`C#`) and scale (`s3`) are shown and
-    entered in a notation like on the display
-  - `ai cfg` also covers the MODE page (bus, hold, sort, restart, first note, step trigger,
-    sustain), the DIRECTION page progression (forward, jump back, replay, repeat, skip,
-    interval), the DIVIDER page (note values like `div=16`, `8t`, `8d`, sync to measure,
-    manual) and the total transposition `semitones=`; `ai info` shows them
-  - groove styles by name (`groove=shuffle`), `groove_track`, and `ai list groove <name>`
-    shows the offsets of a groove style
-  - `ai begin <track>` and `ai undo`: save the track before changes and restore it completely
-    (undo buffer of the UTIL page: the Undo button there restores the steps as well, the track
-    settings only with option "Paste and Clear button will modify: Complete Track"; not on
-    LPC17 and V4 Lite)
-  They are used with `tools/mios32_terminal` (`--server`, `--send --end`) and the skill
-  `seq-compose` for AI assistants; documentation with examples: doc/AI_COMPOSE.md
+- new terminal commands `ai ...` for AI assistants and scripts: read and change the steps, track
+  settings and effects of a track, the tempo and the global scale; changes can be undone (not on
+  LPC17 and V4 Lite). Documentation with examples: doc/AI_COMPOSE.md
 
 - terminal: a command line longer than 99 characters is no longer executed truncated, it is
   rejected with an error message
 
-- MIDI slave mode: a MIDI Start event (FA) now always starts at the beginning, even if a song
-  position (F2) was received immediately before it
+- MIDI slave mode: improved synchronisation to an external MIDI clock
+  - Start (FA): always starts at the beginning, even if a song position (F2) was received
+    immediately before it
+  - Song position (F2): MIDI clocks received while the sequencer changes to the new position are
+    not lost anymore
+  - Song position (F2): when starting within a measure, the position in the measure is kept, so
+    that synchronized pattern changes and "Synch to Measure" match with the external sequencer
+  - Song position (F2): ignored in Master mode
+  - Stop (FC): the sequencer doesn't fall behind the master anymore on Stop/Continue without song
+    position
+  - Stop (FC) immediately followed by Start: the Stop event is forwarded to the MIDI clock outputs
+    as well
+  - Clock (F8): events between two MIDI clocks (groove, echo, rolls, note lengths, ...) are played
+    with a more accurate timing, they came up to 4 mS too early depending on the tempo
+  - Clock (F8): the tempo is detected correctly at the start if the master doesn't send clocks
+    while stopped
+  - Clock (F8): the MIDI port delays are updated if the master changes the tempo
+  - MBHP_CORE_LPC17: events received at MIDI IN2..IN4 were handled as if they were received at IN1.
+    If the MIDI clock is received at IN2..IN4, this port has to be enabled as MIDI clock input now
 
-- MIDI slave mode: improved handling of the song position (F2)
-  - MIDI clocks received while the sequencer changes to the new position are not lost anymore
-  - starting within a measure: the position in the measure is kept, so that synchronized pattern
-    changes and "Synch to Measure" match with the external sequencer
-  - the song position is ignored in Master mode
-  - song mode: the sequencer goes to the song step, loop, patterns, guide track, mutes, mixer map
-    and tempo which would be active at this position if the song had been played from the beginning.
-    Before, it always continued with the first song step.
+- song mode: improvements
+  - the sequencer follows the MIDI song position (F2): it goes to the song step, loop, patterns,
+    guide track, mutes, mixer map and tempo which would be active if the song had been played from
+    the beginning. Before, it always continued with the first song step.
     Limitations: after a jump to another song, positions are counted from the beginning of that
     song; if tracks run freely (no guide track, "Restart all Tracks on Pattern Change" disabled)
     and their length changes with the pattern, their step can differ from playback
-
-- MIDI slave mode: improved handling of Stop (FC)
-  - the sequencer doesn't fall behind the master anymore on Stop/Continue without song position
-  - Stop immediately followed by Start: the Stop event is forwarded to the MIDI clock outputs as well
-
-- MIDI slave mode: improved handling of the MIDI clock (F8)
-  - events between two MIDI clocks (groove, echo, rolls, note lengths, ...) are played with a more
-    accurate timing, they came up to 4 mS too early depending on the tempo
-  - the tempo is detected correctly at the start if the master doesn't send clocks while stopped
-  - the MIDI port delays are updated if the master changes the tempo
-
-- song mode: guide tracks 5..16 are no longer disabled when a song is loaded from SD Card
-
-- song mode: a pattern is also changed if the song step selects the same pattern number from
-  another bank
-
-- MBHP_CORE_LPC17: MIDI clock, Start, Stop and Continue received at MIDI IN2..IN4 are assigned to
-  the right port. Before, they were handled as if they were received at IN1, so that the selection
-  of the MIDI clock input port had no effect for these ports. If the MIDI clock is received at
-  IN2..IN4, this port has to be enabled as MIDI clock input
+  - guide tracks 5..16 are no longer disabled when a song is loaded from SD Card
+  - a pattern is also changed if the song step selects the same pattern number from another bank
 
 ## MIDIboxSEQ V4.098
 
