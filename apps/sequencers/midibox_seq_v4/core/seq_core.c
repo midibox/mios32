@@ -131,6 +131,7 @@ static u32 bpm_tick_prefetched;
 
 static float seq_core_bpm_target;
 static float seq_core_bpm_sweep_inc;
+static float seq_core_clk_delay_bpm; // the port delays have been calculated for this tempo
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -407,6 +408,16 @@ s32 SEQ_CORE_ScheduleEvent(u8 track, seq_core_trk_t *t, seq_cc_trk_t *tcc, mios3
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Updates the port delays for the current tempo
+/////////////////////////////////////////////////////////////////////////////
+static void SEQ_CORE_ClkDelayUpdate(void)
+{
+  seq_core_clk_delay_bpm = SEQ_BPM_EffectiveGet();
+  SEQ_MIDI_PORT_ClkDelayUpdateAll();
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // this sequencer handler is called periodically to check for new requests
 // from BPM generator
 /////////////////////////////////////////////////////////////////////////////
@@ -437,7 +448,7 @@ s32 SEQ_CORE_Handler(void)
       seq_core_slaveclk_mute = SEQ_CORE_SLAVECLK_MUTE_Off;
 
       // update delays
-      SEQ_MIDI_PORT_ClkDelayUpdateAll();
+      SEQ_CORE_ClkDelayUpdate();
 
       // send continue event
       SEQ_MIDI_ROUTER_SendMIDIClockEvent(0xfb, 0);
@@ -451,7 +462,7 @@ s32 SEQ_CORE_Handler(void)
       seq_core_slaveclk_mute = SEQ_CORE_SLAVECLK_MUTE_Off;
 
       // update delays
-      SEQ_MIDI_PORT_ClkDelayUpdateAll();
+      SEQ_CORE_ClkDelayUpdate();
 
       // send start event and reset sequencer
       SEQ_MIDI_ROUTER_SendMIDIClockEvent(0xfa, 0);
@@ -471,7 +482,7 @@ s32 SEQ_CORE_Handler(void)
       seq_core_slaveclk_mute = SEQ_CORE_SLAVECLK_MUTE_Off;
 
       // update delays
-      SEQ_MIDI_PORT_ClkDelayUpdateAll();
+      SEQ_CORE_ClkDelayUpdate();
 
       // new position
       u32 new_tick = new_song_pos * (SEQ_BPM_PPQN_Get() / 4);
@@ -507,6 +518,15 @@ s32 SEQ_CORE_Handler(void)
       }
       // invalidate request before a new one will be generated (e.g. via SEQ_SONG_NextPos())
       bpm_tick_prefetch_req = 0;
+
+      // slave mode: update the port delays if the tempo of the external clock has been changed by more than 1%
+      // (checked with each 16th; small variations are ignored to avoid jitter)
+      if( (bpm_tick % 96) == 0 && !SEQ_BPM_IsMaster() ) {
+	float bpm = SEQ_BPM_EffectiveGet();
+	float diff = bpm - seq_core_clk_delay_bpm;
+	if( bpm > 0.0 && (diff > 0.01*bpm || diff < -0.01*bpm) )
+	  SEQ_CORE_ClkDelayUpdate();
+      }
 
       // consider negative delay offsets: preload the appr. number of ticks
       s8 max_negative_offset = SEQ_MIDI_PORT_TickDelayMaxNegativeOffset();	
