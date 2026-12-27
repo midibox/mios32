@@ -192,8 +192,11 @@ static s32 SEQ_LIVE_PlayEventInternal(u8 track, seq_layer_evnt_t e, u8 original_
   // adding echo?
   if( seq_live_options.FX ) {
     if( SEQ_BPM_IsRunning() )
-      if ( !robotize_flags.NOFX )
+      if ( !robotize_flags.NOFX ) {
+	MUTEX_MIDIOUT_TAKE; // the queue is also accessed by the sequencer task
 	SEQ_CORE_Echo(track, ui_selected_instrument, t, tcc, e.midi_package, (bpm_tick == 0xffffffff) ? SEQ_BPM_TickGet() : bpm_tick, e.len, robotize_flags);
+	MUTEX_MIDIOUT_GIVE;
+      }
   }
 
   return 0; // no error

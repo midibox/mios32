@@ -323,6 +323,9 @@ s32 SEQ_MIDPLY_PlayOffEvents(void)
   int chn, i, bit;
   mios32_midi_package_t midi_package;
 
+  // can also be called from UI and MIDI tasks
+  MUTEX_MIDIOUT_TAKE;
+
   // play "off events"
   SEQ_MIDI_OUT_FlushQueue();
 
@@ -344,8 +347,10 @@ s32 SEQ_MIDPLY_PlayOffEvents(void)
       }
 
   // don't continue if no song loaded
-  if( !midifile_path[0] )
+  if( !midifile_path[0] ) {
+    MUTEX_MIDIOUT_GIVE;
     return 0;
+  }
 
   // send Controller Reset to all channels
   // + send Note Off CC (if CC Damper Pedal has been sent!)
@@ -359,6 +364,8 @@ s32 SEQ_MIDPLY_PlayOffEvents(void)
     midi_package.evnt1 = 121; // Controller Reset
     MIOS32_MIDI_SendPackage(seq_midply_port, midi_package);
   }
+
+  MUTEX_MIDIOUT_GIVE;
 
   return 0; // no error
 }
@@ -640,7 +647,7 @@ static s32 SEQ_MIDPLY_PlayEvent(u8 track, mios32_midi_package_t midi_package, u3
   
   seq_midi_out_event_type_t event_type = SEQ_MIDI_OUT_OnEvent;
   if( midi_package.event == NoteOff || (midi_package.event == NoteOn && midi_package.velocity == 0) ) {
-    event_type = SEQ_MIDI_OUT_OffEvent;
+    event_type = SEQ_MIDI_OUT_FixedOffEvent; // tag is shared with track #16, which shouldn't re-schedule our events
     unplayed_note_off[midi_package.chn][midi_package.note / 32] &= ~(1 << (midi_package.note % 32));
   } else if( midi_package.event == NoteOn && midi_package.velocity > 0 )
     unplayed_note_off[midi_package.chn][midi_package.note / 32] |= (1 << (midi_package.note % 32));

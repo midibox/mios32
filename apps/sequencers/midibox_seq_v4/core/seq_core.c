@@ -277,6 +277,35 @@ s32 SEQ_CORE_Init(u32 mode)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Help function: scales the gatelength (0..95) to the step length of the track
+// Never returns 0, because a note without length would never be turned off
+/////////////////////////////////////////////////////////////////////////////
+static u16 SEQ_CORE_ScaledGateLength(seq_core_trk_t *t, u16 len)
+{
+  u16 gatelength = ((u32)t->step_length * len) / 96;
+  return gatelength ? gatelength : 1;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Help function for SEQ_CORE_ScheduleEvent()
+// OnEvent (sustained note): the Off event is queued at the same port with an "endless" timestamp,
+// but only if there was still enough space in the queue for On *and* Off
+/////////////////////////////////////////////////////////////////////////////
+static s32 SEQ_CORE_SendEvent(mios32_midi_port_t port, mios32_midi_package_t midi_package, seq_midi_out_event_type_t event_type, u32 timestamp, u32 len)
+{
+  s32 status = SEQ_MIDI_OUT_Send(port, midi_package, event_type, timestamp, len);
+
+  if( status >= 0 && event_type == SEQ_MIDI_OUT_OnEvent ) {
+    midi_package.velocity = 0;
+    status = SEQ_MIDI_OUT_Send(port, midi_package, SEQ_MIDI_OUT_OffEvent, 0xffffffff, 0);
+  }
+
+  return status;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // This function schedules a MIDI event by considering the "normal" and "Fx"
 // MIDI port
 /////////////////////////////////////////////////////////////////////////////
@@ -289,12 +318,7 @@ s32 SEQ_CORE_ScheduleEvent(u8 track, seq_core_trk_t *t, seq_cc_trk_t *tcc, mios3
 
   //check that there are more than 0 additional channels, that it's not just one channel and FX starting on current channel, check disable flag, check for robotizer
   if( ! ( tcc->fx_midi_num_chn & 0x3f ) || ( ( tcc->fx_midi_num_chn & 0x3f ) == 1 && tcc->fx_midi_chn == midi_package.chn  ) || ( ( tcc->fx_midi_num_chn & 0x40 ) && !robotize_flags.DUPLICATE ) ) {
-    status |= SEQ_MIDI_OUT_Send(tcc->midi_port, midi_package, event_type, timestamp, len);
-
-    if( event_type == SEQ_MIDI_OUT_OnEvent ) { // schedule off event at same port
-      midi_package.velocity = 0;
-      status |= SEQ_MIDI_OUT_Send(tcc->midi_port, midi_package, SEQ_MIDI_OUT_OffEvent, 0xffffffff, 0);
-    }
+    status |= SEQ_CORE_SendEvent(tcc->midi_port, midi_package, event_type, timestamp, len);
   } else {
     if( event_type == SEQ_MIDI_OUT_OnEvent || event_type == SEQ_MIDI_OUT_OnOffEvent ) {
       switch( tcc->fx_midi_mode.beh ) {
@@ -313,12 +337,7 @@ s32 SEQ_CORE_ScheduleEvent(u8 track, seq_core_trk_t *t, seq_cc_trk_t *tcc, mios3
 	  midi_package.chn = (( tcc->fx_midi_chn & 0x3f ) + (t->fx_midi_ctr-1)) % 16;
 	}
 
-	status |= SEQ_MIDI_OUT_Send(midi_port, midi_package, event_type, timestamp, len);
-
-	if( event_type == SEQ_MIDI_OUT_OnEvent ) { // schedule off event at same port
-	  midi_package.velocity = 0;
-	  status |= SEQ_MIDI_OUT_Send(midi_port, midi_package, SEQ_MIDI_OUT_OffEvent, 0xffffffff, 0);
-	}
+	status |= SEQ_CORE_SendEvent(midi_port, midi_package, event_type, timestamp, len);
       } break;
 	
       case SEQ_CORE_FX_MIDI_MODE_BEH_Random: {
@@ -332,37 +351,20 @@ s32 SEQ_CORE_ScheduleEvent(u8 track, seq_core_trk_t *t, seq_cc_trk_t *tcc, mios3
 	  midi_package.chn = (( tcc->fx_midi_chn & 0x3f ) + ix-1) % 16;
 	}
 
-	status |= SEQ_MIDI_OUT_Send(midi_port, midi_package, event_type, timestamp, len);
-
-	if( event_type == SEQ_MIDI_OUT_OnEvent ) { // schedule off event at same port
-	  midi_package.velocity = 0;
-	  status |= SEQ_MIDI_OUT_Send(midi_port, midi_package, SEQ_MIDI_OUT_OffEvent, 0xffffffff, 0);
-	}
+	status |= SEQ_CORE_SendEvent(midi_port, midi_package, event_type, timestamp, len);
       } break;
 
       default: { // && SEQ_CORE_FX_MIDI_MODE_BEH_Forward
 	// forward to all channels
 
 	// original channel
-	status |= SEQ_MIDI_OUT_Send(tcc->midi_port, midi_package, event_type, timestamp, len);
+	status |= SEQ_CORE_SendEvent(tcc->midi_port, midi_package, event_type, timestamp, len);
 
 	// all other channels
 	int ix;
 	for(ix=0; ix < ( tcc->fx_midi_num_chn & 0x3f ); ++ix) {
 	  midi_package.chn = (tcc->fx_midi_chn + ix) % 16;
-	  status |= SEQ_MIDI_OUT_Send(fx_midi_port, midi_package, event_type, timestamp, len);
-	}
-
-	if( event_type == SEQ_MIDI_OUT_OnEvent ) { // schedule off event at same port
-	  midi_package.velocity = 0;
-
-	  midi_package.chn = tcc->midi_chn % 16;
-	  status |= SEQ_MIDI_OUT_Send(tcc->midi_port, midi_package, SEQ_MIDI_OUT_OffEvent, 0xffffffff, 0);
-
-	  for(ix=0; ix< ( tcc->fx_midi_num_chn & 0x3f ); ++ix) {
-	    midi_package.chn = (tcc->fx_midi_chn + ix) % 16;
-	    status |= SEQ_MIDI_OUT_Send(fx_midi_port, midi_package, SEQ_MIDI_OUT_OffEvent, 0xffffffff, 0);
-	  }
+	  status |= SEQ_CORE_SendEvent(fx_midi_port, midi_package, event_type, timestamp, len);
 	}
       } break;
 
@@ -370,19 +372,14 @@ s32 SEQ_CORE_ScheduleEvent(u8 track, seq_core_trk_t *t, seq_cc_trk_t *tcc, mios3
       }
     } else {
       // original channel
-      status |= SEQ_MIDI_OUT_Send(tcc->midi_port, midi_package, event_type, timestamp, len);
-
-      if( event_type == SEQ_MIDI_OUT_OnEvent ) { // schedule off event at same port
-	midi_package.velocity = 0;
-	status |= SEQ_MIDI_OUT_Send(tcc->midi_port, midi_package, SEQ_MIDI_OUT_OffEvent, 0xffffffff, 0);
-      }
+      status |= SEQ_CORE_SendEvent(tcc->midi_port, midi_package, event_type, timestamp, len);
 
       if( tcc->fx_midi_mode.fwd_non_notes ) {
 	// all other channels
 	int ix;
 	for(ix=0; ix < ( tcc->fx_midi_num_chn & 0x3f ); ++ix) {
 	  midi_package.chn = (tcc->fx_midi_chn + ix) % 16;
-	  status |= SEQ_MIDI_OUT_Send(fx_midi_port, midi_package, event_type, timestamp, len);
+	  status |= SEQ_CORE_SendEvent(fx_midi_port, midi_package, event_type, timestamp, len);
 	}
       }
     }
@@ -395,12 +392,7 @@ s32 SEQ_CORE_ScheduleEvent(u8 track, seq_core_trk_t *t, seq_cc_trk_t *tcc, mios3
 
     // duplicate to shadow channel
     if( shadow_enabled ) {
-      status |= SEQ_MIDI_OUT_Send(seq_core_shadow_out_port, shadow_package, event_type, timestamp, len);
-
-      if( event_type == SEQ_MIDI_OUT_OnEvent ) { // schedule off event at same port
-	shadow_package.velocity = 0;
-	status |= SEQ_MIDI_OUT_Send(seq_core_shadow_out_port, shadow_package, SEQ_MIDI_OUT_OffEvent, 0xffffffff, 0);
-      }
+      status |= SEQ_CORE_SendEvent(seq_core_shadow_out_port, shadow_package, event_type, timestamp, len);
     }
   }
 
@@ -608,6 +600,9 @@ s32 SEQ_CORE_Handler(void)
 /////////////////////////////////////////////////////////////////////////////
 s32 SEQ_CORE_PlayOffEvents(void)
 {
+  // can also be called from UI and MIDI tasks
+  MUTEX_MIDIOUT_TAKE;
+
   // play "off events"
   SEQ_MIDI_OUT_FlushQueue();
 
@@ -622,6 +617,8 @@ s32 SEQ_CORE_PlayOffEvents(void)
     for(i=0; i<4; ++i)
       t->glide_notes[i] = 0;
   }
+
+  MUTEX_MIDIOUT_GIVE;
 
   return 0; // no error
 }
@@ -1319,7 +1316,7 @@ s32 SEQ_CORE_Tick(u32 bpm_tick, s8 export_track, u8 mute_nonloopback_tracks)
             if( p->type == NoteOn && !p->velocity ) {
 	      // stretched note, length < 96: queue off event
 	      if( t->state.STRETCHED_GL && t->state.SUSTAINED && (e->len < 96) )
-		gen_off_events = (t->step_length * e->len) / 96;
+		gen_off_events = SEQ_CORE_ScaledGateLength(t, e->len);
 	      continue;
 	    }
 
@@ -1398,7 +1395,7 @@ s32 SEQ_CORE_Tick(u32 bpm_tick, s8 export_track, u8 mute_nonloopback_tracks)
 	      }
 	    } else if( t->state.STRETCHED_GL && t->state.SUSTAINED && (e->len < 96) ) {
 	      // stretched note, length < 96: queue off events
-	      gen_off_events = (t->step_length * e->len) / 96;
+	      gen_off_events = SEQ_CORE_ScaledGateLength(t, e->len);
 	    }
 	  }
 
@@ -1638,10 +1635,8 @@ s32 SEQ_CORE_Tick(u32 bpm_tick, s8 export_track, u8 mute_nonloopback_tracks)
 		      }
 		    }
 		  } else {
-		    if( !gatelength )
-		      gatelength = 1;
-		    else // scale length (0..95) over next clock counter to consider the selected clock divider
-		      gatelength = (gatelength * t->step_length) / 96;
+		    // scale length (0..95) over next clock counter to consider the selected clock divider
+		    gatelength = SEQ_CORE_ScaledGateLength(t, gatelength);
 		    SEQ_CORE_ScheduleEvent(track, t, tcc, *p, SEQ_MIDI_OUT_OnOffEvent, bpm_tick + t->bpm_tick_delay, gatelength, 0, robotize_flags);
 		  }
 
