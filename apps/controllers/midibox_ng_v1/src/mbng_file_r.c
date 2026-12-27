@@ -1138,6 +1138,7 @@ s32 sendTokenized(mios32_midi_port_t port, mbng_event_type_t event_type, u8 *str
 #if DEBUG_VERBOSE_LEVEL >= 1
       DEBUG_MSG("[MBNG_FILE_R_Exec] ERROR: unexpected condition for 'send SysEx' at mem pos 0x%x!", ngr_token_mem_run_pos);
 #endif
+      MUTEX_MIDIOUT_GIVE;
       return -1;
     }
 
