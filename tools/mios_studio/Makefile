@@ -13,6 +13,10 @@
 #                       /Applications/MIOS_Studio.app (an existing one is
 #                       overwritten; other folder: INSTALL_APP=<path>.app)
 #
+#   make packages       build the release packages for Linux, macOS and Windows
+#                       on GitHub and copy them to the website folder
+#                       (releases/release.sh, options: ARGS="--help")
+#
 #   make test           build the Debug version and test the headless mode
 #                       (ci/test_headless.sh, see ci/README.md); with a
 #                       core connected also set MIOS_STUDIO_TEST_PORT=<port>
@@ -35,7 +39,7 @@ ARGS ?=
 
 UNAME_S := $(shell uname -s)
 
-.PHONY: all debug release clean run install test help
+.PHONY: all debug release clean run install packages test help
 
 all: debug
 
@@ -105,6 +109,9 @@ endif
 
 test: debug
 	ci/test_headless.sh
+
+packages:
+	releases/release.sh $(ARGS)
 
 run: debug
 	$(DEBUG_BINARY) $(ARGS)
