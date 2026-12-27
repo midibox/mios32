@@ -177,6 +177,7 @@ matches the description). Read the skill before doing the task.
 | `gen-review` | the review of an application (`review/`, AI part) |
 | `app-setup` | preparing an application: knowledge file, tests, Makefile header, Markdown docs, `release.sh`, VS Code, review |
 | `mios-studio` | MIOS Studio (`tools/mios_studio`) |
+| `osc-setup` | OSC/Ethernet of a connected MIDIbox: configure and debug it in the MIOS terminal (for users, works without the repository) |
 | `github-release` | "release in GitHub": commit, merge into master, push, delete the branch (not a GitHub Releases entry or tag) |
 
 Open TODOs of the test infrastructure: `mios32.todo.instructions.md` (read
