@@ -3,6 +3,13 @@
 MIOS Studio runs on a computer, not on a MIOS32 core, so the memory checks
 and compile tests of the MIOS32 applications don't apply here.
 
+## `ci/test_install_desktop.sh <package>.tar.gz`
+
+Linux only, runs in the GitHub workflow: unpacks the package, adds the menu
+entry with `install_desktop.sh` (in a temporary home directory), validates it
+and starts a dummy application through it, also from a folder with special
+characters.
+
 ## `make test`
 
 Builds the Debug version (`make debug`) and runs `ci/test_headless.sh`, which

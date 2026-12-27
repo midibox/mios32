@@ -37,6 +37,21 @@ lists the options.
 
 Windows users need the Microsoft Visual C++ Redistributable 2015-2022 (x64).
 
+## Linux: Application Menu and Dock
+
+The Linux package contains `install_desktop.sh`. It adds MIOS Studio with its
+icon to the application menu of the current user (tested with the desktop
+entry tools of Ubuntu 24.04):
+
+```sh
+./install_desktop.sh              # add or update the menu entry
+./install_desktop.sh --uninstall  # remove it again
+```
+
+`MIOS_Studio` stays where it is; run the script again after moving the
+folder. To pin it to the Ubuntu Dock, start MIOS Studio, right-click on its
+icon in the dock and select *Pin to Dash*.
+
 ## Command Line and Headless Mode
 
 With `--batch` (or its alias `--headless`) MIOS Studio runs without GUI: it
