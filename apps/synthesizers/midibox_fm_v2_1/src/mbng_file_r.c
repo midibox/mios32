@@ -788,6 +788,7 @@ s32 parseSend(u32 line, char *command, char **brkt)
 #if DEBUG_VERBOSE_LEVEL >= 1
       DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: unexpected condition for 'send SysEx' - please inform TK!", line);
 #endif
+      MUTEX_MIDIOUT_GIVE;
       return -1;
     }
 

@@ -2690,6 +2690,19 @@ released `MUTEX_UIP`, as already done for the DHCP messages.
 
 ---
 
+SD Card: avoid a possible deadlock between the MIDI file export and the file browser of MIOS Studio
+
+Found by code review, not observed yet. It could happen if MIOS Studio accesses files on the SD Card
+while a MIDI file is exported. Two tasks take the same mutexes in the opposite order:
+
+- `SEQ_MIDEXP_GenerateFile()` (core/seq_midexp.c) takes `MUTEX_SDCARD`, then `MUTEX_MIDIOUT`
+- `TERMINAL_ParseFilebrowser()` (core/seq_terminal.c) takes `MUTEX_MIDIOUT`, then `MUTEX_SDCARD`
+
+Possible solution: the export takes `MUTEX_MIDIOUT` first. Before this, check that it's never called
+while `MUTEX_SDCARD` is already held, and that no other function uses the opposite order.
+
+---
+
 ## Wishlist for MIDIbox SEQ V4 Plus
 
 V4 Plus will require a STM32F4 core which offers much more memory.

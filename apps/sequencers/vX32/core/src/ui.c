@@ -301,10 +301,11 @@ char *UI_SetModuleName(unsigned char nodeID, char *newname) {
 
 u32 UI_GetPort(unsigned char nodeID, unsigned char port) {
     unsigned int timeout = UI_GRAPHMOD_TIMEOUT;
+    u32 returnvalue = DEAD_TIMESTAMP;
     while (--timeout > 0) {
         if (MUTEX_GRAPH_TAKE == pdTRUE) {                                       // Take the Mutex to write to the graph
 
-            return Mod_GetPort(nodeID, port);
+            returnvalue = Mod_GetPort(nodeID, port);
             
             MUTEX_GRAPH_GIVE;                                                   // Give back the Mutex to write to the graph
             break;
@@ -314,7 +315,7 @@ u32 UI_GetPort(unsigned char nodeID, unsigned char port) {
         
     }
     
-    return DEAD_TIMESTAMP;
+    return returnvalue;
     
 }
 
