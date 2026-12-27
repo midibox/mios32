@@ -64,6 +64,7 @@ extern "C" {
 /////////////////////////////////////////////////////////////////////////////
 
 extern s32 OSC_SERVER_Init(u32 mode);
+extern s32 OSC_SERVER_InitHandler(void);
 extern s32 OSC_SERVER_InitFromPresets(u8 con, u32 _osc_remote_ip, u16 _osc_remote_port, u16 _osc_local_port);
 
 extern s32 OSC_SERVER_RemoteIP_Set(u8 con, u32 ip);

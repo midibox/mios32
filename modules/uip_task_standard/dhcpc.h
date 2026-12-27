@@ -85,7 +85,9 @@ struct dhcpc_state {
 };
 
 void dhcpc_init(const void *mac_addr, int mac_len);
+void dhcpc_stop(void);
 void dhcpc_request(void);
+const struct dhcpc_state *dhcpc_state_get(void);
 
 void dhcpc_appcall(void);
 

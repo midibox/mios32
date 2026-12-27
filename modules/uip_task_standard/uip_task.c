@@ -71,6 +71,11 @@ xSemaphoreHandle xUIPSemaphore;
 
 #define BUF ((struct uip_eth_hdr *)&uip_buf[0])
 
+// messages which will be printed once MUTEX_UIP has been released
+#define PRINT_REQ_DHCP_INIT  (1 << 0)
+#define PRINT_REQ_DHCP_LEASE (1 << 1)
+#define PRINT_REQ_IP         (1 << 2)
+
 
 /////////////////////////////////////////////////////////////////////////////
 // Local prototypes
@@ -79,6 +84,8 @@ static void UIP_TASK_Handler(void *pvParameters);
 static s32 UIP_TASK_StartServices(void);
 static s32 UIP_TASK_StopServices(void);
 static s32 UIP_TASK_SendDebugMessage_IP(void);
+static void UIP_TASK_DHCP_Init(void);
+static void UIP_TASK_PrintMessages(void);
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -87,6 +94,8 @@ static s32 UIP_TASK_SendDebugMessage_IP(void);
 static u8 services_running;
 static u8 dhcp_enabled = 1;
 static u8 udp_monitor_level;
+static volatile u8 dhcp_init_req; // set by any task, handled by the uIP task
+static u8 print_req;              // only used by the uIP task
 static u32 my_ip_address = MY_IP_ADDRESS;
 static u32 my_netmask = MY_NETMASK;
 static u32 my_gateway = MY_GATEWAY;
@@ -166,7 +175,7 @@ static void UIP_TASK_Handler(void *pvParameters)
   }
 
   // enable dhcp mode (can be changed during runtime)
-  UIP_TASK_DHCP_EnableSet(dhcp_enabled);
+  UIP_TASK_DHCP_Init();
 
   // release exclusive access to UIP functions
   MUTEX_UIP_GIVE;
@@ -202,6 +211,11 @@ static void UIP_TASK_Handler(void *pvParameters)
       // the user has to reboot MBSEQ to restart module detection
 #endif
     }
+
+    // handle requests from other tasks
+    if( dhcp_init_req )
+      UIP_TASK_DHCP_Init();
+    OSC_SERVER_InitHandler();
 
     if( network_device_available() ) {
       uip_len = network_device_read();
@@ -264,6 +278,11 @@ static void UIP_TASK_Handler(void *pvParameters)
 
     // release exclusive access to UIP functions
     MUTEX_UIP_GIVE;
+
+    // print messages without MUTEX_UIP: a task which sends OSC packets takes the mutexes
+    // in the opposite order (MIDIOUT, UIP), this would lead to a deadlock
+    if( print_req )
+      UIP_TASK_PrintMessages();
 
 #if OSC_SERVER_ESP8266_ENABLED
     // ESP8266 handling
@@ -329,71 +348,122 @@ static s32 UIP_TASK_SendDebugMessage_IP(void)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Prints the requested messages, called by the uIP task without MUTEX_UIP
+/////////////////////////////////////////////////////////////////////////////
+static void UIP_TASK_PrintMessages(void)
+{
+  u8 req = print_req;
+  print_req = 0;
+
+  UIP_TASK_MUTEX_MIDIOUT_TAKE;
+
+  if( req & PRINT_REQ_DHCP_INIT ) {
+    DEBUG_MSG("Init DHCP\n");
+#if DEBUG_VERBOSE_LEVEL >= 1
+    if( network_device_available() ) // don't print message if ethernet device is not available, the message could confuse "normal users"
+      DEBUG_MSG("[UIP_TASK] DHCP Client requests the IP settings...\n");
+#endif
+  }
+
+  if( req & PRINT_REQ_IP ) {
+#if DEBUG_VERBOSE_LEVEL >= 1
+    if( !dhcp_enabled && network_device_available() )
+      DEBUG_MSG("[UIP_TASK] IP Address statically set:\n");
+#endif
+    UIP_TASK_SendDebugMessage_IP();
+  }
+
+#if DEBUG_VERBOSE_LEVEL >= 1
+  if( req & PRINT_REQ_DHCP_LEASE ) {
+    // unused settings
+    const struct dhcpc_state *s = dhcpc_state_get();
+    DEBUG_MSG("[UIP_TASK] Got DNS server %d.%d.%d.%d\n",
+	      uip_ipaddr1(s->dnsaddr), uip_ipaddr2(s->dnsaddr),
+	      uip_ipaddr3(s->dnsaddr), uip_ipaddr4(s->dnsaddr));
+    DEBUG_MSG("[UIP_TASK] Lease expires in %d hours\n",
+	      (ntohs(s->lease_time[0])*65536ul + ntohs(s->lease_time[1]))/3600);
+  }
+#endif
+
+  UIP_TASK_MUTEX_MIDIOUT_GIVE;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Help function: changes an address of uIP (uip_hostaddr, uip_netmask or uip_draddr)
+// Can be called from any task, therefore the two halfwords are changed at once
+/////////////////////////////////////////////////////////////////////////////
+static void UIP_TASK_SetAddress(u16_t *uip_addr, u32 ip)
+{
+  uip_ipaddr_t ipaddr;
+  uip_ipaddr(ipaddr,
+	     ((ip)>>24) & 0xff,
+	     ((ip)>>16) & 0xff,
+	     ((ip)>> 8) & 0xff,
+	     ((ip)>> 0) & 0xff);
+
+  MIOS32_IRQ_Disable();
+  uip_ipaddr_copy(uip_addr, ipaddr);
+  MIOS32_IRQ_Enable();
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Help function: sets the addresses for the selected DHCP mode
+// (0 as long as the DHCP server hasn't sent them)
+/////////////////////////////////////////////////////////////////////////////
+static void UIP_TASK_SetAddresses(void)
+{
+  u8 dhcp = dhcp_enabled;
+  UIP_TASK_SetAddress(uip_hostaddr, dhcp ? 0 : my_ip_address);
+  UIP_TASK_SetAddress(uip_netmask, dhcp ? 0 : my_netmask);
+  UIP_TASK_SetAddress(uip_draddr, dhcp ? 0 : my_gateway);
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // Configure DHCP mode (can be changed during runtime)
+// Can be called from any task: the connections are changed by the uIP task
+// (-> UIP_TASK_DHCP_Init). No mutex is taken, so that the caller can hold
+// other mutexes.
 /////////////////////////////////////////////////////////////////////////////
 s32 UIP_TASK_DHCP_EnableSet(u8 _dhcp_enabled)
 {
-  uip_ipaddr_t ipaddr;
-
   dhcp_enabled = _dhcp_enabled;
 
-  // branch depending on DHCP mode
+  // the new addresses are visible immediately
+  if( dhcp_enabled )
+    UIP_TASK_StopServices(); // will be started once we got the IP
+  UIP_TASK_SetAddresses();
+
+  dhcp_init_req = 1;
+
+  return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Starts the selected DHCP mode, called by the uIP task with MUTEX_UIP taken
+/////////////////////////////////////////////////////////////////////////////
+static void UIP_TASK_DHCP_Init(void)
+{
+  dhcp_init_req = 0; // before the settings are read: changes from now on lead to a new request
+
   if( dhcp_enabled ) {
     // stop all services, will be started once we got the IP
     UIP_TASK_StopServices();
-
-    // IP address/netmask/router must be 0
-    uip_ipaddr(ipaddr, 0x00, 0x00, 0x00, 0x00);
-    uip_sethostaddr(ipaddr);
-    uip_setnetmask(ipaddr);
-    uip_setdraddr(ipaddr);
+    UIP_TASK_SetAddresses();
 
     dhcpc_init(uip_ethaddr.addr, sizeof(uip_ethaddr.addr));
-#if DEBUG_VERBOSE_LEVEL >= 1
-    if( network_device_available() ) { // don't print message if ethernet device is not available, the message could confuse "normal users"
-      UIP_TASK_MUTEX_MIDIOUT_TAKE;
-      DEBUG_MSG("[UIP_TASK] DHCP Client requests the IP settings...\n");
-      UIP_TASK_MUTEX_MIDIOUT_GIVE;
-    }
-#endif
+    print_req |= PRINT_REQ_DHCP_INIT;
   } else {
-    // set my IP address
-    uip_ipaddr(ipaddr,
-	       ((my_ip_address)>>24) & 0xff,
-	       ((my_ip_address)>>16) & 0xff,
-	       ((my_ip_address)>> 8) & 0xff,
-	       ((my_ip_address)>> 0) & 0xff);
-    uip_sethostaddr(ipaddr);
-
-    // set my netmask
-    uip_ipaddr(ipaddr,
-	       ((my_netmask)>>24) & 0xff,
-	       ((my_netmask)>>16) & 0xff,
-	       ((my_netmask)>> 8) & 0xff,
-	       ((my_netmask)>> 0) & 0xff);
-    uip_setnetmask(ipaddr);
-
-    // default router
-    uip_ipaddr(ipaddr,
-	       ((my_gateway)>>24) & 0xff,
-	       ((my_gateway)>>16) & 0xff,
-	       ((my_gateway)>> 8) & 0xff,
-	       ((my_gateway)>> 0) & 0xff);
-    uip_setdraddr(ipaddr);
-
-#if DEBUG_VERBOSE_LEVEL >= 1
-    if( network_device_available() ) { // don't print message if ethernet device is not available, the message could confuse "normal users"
-      UIP_TASK_MUTEX_MIDIOUT_TAKE;
-      DEBUG_MSG("[UIP_TASK] IP Address statically set:\n");
-      UIP_TASK_MUTEX_MIDIOUT_GIVE;
-    }
-#endif
+    // no more requests to the DHCP server, its answer would overwrite the static addresses
+    dhcpc_stop();
+    UIP_TASK_SetAddresses();
 
     // start services immediately
     UIP_TASK_StartServices();
   }
-
-  return 0; // no error
 }
 
 s32 UIP_TASK_DHCP_EnableGet(void)
@@ -407,15 +477,8 @@ s32 UIP_TASK_DHCP_EnableGet(void)
 /////////////////////////////////////////////////////////////////////////////
 s32 UIP_TASK_IP_AddressSet(u32 ip)
 {
-  uip_ipaddr_t ipaddr;
-
   my_ip_address = ip;
-  uip_ipaddr(ipaddr,
-	     ((ip)>>24) & 0xff,
-	     ((ip)>>16) & 0xff,
-	     ((ip)>> 8) & 0xff,
-	     ((ip)>> 0) & 0xff);
-  uip_sethostaddr(ipaddr);
+  UIP_TASK_SetAddress(uip_hostaddr, ip);
 
   return 0; // no error
 }
@@ -438,15 +501,8 @@ s32 UIP_TASK_IP_EffectiveAddressGet(void)
 
 s32 UIP_TASK_NetmaskSet(u32 mask)
 {
-  uip_ipaddr_t ipaddr;
-
   my_netmask = mask;
-  uip_ipaddr(ipaddr,
-	     ((mask)>>24) & 0xff,
-	     ((mask)>>16) & 0xff,
-	     ((mask)>> 8) & 0xff,
-	     ((mask)>> 0) & 0xff);
-  uip_setnetmask(ipaddr);
+  UIP_TASK_SetAddress(uip_netmask, mask);
 
   return 0; // no error
 }
@@ -469,15 +525,8 @@ s32 UIP_TASK_EffectiveNetmaskGet(void)
 
 s32 UIP_TASK_GatewaySet(u32 ip)
 {
-  uip_ipaddr_t ipaddr;
-
   my_gateway = ip;
-  uip_ipaddr(ipaddr,
-	     ((ip)>>24) & 0xff,
-	     ((ip)>>16) & 0xff,
-	     ((ip)>> 8) & 0xff,
-	     ((ip)>> 0) & 0xff);
-  uip_setdraddr(ipaddr);
+  UIP_TASK_SetAddress(uip_draddr, ip);
 
   return 0; // no error
 }
@@ -504,15 +553,14 @@ s32 UIP_TASK_EffectiveGatewayGet(void)
 static s32 UIP_TASK_StartServices(void)
 {
   // print IP settings
-  UIP_TASK_MUTEX_MIDIOUT_TAKE;
-  UIP_TASK_SendDebugMessage_IP();
-  UIP_TASK_MUTEX_MIDIOUT_GIVE;
+  print_req |= PRINT_REQ_IP;
 
   // start telnet daemon
   //telnetd_init();
 
   // start OSC daemon
   OSC_SERVER_Init(0);
+  OSC_SERVER_InitHandler();
 
   // services available now
   services_running = 1;
@@ -659,15 +707,7 @@ void dhcpc_configured(const struct dhcpc_state *s)
   UIP_TASK_StartServices();
 
   // print unused settings
-#if DEBUG_VERBOSE_LEVEL >= 1
-  UIP_TASK_MUTEX_MIDIOUT_TAKE;
-  DEBUG_MSG("[UIP_TASK] Got DNS server %d.%d.%d.%d\n",
-	    uip_ipaddr1(s->dnsaddr), uip_ipaddr2(s->dnsaddr),
-	    uip_ipaddr3(s->dnsaddr), uip_ipaddr4(s->dnsaddr));
-  DEBUG_MSG("[UIP_TASK] Lease expires in %d hours\n",
-	    (ntohs(s->lease_time[0])*65536ul + ntohs(s->lease_time[1]))/3600);
-  UIP_TASK_MUTEX_MIDIOUT_GIVE;
-#endif
+  print_req |= PRINT_REQ_DHCP_LEASE;
 }
 
 #endif

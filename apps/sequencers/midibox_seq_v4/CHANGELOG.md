@@ -13,6 +13,17 @@
 - terminal: a command line longer than 99 characters is no longer executed truncated, it is
   rejected with an error message
 
+- terminal: buttons and playback were blocked, and the Ethernet connection could stop working, after
+  a network/OSC command (`network`, `set dhcp`, `set osc_remote`, ...), a CV command or a LCD command
+  had been entered (reported by Keeze)
+
+- Ethernet: DHCP and OSC settings can be changed as often as desired. Before, each `set dhcp on` used
+  up a network connection, after some repetitions OSC didn't work anymore. Changes made in the
+  terminal or in the Ethernet page can't disturb the running network task anymore
+
+- Ethernet: with `set dhcp off`, a late answer of the DHCP server doesn't overwrite the static IP
+  address anymore
+
 - MIDI slave mode: improved synchronisation to an external MIDI clock
   - Start (FA): always starts at the beginning, even if a song position (F2) was received
     immediately before it
@@ -2659,6 +2670,23 @@ F3=+5
 etc.
 
 Am besten innerhalb von OPTIONS
+
+---
+
+OSC: avoid a possible deadlock between incoming and outgoing OSC messages
+(modules/uip_task_standard)
+
+Found by code review, not observed yet. It could happen if OSC notes are received while the
+sequencer plays a track which is assigned to an OSC port. Two tasks take the same mutexes in the
+opposite order:
+
+- the network task holds `MUTEX_UIP` while it forwards a received MIDI event, e.g. to the MIDI router,
+  which takes `MUTEX_MIDIOUT`
+- the sequencer task holds `MUTEX_MIDIOUT` while `OSC_SERVER_SendPacket()` takes `MUTEX_UIP`
+
+The UDP monitor (`set udpmon`) is affected as well, because it prints messages while `MUTEX_UIP` is
+held. Possible solution: the network task forwards received events and prints messages after it has
+released `MUTEX_UIP`, as already done for the DHCP messages.
 
 ---
 

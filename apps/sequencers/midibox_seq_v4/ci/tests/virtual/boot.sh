@@ -6,6 +6,9 @@
 #  - the MIOS terminal answers: "help" (sent like MIOS Studio as debug SysEx
 #    to MIDI IN1) prints the help page at MIDI OUT1; the precondition for an
 #    upload to a physical device by an AI assistant
+#  - the terminal command "network" (handled by modules/uip_task_standard)
+#    prints its info and releases the MIDI OUT mutex: otherwise the sequencer
+#    and the button task are blocked, and the PLAY checks below fail
 #  - the PLAY button (default: DIN SR1 pin 6, see core/seq_hwcfg.c) starts
 #    the sequencer: MIDI Start and MIDI clock at 140 BPM (default) at
 #    MIDI OUT1 (UART0)
@@ -39,6 +42,8 @@ echo "LCD_READY"
 sysbus ReadBytes $lcd 160
 $(renode_terminal_cmd help)
 emulation RunFor "00:00:02.5"
+$(renode_terminal_cmd network)
+emulation RunFor "00:00:01.5"
 sysbus.spi2.srio Press 6
 emulation RunFor "00:00:00.05"
 sysbus.spi2.srio Release 6
@@ -64,11 +69,13 @@ check "edit page of G1T1 after 4 s" $(has "$ready" "G1T1")
 
 # terminal: the answer to "help" (debug SysEx strings at MIDI OUT1)
 renode_terminal_out "$midi" > "$TEST_OUT/terminal.txt"
-echo "Terminal output of 'help' ($(grep -c . "$TEST_OUT/terminal.txt") lines):"
-sed -n '1,3p;$p' "$TEST_OUT/terminal.txt" | sed 's/^/  | /'
+echo "Terminal output of 'help' and 'network' ($(grep -c . "$TEST_OUT/terminal.txt") lines):"
+sed -n '1,3p;/^  help: /p' "$TEST_OUT/terminal.txt" | sed 's/^/  | /'
 check "terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4'" $(grep -q '^Welcome to MIDIbox SEQ V4' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
 check "terminal: the help page lists the commands, from 'system' to 'help'" \
   $(grep -q '^  system: ' "$TEST_OUT/terminal.txt" && grep -q '^  help: *this page$' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
+check "terminal: 'network' prints the network info (PLAY must still work after it)" \
+  $(grep -q '^DHCP: ' "$TEST_OUT/terminal.txt" && grep -q '^UDP Monitor: ' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
 
 # MIDI OUT1 without the SysEx messages of the terminal
 bytes=$(od -An -v -tx1 "$midi" 2>/dev/null | xargs | perl -pe 's/\bf0 (?:(?!f7)[0-9a-f]{2} )*f7\b ?//g')
