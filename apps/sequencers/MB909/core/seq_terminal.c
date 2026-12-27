@@ -282,18 +282,24 @@ s32 SEQ_TERMINAL_ParseLine(char *input, void *_output_function)
   MUTEX_MIDIOUT_TAKE;
 
 #if !defined(MIOS32_FAMILY_EMULATION)
-  if( UIP_TERMINAL_ParseLine(input, _output_function) >= 1 )
+  if( UIP_TERMINAL_ParseLine(input, _output_function) >= 1 ) {
+    MUTEX_MIDIOUT_GIVE;
     return 0; // command parsed by UIP Terminal
+  }
 #endif
 
 #if !defined(MIOS32_FAMILY_EMULATION)
-  if( AOUT_TerminalParseLine(input, _output_function) >= 1 )
+  if( AOUT_TerminalParseLine(input, _output_function) >= 1 ) {
+    MUTEX_MIDIOUT_GIVE;
     return 0; // command parsed
+  }
 #endif
 
 #ifdef MIOS32_LCD_universal
-  if( APP_LCD_TerminalParseLine(input, _output_function) >= 1 )
+  if( APP_LCD_TerminalParseLine(input, _output_function) >= 1 ) {
+    MUTEX_MIDIOUT_GIVE;
     return 0; // command parsed
+  }
 #endif
 
   MUTEX_MIDIOUT_GIVE;

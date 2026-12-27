@@ -51,10 +51,12 @@
 static struct uip_udp_conn *osc_conn[OSC_SERVER_NUM_CONNECTIONS];
 
 const static mios32_osc_search_tree_t parse_root[];
-static u8 osc_parsed_from_con;
-
 static u8 *osc_send_packet;
-static u32 osc_send_len;
+
+// keep these small variables together, so that they share a single word
+static u16 osc_send_len; // always smaller than UIP_BUFSIZE
+static u8 osc_parsed_from_con;
+static volatile u8 osc_init_req;
 
 // TODO: variable initialisation contains hardcoded dependency to OSC_SERVER_NUM_CONNECTIONS!
 static u32 osc_remote_ip[OSC_SERVER_NUM_CONNECTIONS] = { OSC_REMOTE_IP, OSC_REMOTE_IP, OSC_REMOTE_IP, OSC_REMOTE_IP };
@@ -67,10 +69,29 @@ static s32 OSC_SERVER_ESP8266_NotifyUdpPacket(u32 ip, u16 port, u8 *payload, u32
 
 /////////////////////////////////////////////////////////////////////////////
 // Initialize the OSC daemon
+// Can be called from any task: the connections are (re-)created by the uIP
+// task (-> OSC_SERVER_InitHandler), because only this task is allowed to
+// change them. No mutex is taken, so that the caller can hold other mutexes.
 /////////////////////////////////////////////////////////////////////////////
 s32 OSC_SERVER_Init(u32 mode)
 {
+  osc_init_req = 1;
+
+  return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Called by the uIP task (with MUTEX_UIP taken) to handle OSC_SERVER_Init()
+/////////////////////////////////////////////////////////////////////////////
+s32 OSC_SERVER_InitHandler(void)
+{
   int con;
+
+  if( !osc_init_req )
+    return 0; // nothing to do
+
+  osc_init_req = 0; // before the settings are read: changes from now on lead to a new request
 
   // disable send packet
   osc_send_packet = NULL;

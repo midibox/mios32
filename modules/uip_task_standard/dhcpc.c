@@ -307,7 +307,7 @@ dhcpc_init(const void *mac_addr, int mac_len)
   
   s.mac_addr = mac_addr;
   s.mac_len  = mac_len;
-  MIOS32_MIDI_SendDebugMessage("Init DHCP\n");
+  dhcpc_stop(); // release the connection of the previous call
   s.state = STATE_INITIAL;
   uip_ipaddr(addr, 255,255,255,255);
   s.conn = uip_udp_new(&addr, HTONS(DHCPC_SERVER_PORT));
@@ -315,6 +315,22 @@ dhcpc_init(const void *mac_addr, int mac_len)
     uip_udp_bind(s.conn, HTONS(DHCPC_CLIENT_PORT));
   }
   PT_INIT(&s.pt);
+}
+/*---------------------------------------------------------------------------*/
+/* TK: releases the UDP connection, so that no more DHCP requests are sent */
+void
+dhcpc_stop(void)
+{
+  if(s.conn != NULL) {
+    uip_udp_remove(s.conn);
+    s.conn = NULL;
+  }
+}
+/*---------------------------------------------------------------------------*/
+const struct dhcpc_state *
+dhcpc_state_get(void)
+{
+  return &s;
 }
 /*---------------------------------------------------------------------------*/
 void
