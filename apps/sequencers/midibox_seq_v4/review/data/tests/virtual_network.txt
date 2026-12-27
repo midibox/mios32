@@ -1,0 +1,8 @@
+Connections, DHCP off: 8000:10.1.2.4 8000:192.168.1.101 8000:192.168.1.101 8000:192.168.1.101
+Connections, DHCP on:  68:255.255.255.255 8000:10.1.2.4 8000:192.168.1.101 8000:192.168.1.101 8000:192.168.1.101
+  ok      'set dhcp on': 13 commands answered (got: 13)
+  ok      no failed OSC connection
+  ok      DHCP off: 4 OSC connections, no DHCP connection (port 68)
+  ok      'set osc_remote 2': a connection to 10.1.2.4
+  ok      'network': services running with the static address 10.1.2.3
+  ok      DHCP on: exactly one DHCP connection (port 68)
