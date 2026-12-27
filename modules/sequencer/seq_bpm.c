@@ -102,7 +102,7 @@ static seq_bpm_mode_t bpm_mode;
 static u8 bpm_req_start;
 static u8 bpm_req_stop;
 static u8 bpm_req_cont;
-static u8 bpm_req_clk_ctr;
+static u16 bpm_req_clk_ctr; // 16bit: no clock gets lost if the requests aren't polled for a long time
 static u8 bpm_req_song_pos;
 
 static u8 slave_clk;
@@ -738,7 +738,7 @@ s32 SEQ_BPM_ChkReqCont(void)
 /////////////////////////////////////////////////////////////////////////////
 s32 SEQ_BPM_ChkReqClk(u32 *bpm_tick_ptr)
 {
-  u8 req;
+  u16 req;
 
   // don't trigger clock if there is an ongoing request which could change the song position
   if( bpm_req_stop || bpm_req_start || bpm_req_cont || bpm_req_song_pos ) {

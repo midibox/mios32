@@ -35,7 +35,7 @@ extern "C" {
 #endif
 
 // max number of scheduled events which will allocate memory
-// each event allocates 12 bytes
+// each event allocates 16 bytes
 // MAX_EVENTS must be a power of two! (e.g. 64, 128, 256, 512, ...)
 #ifndef SEQ_MIDI_OUT_MAX_EVENTS
 #define SEQ_MIDI_OUT_MAX_EVENTS 128
@@ -62,7 +62,8 @@ typedef enum {
   SEQ_MIDI_OUT_CCEvent,    // sent before notes
   SEQ_MIDI_OUT_OnEvent,    // on event
   SEQ_MIDI_OUT_OffEvent,   // off event - sent by SEQ_MIDI_OUT_FlushQueue when queue is emptied (e.g. on Stop/Pause)
-  SEQ_MIDI_OUT_OnOffEvent  // Plays On and Off event after given length
+  SEQ_MIDI_OUT_OnOffEvent, // Plays On and Off event after given length
+  SEQ_MIDI_OUT_FixedOffEvent // like OffEvent, but the timestamp isn't changed by SEQ_MIDI_OUT_ReSchedule(..., SEQ_MIDI_OUT_OffEvent, ...)
 } seq_midi_out_event_type_t;
 
 

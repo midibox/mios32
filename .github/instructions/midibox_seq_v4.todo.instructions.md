@@ -56,8 +56,8 @@ Add new entries at the end and keep the IDs.
   | `MIOS32_HEAP_SIZE` | 20*1024 | 25*1024 |
 
   The task stacks are allocated from the FreeRTOS heap (`ucHeap`), which is
-  nearly fully used today: ~12.3 KB task stacks plus up to 6 KB for the
-  MIDI out queue (256 events × 24 bytes). That's why the heap must grow by
+  nearly fully used today: ~12.3 KB task stacks plus up to 4 KB for the
+  MIDI out queue (256 events × 16 bytes). That's why the heap must grow by
   the sum of the stack increases (+4.9 KB).
   Optional: the uIP task uses at most ~1.1 KB of its 2100 bytes. Reducing it
   to 1200 saves 900 bytes, but only if the measurement below confirms it.

@@ -44,6 +44,22 @@
   - MBHP_CORE_LPC17: events received at MIDI IN2..IN4 were handled as if they were received at IN1.
     If the MIDI clock is received at IN2..IN4, this port has to be enabled as MIDI clock input now
 
+- fixed hanging notes:
+  - sustained and glided notes if a positive delay was set for the MIDI port (BPM page)
+  - sustained and glided notes of tracks with echo effect
+  - sustained and glided notes which are forwarded to several Fx MIDI channels, if very many events
+    are scheduled at the same time
+  - very short notes on tracks with a fast clock divider (e.g. 64th notes)
+  - notes of the MIDI file player if track 16 plays sustained or glided notes at the same time
+
+- shadow out: sustained and glided notes are played now
+
+- MIDI clocks don't get lost anymore if the sequencer is blocked for a longer time (more than ca.
+  290 mS at 140 BPM)
+
+- live play with echo effect, and pressing STOP while the sequencer is already stopped: these
+  functions can't disturb the running sequencer task anymore
+
 - song mode: improvements
   - the sequencer follows the MIDI song position (F2): it goes to the song step, loop, patterns,
     guide track, mutes, mixer map and tempo which would be active if the song had been played from
@@ -2753,3 +2769,8 @@ Dependency: will require to store CCs >=128
 
 - Multi Record/Live for all tracks:
 https://forum.midibox.org/t/midibox-seq-v4-release-feedback/13168/1574
+
+- MIDI file export: write the notes without the MIDI port delays, turn off notes which are still played at the end of
+  the export, and finish each track with an "End of Track" event
+
+- MIDI clock output: the first clock after Start is sent immediately, even if a positive delay is set for the MIDI port

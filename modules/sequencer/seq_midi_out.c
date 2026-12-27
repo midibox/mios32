@@ -58,6 +58,7 @@ typedef struct seq_midi_out_queue_item_t {
 
 static seq_midi_out_queue_item_t *SEQ_MIDI_OUT_SlotMalloc(void);
 static void SEQ_MIDI_OUT_SlotFree(seq_midi_out_queue_item_t *item);
+static u32 SEQ_MIDI_OUT_DelayedTimestamp(mios32_midi_port_t port, u32 timestamp);
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -277,6 +278,26 @@ s32 SEQ_MIDI_OUT_Callback_BPM_Set_Set(void *_callback_bpm_set)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+// Local function which adds the port delay to a timestamp
+// Timestamp 0xffffffff ("endless", for events which will be re-scheduled) is never changed
+/////////////////////////////////////////////////////////////////////////////
+static u32 SEQ_MIDI_OUT_DelayedTimestamp(mios32_midi_port_t port, u32 timestamp)
+{
+#if SEQ_MIDI_OUT_SUPPORT_DELAY
+  if( timestamp != 0xffffffff && port < PPQN_DELAY_NUM ) {
+    s32 delay = ppqn_delay[port];
+    if( delay < 0 && timestamp < (u32)-delay )
+      return 0;
+    if( delay > 0 && timestamp > (0xffffffff - (u32)delay) )
+      return 0xffffffff; // no overflow!
+    return timestamp + delay;
+  }
+#endif
+  return timestamp;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 //! This function schedules a MIDI event, which will be sent over a given
 //! port at a given bpm_tick
 //! \param[in] port MIDI port (DEFAULT, USB0..USB7, UART0..UART1, IIC0..IIC7)
@@ -302,16 +323,7 @@ s32 SEQ_MIDI_OUT_Send(mios32_midi_port_t port, mios32_midi_package_t midi_packag
   };
 
 
-#if SEQ_MIDI_OUT_SUPPORT_DELAY
-  if( port < PPQN_DELAY_NUM ) {
-    s8 delay = ppqn_delay[port];
-    if( (delay < 0) && (timestamp < -delay) ) {
-      timestamp = 0;
-    } else {
-      timestamp += delay;
-    }
-  }
-#endif
+  timestamp = SEQ_MIDI_OUT_DelayedTimestamp(port, timestamp);
 
   // create new item
   seq_midi_out_queue_item_t *new_item;
@@ -348,6 +360,7 @@ s32 SEQ_MIDI_OUT_Send(mios32_midi_port_t port, mios32_midi_package_t midi_packag
 	  item->timestamp >= timestamp &&
 	  (item->event_type == SEQ_MIDI_OUT_OnEvent || 
 	   item->event_type == SEQ_MIDI_OUT_OffEvent || 
+	   item->event_type == SEQ_MIDI_OUT_FixedOffEvent || 
 	   item->event_type == SEQ_MIDI_OUT_OnOffEvent || 
 	   item->event_type == SEQ_MIDI_OUT_CCEvent) ) {
 	// found any event with same timestamp, insert clock before these events
@@ -474,19 +487,13 @@ s32 SEQ_MIDI_OUT_ReSchedule(u8 tag, seq_midi_out_event_type_t event_type, u32 ti
       copy.next = item->next;
 #endif
 
-      u32 delayed_timestamp = timestamp;
-#if SEQ_MIDI_OUT_SUPPORT_DELAY
-      if( copy.port < PPQN_DELAY_NUM ) {
-	s8 delay = ppqn_delay[copy.port];
-	if( (delay < 0) && (delayed_timestamp < -delay) ) {
-	  delayed_timestamp = 0;
-	} else {
-	  delayed_timestamp += delay;
-	}
+      // event will already be played at (or before) the new timestamp: keep it, but continue the search,
+      // because the queue can contain matching events with a later timestamp (e.g. sustained notes)
+      if( item->timestamp <= SEQ_MIDI_OUT_DelayedTimestamp(copy.port, timestamp) ) {
+	prev_item = item;
+	item = item->next;
+	continue;
       }
-#endif
-      if( item->timestamp <= delayed_timestamp )
-	break;
 
       // remove item from queue
       seq_midi_out_queue_item_t *next_item = item->next;
@@ -548,7 +555,7 @@ s32 SEQ_MIDI_OUT_FlushQueue(void)
 {
   seq_midi_out_queue_item_t *item;
   while( (item=midi_queue) != NULL ) {
-    if( item->event_type == SEQ_MIDI_OUT_OffEvent || item->event_type == SEQ_MIDI_OUT_OnOffEvent ) {
+    if( item->event_type == SEQ_MIDI_OUT_OffEvent || item->event_type == SEQ_MIDI_OUT_FixedOffEvent || item->event_type == SEQ_MIDI_OUT_OnOffEvent ) {
       item->package.velocity = 0; // ensure that velocity is 0
       callback_midi_send_package(item->port, item->package);
     }
