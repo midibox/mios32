@@ -12,6 +12,8 @@ new release package with `release.sh` (`make release VERSION=<version>`),
 and the tag name is the package name (see skill `app-setup`, "release.sh").
 For a release package, follow skill `app-setup`, "Release order": the review
 is made and committed before the merge, the package and the tag come after.
+MIOS Studio has its own release process without review and tag: skill
+`mios-studio`, "Release packages".
 
 The request to release is the maintainer's permission to commit, merge and
 push this change set. It doesn't cover later change sets: ask again for those.

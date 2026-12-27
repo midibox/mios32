@@ -71,7 +71,8 @@ below).
   Windows; started manually only), checks the packages and copies them to
   `~/Sites/ucapps/mios_studio`. Existing packages are never overwritten;
   `--rev r2` releases a version again, `--dry-run --run <id>` only checks.
-  Links and changelog of the website are separate.
+  Links and changelog of the website are separate. Step by step, with
+  troubleshooting: skill `mios-studio`, "Release packages".
 - `JUCE_WEB_BROWSER=0` (`JUCEOPTIONS` in `mios_studio.jucer`): the web
   browser component isn't used, and JUCE 7 needs `webkit2gtk-4.0` for it,
   which Ubuntu 24.04 and newer don't have.
