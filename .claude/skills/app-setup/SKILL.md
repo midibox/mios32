@@ -204,11 +204,18 @@ built from. So the review comes first, the package last:
 5. **Package**: on the pushed master with a clean working tree:
    `make release VERSION=<version>`. `release.sh` copies the committed
    review; it fails if `review/` has uncommitted changes.
-6. **Tag**: the package name on this master commit, then push the tag (see
+6. **Zip**: pack the folder, for every project with a `release.sh`:
+   `cd release && zip -r <package>.zip <package>` (e.g.
+   `midibox_seq_v4_099_pre2.zip`), then check it with `unzip -t`. Like the
+   folder it stays local (`release/` is ignored by git). `zip -r` adds to an
+   existing file: delete an old zip of the same package first. The
+   `release.sh` of the tools (`tools/*/releases`) make their archives
+   themselves.
+7. **Tag**: the package name on this master commit, then push the tag (see
    "Tag" above).
 
 If a package has to be made again (e.g. a review file changed after it was
-built): delete the old `release/<app>_<version>` folder, run the steps from
-the first one that is affected, and move the tag to the new commit
+built): delete the old `release/<app>_<version>` folder and its `.zip`, run
+the steps from the first one that is affected, and move the tag to the new commit
 (`git tag -f`, `git push -f origin <tag>`) only when the maintainer asked
 for the new package.
