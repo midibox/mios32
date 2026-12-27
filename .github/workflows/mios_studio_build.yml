@@ -57,7 +57,8 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends \
             libasound2-dev libcurl4-openssl-dev libfreetype6-dev \
             libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
-            libxinerama-dev libxrandr-dev libxrender-dev xvfb xauth
+            libxinerama-dev libxrandr-dev libxrender-dev xvfb xauth \
+            desktop-file-utils libglib2.0-bin
 
       - name: Test (Debug build)
         if: runner.os != 'Windows'
@@ -85,12 +86,18 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/package"
           case "$RUNNER_OS" in
-            Linux)   tar -C Linux/build -czvf "$GITHUB_WORKSPACE/package/$PACKAGE.tar.gz" MIOS_Studio ;;
+            Linux)   cp ../linux/install_desktop.sh Linux/build/
+                     cp ../icon/MIOS_Studio.iconset/icon_128x128.png Linux/build/mios_studio.png
+                     tar -C Linux/build -czvf "$GITHUB_WORKSPACE/package/$PACKAGE.tar.gz" MIOS_Studio install_desktop.sh mios_studio.png ;;
             macOS)   lipo MacOSX/build/Release/MIOS_Studio.app/Contents/MacOS/MIOS_Studio -verify_arch x86_64 arm64
                      ditto -c -k --keepParent MacOSX/build/Release/MIOS_Studio.app "$GITHUB_WORKSPACE/package/$PACKAGE.app.zip" ;;
             Windows) cd VisualStudio2017/x64/Release/App
                      7z a "$(cygpath -w "$GITHUB_WORKSPACE")\\package\\$PACKAGE.zip" MIOS_Studio.exe ;;
           esac
+
+      - name: Test the menu entry (Linux)
+        if: runner.os == 'Linux'
+        run: tools/mios_studio/ci/test_install_desktop.sh "package/$PACKAGE.tar.gz"
 
       - uses: actions/upload-artifact@v4
         with:

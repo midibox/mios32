@@ -11,10 +11,11 @@
 #   MIOS_Studio_<version>.zip       Windows
 #   MIOS_Studio_<version>.tar.gz    Linux
 # Nothing is copied unless all three packages are ok. Existing packages are
-# never overwritten. The version is taken from src/version.h of the built commit.
+# only overwritten with --overwrite. The version is taken from src/version.h of the built commit.
 #
 #   --run <id>     use the packages of this finished workflow run
 #   --rev <rN>     release the same version again: MIOS_Studio_<version>_<rN>...
+#   --overwrite    replace the packages of this version
 #   --dest <dir>   other download folder (default: ~/Sites/ucapps/mios_studio)
 #   --dry-run      only check, don't copy; also allows runs of other branches
 #
@@ -28,6 +29,7 @@ DEST=~/Sites/ucapps/mios_studio
 RUN=""
 REV=""
 DRY_RUN=0
+OVERWRITE=0
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -38,6 +40,7 @@ while [ $# -gt 0 ]; do
       case "$1" in --run) RUN=$2 ;; --rev) REV=$2 ;; --dest) DEST=$2 ;; esac
       shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
+    --overwrite) OVERWRITE=1; shift ;;
     -h|--help) sed -n '3,/^####/p' "$0" | sed -e '$d' -e 's/^# \{0,1\}//'; exit 0 ;;
     *) die "unknown option $1 (see --help)" ;;
   esac
@@ -66,7 +69,7 @@ check_version()
   TARGET=$NAME${REV:+_$REV}
   for ext in app.zip zip tar.gz; do
     if [ -e "$DEST/$TARGET.$ext" ]; then
-      [ $DRY_RUN = 1 ] || die "$DEST/$TARGET.$ext already exists - increment the version or use --rev"
+      [ $DRY_RUN = 1 ] || [ $OVERWRITE = 1 ] || die "$DEST/$TARGET.$ext already exists - increment the version, or use --rev or --overwrite"
       echo "Note: $DEST/$TARGET.$ext already exists"
     fi
   done
@@ -126,6 +129,7 @@ check_binary "$TMP/win/MIOS_Studio.exe" "PE32+ .*x86-64" Windows
 tar -xzf "$LINUX" -C "$TMP/linux" || die "$LINUX missing or damaged"
 [ -x "$TMP/linux/MIOS_Studio" ] || die "Linux: MIOS_Studio isn't executable"
 check_binary "$TMP/linux/MIOS_Studio" "ELF 64-bit.*x86-64" Linux
+[ -x "$TMP/linux/install_desktop.sh" ] && [ -f "$TMP/linux/mios_studio.png" ] || die "Linux: install_desktop.sh or mios_studio.png missing"
 
 echo "Packages of run $RUN ($BRANCH, ${SHA:0:8}) are ok"
 if [ $DRY_RUN = 1 ]; then
@@ -134,8 +138,9 @@ if [ $DRY_RUN = 1 ]; then
   exit 0
 fi
 
-cp -n "$MAC"   "$DEST/$TARGET.app.zip" &&
-cp -n "$WIN"   "$DEST/$TARGET.zip" &&
-cp -n "$LINUX" "$DEST/$TARGET.tar.gz" || die "copying to $DEST failed"
+[ $OVERWRITE = 1 ] && CP="cp -f" || CP="cp -n"
+$CP "$MAC"   "$DEST/$TARGET.app.zip" &&
+$CP "$WIN"   "$DEST/$TARGET.zip" &&
+$CP "$LINUX" "$DEST/$TARGET.tar.gz" || die "copying to $DEST failed"
 ls -l "$DEST/$TARGET".{app.zip,zip,tar.gz}
 echo "The links in $(dirname "$DEST")/mios_studio.html have to be updated by hand"

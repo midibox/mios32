@@ -76,8 +76,9 @@ before the packages are copied.
    but copies nothing. It prints the run ID.
 5. **Copy** the packages of this run: `make packages ARGS="--run <id>"`.
    `make packages` without options does steps 4 and 5 in one go.
-   Existing packages are never overwritten: to release the same version
-   again, use `--rev r2` (adds `_r2` to all three names).
+   Existing packages are not overwritten: to release the same version again,
+   use `--rev r2` (adds `_r2` to all three names), or `--overwrite` if the
+   maintainer asks to replace them.
 6. **Website**: links, requirements and changelog are not changed by the
    script. They belong to the repository `~/Sites/ucapps` (skill `ucapps-web`
    there).
