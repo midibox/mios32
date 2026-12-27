@@ -126,6 +126,16 @@ and save memory.
 
 - Shared resources are protected by FreeRTOS recursive mutexes, usually
   wrapped in `MUTEX_*_TAKE/GIVE` macros that poll with a 1-tick timeout.
+- Release a mutex on every way out of a function (early `return`, error
+  branch, `goto`): a missing `GIVE` blocks all other tasks until the restart,
+  while the task that holds it continues (recursive mutex), so the terminal
+  still answers. In terminals, take `MUTEX_MIDIOUT` around the call of the
+  parse function, not inside of it.
+- Two mutexes: every task has to take them in the same order, otherwise they
+  can deadlock. Terminals and the file browser handler take MIDIOUT, then
+  SDCARD; OSC senders take MIDIOUT, then UIP. So don't send MIDI or print
+  debug messages with `MUTEX_MIDIOUT` while holding only SDCARD or UIP. Known
+  violations are listed in the TODO files and wishlists of the applications.
 - Never take a mutex inside `portENTER_CRITICAL()`: take it first, then enter
   the critical section.
 - SD card: the application's SD mutex guards whole file operations. The
