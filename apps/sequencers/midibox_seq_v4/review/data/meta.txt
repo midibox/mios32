@@ -1,5 +1,5 @@
 app=apps/sequencers/midibox_seq_v4
-generated=2026-12-22
-commit=0ab84e99
+generated=2026-12-27
+commit=d06048ae
 uncommitted_changes=no
 toolchain=arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626

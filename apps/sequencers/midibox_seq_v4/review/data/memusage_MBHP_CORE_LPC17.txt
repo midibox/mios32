@@ -1,14 +1,14 @@
 Region         used      total       free     use
-FLASH        421.6K     512.0K      90.4K   82.3%
+FLASH        421.8K     512.0K      90.2K   82.4%
 RAM           31.6K      32.0K       0.4K   98.6%
 RAMAHB        30.6K      32.0K       1.4K   95.7%
 
 Sections:
   FLASH          .isr_vector                     204
-  FLASH          .text                        328488
+  FLASH          .text                        328692
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       85656
+  FLASH          .rodata                       85660
   RAM            .bss                          32056
   RAM            ._usrstack                      256
   RAMAHB         .data                           904
@@ -28,7 +28,7 @@ Largest symbols in FLASH:
       4468 T SEQ_CORE_Tick
       4340 T SEQ_UI_Button_Handler
       3848 T SEQ_FILE_T_Read
-      3492 T SEQ_TERMINAL_ParseLine
+      3500 T SEQ_TERMINAL_ParseLine
       3440 t SEQ_FILE_GC_Write_Hlp
       3264 t SEQ_UI_EDIT_LCD_Handler.part.0
       3032 T uip_process

@@ -2,21 +2,22 @@
 
 A 16-track MIDI and CV/gate step sequencer of the MIDIbox platform: V4 on the LPC1769 and STM32F103 core modules, V4+ with more memory on the STM32F407; patterns, songs and the hardware setup are stored on an SD card, and terminal commands (`ai ...`) let scripts and AI assistants compose on it.
 
-Measured 2026-12-22, commit `0ab84e99` (`make gen_review`) · AI part 2026-12-22, commit `3d25d57c`
+Measured 2026-12-27, commit `d06048ae` (`make gen_review`) · AI part 2026-12-27, commit `d06048ae`
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
-| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 14s |
-| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 9s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 29s, 9 of 9 checks ok |
-| ⏭️ skipped | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | MIOS32_TEST_DEVICE not set: no device connected |
-| ✅ passed | `virtual/clock` | - | additional test, 18s, 4 of 4 checks ok |
-| ✅ passed | `virtual/songmode` | - | additional test, 91s, 6 of 6 checks ok |
-| ✅ passed | `virtual/songpos` | - | additional test, 15s, 10 of 10 checks ok |
+| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 13s |
+| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 10s, 3 of 3 checks ok |
+| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 19s, 10 of 10 checks ok |
+| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 25s, 7 of 7 checks ok |
+| ✅ passed | `virtual/clock` | - | additional test, 19s, 4 of 4 checks ok |
+| ✅ passed | `virtual/network` | - | additional test, 16s, 6 of 6 checks ok |
+| ✅ passed | `virtual/songmode` | - | additional test, 74s, 6 of 6 checks ok |
+| ✅ passed | `virtual/songpos` | - | additional test, 16s, 10 of 10 checks ok |
 
-4 expected · 6 passed · 0 failed · 1 not run · cores: STM32F407, LPC1769, STM32F103
+4 expected · 8 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
 <details><summary>Output of <code>compile/memcheck</code>: passed</summary>
 
@@ -29,32 +30,32 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midibox_seq_v4           MBHP_CORE_STM32F4   491.2K/1024.0K   532.8K    72.6K/128.0K    55.4K    0.0K/64.0K       0       0     51/51
-midibox_seq_v4           MBHP_CORE_LPC17      421.6K/512.0K    90.4K     31.6K/32.0K     0.4K   30.6K/32.0K       0       0       8/8
-midibox_seq_v4           MBHP_CORE_STM32      428.2K/512.0K    83.8K     59.3K/64.0K     4.7K             -       0       0       6/6
+midibox_seq_v4           MBHP_CORE_STM32F4   491.5K/1024.0K   532.5K    72.6K/128.0K    55.4K    0.0K/64.0K       0       0     51/51
+midibox_seq_v4           MBHP_CORE_LPC17      421.8K/512.0K    90.2K     31.6K/32.0K     0.4K   30.6K/32.0K       0       0       8/8
+midibox_seq_v4           MBHP_CORE_STM32      428.4K/512.0K    83.6K     59.3K/64.0K     4.7K             -       0       0       6/6
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
 Task stacks (static worst-case estimate of avstack.pl, +64 bytes for the context switch):
 Application              Core               Task                       est.   size   use  worst-case path
-midibox_seq_v4           MBHP_CORE_STM32F4  TASK_Hooks                 2732   2100  130%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>Button_Handler@seq_ui_disk.o>...  <-- WARNING
-midibox_seq_v4           MBHP_CORE_STM32F4  TASK_MIDI_Hooks            2880   2100  137%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>SEQ_UI_REMOTE_MIDI_Receive>...  <-- WARNING
+midibox_seq_v4           MBHP_CORE_STM32F4  TASK_Hooks                 2708   2100  128%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>Button_Handler@seq_ui_disk.o>...  <-- WARNING
+midibox_seq_v4           MBHP_CORE_STM32F4  TASK_MIDI_Hooks            2856   2100  136%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>SEQ_UI_REMOTE_MIDI_Receive>...  <-- WARNING
 midibox_seq_v4           MBHP_CORE_STM32F4  UIP_TASK_Handler           1116   2100   53%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
-midibox_seq_v4           MBHP_CORE_STM32F4  TASK_MIDI                  2384   2100  113%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>...  <-- WARNING
-midibox_seq_v4           MBHP_CORE_STM32F4  TASK_Period1mS             2748   2100  130%  SEQ_TASK_Period1mS>SEQ_BLM8X8_ButtonHandler>APP_SEQ_BLM8X8_NotifyToggle>SEQ_UI_Button_Handler>...  <-- WARNING
-midibox_seq_v4           MBHP_CORE_STM32F4  TASK_Period1mS_LowPrio     2124   1400  151%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_UI_LCD_Handler>LCD_Handler@seq_ui_edit.o>...  <-- WARNING
-midibox_seq_v4           MBHP_CORE_LPC17    TASK_Hooks                 2188   1000  218%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>Button_Handler@seq_ui_disk.o>...  (accepted worst case)
-midibox_seq_v4           MBHP_CORE_LPC17    TASK_MIDI_Hooks            2336   1400  166%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>SEQ_UI_REMOTE_MIDI_Receive>...  (accepted worst case)
-midibox_seq_v4           MBHP_CORE_LPC17    UIP_TASK_Handler           1100   1000  110%  UIP_TASK_DHCP_EnableSet>dhcpc_init>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...  (accepted worst case)
-midibox_seq_v4           MBHP_CORE_LPC17    TASK_MIDI                  1848   1400  132%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>...  (accepted worst case)
-midibox_seq_v4           MBHP_CORE_LPC17    TASK_Period1mS             2204   1400  157%  SEQ_TASK_Period1mS>SEQ_BLM8X8_ButtonHandler>APP_SEQ_BLM8X8_NotifyToggle>SEQ_UI_Button_Handler>...  (accepted worst case)
-midibox_seq_v4           MBHP_CORE_LPC17    TASK_Period1mS_LowPrio     2124   1400  151%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_UI_LCD_Handler>LCD_Handler@seq_ui_edit.o>...  (accepted worst case)
-midibox_seq_v4           MBHP_CORE_STM32    TASK_Hooks                 2188   1000  218%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>Button_Handler@seq_ui_disk.o>...  (accepted worst case)
-midibox_seq_v4           MBHP_CORE_STM32    TASK_MIDI_Hooks            2328   1400  166%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>SEQ_UI_REMOTE_MIDI_Receive>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_STM32F4  TASK_MIDI                  2360   2100  112%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>...  <-- WARNING
+midibox_seq_v4           MBHP_CORE_STM32F4  TASK_Period1mS             2724   2100  129%  SEQ_TASK_Period1mS>SEQ_BLM8X8_ButtonHandler>APP_SEQ_BLM8X8_NotifyToggle>SEQ_UI_Button_Handler>...  <-- WARNING
+midibox_seq_v4           MBHP_CORE_STM32F4  TASK_Period1mS_LowPrio     2100   1400  150%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_UI_LCD_Handler>LCD_Handler@seq_ui_edit.o>...  <-- WARNING
+midibox_seq_v4           MBHP_CORE_LPC17    TASK_Hooks                 2164   1000  216%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>Button_Handler@seq_ui_disk.o>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_LPC17    TASK_MIDI_Hooks            2312   1400  165%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>SEQ_UI_REMOTE_MIDI_Receive>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_LPC17    UIP_TASK_Handler           1072   1000  107%  network_device_check>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>MIOS32_MIDI_SendDebugStringBody>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_LPC17    TASK_MIDI                  1824   1400  130%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_LPC17    TASK_Period1mS             2180   1400  155%  SEQ_TASK_Period1mS>SEQ_BLM8X8_ButtonHandler>APP_SEQ_BLM8X8_NotifyToggle>SEQ_UI_Button_Handler>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_LPC17    TASK_Period1mS_LowPrio     2100   1400  150%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_UI_LCD_Handler>LCD_Handler@seq_ui_edit.o>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_STM32    TASK_Hooks                 2164   1000  216%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>Button_Handler@seq_ui_disk.o>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_STM32    TASK_MIDI_Hooks            2304   1400  164%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>SEQ_UI_REMOTE_MIDI_Receive>...  (accepted worst case)
 midibox_seq_v4           MBHP_CORE_STM32    UIP_TASK_Handler           1116   1000  111%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...  (accepted worst case)
-midibox_seq_v4           MBHP_CORE_STM32    TASK_MIDI                  1848   1400  132%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>...  (accepted worst case)
-midibox_seq_v4           MBHP_CORE_STM32    TASK_Period1mS             2204   1400  157%  SEQ_TASK_Period1mS>SEQ_BLM8X8_ButtonHandler>APP_SEQ_BLM8X8_NotifyToggle>SEQ_UI_Button_Handler>...  (accepted worst case)
-midibox_seq_v4           MBHP_CORE_STM32    TASK_Period1mS_LowPrio     2124   1400  151%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_UI_LCD_Handler>LCD_Handler@seq_ui_edit.o>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_STM32    TASK_MIDI                  1824   1400  130%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_STM32    TASK_Period1mS             2180   1400  155%  SEQ_TASK_Period1mS>SEQ_BLM8X8_ButtonHandler>APP_SEQ_BLM8X8_NotifyToggle>SEQ_UI_Button_Handler>...  (accepted worst case)
+midibox_seq_v4           MBHP_CORE_STM32    TASK_Period1mS_LowPrio     2100   1400  150%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_UI_LCD_Handler>LCD_Handler@seq_ui_edit.o>...  (accepted worst case)
 
 OK: no flash/RAM growth and no new compiler warnings compared to the baseline (missing baselines are reported as 'new')
 ```
@@ -90,13 +91,14 @@ LCD after 4 s:
   ok      boot message 'MIDIbox SEQ V4' after 1.5 s
   ok      no SD card error after 4 s
   ok      edit page of G1T1 after 4 s
-Terminal output of 'help' (52 lines):
+Terminal output of 'help' and 'network' (76 lines):
   | Welcome to MIDIbox SEQ V4+.099!
   | Following commands are available:
   |   system:         print system info
   |   help:           this page
   ok      terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4'
   ok      terminal: the help page lists the commands, from 'system' to 'help'
+  ok      terminal: 'network' prints the network info (PLAY must still work after it)
   ok      PLAY: MIDI Start (FA) is the first byte at MIDI OUT1 (got: fa)
   ok      PLAY: 101 MIDI clocks in 1.8 s (140 BPM, expected 100..103)
 Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step13:3c:100 step17:3c:100
@@ -106,10 +108,72 @@ Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step
 
 </details>
 
-<details><summary>Output of <code>device/boot</code>: skipped</summary>
+<details><summary>Output of <code>device/boot</code>: passed</summary>
 
 ```text
-MIOS32_TEST_DEVICE isn't set (part of the MIDI port name of the device), skipped
+  ok      query: the core at 'MIDIbox SEQ V4+' answers (board: MBHP_CORE_STM32F4)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4+.099)
+  ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
+  ok      upload of project.hex (exit code 0)
+  ok      query after the upload: the core runs 'MIDIbox SEQ V4+.099'
+Terminal output of 'help' (54 lines):
+  | Welcome to MIDIbox SEQ V4+.099!
+  | Following commands are available:
+  |   system:         print system info
+  |   memory:         print memory allocation info
+  |   sdcard:         print SD Card info
+  |   sdcard_format:  formats the SD Card (you will be asked for confirmation)
+  |   global:         print global configuration
+  |   config:         print local session configuration
+  |   tracks:         print overview of all tracks
+  |   track <track>:  print info about a specific track
+  |   ai [help]:      commands for AI assistants and scripts (machine-readable)
+  |   mixer:          print current mixer map
+  |   song:           print current song info
+  |   grooves:        print groove templates
+  |   bookmarks:      print bookmarks
+  |   router:         print MIDI router info
+  |   tpd <string>:   print a scrolled text on the TPD
+  |   lcd <string>:   print a message on LCD
+  |   set router <node> <in-port> <off|channel|all> <out-port> <off|channel|all>: change router setting
+  |   set mclk_in  <in-port>  <on|off>: change MIDI IN Clock setting
+  |   set mclk_out <out-port> <on|off>: change MIDI OUT Clock setting
+  |   set din_testmode <on|off>: change DIN (button/encoder) testmode (current: off)
+  |   set blm_port <off|in-port>: change BLM input port (same port is used for output)
+  |   set rec_quantisation <1..100>: change record quantisation (default: 10%, current: 10%)
+  |   set seq_pattern_log_load_time <on|off>: log pattern load time (current: off)
+  |   testaoutpin:    type this command to get further informations about this testmode.
+  |   caliaout:       type this command to get further informations about this testmode.
+  |   testlcdpin:     type this command to get further informations about this testmode.
+  |   network:                          print network info
+  |   set dhcp <on|off>:                enables/disables DHCP
+  |   set ip <address>:                 changes IP address
+  |   set netmask <mask>:               changes netmask
+  |   set gateway <address>:            changes gateway address
+  |   set osc_remote <con> <address>:   changes OSC Remote Address
+  |   set osc_remote_port <con> <port>: changes OSC Remote Port (1024..65535)
+  |   set osc_local_port <con> <port>:  changes OSC Local Port (1024..65535)
+  |   set osc_mode <con> <mode>:        changes OSC Transfer Mode (0..4)
+  |   set udpmon <0..4>:                enables UDP monitor (verbose level: 0)
+  |   play or start:  emulates the PLAY button
+  |   stop:           emulates the STOP button
+  |   store or save:  stores session under the current name on SD Card
+  |   restore:        restores complete session from SD Card
+  |   saveas <name>:  saves the current session under a new name
+  |   new <name>:     creates a new session
+  |   delete <name>:  deletes a session
+  |   backup:         creates a .tar file of the entire SD card
+  |   session:        prints the current session name
+  |   sessions:       prints all available sessions
+  |   dbg_record:     prints active notes which are recorded
+  |   screen_saver:   enables the screen saver immediately
+  |   reset:          resets the MIDIbox SEQ (!)
+  |   help:           this page
+  | Loading session 20261219
+  | Init DHCP
+  ok      help: sent (exit code 0)
+  ok      help: 'Welcome to MIDIbox SEQ V4+.099!'
+  ok      help: 50 commands listed, from 'system' to 'help'
 ```
 
 </details>
@@ -118,9 +182,24 @@ MIOS32_TEST_DEVICE isn't set (part of the MIDI port name of the device), skipped
 
 ```text
   ok      15 ms clocks: last tick after 14048 us (expected 14062 +-600)
-  ok      20 ms clocks: last tick after 18954 us (expected 18750 +-600)
+  ok      20 ms clocks: last tick after 18953 us (expected 18750 +-600)
   ok      120 clocks: 1920 ticks, none lost (got <ticks>:<wrong>: 1920:0)
   ok      delay of MIDI OUT1 follows the tempo (got: 9 11 10 8 ticks, expected 9 11 ... 8|9)
+```
+
+</details>
+
+<details><summary>Output of <code>virtual/network</code>: passed</summary>
+
+```text
+Connections, DHCP off: 8000:10.1.2.4 8000:192.168.1.101 8000:192.168.1.101 8000:192.168.1.101
+Connections, DHCP on:  68:255.255.255.255 8000:10.1.2.4 8000:192.168.1.101 8000:192.168.1.101 8000:192.168.1.101
+  ok      'set dhcp on': 13 commands answered (got: 13)
+  ok      no failed OSC connection
+  ok      DHCP off: 4 OSC connections, no DHCP connection (port 68)
+  ok      'set osc_remote 2': a connection to 10.1.2.4
+  ok      'network': services running with the static address 10.1.2.3
+  ok      DHCP on: exactly one DHCP connection (port 68)
 ```
 
 </details>
@@ -158,20 +237,19 @@ Played ticks (<first tick>:<number>): 0:225 0:105 480:105 1536:137 0:256 0:56
 
 ## Findings
 
-- ⬜ 1 of 7 tests didn't run: `device/boot`.
 - ⚠️ Memory nearly full (≥ 90 %): LPC1769: RAM 99 % (0.4 KB free), RAMAHB 96 % (1.4 KB free); STM32F103: RAM 93 % (4.7 KB free).
-- ⚠️ Stack estimate above the configured size (static worst case): STM32F407 5 of 6 tasks (up to 152 %); LPC1769 6 of 6 tasks (up to 219 %); STM32F103 6 of 6 tasks (up to 219 %). Details: `data/stack_<core>.txt`.
+- ⚠️ Stack estimate above the configured size (static worst case): STM32F407 5 of 6 tasks (up to 150 %); LPC1769 6 of 6 tasks (up to 216 %); STM32F103 6 of 6 tasks (up to 216 %). Details: `data/stack_<core>.txt`.
 - ℹ️ Compiler warnings: STM32F407 51, LPC1769 8, STM32F103 6.
 
 ![Memory consumption](memory.svg)
 
-From the code review (AI, commit `3d25d57c`):
+From the code review (AI, commit `d06048ae`):
 
 - The LPC1769 is the memory limit: any new static buffer on V4 must be paid for elsewhere; the STM32F407 (V4+) has plenty of headroom and its 64 KB CCM RAM is unused.
 - The stack estimates exceed the configured sizes partly through paths that can't occur together; on the LPC1769 and STM32F103 this is accepted, on the STM32F407 it is open (SEQ-TODO-1); the worst case of `TASK_Hooks` comes from SD operations and the MIDI file export inside the button callback of the disk page (SEQ-TODO-3).
 - Pattern changes in song mode: the ticks of the next step can be generated before the new pattern has been loaded (`SEQ_CORE_AddForwardDelay()` in `core/seq_core.c`, loading in `TASK_Period1mS`); then the first step comes from the old pattern and "Restart all Tracks on Pattern Change" takes effect one step late (seen in Renode, not checked on hardware).
 - The `ai` terminal commands (`core/seq_terminal.c`) are an interface for scripts and the skill `seq-compose`: an incompatible change of their output needs a new `AI_PROTOCOL_VERSION` and an update of the skill and `doc/AI_COMPOSE.md`; `ai undo` isn't available on the LPC1769 and in V4 Lite.
-- Beyond build and boot, the virtual tests (Renode) cover the MIDI clock slave mode: Start/Stop/Continue, clock timing, song position, also in song mode; the effects chain, UI, SD card writing and everything specific to the LPC1769 and STM32F103 are still checked by hand.
+- Beyond build and boot, the virtual tests (Renode) cover the MIDI clock slave mode: Start/Stop/Continue, clock timing, song position, also in song mode, and changes of the network settings without Ethernet chip; the effects chain, UI, SD card writing, OSC transfers and everything specific to the LPC1769 and STM32F103 are still checked by hand. Known risk: a possible deadlock when OSC notes are received while a track plays to an OSC port (wishlist in `CHANGELOG.md`).
 - MIDIbox SEQ V4 Lite shares most of `core/`: test it as well when the core changes; a new source file also goes into the V4 Lite `Makefile` and the macOS Xcode project.
 
 ## Architecture overview
