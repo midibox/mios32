@@ -1,0 +1,99 @@
+# Builds MIOS Studio (tools/mios_studio) for Linux, macOS and Windows and
+# provides the release packages as artifacts of the run. Started manually:
+#   gh workflow run mios_studio_build.yml
+#   gh run download <run-id>
+# The headless tests (make test) run on Linux and macOS, without a core;
+# ci/test_headless.sh doesn't support Windows.
+# The binaries are not signed with a developer certificate.
+
+name: MIOS Studio build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # same version as in .github/instructions/mios_studio.instructions.md
+  JUCE_VERSION: 7.0.8
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the binary needs at least the glibc of this Ubuntu version
+          - { name: Linux,   os: ubuntu-24.04 }
+          - { name: macOS,   os: macos-15 }
+          - { name: Windows, os: windows-2022 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get JUCE
+        run: |
+          dir=~/JUCE
+          [[ "$RUNNER_OS" == "Windows" ]] && dir=/c/JUCE
+          git clone -q --depth 1 --branch "$JUCE_VERSION" https://github.com/juce-framework/JUCE.git "$dir"
+
+      - name: Get version
+        run: |
+          version=$(sed -n 's/.*MIOS_STUDIO_VERSION "\(.*\)".*/\1/p' tools/mios_studio/src/version.h)
+          [[ -n "$version" ]]
+          echo "PACKAGE=MIOS_Studio_${version//./_}" >> "$GITHUB_ENV"
+
+      - name: Install packages (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            libasound2-dev libcurl4-openssl-dev libfreetype6-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxrender-dev xvfb xauth
+
+      - name: Test (Debug build)
+        if: runner.os != 'Windows'
+        working-directory: tools/mios_studio
+        run: make test
+
+      - name: Build
+        if: runner.os != 'Windows'
+        working-directory: tools/mios_studio
+        run: make release
+
+      - uses: microsoft/setup-msbuild@v2
+        if: runner.os == 'Windows'
+
+      # the project selects the toolset of Visual Studio 2017 (v141), which
+      # isn't installed on the runner
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: tools/mios_studio/Builds/VisualStudio2017
+        run: msbuild MIOS_Studio.sln /m /nologo /verbosity:minimal /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+
+      - name: Package
+        working-directory: tools/mios_studio/Builds
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/package"
+          case "$RUNNER_OS" in
+            Linux)   tar -C Linux/build -czvf "$GITHUB_WORKSPACE/package/$PACKAGE.tar.gz" MIOS_Studio ;;
+            macOS)   lipo MacOSX/build/Release/MIOS_Studio.app/Contents/MacOS/MIOS_Studio -verify_arch x86_64 arm64
+                     ditto -c -k --keepParent MacOSX/build/Release/MIOS_Studio.app "$GITHUB_WORKSPACE/package/$PACKAGE.app.zip" ;;
+            Windows) cd VisualStudio2017/x64/Release/App
+                     7z a "$(cygpath -w "$GITHUB_WORKSPACE")\\package\\$PACKAGE.zip" MIOS_Studio.exe ;;
+          esac
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MIOS_Studio_${{ matrix.name }}
+          path: package/*
+          if-no-files-found: error

@@ -24,7 +24,18 @@ Here are (possibly incomplete) lists of required packages to build MIOSStudio:
 
 | Distribution | Packages |
 |---|---|
-| Ubuntu 18.10 | libasound2-dev libcurl4-gnutls-dev libfreetype6-dev libwebkit2gtk-4.0-dev |
+| Ubuntu 24.04 | g++ make pkg-config libasound2-dev libcurl4-openssl-dev libfreetype6-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev |
+
+## Release Packages
+
+The GitHub workflow `.github/workflows/mios_studio_build.yml` builds the
+packages for Linux (Ubuntu 24.04 and newer), macOS (Intel and Apple Silicon) and
+Windows (64bit). `make packages` (`releases/release.sh`, needs macOS and the
+GitHub CLI) starts it for `master`, checks the packages and copies them to
+the website folder `~/Sites/ucapps/mios_studio`. `make packages ARGS="--help"`
+lists the options.
+
+Windows users need the Microsoft Visual C++ Redistributable 2015-2022 (x64).
 
 ## Command Line and Headless Mode
 

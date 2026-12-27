@@ -64,9 +64,23 @@ below).
 - The Debug build prints many "Leaked objects detected" JUCE assertions on
   exit; they are known and not caused by a change. The Release build doesn't
   print them.
-- `releases/release.sh` packs a release by hand: the macOS app from
-  `/Applications` (`make install`), Windows and Linux binaries from
-  `~/Shared/`.
+- Release: increment the version (see "Version" in the table, then
+  `~/JUCE/Projucer.app/Contents/MacOS/Projucer --resave <path>/mios_studio.jucer`),
+  merge into master, then `make packages` (`releases/release.sh`): it runs the
+  workflow `.github/workflows/mios_studio_build.yml` on GitHub (Linux, macOS,
+  Windows; started manually only), checks the packages and copies them to
+  `~/Sites/ucapps/mios_studio`. Existing packages are never overwritten;
+  `--rev r2` releases a version again, `--dry-run --run <id>` only checks.
+  Links and changelog of the website are separate.
+- `JUCE_WEB_BROWSER=0` (`JUCEOPTIONS` in `mios_studio.jucer`): the web
+  browser component isn't used, and JUCE 7 needs `webkit2gtk-4.0` for it,
+  which Ubuntu 24.04 and newer don't have.
+- Workflow: Ubuntu 24.04 (the binary needs at least this glibc version);
+  `libcurl4-openssl-dev`, because the gnutls variant links a library that
+  other distributions don't have; Windows with `PlatformToolset=v143`
+  instead of the `v141` of the project.
+- `releases/` is ignored by git, only `release.sh` is tracked (commit it with
+  `git add -u`).
 
 ## Architecture
 
