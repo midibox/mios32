@@ -149,6 +149,9 @@ dirs:
 	@$(OBJCOPY) $< -O binary $@
 %.hex : $(PROJECT_OUT)/$(PROJECT).elf
 	@$(OBJCOPY) $< -O ihex $@
+# always create the .hex file again, after cleanhex: otherwise "make -j" without changes can check
+# the file before cleanhex removes it, and doesn't create it anymore
+$(PROJECT).hex: cleanhex
 
 # rule to create a listing file from .elf
 %.lss: $(PROJECT_OUT)/$(PROJECT).elf
@@ -224,8 +227,12 @@ clean:
 	rm -rf $(PROJECT_OUT)
 
 # clean project image
+# KEEP_HEX=1: the .hex file isn't removed; set by the test scripts (bin/ci_*.sh, bin/renode_lib.sh,
+# bin/device_lib.sh), which link in a temporary folder with PROJECT_OUT=<folder>
 cleanhex:
+ifneq ($(KEEP_HEX),1)
 	rm -f $(PROJECT).hex
+endif
 
 # clean temporary files + project image
 cleanall: clean cleanhex

@@ -126,7 +126,7 @@ for core in $BUILD_CORES; do
     # compiler messages (stderr) apart from the progress lines of make
     # (stdout): with -j, both would mix within a line (make 3.81 of macOS
     # has no --output-sync)
-    make -s -j"$JOBS" PROJECT_OUT="$O" "$O/project.elf" > "$T/make.log" 2> "$T/build.log"
+    make -s -j"$JOBS" KEEP_HEX=1 PROJECT_OUT="$O" "$O/project.elf" > "$T/make.log" 2> "$T/build.log"
   ); then
     extract "$core" "$T/build.log" > "$T/warnings.txt"
     cat "$T/warnings.txt" >> "$ALL"
