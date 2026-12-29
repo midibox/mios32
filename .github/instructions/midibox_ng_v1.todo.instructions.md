@@ -67,42 +67,70 @@ keep the IDs.
 
 ---
 
-## NG-TODO-2: task stacks smaller than the static worst case
+## NG-TODO-2: task stacks too small for some patches (STM32F4)
 
-- **Status:** open. Found by the static stack analysis (2026-12-29), an
-  overflow was never observed.
-- **Affected:** MIDIbox NG V1 on MBHP_CORE_STM32F4. The estimates are also
-  above the size on MBHP_CORE_LPC17 and MBHP_CORE_STM32, where the worst case
-  is accepted (`bin/ci_memcheck.sh`).
-- **Background:** all tasks have 2400 bytes (`APP_BIG_STACK_SIZE` in
-  `mios32_config.h`), the estimates (`make test`) are 2576 for `TASK_Hooks`,
-  2720 for `TASK_MIDI_Hooks` and 2536 for the idle task (`APP_Background()`).
-  The deepest path of the first two: an event starts a script section
-  (`MBNG_EVENT_ExecMeta()`, `MBNG_FILE_R_ReadRequest()`), which on the STM32F4
-  runs in the task of the event and loads a patch (`MBNG_PATCH_Load()` →
-  `generateNglFileMD5()` → FatFs). The last part of the path (error message
-  of the SD card driver → OSC → DHCP) is statically possible, but unlikely.
-- **Proposal:** first measure the real use. If it is too close to the limit:
-  raise `APP_BIG_STACK_SIZE` for the STM32F4 only; the heap with the stacks is
-  in the CCM RAM, which has 52 KB left (raise `MIOS32_HEAP_SIZE` by the same
-  amount). Alternative: only request the patch in the script, and load it in
-  `APP_Background()`.
-- **Measured on hardware** (2026-12-29, MBHP_CORE_STM32F4, fill pattern in the
-  dump of the terminal command `memory`), after the tests described in
-  NG-TODO-1, 3 and 4 and 10 patch loads by a script in the MIDI task, used of
-  2400 bytes: `TASK_MIDI_Hooks` 1448, idle task 1352 (after operating the
-  menu), `TASK_Hooks` 736 (after turning encoders and pressing buttons), uIP
-  task 344. At least 952 bytes were free. Not part of the test: a script with
-  `LOAD` started by a button (`TASK_Hooks`), and OSC/Ethernet.
-- **Cost:** RAM in the CCM section of the STM32F4 (4 times the increase), none
-  in the main RAM; no flash.
-- **How to try:** a patch with a button and a received CC that run a script
-  section with `LOAD <other patch>`, while OSC and the debug messages are
-  enabled; then the terminal command `memory`: it dumps the
-  heap blocks, the unused part of a stack (2400 bytes) is still filled with
-  A5.
-- **Done when:** the measured free stack of all tasks is noted here with date
-  and hardware, and is at least 200 bytes in this scenario.
+- **Status:** open. Overflow shown by measurements in the emulation
+  (2026-12-30), not seen on hardware. Solution proposed and partly tried out;
+  not implemented. Ask the maintainer before changing any stack or heap size.
+- **Affected:** MIDIbox NG V1 on MBHP_CORE_STM32F4. MBHP_CORE_LPC17: NG-TODO-5.
+- **Background:** all four tasks have 2400 bytes (`APP_BIG_STACK_SIZE` in
+  `mios32_config.h`). On the STM32F4 a script started by an event runs in the
+  task of the event, and `LOAD` loads the patch there. Three things add up:
+  - `LOAD` (`MBNG_PATCH_Load()` with FatFs)
+  - scripts that start scripts: `TRIGGER` or `SET` on an element with
+    `meta=RunSection` runs `MBNG_FILE_R_Exec()` inside the running one, about
+    700 bytes per level, without limit
+  - forwarding: up to 5 levels (`MBNG_EVENT_MAX_FWD_RECURSION`), 136 bytes
+    each, about 250 bytes each if it goes through radio groups
+  The estimates of `make test` count only one level of each, so they
+  are too low for such patches.
+- **Measured in the emulation** (Renode, 2026-12-30, test build with 6000
+  bytes per stack, bytes used by the busiest task, debug messages on):
+
+  | Scenario | V1.038 | With part 1 |
+  |---|---|---|
+  | button, script, `LOAD` | 1720 | 912 |
+  | button, 5 forwards, script, `LOAD` | 2360 | 1552 |
+  | button, script, `TRIGGER`, script, `LOAD` | **2416** | 1272 |
+  | button, script, 2 x `TRIGGER`, `LOAD` | **3112** | 1296 |
+  | CC, 5 forwards, script, `LOAD` | **2504** | 1696 |
+  | CC, 5 forwards, script, `TRIGGER`, script, `LOAD` | **3200** | 2072 |
+  | CC, 5 forwards through radio groups, script, `TRIGGER`, radio group, SysEx with label | **2896** | **2960** |
+
+  Bold: more than the 2400 bytes of the released firmware. The highest value
+  of the uIP task was 344. This is no proven maximum: a rough calculation of
+  all call paths gives 5400 to 6800 bytes, including combinations that
+  probably can't occur.
+- **Measured on hardware** (2026-12-29, MBHP_CORE_STM32F4, V1.038, no
+  forwarding, no `LOAD` by a button, no OSC/Ethernet): `TASK_MIDI_Hooks` 1448,
+  idle task 1352, `TASK_Hooks` 736, uIP task 344.
+- **Proposal, part 1: scripts** (`mbng_file_r.c`, only for `NGR_TOKENIZED`):
+  - `LOAD` only sets a request; `MBNG_FILE_R_CheckRequest()` loads the patch in
+    the background task, about 1 ms later. Script requests in between are
+    ignored.
+  - a section requested while a script is running is executed after it instead
+    of inside it, in a loop with a limit (32) against endless scripts. Use a
+    small queue: in the first try only the last section ran if one command
+    requested several (e.g. `TRIGGER` with a range).
+  - This also fixes errors: after `LOAD`, `MBNG_EVENT_NotifySendValue()` still
+    writes to the pool position of the previous patch; the outer script
+    continues at a wrong position ("invalid token"); after `EXIT` in an inner
+    section the outer script continues behind that `EXIT`.
+  - Tell the users in the CHANGELOG: such a section now runs after the script
+    that started it.
+- **Proposal, part 2: larger stacks**, only for the STM32F4:
+  `APP_BIG_STACK_SIZE` 2400 to 6000, `MIOS32_HEAP_SIZE` 12 to 28 KB. Part 1
+  alone isn't enough (last line of the table).
+- **Cost:** part 1: 272 bytes of flash, no RAM (without the queue, which needs a
+  few bytes). Part 2: 16 KB of the CCM RAM (52 KB free, 36 KB remain), none in
+  the main RAM.
+- **How to try:** the scenarios of the table as a permanent virtual test, which
+  must fail with the V1.038. Then on hardware, with OSC and debug messages
+  enabled: the terminal command `memory` dumps the heap blocks, the unused
+  part of a stack is still filled with A5.
+- **Done when:** the virtual test passes, the free stack of all tasks on
+  hardware is noted here with date and is at least 200 bytes in these
+  scenarios, and the finding in `review/ai/findings.md` is updated.
 
 ---
 
@@ -173,3 +201,80 @@ keep the IDs.
   repeatedly with MIOS Studio in batch mode.
 - **Done when:** the snapshots are restored correctly in this test, and the
   result is noted here with date and hardware.
+
+---
+
+## NG-TODO-5: task stacks too small for some patches (LPC17)
+
+- **Status:** open, a solution is required (maintainer, 2026-12-30). Nothing
+  measured on this core yet, an overflow was never observed.
+- **Affected:** MIDIbox NG V1 on MBHP_CORE_LPC17. MBHP_CORE_STM32 has the same
+  problem in principle (2400 bytes per task, 1.7 KB of RAM free).
+- **Background:** the tasks have 2048 bytes. Scripts aren't tokenized: an event
+  only requests a section, the background task reads the file and executes it.
+  So scripts don't nest and `LOAD` isn't executed in the task of an event
+  (NG-TODO-2, part 1 isn't needed). What remains:
+  - forwarding in `TASK_Hooks` and `TASK_MIDI_Hooks`: the functions need as
+    much stack as on the STM32F4, i.e. up to 5 levels with 136 bytes, or about
+    250 bytes through radio groups. The estimates (2172 and 2316 bytes)
+    contain only one level.
+  - scripts and `LOAD` in the background task: estimate 2544 bytes, plus the
+    forwards started by a script command
+- **Why larger stacks aren't the solution here:** only 152 bytes of the main RAM
+  and 1096 bytes of the AHB RAM are free. The heap (10 KB) holds the four
+  stacks (8 KB), and of the other 2 KB a line buffer of 1 KB is needed while
+  files are read.
+- **Proposal** (none of this has been tried; order = recommendation):
+  1. Measure the real use first, see below.
+  2. Forward one after another instead of nested: `MBNG_EVENT_ItemForward()`
+     and `MBNG_EVENT_ItemForwardToRadioGroup()` put the next forward into a
+     small queue, the outermost call works it off. Then the stack doesn't
+     grow with the number of levels. Helps all cores. To be checked: the
+     order of the MIDI events changes, the stop condition of `.._stop_on_match`
+     and the limit of 5 levels must work as before, the queue must fit into
+     the free RAM, and it is used by several tasks.
+  3. Smaller stack frames in the deepest paths: the item copies in the
+     forward functions, large local buffers in functions that forward.
+  4. Distribute the 8 KB differently: the uIP task has 2048 bytes, its estimate
+     is 968. Its stack could become smaller in favour of the other tasks. This
+     reduces a stack: only with the OK of the maintainer and after a
+     measurement with Ethernet, OSC and telnet.
+  5. Last resort: less RAM for something else, e.g. the event pool (24 KB, limits
+     the size of the patches). Only with the OK of the maintainer.
+- **Cost:** 2: some flash, a queue of probably less than 100 bytes RAM
+  (estimated; ask first). 3 and 4: no RAM.
+- **How to try:** there is no virtual prototype of this core, so the values must
+  be measured on a MBHP_CORE_LPC17: the scenarios of NG-TODO-2 (5 forwards, also
+  through radio groups, started by a button and by a received CC; script with
+  `LOAD`), then the terminal command `memory`. The forwarding itself can be
+  tested with the virtual prototype of the STM32F4: same MIDI output before
+  and after the change.
+- **Done when:** the free stack of all tasks is at least 200 bytes in these
+  scenarios on a MBHP_CORE_LPC17, noted here with date, without less event pool
+  or a larger static RAM than agreed.
+
+---
+
+## NG-TODO-6: a wrong line in a script stops the other sections
+
+- **Status:** open, seen in the emulation (2026-12-30, V1.038).
+- **Affected:** MIDIbox NG V1 on MBHP_CORE_STM32F4 (only there scripts are
+  tokenized)
+- **Background:** the commands store their tokens while the line is parsed
+  (`mbng_file_r.c`, e.g. `parseSend()`, `parseCommand()`). If an error is found
+  in the middle of the line, the tokens stored so far stay in the memory. When
+  the script runs, the next token is misread: "tried to execute invalid token",
+  the script stops and is marked as invalid, also if the wrong line belongs to
+  a section that isn't executed.
+  Example: `send CC OUT1 1 100 (1 + ^value)` (wrong, operations are written in
+  square brackets: `[1 + ^value]`). The wrong line itself is reported correctly
+  while the file is loaded ("invalid value for 'CC' event").
+- **Proposal** (not tried): remember `ngr_token_mem_end` before a line is parsed
+  and restore it if the command returns an error, so the wrong line is
+  skipped. `IF`/`ELSEIF` lines need a separate look: without their token the
+  `ENDIF` doesn't match any more.
+- **Cost:** a few bytes of flash, no static RAM.
+- **How to try:** virtual test with a script that contains the line above in one
+  section, and run another section behind it.
+- **Done when:** the error is reported while loading, all other lines and
+  sections are executed, and a virtual test checks it.
