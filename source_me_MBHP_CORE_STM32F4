@@ -1,6 +1,6 @@
 # source this file to set MIOS32 variables for the MBHP_CORE_STM32F4 module
 # it can be sourced from any location - the $basedir variable will automatically determine where this file is located:
-basedir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+basedir="$( cd "$( dirname "${BASH_SOURCE[0]:-$0}" )" && pwd )"
 
 # example usage:
 #    cd mios32
