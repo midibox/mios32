@@ -1,0 +1,2 @@
+# Test labels of ci/tests/virtual/patch.sh
+LABEL lbl_enc  "Enc %3d"

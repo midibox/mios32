@@ -43,6 +43,10 @@ skill has the details.
    Another application for the same board may be uploaded (e.g. MIDIbox SEQ
    V4 Lite onto a MBHP_CORE_STM32F4 that runs MIDIbox SEQ V4): only the
    board decides, not the application on the device.
+   What the emulator can't show, so a passed virtual test is no proof: DMA
+   transfers from/to the CCM RAM of the STM32F4 (they never finish on the
+   chip), the timing of real SD cards, and the wiring. Be prepared for a
+   hanging core after changes of drivers.
 4. `MIOS_Studio --help` without `--batch` opens the GUI and doesn't return:
    always pass `--batch`.
 
@@ -64,9 +68,25 @@ skill has the details.
 - Upload with `make upload` (runs the device tests of the application,
   which build in a temporary folder and upload with `device_upload`) or
   `make test-device`, with `MIOS32_TEST_DEVICE=<part of the MIDI port name>`.
-- Report the checks of the test. If the device answers no more after an
-  upload, say so at once: the maintainer has to start the bootloader with
-  the bootloader button.
+- `MIOS32_TEST_DEVICE`: the port name is set by the application or its
+  configuration; a core with default settings is called "MIOS32". MIOS Studio
+  lists the ports with each call.
+- Put all checks of an application into one script, `boot.sh`, after the
+  upload, and stop if the upload failed. The tests run independently: a second
+  script would also run if the first one failed, and then test the old
+  firmware on the device. Check with a last `--query` that the core still
+  answers.
+- Wait for the answer of a terminal command before the next one (`--wait`).
+  A flood of commands leaves a backlog, and the core looks as if it hangs.
+- Ask before a test writes to the SD card or changes the configuration, use new
+  file names, and say at the end which files remain on the card.
+- The output of a test is stored in `review/data/tests` and gets public with
+  the repository and the release package: don't print personal data of the
+  device, e.g. file names of the SD card, serial numbers, network addresses.
+- Report the checks of the test. If the device answers no more, stop and say
+  so at once, with the last command: after an upload the maintainer has to
+  start the bootloader with the bootloader button, otherwise a reset is
+  enough in most cases. Finding the cause: skill `hw-troubleshooting`.
 - A test that uploads another application (e.g. the bootloader updater)
   leaves it on the device: upload the application the device ran before
   again (`make upload` in its folder) and tell the maintainer.

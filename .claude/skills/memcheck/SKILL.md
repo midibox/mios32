@@ -9,7 +9,10 @@ Run the MIOS32 memory check and report the result.
 1. Find the application: use the one named in the request, or else the
    application folder of the currently open file (`apps/<category>/<app>`).
    For MIDIbox SEQ V4, check `apps/sequencers/midibox_seq_v4` and
-   `apps/sequencers/midibox_seq_v4_lite` together.
+   `apps/sequencers/midibox_seq_v4_lite` together. After a change of shared
+   code (`mios32/`, `modules/`, ...) check all applications with
+   `ci/memusage_baseline.txt` that use it: their values change as well, and
+   GitHub CI fails if their baselines aren't updated in the same change.
 2. From the repository root run:
    `bin/ci_memcheck.sh <app-dir> [<app-dir> ...]`
    (needs bash, perl and `arm-none-eabi-gcc` 12.3.Rel1 in PATH). It builds

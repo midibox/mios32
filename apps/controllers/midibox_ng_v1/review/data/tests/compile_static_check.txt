@@ -1,0 +1,10 @@
+Building midibox_ng_v1            for MBHP_CORE_STM32F4  ... ok (37 warnings)
+Building midibox_ng_v1            for MBHP_CORE_LPC17    ... ok (20 warnings)
+Building midibox_ng_v1            for MBHP_CORE_STM32    ... ok (18 warnings)
+
+Warnings in the make output, compared with ci/static_check_baseline.txt:
+  ok      MBHP_CORE_STM32F4: no new warnings (37, 9 of them in apps/controllers/midibox_ng_v1)
+  ok      MBHP_CORE_LPC17: no new warnings (20, 9 of them in apps/controllers/midibox_ng_v1)
+  ok      MBHP_CORE_STM32: no new warnings (18, 9 of them in apps/controllers/midibox_ng_v1)
+
+OK: no new compiler warnings

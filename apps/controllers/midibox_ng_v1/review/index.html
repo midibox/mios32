@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDIbox NG - Review</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0 auto; padding: 24px; max-width: 1000px; background: #f4f4f4; color: #191919; font-size: 15px; line-height: 1.5; }
+  h1 { font-size: 26px; } h2 { font-size: 20px; margin-top: 36px; } h3 { font-size: 16px; }
+  p.img img { display: block; max-width: 100%; height: auto; }
+  table { border-collapse: collapse; font-size: 13px; background: #ffffff; margin: 8px 0 16px 0; }
+  td, th { border: 1px solid #dddddd; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f0f0f0; }
+  td:first-child { white-space: nowrap; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; background: #e9e9e9; padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+  pre { background: #ffffff; border: 1px solid #dddddd; padding: 8px 10px; overflow-x: auto; }
+  pre code { background: none; padding: 0; white-space: pre; font-size: 12px; }
+  details { margin: 4px 0; } summary { cursor: pointer; }
+  a { color: #1a6fcf; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0f0f0f; color: #efefef; }
+    table { background: #191919; } th { background: #222222; }
+    td, th { border-color: #3a3a3a; }
+    code { background: #2a2a2a; }
+    pre { background: #191919; border-color: #3a3a3a; } pre code { background: none; }
+    a { color: #5aa2f0; }
+  }
+</style>
+</head>
+<body>
+<h1>MIDIbox NG - Review</h1>
+<p>A MIDI controller of the MIDIbox platform that is configured with text files on an SD card instead of programming: buttons, encoders, pots, faders, keyboards, LEDs, displays and CV outputs are linked with MIDI and OSC events; it runs on the STM32F407, LPC1769 and STM32F103 core modules.</p>
+<p>Measured 2026-12-29, commit <code>1ca31e90</code> + uncommitted changes (<code>make gen_review</code>) · AI part 2026-12-29, commit <code>1ca31e90</code></p>
+<h2>Checklist</h2>
+<table>
+<tr><th>Result</th><th>Test</th><th>Checks</th><th>Note</th></tr>
+<tr><td>✅ passed</td><td><code>compile/memcheck</code></td><td>builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate</td><td>9s</td></tr>
+<tr><td>✅ passed</td><td><code>compile/static_check</code></td><td>each compiler warning of the make output against the baseline</td><td>6s, 3 of 3 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/boot</code></td><td>boots with an empty SD card: default files, terminal, button, LED, MIDI IN and OUT</td><td>15s, 10 of 10 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/patch</code></td><td>loads a patch with labels and script: encoder, buttons, LEDs, LCD, script</td><td>12s, 10 of 10 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/locks</code></td><td>terminal command while the SD card is loaded: no deadlock (NG-TODO-1)</td><td>12s, 4 of 4 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/locks_lcd</code></td><td>terminal command while a script updates the LCD: no deadlock (NG-TODO-3)</td><td>34s, 3 of 3 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/locks_snapshot</code></td><td>terminal command while the menu stores a snapshot: waits for the SD card (NG-TODO-4)</td><td>15s, 4 of 4 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>device/boot</code></td><td>upload to a MIDIbox, boot message, terminal help and sdcard</td><td>26s, 9 of 9 checks ok</td></tr>
+</table>
+<p>8 expected · 8 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103</p>
+<details><summary>Output of <code>compile/memcheck</code>: passed</summary>
+<pre><code>Building midibox_ng_v1            for MBHP_CORE_STM32F4  ... ok
+Building midibox_ng_v1            for MBHP_CORE_LPC17    ... ok
+Building midibox_ng_v1            for MBHP_CORE_STM32    ... ok
+
+Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626
+
+Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
+--------------------------------------------------------------------------------------------------------------------------------------
+midibox_ng_v1            MBHP_CORE_STM32F4   333.0K/1024.0K   691.0K   112.2K/128.0K    15.8K   12.0K/64.0K       0       0     60/60
+midibox_ng_v1            MBHP_CORE_LPC17      260.5K/512.0K   251.5K     31.9K/32.0K     0.1K   30.9K/32.0K       0       0     23/23
+midibox_ng_v1            MBHP_CORE_STM32      270.3K/512.0K   241.7K     62.3K/64.0K     1.7K             -       0       0     21/21
+
+(warnings: compiler warnings now/baseline, '!' = more than in the baseline)
+
+Task stacks (static worst-case estimate of avstack.pl, +64 bytes for the context switch):
+Application              Core               Task                       est.   size   use  worst-case path
+midibox_ng_v1            MBHP_CORE_STM32F4  TASK_Hooks                 2584   2400  107%  MIOS32_DIN_Handler&gt;APP_DIN_NotifyToggle&gt;MBNG_DIN_NotifyToggle&gt;MBNG_EVENT_NotifySendValue&gt;...  &lt;-- WARNING
+midibox_ng_v1            MBHP_CORE_STM32F4  TASK_MIDI_Hooks            2728   2400  113%  MIOS32_MIDI_Receive_Handler&gt;MIOS32_MIDI_ReceivePackage&gt;APP_MIDI_NotifyPackage&gt;MBNG_MF_MIDI_NotifyPackage&gt;...  &lt;-- WARNING
+midibox_ng_v1            MBHP_CORE_STM32F4  UIP_TASK_Handler           1020   2400   42%  network_device_read&gt;MIOS32_ENC28J60_PackageReceive&gt;MIOS32_MIDI_SendDebugMessage&gt;MIOS32_MIDI_SendDebugString&gt;...
+midibox_ng_v1            MBHP_CORE_STM32F4  prvIdleTask                2552   2400  106%  vApplicationIdleHook&gt;APP_Background&gt;MBNG_FILE_R_CheckRequest&gt;MBNG_FILE_R_Read&gt;...  &lt;-- WARNING
+midibox_ng_v1            MBHP_CORE_LPC17    TASK_Hooks                 2172   2048  106%  MIOS32_DIN_Handler&gt;APP_DIN_NotifyToggle&gt;MBNG_DIN_NotifyToggle&gt;MBNG_EVENT_NotifySendValue&gt;...  (accepted worst case)
+midibox_ng_v1            MBHP_CORE_LPC17    TASK_MIDI_Hooks            2316   2048  113%  MIOS32_MIDI_Receive_Handler&gt;MIOS32_MIDI_ReceivePackage&gt;APP_MIDI_NotifyPackage&gt;MBNG_MF_MIDI_NotifyPackage&gt;...  (accepted worst case)
+midibox_ng_v1            MBHP_CORE_LPC17    UIP_TASK_Handler            968   2048   47%  network_device_check&gt;MIOS32_MIDI_SendDebugMessage&gt;MIOS32_MIDI_SendDebugString&gt;MIOS32_MIDI_SendDebugStringBody&gt;...
+midibox_ng_v1            MBHP_CORE_LPC17    prvIdleTask                2544   2048  124%  vApplicationIdleHook&gt;APP_Background&gt;MBNG_FILE_R_CheckRequest&gt;MBNG_FILE_R_Read&gt;...  (accepted worst case)
+midibox_ng_v1            MBHP_CORE_STM32    TASK_Hooks                 2172   2400   90%  MIOS32_DIN_Handler&gt;APP_DIN_NotifyToggle&gt;MBNG_DIN_NotifyToggle&gt;MBNG_EVENT_NotifySendValue&gt;...  &lt;-- WARNING
+midibox_ng_v1            MBHP_CORE_STM32    TASK_MIDI_Hooks            2308   2400   96%  MIOS32_MIDI_Receive_Handler&gt;MIOS32_MIDI_ReceivePackage&gt;APP_MIDI_NotifyPackage&gt;MBNG_MF_MIDI_NotifyPackage&gt;...  &lt;-- WARNING
+midibox_ng_v1            MBHP_CORE_STM32    UIP_TASK_Handler           1020   2400   42%  network_device_read&gt;MIOS32_ENC28J60_PackageReceive&gt;MIOS32_MIDI_SendDebugMessage&gt;MIOS32_MIDI_SendDebugString&gt;...
+midibox_ng_v1            MBHP_CORE_STM32    prvIdleTask                2544   2400  106%  vApplicationIdleHook&gt;APP_Background&gt;MBNG_FILE_R_CheckRequest&gt;MBNG_FILE_R_Read&gt;...  (accepted worst case)
+
+OK: no flash/RAM growth and no new compiler warnings compared to the baseline (missing baselines are reported as 'new')</code></pre>
+</details>
+<details><summary>Output of <code>compile/static_check</code>: passed</summary>
+<pre><code>Building midibox_ng_v1            for MBHP_CORE_STM32F4  ... ok (37 warnings)
+Building midibox_ng_v1            for MBHP_CORE_LPC17    ... ok (20 warnings)
+Building midibox_ng_v1            for MBHP_CORE_STM32    ... ok (18 warnings)
+
+Warnings in the make output, compared with ci/static_check_baseline.txt:
+  ok      MBHP_CORE_STM32F4: no new warnings (37, 9 of them in apps/controllers/midibox_ng_v1)
+  ok      MBHP_CORE_LPC17: no new warnings (20, 9 of them in apps/controllers/midibox_ng_v1)
+  ok      MBHP_CORE_STM32: no new warnings (18, 9 of them in apps/controllers/midibox_ng_v1)
+
+OK: no new compiler warnings</code></pre>
+</details>
+<details><summary>Output of <code>virtual/boot</code>: passed</summary>
+<pre><code>LCD after 1 s:
+  | MIDIbox NG V1.038                       
+  | (C) 2026 T.Klose                        
+LCD while button 1 is pressed:
+  | Button #  1 127*                        
+  |                                         
+  ok      boot message 'MIDIbox NG' after 1 s
+  ok      no SD card error on the LCD
+MIDI OUT1: fc 90 24 7f 24 00
+  ok      button 1: Note On and Off C-2 (90 24 7f 24 00) at MIDI OUT1
+  ok      button 1: shown on the LCD ('Button #  1 127')
+  ok      button 1: LED 1 on while pressed, off afterwards
+  ok      MIDI IN1: received note C#2 switches LED 2 on
+Terminal output (149 lines), excerpt:
+  | Welcome to MIDIbox NG V1.038!
+  |   system:                           print system info
+  |   help:                             this page
+  | Application: MIDIbox NG V1.038
+  | Event Pool Number of Items: 198
+  | Event Pool Allocation: 8636 of 65536 bytes (13%)
+  | [......a] 00/00/-20  00:00:00 AM     43661 DEFAULT.NGC
+  | [......a] 00/00/-20  00:00:00 AM     584 DEFAULT.NGL
+  | [......a] 00/00/-20  00:00:00 AM     251 DEFAULT.BIN
+  | [......a] 00/00/-20  00:00:00 AM     520 DEFAULT.NGS
+  | [......a] 00/00/-20  00:00:00 AM     3124 DEFAULT.NGK
+  ok      terminal: 'help' answers with 'Welcome to MIDIbox NG'
+  ok      terminal: the help page lists the commands, from 'system' to 'help'
+  ok      terminal: 'system' shows the event pool of the default configuration (198 items)
+  ok      SD card: default files .NGC .NGL .NGS .NGK created (missing: none)</code></pre>
+</details>
+<details><summary>Output of <code>virtual/patch</code>: passed</summary>
+<pre><code>Terminal output of 'load TEST':
+  | [MBNG_FILE_C] Event Pool Number of Items: 4
+  | [MBNG_FILE_C] Event Pool Allocation: 146 of 65536 bytes (0%)
+  | [MBNG_FILE_L] new TEST.BIN file has been successfully created.
+  | [MBNG_FILE_L] 1 labels found in /TEST.BIN file
+  | Patch 'TEST' loaded from SD Card!
+LCD at the end:
+  | Enc   4 TEST                            
+  | Script started                          
+MIDI OUT1: fc b0 10 01 10 02 10 03 10 04 b1 14 7f 14 00 92 3c 64 3c 00
+  ok      patch TEST loaded from the SD card
+  ok      no errors or warnings in the .NGC, .NGL and .NGR file
+  ok      script: section 0 executed after loading ('Script started' on the LCD)
+  ok      encoder: 4 edges send CC#16 up to 4 (b0 10 ... 10 04) at MIDI OUT1
+  ok      encoder: value and label on the LCD ('Enc   4')
+  ok      button 1 (toggle): CC#20 127, then 0 (b1 14 7f 14 00)
+  ok      button 1: LED 1 on after the first, off after the second press
+  ok      button 2: the script sends a note (92 3c 64 3c 00)
+  ok      button 2: LED 5 is switched on after the script delay of 100 ms
+  ok      MIDI IN1: received CC#30 switches LED 9 on and off</code></pre>
+</details>
+<details><summary>Output of <code>virtual/locks</code>: passed</summary>
+<pre><code>loading started at 1514.579 ms, line end of 'sdcard' sent at 1599 ms, first motorfader value at 1783.798 ms
+  ok      line end of 'sdcard' sent while the files were loaded
+  ok      loading isn't blocked: all 8 motorfader values sent (8)
+  ok      'sdcard' is answered: DEFAULT.NGS in the directory
+  ok      terminal still alive: 'help' is answered</code></pre>
+</details>
+<details><summary>Output of <code>virtual/locks_lcd</code>: passed</summary>
+<pre><code>LCD at the end:
+  | Script finished 65 66 67 68 69 70 71 N  
+  |  72 73 74 75 76 77 78 79 80 81 82 83    
+  ok      'lcd' commands executed while the script updates the LCD (40)
+  ok      the script runs until its end ('Script finished' on the LCD)
+  ok      terminal still alive: 'help' is answered</code></pre>
+</details>
+<details><summary>Output of <code>virtual/locks_snapshot</code>: passed</summary>
+<pre><code>  | [......a] 00/00/-20  00:00:00 AM     884 DEFAULT.NGS
+  |  * Snapshot 0 *  mp                     
+  |  * stored!    *                         
+  |  * Snapshot 0 *  mp                     
+  |  * restored!  *                         
+storing started at 4815.787 ms, line end of 'sdcard' sent at 4818 ms, stored at 5060 ms
+  ok      'sdcard' was sent while the snapshot is stored
+  ok      'sdcard' waits until the snapshot is stored: DEFAULT.NGS has 884 bytes
+  ok      menu: 'Snapshot 0 stored!'
+  ok      menu: 'Snapshot 0 restored!'</code></pre>
+</details>
+<details><summary>Output of <code>device/boot</code>: passed</summary>
+<pre><code>  ok      query: the core at 'MIOS32' answers (board: MBHP_CORE_STM32F4)
+Build for MBHP_CORE_STM32F4: &lt;test-output&gt;/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox NG V1.038)
+  ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
+  ok      upload of project.hex (exit code 0)
+  ok      query after the upload: the core runs 'MIDIbox NG V1.038'
+Terminal output of 'help' (74 lines):
+  | Welcome to MIDIbox NG V1.038!
+  | Following commands are available:
+  |   system:                           print system info
+  |   memory:                           print memory allocation info
+  |   sdcard:                           print SD Card info
+  |   sdcard_format:                    formats the SD Card (you will be asked for confirmation)
+  |   network:                          print network info
+  |   set dhcp &lt;on|off&gt;:                enables/disables DHCP
+  |   set ip &lt;address&gt;:                 changes IP address
+  |   set netmask &lt;mask&gt;:               changes netmask
+  |   set gateway &lt;address&gt;:            changes gateway address
+  |   set osc_remote &lt;con&gt; &lt;address&gt;:   changes OSC Remote Address
+  |   set osc_remote_port &lt;con&gt; &lt;port&gt;: changes OSC Remote Port (1024..65535)
+  |   set osc_local_port &lt;con&gt; &lt;port&gt;:  changes OSC Local Port (1024..65535)
+  |   set osc_mode &lt;con&gt; &lt;mode&gt;:        changes OSC Transfer Mode (0..4)
+  |   set udpmon &lt;0..4&gt;:                enables UDP monitor (verbose level: 0)
+  |   keyboard &lt;1|2&gt; (or kb &lt;1|2&gt;):     print current configuration of given keyboard number
+  |   set kb &lt;1|2&gt; debug &lt;on|off&gt;:      enables/disables debug mode (not stored in EEPROM)
+  |   set kb &lt;1|2&gt; note_offset &lt;0-127&gt;: selects the note offset (transpose)
+  |   set kb &lt;1|2&gt; rows &lt;0-16&gt;:         how many rows should be scanned? (0=off)
+  |   set kb &lt;1|2&gt; velocity &lt;on|off&gt;:   keyboard supports break and make contacts
+  |   set kb &lt;1|2&gt; release_velocity &lt;on|off&gt;: keyboard supports NoteOff velocity
+  |   set kb &lt;1|2&gt; optimized &lt;on|off&gt;:        make contacts only scanned if break contacts activated
+  |   set kb &lt;1|2&gt; dout_sr1 &lt;0-32&gt;:            selects first DOUT shift register (0=off)
+  |   set kb &lt;1|2&gt; dout_sr2 &lt;0-32&gt;:            selects second DOUT shift register (0=off)
+  |   set kb &lt;1|2&gt; din_sr1 &lt;0-32&gt;:             selects first DIN shift register (0=off)
+  |   set kb &lt;1|2&gt; din_sr2 &lt;0-32&gt;:             selects second DIN shift register (0=off)
+  |   set kb &lt;1|2&gt; din_key_offset &lt;0-127&gt;:    selects the key offset between DIN1 and DIN2
+  |   set kb &lt;1|2&gt; din_inverted &lt;on|off&gt;:     DINs inverted?
+  |   set kb &lt;1|2&gt; break_inverted &lt;on|off&gt;:   Only break contacts inverted?
+  |   set kb &lt;1|2&gt; make_debounced &lt;on|off&gt;:   Make contacts will be debounced
+  |   set kb &lt;1|2&gt; break_is_make &lt;on|off&gt;:    Break contact will act like Make and trigger a note
+  |   set kb &lt;1|2&gt; delay_fastest &lt;0-65535&gt;:   fastest delay for velocity calculation
+  |   set kb &lt;1|2&gt; delay_fastest_black_keys &lt;0-65535&gt;: optional fastest delay for black keys
+  |   set kb &lt;1|2&gt; delay_fastest_release &lt;0-65535&gt;: opt. fastest release delay for velocity calculation
+  |   set kb &lt;1|2&gt; delay_fastest_release_black_keys &lt;0-65535&gt;: opt.fastest release delay for black keys
+  |   set kb &lt;1|2&gt; delay_slowest &lt;0-65535&gt;:   slowest delay for velocity calculation
+  |   set kb &lt;1|2&gt; delay_slowest_release &lt;0-65535&gt;: slowest release delay for velocity calculation
+  |   set kb &lt;1|2&gt; key_calibration &lt;on|off&gt;               enables/disables key calibration
+  |   set kb &lt;1|2&gt; key_calibration clean                  clears calibration data
+  |   set kb &lt;1|2&gt; key_calibration_value &lt;key&gt; &lt;delay&gt;    directly sets delay value
+  |   set midimon &lt;on|off&gt;:             enables/disables the MIDI monitor
+  |   set midimon_filter &lt;on|off&gt;:      enables/disables MIDI monitor filters
+  |   set midimon_tempo &lt;on|off&gt;:       enables/disables the tempo display
+  |   router:                           print MIDI router info
+  |   set router &lt;node&gt; &lt;in-port&gt; &lt;off|channel|all&gt; &lt;out-port&gt; &lt;off|channel|all&gt;: change router setting
+  |   set mclk_in  &lt;in-port&gt;  &lt;on|off&gt;: change MIDI IN Clock setting
+  |   set mclk_out &lt;out-port&gt; &lt;on|off&gt;: change MIDI OUT Clock setting
+  |   testaoutpin:    type this command to get further informations about this testmode.
+  |   caliaout:       type this command to get further informations about this testmode.
+  |   testlcdpin:     type this command to get further informations about this testmode.
+  |   set dout &lt;pin&gt; &lt;0|1&gt;:             directly sets DOUT (all or 0..255) to given level (1 or 0)
+  |   show douts:                       prints the current DOUT patterns
+  |   set debug &lt;on|off&gt;:               enables debug messages (current: on)
+  |   set autoload &lt;on|off&gt;:            enables autoload after filebrowser upload (current: on)
+  |   save &lt;name&gt;:                      stores current config on SD Card
+  |   load &lt;name&gt;:                      restores config from SD Card
+  |   save_ngk &lt;name&gt;:                  only store keyboard calibration data
+  |   show file:                        shows the current configuration file
+  |   show pool:                        shows the items of the event pool
+  |   show poolbin:                     shows the event pool in binary format
+  |   show id &lt;element&gt;:&lt;id&gt;            shows informations about the given element id (e.g. BUTTON:1)
+  |   show hw_id &lt;element&gt;:&lt;hw_id&gt;      shows informations about the given element hw_id (e.g. BUTTON:1)
+  |   show ngr_tokens:                  shows .NGR token information
+  |   lcd &lt;string&gt;:                     directly prints a string on LCD (can be formatted!)
+  |   run [&lt;section&gt;] [&lt;value&gt;]:        executes the .NGR script with the optional section and value
+  |   ngr_value:                        value used for 'run' (without parameter) and 'ngr' (is: 0)
+  |   ngr_section:                      section used for 'run' (without parameter) and 'ngr' (is: 0)
+  |   ngr &lt;command&gt;:                    directly executes a NGR command
+  |   ngc &lt;command&gt;:                    directly executes a NGC command
+  |   msd &lt;on|off&gt;:                     enables Mass Storage Device driver
+  |   reset:                            resets the MIDIbox (!)
+  |   help:                             this page
+  |   exit:                             (telnet only) exits the terminal
+  ok      help: sent (exit code 0)
+  ok      help: 'Welcome to MIDIbox NG V1.038!'
+  ok      help: 72 commands listed, from 'system' to 'help'
+Terminal output of 'sdcard' (card data only, without serial number):
+  | SD Card Informations
+  | ====================
+  | --------------------
+  | CID:
+  | - ManufacturerID:
+  | - OEM AppliID:
+  | - ProdName: SD04G
+  | - ProdRev: 48
+  | - Reserved1: 1
+  | - ManufactDate: 183
+  | - msd_CRC: 0x4a
+  | - Reserved2: 1
+  | --------------------
+  | --------------------
+  | - CSDStruct: 1
+  | - SysSpecVersion: 0
+  | - Reserved1: 0
+  | - TAAC: 14
+  | - NSAC: 0
+  | - MaxBusClkFrec: 50
+  | - CardComdClasses: 1461
+  | - RdBlockLen: 9
+  | - PartBlockRead: 0
+  | - WrBlockMisalign: 0
+  | - RdBlockMisalign: 0
+  | - DSRImpl: 0
+  | - Reserved2: 0
+  | - DeviceSize: 7535
+  | - MaxRdCurrentVDDMin: 0
+  | - MaxRdCurrentVDDMax: 0
+  | - MaxWrCurrentVDDMin: 0
+  | - MaxWrCurrentVDDMax: 0
+  | - DeviceSizeMul: 240
+  | - EraseGrSize: 31
+  | - EraseGrMul: 28
+  | - WrProtectGrSize: 0
+  | - WrProtectGrEnable: 0
+  | - ManDeflECC: 0
+  | - WrSpeedFact: 2
+  | - MaxWrBlockLen: 9
+  | - WriteBlockPaPartial: 0
+  | - Reserved3: 0
+  | - ContentProtectAppli: 0
+  | - FileFormatGrouop: 0
+  | - CopyFlag: 0
+  | - PermWrProtect: 0
+  | - TempWrProtect: 0
+  | - FileFormat: 0
+  | - ECC: 0
+  | - msd_CRC: 0x50
+  | - Reserved4: 1
+  | --------------------
+  | 
+  | ... root directory: 264 entries
+  ok      sdcard: card registers shown (CID and CSD)
+  ok      query: the core still answers after sdcard</code></pre>
+</details>
+<h2>Findings</h2>
+<ul>
+<li>⚠️ Memory nearly full (≥ 90 %): LPC1769: RAM 100 % (0.1 KB free), RAMAHB 97 % (1.1 KB free); STM32F103: RAM 97 % (1.7 KB free).</li>
+<li>⚠️ Stack estimate above the configured size (static worst case): STM32F407 3 of 4 tasks (up to 114 %); LPC1769 3 of 4 tasks (up to 124 %); STM32F103 1 of 4 tasks (up to 106 %). Details: <code>data/stack_&lt;core&gt;.txt</code>.</li>
+<li>ℹ️ Compiler warnings: STM32F407 60, LPC1769 23, STM32F103 21.</li>
+</ul>
+<p class="img"><img src="memory.svg" alt="Memory consumption"></p>
+<p>From the code review (AI, commit <code>1ca31e90</code>):</p>
+<ul>
+<li>RAM is the limit on the smaller cores: the LPC1769 has practically nothing left in both RAM areas and the STM32F103 very little, so a new static buffer must be paid for elsewhere; the STM32F407 still has most of its CCM RAM free (no DMA access).</li>
+<li>Scripts and patch loading set the worst case of the task stacks: on the STM32F407 a script started by a button or a received event runs in that task and can even load another patch there. The estimates include unlikely paths; a first measurement on hardware is well below the limit, a script started by a button is not measured yet (NG-TODO-2).</li>
+<li>Mutex order is critical: always MIDI OUT, LCD, SD card. Two deadlocks and an SD card access without mutex were fixed (NG-TODO-1, NG-TODO-3, NG-TODO-4; checked by the <code>virtual/locks*</code> tests and on hardware; a graphical LCD is not tested).</li>
+<li>The virtual tests (Renode, STM32F407 only) cover boot, default files, terminal, button, encoder, LEDs, LCD, labels, scripts and MIDI IN/OUT; analog inputs, CV, motorfaders, keyboards, matrices, RGB LEDs, OSC, USB and the other two cores are checked by hand; the device test checks only upload, <code>help</code> and <code>sdcard</code>.</li>
+<li><code>src/mbng_event.c</code> builds some strings with <code>sprintf</code> from a buffer into itself (compiler warning <code>-Wrestrict</code>, only the output of <code>show pool</code>): works with the current library, but isn't valid C.</li>
+</ul>
+<h2>Architecture overview</h2>
+<p class="img"><img src="ai/purpose.svg" alt="Purpose"></p>
+<p class="img"><img src="ai/architecture.svg" alt="Architecture"></p>
+<ul>
+<li><strong>Hooks and background loop</strong>: <code>src/app.c</code> connects the MIOS32 hooks to the <code>MBNG_*</code> modules, creates 5 mutexes and does most of the slow work in <code>APP_Background()</code>.</li>
+<li><strong>Event engine</strong>: <code>src/mbng_event.c</code> holds all control elements as items in the event pool and handles sending, receiving, forwarding, banks, conditions, maps and meta functions.</li>
+<li><strong>Inputs</strong>: <code>mbng_din.c</code>, <code>mbng_enc.c</code>, <code>mbng_ain.c</code>, <code>mbng_ainser.c</code>, <code>mbng_matrix.c</code> (button matrices), <code>mbng_kb.c</code>, <code>mbng_mf.c</code> (motorfaders).</li>
+<li><strong>Outputs</strong>: <code>mbng_dout.c</code>, <code>mbng_matrix.c</code> (LED matrices), <code>mbng_rgbled.c</code>, <code>mbng_cv.c</code>, <code>mbng_lcd.c</code>, <code>mbng_dio.c</code>.</li>
+<li><strong>Hardware configuration</strong>: <code>mbng_patch.c</code>, set by the configuration file.</li>
+<li><strong>SD card files</strong>: <code>mbng_file_c.c</code> (<code>.NGC</code> configuration), <code>mbng_file_l.c</code> (<code>.NGL</code> labels), <code>mbng_file_r.c</code> (<code>.NGR</code> run script), <code>mbng_file_s.c</code> (<code>.NGS</code> snapshots), <code>mbng_file_k.c</code> (<code>.NGK</code> keyboard calibration).</li>
+<li><strong>User access</strong>: MIOS terminal in <code>terminal.c</code>, menu at the J10 buttons in <code>scs_config.c</code> (<code>modules/scs</code>).</li>
+<li><strong>MIOS32 modules</strong>: MIDI router and monitor, OSC server and client (<code>modules/uip_task_standard</code>), <code>sequencer</code> (MIDI clock), <code>keyboard</code>, <code>ainser</code>, <code>aout</code>, <code>max72xx</code>, <code>ws2812</code>, <code>fatfs</code>.</li>
+</ul>
+<table>
+<tr><th>Task</th><th>Priority</th><th>Job</th></tr>
+<tr><td>idle task, <code>APP_Background()</code></td><td>0</td><td>menu, LCD, scripts, RGB LEDs, event tick, SD card check and file loading</td></tr>
+<tr><td><code>TASK_Hooks</code></td><td>+3</td><td>buttons, encoders, analog inputs, CV, keyboards</td></tr>
+<tr><td><code>TASK_MIDI_Hooks</code></td><td>+3</td><td>MIDI IN, SysEx, terminal, MIDI clock</td></tr>
+<tr><td>uIP task</td><td>+3</td><td>Ethernet, OSC</td></tr>
+</table>
+</body>
+</html>

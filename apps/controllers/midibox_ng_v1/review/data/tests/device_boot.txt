@@ -1,0 +1,140 @@
+  ok      query: the core at 'MIOS32' answers (board: MBHP_CORE_STM32F4)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox NG V1.038)
+  ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
+  ok      upload of project.hex (exit code 0)
+  ok      query after the upload: the core runs 'MIDIbox NG V1.038'
+Terminal output of 'help' (74 lines):
+  | Welcome to MIDIbox NG V1.038!
+  | Following commands are available:
+  |   system:                           print system info
+  |   memory:                           print memory allocation info
+  |   sdcard:                           print SD Card info
+  |   sdcard_format:                    formats the SD Card (you will be asked for confirmation)
+  |   network:                          print network info
+  |   set dhcp <on|off>:                enables/disables DHCP
+  |   set ip <address>:                 changes IP address
+  |   set netmask <mask>:               changes netmask
+  |   set gateway <address>:            changes gateway address
+  |   set osc_remote <con> <address>:   changes OSC Remote Address
+  |   set osc_remote_port <con> <port>: changes OSC Remote Port (1024..65535)
+  |   set osc_local_port <con> <port>:  changes OSC Local Port (1024..65535)
+  |   set osc_mode <con> <mode>:        changes OSC Transfer Mode (0..4)
+  |   set udpmon <0..4>:                enables UDP monitor (verbose level: 0)
+  |   keyboard <1|2> (or kb <1|2>):     print current configuration of given keyboard number
+  |   set kb <1|2> debug <on|off>:      enables/disables debug mode (not stored in EEPROM)
+  |   set kb <1|2> note_offset <0-127>: selects the note offset (transpose)
+  |   set kb <1|2> rows <0-16>:         how many rows should be scanned? (0=off)
+  |   set kb <1|2> velocity <on|off>:   keyboard supports break and make contacts
+  |   set kb <1|2> release_velocity <on|off>: keyboard supports NoteOff velocity
+  |   set kb <1|2> optimized <on|off>:        make contacts only scanned if break contacts activated
+  |   set kb <1|2> dout_sr1 <0-32>:            selects first DOUT shift register (0=off)
+  |   set kb <1|2> dout_sr2 <0-32>:            selects second DOUT shift register (0=off)
+  |   set kb <1|2> din_sr1 <0-32>:             selects first DIN shift register (0=off)
+  |   set kb <1|2> din_sr2 <0-32>:             selects second DIN shift register (0=off)
+  |   set kb <1|2> din_key_offset <0-127>:    selects the key offset between DIN1 and DIN2
+  |   set kb <1|2> din_inverted <on|off>:     DINs inverted?
+  |   set kb <1|2> break_inverted <on|off>:   Only break contacts inverted?
+  |   set kb <1|2> make_debounced <on|off>:   Make contacts will be debounced
+  |   set kb <1|2> break_is_make <on|off>:    Break contact will act like Make and trigger a note
+  |   set kb <1|2> delay_fastest <0-65535>:   fastest delay for velocity calculation
+  |   set kb <1|2> delay_fastest_black_keys <0-65535>: optional fastest delay for black keys
+  |   set kb <1|2> delay_fastest_release <0-65535>: opt. fastest release delay for velocity calculation
+  |   set kb <1|2> delay_fastest_release_black_keys <0-65535>: opt.fastest release delay for black keys
+  |   set kb <1|2> delay_slowest <0-65535>:   slowest delay for velocity calculation
+  |   set kb <1|2> delay_slowest_release <0-65535>: slowest release delay for velocity calculation
+  |   set kb <1|2> key_calibration <on|off>               enables/disables key calibration
+  |   set kb <1|2> key_calibration clean                  clears calibration data
+  |   set kb <1|2> key_calibration_value <key> <delay>    directly sets delay value
+  |   set midimon <on|off>:             enables/disables the MIDI monitor
+  |   set midimon_filter <on|off>:      enables/disables MIDI monitor filters
+  |   set midimon_tempo <on|off>:       enables/disables the tempo display
+  |   router:                           print MIDI router info
+  |   set router <node> <in-port> <off|channel|all> <out-port> <off|channel|all>: change router setting
+  |   set mclk_in  <in-port>  <on|off>: change MIDI IN Clock setting
+  |   set mclk_out <out-port> <on|off>: change MIDI OUT Clock setting
+  |   testaoutpin:    type this command to get further informations about this testmode.
+  |   caliaout:       type this command to get further informations about this testmode.
+  |   testlcdpin:     type this command to get further informations about this testmode.
+  |   set dout <pin> <0|1>:             directly sets DOUT (all or 0..255) to given level (1 or 0)
+  |   show douts:                       prints the current DOUT patterns
+  |   set debug <on|off>:               enables debug messages (current: on)
+  |   set autoload <on|off>:            enables autoload after filebrowser upload (current: on)
+  |   save <name>:                      stores current config on SD Card
+  |   load <name>:                      restores config from SD Card
+  |   save_ngk <name>:                  only store keyboard calibration data
+  |   show file:                        shows the current configuration file
+  |   show pool:                        shows the items of the event pool
+  |   show poolbin:                     shows the event pool in binary format
+  |   show id <element>:<id>            shows informations about the given element id (e.g. BUTTON:1)
+  |   show hw_id <element>:<hw_id>      shows informations about the given element hw_id (e.g. BUTTON:1)
+  |   show ngr_tokens:                  shows .NGR token information
+  |   lcd <string>:                     directly prints a string on LCD (can be formatted!)
+  |   run [<section>] [<value>]:        executes the .NGR script with the optional section and value
+  |   ngr_value:                        value used for 'run' (without parameter) and 'ngr' (is: 0)
+  |   ngr_section:                      section used for 'run' (without parameter) and 'ngr' (is: 0)
+  |   ngr <command>:                    directly executes a NGR command
+  |   ngc <command>:                    directly executes a NGC command
+  |   msd <on|off>:                     enables Mass Storage Device driver
+  |   reset:                            resets the MIDIbox (!)
+  |   help:                             this page
+  |   exit:                             (telnet only) exits the terminal
+  ok      help: sent (exit code 0)
+  ok      help: 'Welcome to MIDIbox NG V1.038!'
+  ok      help: 72 commands listed, from 'system' to 'help'
+Terminal output of 'sdcard' (card data only, without serial number):
+  | SD Card Informations
+  | ====================
+  | --------------------
+  | CID:
+  | - ManufacturerID:
+  | - OEM AppliID:
+  | - ProdName: SD04G
+  | - ProdRev: 48
+  | - Reserved1: 1
+  | - ManufactDate: 183
+  | - msd_CRC: 0x4a
+  | - Reserved2: 1
+  | --------------------
+  | --------------------
+  | - CSDStruct: 1
+  | - SysSpecVersion: 0
+  | - Reserved1: 0
+  | - TAAC: 14
+  | - NSAC: 0
+  | - MaxBusClkFrec: 50
+  | - CardComdClasses: 1461
+  | - RdBlockLen: 9
+  | - PartBlockRead: 0
+  | - WrBlockMisalign: 0
+  | - RdBlockMisalign: 0
+  | - DSRImpl: 0
+  | - Reserved2: 0
+  | - DeviceSize: 7535
+  | - MaxRdCurrentVDDMin: 0
+  | - MaxRdCurrentVDDMax: 0
+  | - MaxWrCurrentVDDMin: 0
+  | - MaxWrCurrentVDDMax: 0
+  | - DeviceSizeMul: 240
+  | - EraseGrSize: 31
+  | - EraseGrMul: 28
+  | - WrProtectGrSize: 0
+  | - WrProtectGrEnable: 0
+  | - ManDeflECC: 0
+  | - WrSpeedFact: 2
+  | - MaxWrBlockLen: 9
+  | - WriteBlockPaPartial: 0
+  | - Reserved3: 0
+  | - ContentProtectAppli: 0
+  | - FileFormatGrouop: 0
+  | - CopyFlag: 0
+  | - PermWrProtect: 0
+  | - TempWrProtect: 0
+  | - FileFormat: 0
+  | - ECC: 0
+  | - msd_CRC: 0x50
+  | - Reserved4: 1
+  | --------------------
+  | 
+  | ... root directory: 264 entries
+  ok      sdcard: card registers shown (CID and CSD)
+  ok      query: the core still answers after sdcard

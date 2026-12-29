@@ -1,0 +1,11 @@
+# Test script of ci/tests/virtual/patch.sh
+if ^section == 0
+  LCD "@(1:1:2)Script started"
+endif
+
+if ^section == 1
+  SEND NoteOn OUT1 3 60 100
+  DELAY_MS 100
+  SEND NoteOn OUT1 3 60 0
+  set LED:5 127
+endif

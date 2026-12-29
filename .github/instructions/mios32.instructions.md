@@ -56,8 +56,9 @@ uploads, reviews, memory check, application setup) are skills in
 
 - Toolchain: Arm GNU Toolchain 12.3.Rel1 (`arm-none-eabi-gcc 12.3.1`). The
   memory baselines depend on this exact version.
-- `source_me_<BOARD>` uses `BASH_SOURCE`, so it must be sourced **from bash**.
-  In zsh, `MIOS32_PATH` ends up wrong and the build fails with missing `.mk` files.
+- `source_me_<BOARD>` can be sourced from bash and zsh (zsh since 2026-12-29:
+  before, `MIOS32_PATH` was wrong there and `make` didn't find `common.mk`).
+  Scripts and assistants use bash:
   ```
   bash -c 'source ../../../source_me_MBHP_CORE_STM32F4 && make -j10'
   ```
@@ -68,9 +69,10 @@ uploads, reviews, memory check, application setup) are skills in
   runs after all output files exist (`include/makefile/common.mk`).
 - `PROJECT_OUT` can be overridden to build elsewhere. The `all` target still
   deletes and writes `project.hex` in the app folder; to leave the working
-  copy untouched, build only `$(PROJECT_OUT)/project.bin`:
+  copy untouched, build only `$(PROJECT_OUT)/project.bin` with `KEEP_HEX=1`
+  (without it, an existing `project.hex` is deleted):
   ```
-  make PROJECT_OUT=/tmp/x dirs && make -j8 PROJECT_OUT=/tmp/x /tmp/x/project.bin
+  make PROJECT_OUT=/tmp/x dirs && make -j8 KEEP_HEX=1 PROJECT_OUT=/tmp/x /tmp/x/project.bin
   ```
 - Source files of another folder (e.g. `../other_app/core/x.c`) are compiled
   to `$(PROJECT_OUT)/../other_app/...`, i.e. next to the output folder.
@@ -103,6 +105,13 @@ uploads, reviews, memory check, application setup) are skills in
 - Measure the effect of a change with the memory check (skill `memcheck`:
   `bin/ci_memcheck.sh`, `bin/memusage.pl --top N`, stack analysis with
   `bin/avstack.pl`).
+
+CCM RAM and DMA (STM32F4): a DMA transfer from or to the CCM RAM never
+finishes. Local variables are affected, too, if the FreeRTOS heap, and with it
+the task stacks, is there (`MIOS32_FREERTOS_HEAP_SECTION`, e.g. MIDIbox NG).
+`MIOS32_SPI_TransferBlock()` transfers such buffers with the CPU (with a
+callback it returns -4); other DMA code has to avoid them. Renode doesn't model
+this restriction, only a device test can find such a mistake.
 
 ## Programming model "traditional"
 
@@ -145,6 +154,10 @@ and save memory.
 
 ## SD card and files
 
+- CID and CSD: a fast card sends the start token right after the response of
+  the command, so `MIOS32_SDCARD_SendSDCCmd()` doesn't clock its extra byte for
+  these two commands (else all data are shifted by one byte, which also gave
+  mkfs a wrong card size). The emulated card doesn't show this.
 - `mios32_sdcard.c` transfers 512-byte sectors via SPI DMA but waits for
   completion (no task switch): about 500 µs per sector, about 1 MB/s. The SPI
   prescaler is set again for each sector because the port may be shared.
@@ -188,6 +201,7 @@ matches the description). Read the skill before doing the task.
 | `app-setup` | preparing an application: knowledge file, tests, Makefile header, Markdown docs, `release.sh`, VS Code, review |
 | `mios-studio` | MIOS Studio (`tools/mios_studio`) |
 | `osc-setup` | OSC/Ethernet of a connected MIDIbox: configure and debug it in the MIOS terminal (for users, works without the repository) |
+| `hw-troubleshooting` | a MIDIbox that doesn't work as expected: inputs, outputs, module order, LCD, SD card, hanging core (for users, with MIOS Studio) |
 | `github-release` | "release in GitHub": commit, merge into master, push, delete the branch (not a GitHub Releases entry or tag) |
 
 Open TODOs of the test infrastructure: `mios32.todo.instructions.md` (read

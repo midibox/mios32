@@ -401,7 +401,10 @@ s32 MIOS32_SDCARD_SendSDCCmd(u8 cmd, u32 addr, u8 crc)
   } 
 
   // required clocking (see spec)
-  MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
+  // not for CID/CSD: a fast card already sends the start token of the data block with
+  // the next byte, it would get lost
+  if( timeout || (cmd != SDCMD_SEND_CID && cmd != SDCMD_SEND_CSD) )
+    MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
 
   // deactivate chip-select on timeout, and return error code
   if( timeout ) {
@@ -609,9 +612,10 @@ s32 MIOS32_SDCARD_CIDRead(mios32_sdcard_cid_t *cid)
     if( ret != 0xff )
       break;
   }
-  if( i == 65536 ) 
+  if( i == 65536 ) {
     status= -257;
-  
+    goto error;
+  }
 
   // read 16 bytes via DMA
   u8 cid_buffer[16];

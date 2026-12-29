@@ -1,0 +1,29 @@
+LCD after 1 s:
+  | MIDIbox NG V1.038                       
+  | (C) 2026 T.Klose                        
+LCD while button 1 is pressed:
+  | Button #  1 127*                        
+  |                                         
+  ok      boot message 'MIDIbox NG' after 1 s
+  ok      no SD card error on the LCD
+MIDI OUT1: fc 90 24 7f 24 00
+  ok      button 1: Note On and Off C-2 (90 24 7f 24 00) at MIDI OUT1
+  ok      button 1: shown on the LCD ('Button #  1 127')
+  ok      button 1: LED 1 on while pressed, off afterwards
+  ok      MIDI IN1: received note C#2 switches LED 2 on
+Terminal output (149 lines), excerpt:
+  | Welcome to MIDIbox NG V1.038!
+  |   system:                           print system info
+  |   help:                             this page
+  | Application: MIDIbox NG V1.038
+  | Event Pool Number of Items: 198
+  | Event Pool Allocation: 8636 of 65536 bytes (13%)
+  | [......a] 00/00/-20  00:00:00 AM     43661 DEFAULT.NGC
+  | [......a] 00/00/-20  00:00:00 AM     584 DEFAULT.NGL
+  | [......a] 00/00/-20  00:00:00 AM     251 DEFAULT.BIN
+  | [......a] 00/00/-20  00:00:00 AM     520 DEFAULT.NGS
+  | [......a] 00/00/-20  00:00:00 AM     3124 DEFAULT.NGK
+  ok      terminal: 'help' answers with 'Welcome to MIDIbox NG'
+  ok      terminal: the help page lists the commands, from 'system' to 'help'
+  ok      terminal: 'system' shows the event pool of the default configuration (198 items)
+  ok      SD card: default files .NGC .NGL .NGS .NGK created (missing: none)

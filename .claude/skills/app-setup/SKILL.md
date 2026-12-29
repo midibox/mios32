@@ -68,7 +68,7 @@ parts in `<>`, drop the lines that don't apply):
 ################################################################################
 # <Application name> (<variant notes, e.g. V4+ on MBHP_CORE_STM32F4>)
 #
-# First select the core in bash (sets MIOS32_PATH, the core and the LCD), e.g.:
+# First select the core (sets MIOS32_PATH, the core and the LCD), e.g.:
 #   source ../../../source_me_MBHP_CORE_STM32F4
 # The targets are defined in $(MIOS32_PATH)/include/makefile/common.mk:
 #
@@ -188,6 +188,12 @@ built from. So the review comes first, the package last:
 
 1. **Branch**: a topic branch from master for the release changes (version
    number, CHANGELOG, baselines, review).
+   CHANGELOG: collect the changes since the tag of the last package, also
+   those in shared code (`git log <tag>.. -- <app-dir> mios32 modules`), and
+   check which of them have an effect in this application. Write for users,
+   who are no programmers: what they noticed before, what works now, for which
+   core, and what they have to change or to expect; no mutex, DMA or stack.
+   Tell the maintainer which statements weren't tested on hardware.
 2. **Tests**: `make test-all`. If a memory baseline of a core that `make test`
    doesn't cover is outdated, update it only within the budget (skill
    `memcheck`) and commit it with the release.

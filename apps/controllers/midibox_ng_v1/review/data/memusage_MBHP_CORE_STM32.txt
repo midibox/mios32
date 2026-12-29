@@ -1,0 +1,51 @@
+Region         used      total       free     use
+FLASH        270.3K     512.0K     241.7K   52.8%
+RAM           62.3K      64.0K       1.7K   97.3%
+
+Sections:
+  FLASH          .mios32_bsl                   16384
+  FLASH          .isr_vector                     484
+  FLASH          .text                        182080
+  FLASH          .eh_frame                        40
+  FLASH          .ARM.exidx                        8
+  FLASH          .rodata                       77384
+  RAM            .data                           416
+  RAM            .bss                          63112
+  RAM            ._usrstack                      256
+
+FreeRTOS heap (ucHeap):         12288 bytes in RAM (contains the task stacks)
+Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
+
+Largest symbols in FLASH:
+     16384 R mios32_bsl_image
+      9348 t MBNG_FILE_C_Write_Hlp
+      6148 R GLCD_FONT_BIG
+      5236 T parseEvent
+      3032 T uip_process
+      2452 T TERMINAL_ParseLine
+      2376 T SCS_Tick
+      2208 T KEYBOARD_TerminalParseLine
+      2100 T KEYBOARD_Periodic_1mS
+      1864 T MBNG_LCD_PrintItemLabel
+      1848 T md5_process_block
+      1684 T MBNG_EVENT_ItemPrint
+      1612 T MBNG_FILE_C_Parser
+      1612 T MBNG_FILE_L_Read
+      1526 T MBNG_EVENT_MIDI_NotifyPackage
+
+Largest symbols in RAM:
+     24576 b event_pool
+     12288 B ucHeap
+      6440 b mbng_file_l_info
+      1520 B uip_buf
+      1032 B enc_state
+      1024 b din_activated_timestamp
+      1024 b kb_played_note
+      1024 B mios32_srio_dout
+       640 b aout_channel
+       640 b cv_notestack_items
+       640 B uip_udp_conns
+       560 b fs
+       560 B keyboard_config
+       548 b file_read
+       548 b file_write

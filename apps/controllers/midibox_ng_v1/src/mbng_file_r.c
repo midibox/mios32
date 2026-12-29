@@ -3125,10 +3125,13 @@ s32 MBNG_FILE_R_CheckRequest(void)
       }
 #endif
 
+      // lock order: MIDIOUT, LCD, SDCARD
       MUTEX_MIDIOUT_TAKE;
+      MUTEX_LCD_TAKE;
       MUTEX_SDCARD_TAKE;
       MBNG_FILE_R_Read(mbng_file_r_script_name, cont_script, tokenize_req);
       MUTEX_SDCARD_GIVE;
+      MUTEX_LCD_GIVE;
       MUTEX_MIDIOUT_GIVE;
     }
 

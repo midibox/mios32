@@ -1,0 +1,12 @@
+# results of: bin/ci_run_tests.sh --level all --all-cores (make test-all, test-virtual, test-device)
+# generated=2026-12-29
+# cores=MBHP_CORE_STM32F4 MBHP_CORE_LPC17 MBHP_CORE_STM32
+# level|test|result|note   (result: passed, failed, skipped, no-tests, not-run)
+compile|memcheck|passed|9s
+compile|static_check|passed|6s
+virtual|boot|passed|15s
+virtual|locks|passed|12s
+virtual|locks_lcd|passed|34s
+virtual|locks_snapshot|passed|15s
+virtual|patch|passed|12s
+device|boot|passed|26s

@@ -18,7 +18,7 @@ same tests.
 
 ## What is emulated
 
-`MBHP_CORE_STM32F4.repl` is the platform: Renode's STM32F4DISCOVERY model
+`MBHP_CORE_STM32F4.repl` (SRIO chain: `MBHP_CORE_STM32F4_srio.repl`) is the platform: Renode's STM32F4DISCOVERY model
 (the MBHP_CORE_STM32F4 is based on this board) plus
 
 | Part | Model | Note |
@@ -30,7 +30,7 @@ same tests.
 | MIDI OUT2..4 (UART1..3) | `usart3`, `usart6`, `uart5` | `usart6` (OUT3) added, it's missing in Renode's model |
 | SD card at J16 | `MIOS32_SDCard.cs` | Renode's SD card in SPI mode, with the read timing of real cards; chip select RC1 (PB2) via `SPIMultiplexer` |
 | ENC28J60 at J16:RC2 | none | the firmware finds no Ethernet chip |
-| SRIO chain at J8/J9 | `MIOS32_SRIO.cs` | DIN (buttons) and DOUT (LEDs), 32 shift registers, latched by RC (PB12); optionally an 8x8 button matrix (row select at a DOUT SR, columns at a DIN SR, e.g. MIDIbox SEQ V4 Lite) |
+| SRIO chain at J8/J9 | `MIOS32_SRIO.cs` | DIN (buttons) and DOUT (LEDs), 32 shift registers, latched by RC (PB12); optionally an 8x8 button matrix (row select at a DOUT SR, columns at a DIN SR, e.g. MIDIbox SEQ V4 Lite). A scan takes the time of the real SPI transfer (0.78 ms for 32 SRs): the model delays the DMA interrupt |
 | USB | none | USB MIDI ports don't work; use MIDI IN1/OUT1 |
 | LCD | none | read the application's LCD buffer in RAM instead |
 
@@ -102,3 +102,13 @@ Notes:
   buttons after such phases (`renode_trace` of a function at their end shows
   the time), not during them.
 - MBHP_CORE_LPC17 and MBHP_CORE_STM32 have no Renode platform yet.
+- Applications without an own LCD buffer (e.g. MIDIbox NG): `renode_lcd_trace`
+  records the calls of `MIOS32_LCD_*`, `renode_lcd_text` prints the display
+  content at a given time.
+- Files on the SD card: `bin/mkfatimg.py <image> 64 <file> ...` and
+  `RENODE_SDCARD`, see `apps/controllers/midibox_ng_v1/ci/tests/virtual/patch.sh`.
+- Pull-ups aren't emulated: open inputs read 0. `renode_j10_open` sets the
+  J10 inputs to 1 (menu buttons of `modules/scs`).
+- A timer that runs with a high frequency all the time makes the emulation
+  slow, e.g. TIM4 of `modules/ws2812` (800 kHz): stop it in the test, if it
+  isn't needed (`sysbus WriteDoubleWord 0x40000800 0`).

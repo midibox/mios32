@@ -12,7 +12,7 @@
 
 // The boot message which is print during startup and returned on a SysEx query
 #define MIOS32_LCD_BOOT_MSG_DELAY 0 // we delay the boot and print a message inside the app
-#define MIOS32_LCD_BOOT_MSG_LINE1 "MIDIbox NG V1.037"
+#define MIOS32_LCD_BOOT_MSG_LINE1 "MIDIbox NG V1.038"
 #define MIOS32_LCD_BOOT_MSG_LINE2 "(C) 2026 T.Klose"
 
 // define a unique VID/PID for this application
@@ -191,6 +191,13 @@ extern void APP_MUTEX_MIDIIN_Give(void);
 #define UIP_TASK_MUTEX_MIDIOUT_GIVE { APP_MUTEX_MIDIOUT_Give(); }
 #define UIP_TASK_MUTEX_MIDIIN_TAKE  { APP_MUTEX_MIDIIN_Take(); }
 #define UIP_TASK_MUTEX_MIDIIN_GIVE  { APP_MUTEX_MIDIIN_Give(); }
+
+// LCD mutex for the menu (modules/scs/scs_lcd.c), located in app.c
+// tasks.h replaces these macros by the direct access for the application
+extern void APP_MUTEX_SCS_LCD_Take(void);
+extern void APP_MUTEX_SCS_LCD_Give(void);
+#define MUTEX_LCD_TAKE { APP_MUTEX_SCS_LCD_Take(); }
+#define MUTEX_LCD_GIVE { APP_MUTEX_SCS_LCD_Give(); }
 
 // Mutex for J16 access
 extern void APP_J16SemaphoreTake(void);

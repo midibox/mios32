@@ -138,6 +138,9 @@
 /////////////////////////////////////////////////////////////////////////////
 #define CCR_ENABLE              ((uint32_t)0x00000001)
 
+// true if the pointer is located in the CCM RAM (64k at 0x10000000), which can't be accessed by DMA
+#define IS_CCM_ADDRESS(ptr) (((u32)(ptr) & 0xffff0000) == 0x10000000)
+
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -894,6 +897,11 @@ s32 MIOS32_SPI_TransferByte(u8 spi, u8 b)
 //! \return -1 if disabled SPI port selected
 //! \return -2 if unsupported SPI port selected
 //! \return -3 if function has been called during an ongoing DMA transfer
+//! \return -4 if a buffer is located in CCM RAM and a callback is used (not supported)
+//!
+//! \note the DMA can't access the CCM RAM (0x10000000..0x1000ffff). If a buffer is
+//! located there (e.g. a local variable of a task with its stack in CCM RAM), the
+//! bytes are transfered by the CPU instead.
 /////////////////////////////////////////////////////////////////////////////
 s32 MIOS32_SPI_TransferBlock(u8 spi, u8 *send_buffer, u8 *receive_buffer, u16 len, void *callback)
 {
@@ -945,6 +953,21 @@ s32 MIOS32_SPI_TransferBlock(u8 spi, u8 *send_buffer, u8 *receive_buffer, u16 le
   // exit if ongoing transfer
   if( dma_rx_ptr->NDTR )
     return -3;
+
+  // CCM RAM isn't accessible by DMA: the transfer would never finish
+  if( IS_CCM_ADDRESS(send_buffer) || IS_CCM_ADDRESS(receive_buffer) ) {
+    if( callback != NULL )
+      return -4;
+
+    u16 i;
+    for(i=0; i<len; ++i) {
+      s32 value = MIOS32_SPI_TransferByte(spi, send_buffer ? send_buffer[i] : 0xff);
+      if( receive_buffer != NULL )
+	receive_buffer[i] = value;
+    }
+
+    return 0; // no error
+  }
 
   // set callback function
   spi_callback[spi] = callback;

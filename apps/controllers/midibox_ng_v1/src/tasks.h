@@ -82,6 +82,9 @@ extern "C" {
 
 
 // LCD access
+// (mios32_config.h defines these macros for modules/scs)
+#undef MUTEX_LCD_TAKE
+#undef MUTEX_LCD_GIVE
 #ifdef MIOS32_FAMILY_EMULATION
   extern void TASKS_LCDSemaphoreTake(void);
   extern void TASKS_LCDSemaphoreGive(void);

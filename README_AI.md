@@ -61,6 +61,7 @@ description.
 | [app-setup](.claude/skills/app-setup/SKILL.md) | `/app-setup [app-dir]` | Prepare an application: knowledge file, tests, Makefile header, Markdown docs, `release.sh`, VS Code, review |
 | [mios-studio](.claude/skills/mios-studio/SKILL.md) | `/mios-studio [debug\|release\|test\|install\|run <options>\|<change>]` | Build, test, run or install MIOS Studio (JUCE host application for macOS, Linux, Windows), or change its sources |
 | [osc-setup](.claude/skills/osc-setup/SKILL.md) | `/osc-setup [problem]` | Configure and debug OSC and Ethernet of a connected MIDIbox in the MIOS terminal. For users: the folder works without the rest of the repository, MIOS Studio is enough |
+| [hw-troubleshooting](.claude/skills/hw-troubleshooting/SKILL.md) | `/hw-troubleshooting [problem]` | Find out step by step why buttons, encoders, LEDs, LCD, SD card or MIDI of a MIDIbox don't work, or why it hangs. For users: MIOS Studio is enough for most steps |
 | [github-release](.claude/skills/github-release/SKILL.md) | `/github-release [branch]` | Release a change on GitHub: commit on the topic branch, merge into master, push, delete the branch, follow CI (no GitHub Releases entry, no tag) |
 | [seq-compose](apps/sequencers/midibox_seq_v4/.claude/skills/seq-compose/SKILL.md) | `/seq-compose [track] <request>` | MIDIbox SEQ V4 (app folder skill): compose and change tracks of a connected sequencer via the terminal commands `ai ...` and `tools/mios32_terminal` |
 | [seq-overview](apps/sequencers/midibox_seq_v4/.claude/skills/seq-overview/SKILL.md) | `/seq-overview [file]` | MIDIbox SEQ V4 (app folder skill): regenerate the application overview (SVG, user point of view) on www.ucapps.de/midibox_seq.html, source `ucapps/midibox_seq.md` in the mios8 repo |
@@ -133,7 +134,7 @@ of the default pattern play 4 notes.
 - An application can be busy for some seconds after the boot and ignore
   buttons meanwhile, e.g. MIDIbox SEQ V4 Lite formats an empty SD card
   automatically. A test presses buttons only after such phases.
-- Apps with virtual tests: MIDIbox SEQ V4, MIDIbox SEQ V4 Lite, tutorial 001,
+- Apps with virtual tests: MIDIbox SEQ V4, MIDIbox SEQ V4 Lite, MIDIbox NG, tutorial 001,
   the bootloader updater (`bootloader/updater`: check and update of the
   bootloader in the emulated flash). How it works, the
   models and how to write a test:
@@ -166,7 +167,7 @@ MIOS32_TEST_DEVICE="MIDIbox SEQ V4+" make upload   # a part of the MIDI port nam
 - Without `MIOS32_TEST_DEVICE` or MIOS Studio the device tests are skipped.
   They never run in GitHub CI, which has no device (`GITHUB_ACTIONS=true`
   skips them, and the workflow runs only the compile and virtual levels).
-- Apps with device tests: MIDIbox SEQ V4 and MIDIbox SEQ V4 Lite (tested on
+- Apps with device tests: MIDIbox NG, MIDIbox SEQ V4 and MIDIbox SEQ V4 Lite (tested on
   MBHP_CORE_STM32F4 with MacOS), the bootloader updater (it may write the
   bootloader of the device).
 

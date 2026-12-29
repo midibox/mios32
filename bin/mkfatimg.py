@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 ###############################################################################
-# mkfatimg.py: creates an empty, FAT16 formatted SD card image, e.g. for the
+# mkfatimg.py: creates a FAT16 formatted SD card image, e.g. for the
 # virtual prototype tests (bin/renode_lib.sh)
 #
 # Usage:
-#    bin/mkfatimg.py <image> [<size in MB, 32..1024, default 64>]
+#    bin/mkfatimg.py <image> [<size in MB, 32..1024, default 64> [<file> ...]]
+#
+# The files are stored in the root directory under their own name, in upper
+# case; it must be a 8.3 name (e.g. DEFAULT.NGC).
 #
 # The image has no partition table (like a "super floppy"), which FatFs
 # accepts. The file is sparse: it only needs disk space for written sectors.
@@ -12,6 +15,7 @@
 # Runs with Python 3 (macOS, Linux, Windows), no extra modules.
 ###############################################################################
 
+import os
 import struct
 import sys
 
@@ -64,11 +68,53 @@ def mkfat16(path, size_mb=64):
             f.write(fat)
 
 
+def add_files(path, files):
+    """stores {name: bytes} in the root directory of a new (empty) image of mkfat16()"""
+    with open(path, "r+b") as f:
+        boot = f.read(512)
+        spc, reserved, fats, root_entries = struct.unpack_from("<BHBH", boot, 13)
+        fat_sectors = struct.unpack_from("<H", boot, 22)[0]
+        root = (reserved + fats * fat_sectors) * 512
+        data = root + root_entries * 32
+        size = spc * 512   # of a cluster
+        fat = [0xFFF8, 0xFFFF]
+        entries = b""
+        if len(files) >= root_entries:
+            raise ValueError("too many files")
+        for name, content in files.items():
+            base, _, ext = name.upper().partition(".")
+            if not 1 <= len(base) <= 8 or len(ext) > 3 or "." in ext or " " in name:
+                raise ValueError("%s isn't a 8.3 file name" % name)
+            first = 0      # an empty file has no cluster
+            if content:
+                first = len(fat)
+                num = -(-len(content) // size)
+                fat.extend(range(first + 1, first + num))
+                fat.append(0xFFFF)
+                f.seek(data + (first - 2) * size)
+                f.write(content.ljust(num * size, b"\0"))
+            entries += struct.pack("<8s3sB8xHHHHI", base.ljust(8).encode("ascii"), ext.ljust(3).encode("ascii"),
+                                   0x20, 0, 0, 0x21, first, len(content))   # archive, date 1980-01-01
+        if len(fat) * 2 > fat_sectors * 512:
+            raise ValueError("the files don't fit into the image")
+        f.seek(root)
+        f.write(entries)
+        for i in range(fats):
+            f.seek((reserved + i * fat_sectors) * 512)
+            f.write(struct.pack("<%dH" % len(fat), *fat))
+
+
 def main():
-    if len(sys.argv) not in (2, 3):
-        print("Usage: bin/mkfatimg.py <image> [<size in MB, 32..1024, default 64>]")
+    if len(sys.argv) < 2:
+        print("Usage: bin/mkfatimg.py <image> [<size in MB, 32..1024, default 64> [<file> ...]]")
         return 1
-    mkfat16(sys.argv[1], int(sys.argv[2]) if len(sys.argv) == 3 else 64)
+    mkfat16(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 64)
+    files = {}
+    for name in sys.argv[3:]:
+        with open(name, "rb") as f:
+            files[os.path.basename(name)] = f.read()
+    if files:
+        add_files(sys.argv[1], files)
     return 0
 
 

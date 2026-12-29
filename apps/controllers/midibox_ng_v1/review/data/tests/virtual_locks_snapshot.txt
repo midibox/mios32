@@ -1,0 +1,10 @@
+  | [......a] 00/00/-20  00:00:00 AM     884 DEFAULT.NGS
+  |  * Snapshot 0 *  mp                     
+  |  * stored!    *                         
+  |  * Snapshot 0 *  mp                     
+  |  * restored!  *                         
+storing started at 4815.787 ms, line end of 'sdcard' sent at 4818 ms, stored at 5060 ms
+  ok      'sdcard' was sent while the snapshot is stored
+  ok      'sdcard' waits until the snapshot is stored: DEFAULT.NGS has 884 bytes
+  ok      menu: 'Snapshot 0 stored!'
+  ok      menu: 'Snapshot 0 restored!'
