@@ -182,10 +182,13 @@ s32 TERMINAL_ParseFilebrowser(mios32_midi_port_t port, char byte)
     // for the auto-load function
     FILE_BrowserUploadCallback_Init(TERMINAL_BrowserUploadCallback);
 
+    // lock order: MIDIOUT, LCD, SDCARD (an uploaded patch can be loaded immediately)
     MUTEX_MIDIOUT_TAKE;
+    MUTEX_LCD_TAKE;
     MUTEX_SDCARD_TAKE;
     FILE_BrowserHandler(port, line_buffer);
     MUTEX_SDCARD_GIVE;
+    MUTEX_LCD_GIVE;
     MUTEX_MIDIOUT_GIVE;
     line_ix = 0;
     line_buffer[line_ix] = 0;
@@ -334,6 +337,7 @@ s32 TERMINAL_ParseLine(char *input, void *_output_function)
 	  out("('%s' wasn't the right \"password\")", brkt);
 	}
       } else {
+	MUTEX_LCD_TAKE; // lock order: MIDIOUT (already taken), LCD, SDCARD
 	MUTEX_SDCARD_TAKE;
 	out("Formatting SD Card...");
 	FRESULT res;
@@ -345,6 +349,7 @@ s32 TERMINAL_ParseLine(char *input, void *_output_function)
 	  MBNG_FILE_CreateDefaultFiles();
 	}
 	MUTEX_SDCARD_GIVE;
+	MUTEX_LCD_GIVE;
       }
     } else if( strcmp(parameter, "msd") == 0 ) {
       char *arg = NULL;

@@ -3485,9 +3485,14 @@ s32 MBNG_EVENT_ExecMeta(mbng_event_item_t *item)
     } break;
 
     case MBNG_EVENT_META_TYPE_LOAD_SNAPSHOT: {
+      // lock order: MIDIOUT, LCD, SDCARD, since the restored values can be sent and start scripts
+      MUTEX_MIDIOUT_TAKE;
+      MUTEX_LCD_TAKE;
       MUTEX_SDCARD_TAKE;
       MBNG_FILE_S_Read(mbng_file_s_patch_name, MBNG_FILE_S_SnapshotGet());
       MUTEX_SDCARD_GIVE;
+      MUTEX_LCD_GIVE;
+      MUTEX_MIDIOUT_GIVE;
     } break;
 
     case MBNG_EVENT_META_TYPE_SAVE_SNAPSHOT: {
@@ -3501,9 +3506,11 @@ s32 MBNG_EVENT_ExecMeta(mbng_event_item_t *item)
     } break;
 
     case MBNG_EVENT_META_TYPE_DUMP_SNAPSHOT: {
+      MUTEX_MIDIOUT_TAKE; // lock order: MIDIOUT before LCD
       MUTEX_LCD_TAKE; // this is to ensure that no LCD update takes place until all values have been dumped
       MBNG_EVENT_Dump();
       MUTEX_LCD_GIVE;
+      MUTEX_MIDIOUT_GIVE;
     } break;
 
     case MBNG_EVENT_META_TYPE_RETRIEVE_AIN_VALUES: {

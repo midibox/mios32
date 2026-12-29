@@ -214,8 +214,16 @@ static u16  selectRunScript(u32 ix, u16 value)
 
 static u16  selectSnapshotLOAD(u32 ix, u16 value)
 {
-  s32 status;
-  if( (status=MBNG_FILE_S_Read(mbng_file_s_patch_name, MBNG_FILE_S_SnapshotGet())) < 0 ) {
+  // lock order: MIDIOUT, LCD, SDCARD, since the restored values can be sent and start scripts
+  MUTEX_MIDIOUT_TAKE;
+  MUTEX_LCD_TAKE;
+  MUTEX_SDCARD_TAKE;
+  s32 status = MBNG_FILE_S_Read(mbng_file_s_patch_name, MBNG_FILE_S_SnapshotGet());
+  MUTEX_SDCARD_GIVE;
+  MUTEX_LCD_GIVE;
+  MUTEX_MIDIOUT_GIVE;
+
+  if( status < 0 ) {
     SCS_Msg(SCS_MSG_ERROR_L, 1000, "Failed to load", "Snapshot");
   } else {
     char buffer[100];
@@ -227,7 +235,11 @@ static u16  selectSnapshotLOAD(u32 ix, u16 value)
 
 static u16  selectSnapshotSAVE(u32 ix, u16 value)
 {
-  if( MBNG_FILE_S_Write(mbng_file_s_patch_name, MBNG_FILE_S_SnapshotGet()) < 0 ) {
+  MUTEX_SDCARD_TAKE;
+  s32 status = MBNG_FILE_S_Write(mbng_file_s_patch_name, MBNG_FILE_S_SnapshotGet());
+  MUTEX_SDCARD_GIVE;
+
+  if( status < 0 ) {
     SCS_Msg(SCS_MSG_ERROR_L, 1000, "Failed to save", "Snapshot");
   } else {
     char buffer[100];

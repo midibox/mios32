@@ -1,5 +1,56 @@
 # MIDIbox NG Change Log
 
+## MIDIbox NG V1.038
+
+This version contains no new features, but many corrections: MIDIbox NG runs more reliably.
+Existing patches can be used without changes.
+
+- the MIDIbox could freeze in rare cases while it was doing two things at the same time,
+  so that it had to be switched off and on again. This could happen if:
+  - a patch or snapshot was loaded while a command was received from the MIOS Terminal
+    (or from the File Browser of MIOS Studio)
+  - a .NGR script changed the display while a command was received from the MIOS Terminal
+
+- snapshots: loading or saving a snapshot in the menu could get into conflict with other
+  accesses to the SD Card at the same moment, e.g. from the File Browser of MIOS Studio
+
+- please note: while a patch is loaded from the menu or by a .NGR script, the MIDIbox now
+  always pauses the MIDI communication until all files have been read. This takes less than
+  a second (ca. 0.7 seconds for a large patch).
+  Before, this was only the case if the patch was loaded with a terminal command
+
+- MBHP_CORE_STM32F4: the terminal command "sdcard" doesn't freeze the MIDIbox anymore, and it
+  shows the correct name and size of the SD Card
+
+- .NGR: "send sysex" with a message of exactly 256 bytes blocked the MIDIbox.
+  Now an error message is displayed in the MIOS Terminal instead
+
+- MIDI Clock: if the MIDIbox follows the clock of a DAW, sequencer or drum computer, it stays
+  better in time:
+  - the notes played with "send_seq" have a more accurate timing (some were played up to
+    4 milliseconds too early)
+  - the timing is correct from the beginning, even if the other device doesn't send a clock
+    while it is stopped
+  - the MIDIbox doesn't fall behind anymore if the other device is stopped and continued
+  - if the other device sends Stop immediately followed by Start, both are forwarded to the
+    MIDI clock outputs. Before, the Stop could get lost
+
+- MBHP_CORE_LPC17: a MIDI clock received at IN2, IN3 or IN4 was handled as if it had been
+  received at IN1.
+  If you use one of these inputs for the MIDI clock, please check that it is enabled as MIDI
+  clock input. All inputs are enabled, unless you changed this with "MidiClkInPorts" in the
+  .NGC file. For a quick test enter in the MIOS Terminal:
+  set mclk_in IN2 on
+
+- Ethernet: network settings can be changed in the MIOS Terminal as often as desired. Before,
+  OSC could stop working after "set dhcp on" had been entered several times
+
+- Ethernet: if you enter a fixed IP address, it isn't overwritten anymore by an address which
+  the router assigns a moment later
+
+- the release package contains a new folder "review". Open review/index.html in a web browser
+  if you are interested in an overview of how MIDIbox NG is built and tested
+
 ## MIDIbox NG V1.037
 
 - .NGR: the "send SysEx" command can now also parse ASCII strings.

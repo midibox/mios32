@@ -239,12 +239,17 @@ void APP_Background(void)
     while( MIOS32_TIMESTAMP_Get() == last_timestamp );
     last_timestamp = MIOS32_TIMESTAMP_Get();
 
+    // Lock order of all tasks: MIDIOUT, LCD, SDCARD (otherwise deadlock)
+
     // call SCS handler
-    MUTEX_LCD_TAKE;
-    MIOS32_LCD_FontInit((u8 *)GLCD_FONT_NORMAL);
+    // without LCD mutex, because menu functions can load patches and send MIDI events
+    // (scs_lcd.c takes it for the display update, see APP_MUTEX_SCS_LCD_Take)
     SCS_Tick();
 
     SCS_DisplayUpdateInMainPage((MBNG_EVENT_MidiLearnModeGet() || MBNG_EVENT_EventLearnIdGet()) ? 1 : 0);
+
+    MUTEX_LCD_TAKE;
+    MIOS32_LCD_FontInit((u8 *)GLCD_FONT_NORMAL);
 
     // LCD output in mainpage
     if( SCS_MenuStateGet() == SCS_MENU_STATE_MAINPAGE && !MBNG_EVENT_MidiLearnModeGet() && !MBNG_EVENT_EventLearnIdGet() ) {
@@ -259,9 +264,6 @@ void APP_Background(void)
 
       MBNG_EVENT_UpdateLCD(force);
 
-      // handles .NGR file execution
-      MBNG_FILE_R_CheckRequest();
-
       isInMainPage = 1; // static reminder
     } else {
       if( isInMainPage && (MBNG_EVENT_MidiLearnModeGet() || MBNG_EVENT_EventLearnIdGet()) ) {
@@ -269,12 +271,12 @@ void APP_Background(void)
       }
 
       isInMainPage = 0; // static reminder
-
-      // handles .NGR file execution
-      MBNG_FILE_R_CheckRequest();
     }
 
     MUTEX_LCD_GIVE;
+
+    // handles .NGR file execution (takes the mutexes itself)
+    MBNG_FILE_R_CheckRequest();
 
     // MIDI In/Out monitor
     MIDI_PORT_Period1mS();
@@ -291,6 +293,16 @@ void APP_Background(void)
 
       MUTEX_SDCARD_TAKE;
       s32 status = FILE_CheckSDCard();
+      MUTEX_SDCARD_GIVE;
+
+      // the state has changed: loading files can send MIDI events
+      // and access the LCD
+      // (not taken for the check itself, so that MIDI OUT isn't blocked each second)
+      if( status > 0 ) {
+	MUTEX_MIDIOUT_TAKE;
+	MUTEX_LCD_TAKE;
+	MUTEX_SDCARD_TAKE;
+      }
 
       if( status == 1 ) {
 	DEBUG_MSG("SD Card connected: %s\n", FILE_VolumeLabel());
@@ -351,10 +363,14 @@ void APP_Background(void)
 	hw_enabled = 1; // enable hardware after first read...
       }
 
-      // delayed snapshot handling
-      MBNG_FILE_S_Periodic_1s(0);
+      if( status > 0 ) {
+	MUTEX_SDCARD_GIVE;
+	MUTEX_LCD_GIVE;
+	MUTEX_MIDIOUT_GIVE;
+      }
 
-      MUTEX_SDCARD_GIVE;
+      // delayed snapshot handling (takes the mutexes itself)
+      MBNG_FILE_S_Periodic_1s(0);
     }
 
     // MSD driver
@@ -756,5 +772,14 @@ void APP_MUTEX_MIDIOUT_Take(void) { MUTEX_MIDIOUT_TAKE; }
 void APP_MUTEX_MIDIOUT_Give(void) { MUTEX_MIDIOUT_GIVE; }
 void APP_MUTEX_MIDIIN_Take(void) { MUTEX_MIDIIN_TAKE; }
 void APP_MUTEX_MIDIIN_Give(void) { MUTEX_MIDIIN_GIVE; }
+
+// for the menu (modules/scs/scs_lcd.c)
+void APP_MUTEX_SCS_LCD_Take(void)
+{
+  MUTEX_LCD_TAKE;
+  // another task could have selected a different font
+  MIOS32_LCD_FontInit((u8 *)GLCD_FONT_NORMAL);
+}
+void APP_MUTEX_SCS_LCD_Give(void) { MUTEX_LCD_GIVE; }
 
 //! \}

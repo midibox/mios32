@@ -205,6 +205,9 @@ s32 MBNG_PATCH_Load(char *filename)
   // ensure that .NCR script isn't executed anymore
   MBNG_FILE_R_RunStop();
 
+  // lock order: MIDIOUT, LCD, SDCARD, since loading can send MIDI events and access the LCD
+  MUTEX_MIDIOUT_TAKE;
+  MUTEX_LCD_TAKE;
   MUTEX_SDCARD_TAKE;
   status |= MBNG_FILE_C_Read(filename);
 #if 0
@@ -217,6 +220,8 @@ s32 MBNG_PATCH_Load(char *filename)
   MBNG_FILE_K_Read(filename);
   MBNG_FILE_R_ReadRequest(filename, 0, 0, 0);
   MUTEX_SDCARD_GIVE;
+  MUTEX_LCD_GIVE;
+  MUTEX_MIDIOUT_GIVE;
 
   // refresh the elements (will update the screen!)
   MBNG_EVENT_Refresh();
