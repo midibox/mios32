@@ -94,7 +94,8 @@ matrix definitions each DIN pin change prints `MBNG_DIN_NotifyToggle(<pin>, ..)`
 
 ## Known findings (captured, not fixed; decide with the maintainer)
 
-- Static stack estimates above the configured size: NG-TODO-2.
+- Task stacks too small for some patches (nested forwards and scripts):
+  NG-TODO-2 (STM32F4), NG-TODO-5 (LPC17).
 - `mbng_event.c`: `sprintf(str, "%s...", str, ...)` with the same buffer as
   source and destination (4 places, `-Wrestrict`), used for the output of
   `show pool`: undefined behaviour in C, works with newlib so far.
