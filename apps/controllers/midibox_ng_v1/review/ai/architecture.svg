@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="776" viewBox="0 0 1000 776" role="img" aria-labelledby="t d">
+<title id="t">MIDIbox NG - how it is built</title>
+<desc id="d">Layers of MIDIbox NG from the hardware to the application, its FreeRTOS tasks and the main event flow.</desc>
+<style>
+  svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bg { fill: #ffffff; }
+  .title { font-size: 20px; font-weight: 600; fill: #191919; }
+  .sub, .s { font-size: 12px; fill: #666666; }
+  .sub { font-size: 13px; }
+  .h { font-size: 15px; font-weight: 600; fill: #191919; }
+  .lt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .bt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .t { font-size: 12px; fill: #191919; }
+  .tt { font-size: 12px; font-weight: 600; fill: #191919; }
+  .sep { stroke: #e3e3e3; stroke-width: 1; }
+  .b1, .b2, .b3, .b4, .b5 { fill-opacity: 0.08; stroke-width: 1.5; }
+  .b1 { fill: #257de0; stroke: #257de0; }
+  .b2 { fill: #f47230; stroke: #f47230; }
+  .b3 { fill: #00b894; stroke: #00b894; }
+  .b4 { fill: #f2a600; stroke: #f2a600; }
+  .b5 { fill: #ee7fac; stroke: #ee7fac; }
+  .badge { fill: #191919; }
+  .bn { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  .arrow { stroke: #666666; stroke-width: 2; fill: none; }
+  .head { fill: #666666; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    .title, .h, .lt, .bt, .t, .tt { fill: #efefef; }
+    .sub, .s { fill: #9c9c9c; }
+    .sep { stroke: #3a3a3a; }
+    .b1 { fill: #338ced; stroke: #338ced; }
+    .b2 { fill: #e76624; stroke: #e76624; }
+    .b3 { fill: #00a888; stroke: #00a888; }
+    .b4 { fill: #d28e05; stroke: #d28e05; }
+    .b5 { fill: #e24d8b; stroke: #e24d8b; }
+    .badge { fill: #efefef; }
+    .bn { fill: #191919; }
+    .arrow { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="head" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+<text class="title" x="30" y="40">MIDIbox NG - how it is built</text>
+<text class="sub" x="30" y="64">Layers from the hardware (bottom) to the application (top). Every control element is an item in the event pool.</text>
+<text class="lt" x="30" y="110">Application</text>
+<text class="s" x="30" y="128">src/</text>
+<text class="s" x="30" y="144">blue</text>
+<rect class="b1" x="150" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="162" y="115">SD card files</text>
+<text class="s" x="162" y="134">mbng_file_c.c (.NGC)</text>
+<text class="s" x="162" y="151">mbng_file_l.c, _s.c, _k.c</text>
+<rect class="b1" x="358" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="370" y="115">Run script</text>
+<text class="s" x="370" y="134">mbng_file_r.c (.NGR)</text>
+<text class="s" x="370" y="151">sections, delays, load</text>
+<rect class="b1" x="566" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="578" y="115">Terminal, menu</text>
+<text class="s" x="578" y="134">terminal.c</text>
+<text class="s" x="578" y="151">scs_config.c</text>
+<rect class="b1" x="774" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="786" y="115">Configuration</text>
+<text class="s" x="786" y="134">mbng_patch.c</text>
+<text class="s" x="786" y="151">pins, SRs, modules</text>
+<rect class="b1" x="150" y="200" width="820" height="56" rx="6"/>
+<text class="bt" x="162" y="221">Event engine: mbng_event.c</text>
+<text class="s" x="162" y="240">event pool with all items: send, receive, forward, banks, conditions, maps, meta functions, learn mode</text>
+<line class="arrow" x1="250" y1="172" x2="250" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<line class="arrow" x1="460" y1="172" x2="460" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<line class="arrow" x1="670" y1="172" x2="670" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<line class="arrow" x1="870" y1="172" x2="870" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<rect class="b1" x="150" y="292" width="265" height="74" rx="6"/>
+<text class="bt" x="162" y="313">Inputs</text>
+<text class="s" x="162" y="332">mbng_din.c, mbng_enc.c, mbng_ain.c,</text>
+<text class="s" x="162" y="349">mbng_ainser.c, mbng_kb.c, mbng_mf.c</text>
+<rect class="b1" x="427" y="292" width="265" height="74" rx="6"/>
+<text class="bt" x="439" y="313">Input and output</text>
+<text class="s" x="439" y="332">mbng_matrix.c, mbng_dio.c</text>
+<text class="s" x="439" y="349">(button and LED matrices, ports)</text>
+<rect class="b1" x="704" y="292" width="265" height="74" rx="6"/>
+<text class="bt" x="716" y="313">Outputs</text>
+<text class="s" x="716" y="332">mbng_dout.c, mbng_rgbled.c,</text>
+<text class="s" x="716" y="349">mbng_cv.c, mbng_lcd.c</text>
+<line class="arrow" x1="284" y1="289" x2="284" y2="260" marker-end="url(#ah)"/>
+<line class="arrow" x1="560" y1="289" x2="560" y2="260" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<line class="arrow" x1="836" y1="260" x2="836" y2="289" marker-end="url(#ah)"/>
+<text class="lt" x="30" y="410">FreeRTOS tasks</text>
+<text class="s" x="30" y="428">hooks in app.c</text>
+<text class="s" x="30" y="444">orange</text>
+<rect class="b2" x="150" y="394" width="196" height="74" rx="6"/>
+<text class="bt" x="162" y="415">APP_Background()</text>
+<text class="s" x="162" y="434">idle task: menu, LCD,</text>
+<text class="s" x="162" y="451">scripts, files, RGB LEDs</text>
+<rect class="b2" x="358" y="394" width="196" height="74" rx="6"/>
+<text class="bt" x="370" y="415">TASK_Hooks</text>
+<text class="s" x="370" y="434">priority +3: buttons,</text>
+<text class="s" x="370" y="451">encoders, analog, CV</text>
+<rect class="b2" x="566" y="394" width="196" height="74" rx="6"/>
+<text class="bt" x="578" y="415">TASK_MIDI_Hooks</text>
+<text class="s" x="578" y="434">priority +3: MIDI IN,</text>
+<text class="s" x="578" y="451">SysEx, terminal, clock</text>
+<rect class="b2" x="774" y="394" width="196" height="74" rx="6"/>
+<text class="bt" x="786" y="415">uIP task</text>
+<text class="s" x="786" y="434">priority +3:</text>
+<text class="s" x="786" y="451">Ethernet, OSC</text>
+<text class="lt" x="30" y="506">MIOS32 modules</text>
+<text class="s" x="30" y="524">modules/</text>
+<text class="s" x="30" y="540">aqua</text>
+<rect class="b3" x="150" y="490" width="154" height="57" rx="6"/>
+<text class="bt" x="162" y="511">fatfs, file</text>
+<text class="s" x="162" y="530">SD card</text>
+<rect class="b3" x="316" y="490" width="154" height="57" rx="6"/>
+<text class="bt" x="328" y="511">midi_router</text>
+<text class="s" x="328" y="530">midimon</text>
+<rect class="b3" x="482" y="490" width="154" height="57" rx="6"/>
+<text class="bt" x="494" y="511">uip_task_standard</text>
+<text class="s" x="494" y="530">OSC, network</text>
+<rect class="b3" x="648" y="490" width="154" height="57" rx="6"/>
+<text class="bt" x="660" y="511">sequencer</text>
+<text class="s" x="660" y="530">MIDI clock</text>
+<rect class="b3" x="814" y="490" width="154" height="57" rx="6"/>
+<text class="bt" x="826" y="511">scs</text>
+<text class="s" x="826" y="530">menu buttons</text>
+<rect class="b3" x="150" y="557" width="154" height="57" rx="6"/>
+<text class="bt" x="162" y="578">keyboard</text>
+<text class="s" x="162" y="597">velocity scan</text>
+<rect class="b3" x="316" y="557" width="154" height="57" rx="6"/>
+<text class="bt" x="328" y="578">ainser</text>
+<text class="s" x="328" y="597">analog inputs</text>
+<rect class="b3" x="482" y="557" width="154" height="57" rx="6"/>
+<text class="bt" x="494" y="578">aout</text>
+<text class="s" x="494" y="597">CV outputs</text>
+<rect class="b3" x="648" y="557" width="154" height="57" rx="6"/>
+<text class="bt" x="660" y="578">max72xx, ws2812</text>
+<text class="s" x="660" y="597">LED chains</text>
+<rect class="b3" x="814" y="557" width="154" height="57" rx="6"/>
+<text class="bt" x="826" y="578">app_lcd</text>
+<text class="s" x="826" y="597">LCD drivers</text>
+<text class="lt" x="30" y="646">MIOS32 drivers</text>
+<text class="s" x="30" y="664">mios32/</text>
+<text class="s" x="30" y="680">yellow</text>
+<rect class="b4" x="150" y="630" width="820" height="52" rx="6"/>
+<text class="bt" x="162" y="651">SRIO, encoders, ADC, SPI, UART, USB, SD card, LCD</text>
+<text class="s" x="162" y="670">the shift register chain is scanned permanently: the interrupt of a finished scan starts the next one (app.c)</text>
+<text class="lt" x="30" y="716">Hardware</text>
+<text class="s" x="30" y="734">magenta</text>
+<rect class="b5" x="150" y="700" width="820" height="52" rx="6"/>
+<text class="bt" x="162" y="721">Core module with shift registers, analog and CV modules, LCDs, MIDI ports, SD card, Ethernet</text>
+<text class="s" x="162" y="740">STM32F407, LPC1769, STM32F103</text>
+</svg>

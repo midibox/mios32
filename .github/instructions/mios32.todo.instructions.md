@@ -28,8 +28,8 @@ GitHub CI runs the `compile` and `virtual` levels.
 
 ## MIOS32-TODO-1: static checks in the compile level
 
-- **Status:** in use for MIDIbox SEQ V4 and V4 Lite since 2026-12-19. Open:
-  the other applications.
+- **Status:** in use for MIDIbox SEQ V4 and V4 Lite since 2026-12-19, for
+  MIDIbox NG since 2026-12-29. Open: the other applications.
 - **Affected:** all applications with `ci/tests/compile`
 - **Done:** `bin/ci_static_check.sh` (behind
   `ci/tests/compile/static_check.sh`) builds the application and compares
@@ -64,6 +64,9 @@ GitHub CI runs the `compile` and `virtual` levels.
   `apps/sequencers/midibox_seq_v4_lite/ci/tests/virtual/boot.sh` (button/LED
   matrix, terminal command `help`, SD card auto-format, 4 steps entered with
   GP buttons, PLAY, MIDI clock, 4 notes),
+  `apps/controllers/midibox_ng_v1/ci/tests/virtual/boot.sh`, `patch.sh`,
+  `locks.sh`, `locks_lcd.sh` and `locks_snapshot.sh` (default files, terminal, a patch with labels and script: encoder,
+  buttons, LEDs, LCD; terminal commands while files are loaded or the LCD is updated),
   `bootloader/updater/ci/tests/virtual/boot.sh` (bootloader check; update of
   a damaged bootloader with Renode's flash controller; `store`). The terminal check (since
   2026-12-19, `renode_terminal_cmd`/`renode_terminal_out`) is the
@@ -102,7 +105,8 @@ GitHub CI runs the `compile` and `virtual` levels.
   after the upload, terminal `help`; `apps/sequencers/midibox_seq_v4_lite`
   sources the same test; `bootloader/updater/ci/tests/device/boot.sh`
   checks the updater's result after the upload (`device_upload ...
-  --wait=15`). `device_upload` checks the board. Device tests
+  --wait=15`); `apps/controllers/midibox_ng_v1` also checks `sdcard`
+  (since 2026-12-29). `device_upload` checks the board. Device tests
   never run in GitHub CI: the workflow runs only `compile` and `virtual`,
   and `device_check` skips them if `GITHUB_ACTIONS=true`.
 - **Extensions (open):**
@@ -119,3 +123,25 @@ GitHub CI runs the `compile` and `virtual` levels.
   commands. Those cost flash and must be agreed first.
 - **Test name:** `ci/tests/device/boot.sh` (expected by the review
   checklist).
+
+---
+
+## MIOS32-TODO-4: tests delete project.hex
+
+- **Status:** done (2026-12-29).
+- **Affected:** `make test`, `make test-virtual`, `make test-device` and
+  `make gen_review` of all applications.
+- **Background:** linking always ran `cleanhex` (`include/makefile/common.mk`),
+  which removed `project.hex` in the application folder, also for the builds of
+  the tests in a temporary folder.
+- **Done:** `cleanhex` does nothing with `KEEP_HEX=1`; `bin/ci_memcheck.sh`,
+  `ci_static_check.sh`, `renode_lib.sh` and `device_lib.sh` set it. New test
+  scripts that build with `PROJECT_OUT=<folder>` have to set it, too.
+- **Found on the way and fixed:** `make -j10` without changes since the last
+  build could remove `project.hex` without creating it again: make had checked
+  the file before `cleanhex` removed it. `$(PROJECT).hex` depends on
+  `cleanhex` now, so it's always created again.
+- **Result:** `project.hex` of MIDIbox NG unchanged after all compile and
+  virtual tests and after `device_build` (without upload). Normal builds:
+  `project.hex` exists after repeated `make` and `make -j10`, and no old file is
+  left after a compiler or linker error (macOS, GNU Make 3.81).

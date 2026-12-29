@@ -128,7 +128,7 @@ device_build() {
     source "$MIOS32_PATH/source_me_$core"
     cd "$APP_DIR" || exit 1
     make -s PROJECT_OUT="$O" dirs > /dev/null 2>&1
-    make -s -j"${JOBS:-10}" PROJECT_OUT="$O" "$O/project.elf" > "$T/build.log" 2>&1 &&
+    make -s -j"${JOBS:-10}" KEEP_HEX=1 PROJECT_OUT="$O" "$O/project.elf" > "$T/build.log" 2>&1 &&
       "$MIOS32_GCC_PREFIX-objcopy" "$O/project.elf" -O ihex "$T/project.hex"
   ) || { echo "ERROR: build for $core failed, see $T/build.log" >&2; return 1; }
   echo "$T/project.hex"
@@ -138,7 +138,7 @@ device_define() {
   (
     source "$MIOS32_PATH/source_me_$1"
     cd "$APP_DIR" || exit 1
-    "$MIOS32_GCC_PREFIX-gcc" -E -dM -x c /dev/null -I mios32 -I . -include mios32_config.h \
+    "$MIOS32_GCC_PREFIX-gcc" -E -dM -x c /dev/null -I mios32 -I src -I . -include mios32_config.h \
       -DMIOS32_FAMILY_$MIOS32_FAMILY -DMIOS32_PROCESSOR_$MIOS32_PROCESSOR -DMIOS32_BOARD_$MIOS32_BOARD 2>/dev/null |
       awk -v d="$2" '$1 == "#define" && $2 == d { $1 = ""; $2 = ""; sub(/^ +/, ""); gsub(/^"|"$/, ""); print }'
   )

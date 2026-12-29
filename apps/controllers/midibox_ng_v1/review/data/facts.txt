@@ -1,0 +1,50 @@
+# source files and lines per folder (application folder only)
+src                                      files=52 lines=25643
+
+# MIOS32 modules and other makefiles included by the Makefile
+$(MIOS32_PATH)/programming_models/traditional/programming_model.mk
+$(MIOS32_PATH)/modules/app_lcd/$(LCD)/app_lcd.mk
+$(MIOS32_PATH)/modules/midi_router/midi_router.mk
+$(MIOS32_PATH)/modules/midimon/midimon.mk
+$(MIOS32_PATH)/modules/uip/uip.mk
+$(MIOS32_PATH)/modules/uip_task_standard/uip_task_standard.mk
+$(MIOS32_PATH)/modules/freertos_utils/freertos_utils.mk
+$(MIOS32_PATH)/modules/keyboard/keyboard.mk
+$(MIOS32_PATH)/modules/ainser/ainser.mk
+$(MIOS32_PATH)/modules/aout/aout.mk
+$(MIOS32_PATH)/modules/max72xx/max72xx.mk
+$(MIOS32_PATH)/modules/ws2812/ws2812.mk
+$(MIOS32_PATH)/modules/notestack/notestack.mk
+$(MIOS32_PATH)/modules/fatfs/fatfs.mk
+$(MIOS32_PATH)/modules/file/file.mk
+$(MIOS32_PATH)/modules/md5/md5.mk
+$(MIOS32_PATH)/modules/sequencer/sequencer.mk
+$(MIOS32_PATH)/modules/msd/msd.mk
+$(MIOS32_PATH)/modules/scs/scs.mk
+$(MIOS32_PATH)/include/makefile/common.mk
+
+# source files of other folders (Makefile)
+
+# FreeRTOS tasks created by the application (file:line: call)
+
+# application hooks (APP_*) implemented in the application folder
+s32 APP_SYSEX_Parser
+void APP_AIN_NotifyChange
+void APP_Background
+void APP_DIN_NotifyToggle
+void APP_ENC_NotifyChange
+void APP_Init
+void APP_J16SemaphoreGive
+void APP_J16SemaphoreTake
+void APP_MIDI_NotifyPackage
+void APP_MIDI_Tick
+void APP_MUTEX_MIDIIN_Give
+void APP_MUTEX_MIDIIN_Take
+void APP_MUTEX_MIDIOUT_Give
+void APP_MUTEX_MIDIOUT_Take
+void APP_MUTEX_SCS_LCD_Give
+void APP_MUTEX_SCS_LCD_Take
+void APP_SRIO_ServiceFinish
+void APP_SRIO_ServiceFinishBeforeDINCompare
+void APP_SRIO_ServicePrepare
+void APP_Tick

@@ -27,17 +27,27 @@
 //   sysbus.spi2.srio MatrixPress <button>          button <row>*8+<column> pressed
 //   sysbus.spi2.srio MatrixRelease <button>        button released
 //
+// Transfer time: Renode's SPI and DMA need no time, but on the hardware a byte
+// takes 8 bits at 42 MHz / 128 = 24.4 us (0.78 ms for 32 SRs). The "scan
+// finished" interrupt of the DMA (input 1) is therefore delayed by this time
+// before it is passed to the CPU (IRQ). Without the delay, an application that
+// restarts the scan in this interrupt (e.g. MIDIbox NG, see
+// MIOS32_DONT_SERVICE_SRIO_SCAN) would only execute interrupts, never a task.
+//
 using System;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Logging;
 using Antmicro.Renode.Peripherals.SPI;
+using Antmicro.Renode.Time;
 
 namespace Antmicro.Renode.Peripherals.SPI
 {
     public class MIOS32_SRIO : ISPIPeripheral, IGPIOReceiver
     {
-        public MIOS32_SRIO(int chainLength = 32)
+        public MIOS32_SRIO(IMachine machine, int chainLength = 32)
         {
+            this.machine = machine;
+            IRQ = new GPIO();
             din = new byte[chainLength];
             dout = new byte[chainLength];
             shifted = new byte[chainLength];
@@ -60,6 +70,9 @@ namespace Antmicro.Renode.Peripherals.SPI
             scanLength = 0;
             scans = 0;
             latch = true;
+            dmaIrq = false;
+            ++dmaIrqId;
+            IRQ.Unset();
         }
 
         public byte Transmit(byte data)
@@ -118,9 +131,39 @@ namespace Antmicro.Renode.Peripherals.SPI
         {
         }
 
-        // RC pin: a rising edge latches the DOUT values and starts a new scan
+        // interrupt of the DMA: passed on after the transfer time of the bytes
+        private void OnDmaIrq(bool value)
+        {
+            if(value == dmaIrq)
+            {
+                return;
+            }
+            dmaIrq = value;
+            var id = ++dmaIrqId; // a scheduled interrupt becomes invalid
+            if(!value)
+            {
+                IRQ.Unset();
+                return;
+            }
+            var time = TimeInterval.FromMicroseconds((ulong)(position * 8 * 128 / 42));
+            machine.ScheduleAction(time, _ =>
+            {
+                if(id == dmaIrqId)
+                {
+                    IRQ.Set();
+                }
+            });
+        }
+
+        // input 0: RC pin, a rising edge latches the DOUT values and starts a new scan
+        // input 1: interrupt of the DMA stream that receives the DIN values
         public void OnGPIO(int number, bool value)
         {
+            if(number == 1)
+            {
+                OnDmaIrq(value);
+                return;
+            }
             if(value && !latch && position > 0)
             {
                 Array.Copy(shifted, dout, position);
@@ -177,6 +220,9 @@ namespace Antmicro.Renode.Peripherals.SPI
             return scanLength;
         }
 
+        public GPIO IRQ { get; }
+
+        private readonly IMachine machine;
         private readonly byte[] din;
         private readonly byte[] dout;
         private readonly byte[] shifted;
@@ -187,5 +233,7 @@ namespace Antmicro.Renode.Peripherals.SPI
         private int scanLength;
         private int scans;
         private bool latch;
+        private bool dmaIrq;
+        private int dmaIrqId;
     }
 }

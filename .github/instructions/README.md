@@ -12,7 +12,7 @@ Each fact is written once and read by both tools.
 | `mios_studio.instructions.md` | Knowledge about the host tool MIOS Studio (`tools/mios_studio`, JUCE, not firmware) | Copilot: `applyTo: "tools/mios_studio/**"`. Claude: imported by `tools/mios_studio/CLAUDE.md` |
 | `mios32.todo.instructions.md` | Open TODOs of the test infrastructure (test levels) | Copilot: `applyTo` `ci/`, `bin/`, `etc/renode/`, workflows. Claude: read on demand (skill `app-tests`) |
 | `<app>.todo.instructions.md` | Open TODOs of one application: proposals that still have to be tried and verified on hardware | same as `<app>.instructions.md` |
-| `/.claude/skills/<name>/SKILL.md` | Procedures: `app-tests`, `device-upload`, `memcheck`, `gen-review`, `app-setup`, `mios-studio`, `osc-setup`, `github-release` | Claude Code and Copilot: the description always, the text when a task matches or with `/<name>` |
+| `/.claude/skills/<name>/SKILL.md` | Procedures: `app-tests`, `device-upload`, `memcheck`, `gen-review`, `app-setup`, `mios-studio`, `osc-setup`, `hw-troubleshooting`, `github-release` | Claude Code and Copilot: the description always, the text when a task matches or with `/<name>` |
 | `<app>/.claude/skills/<name>/SKILL.md` | Procedures of one application, e.g. `seq-compose` (MIDIbox SEQ V4) | Claude Code and Copilot when the application folder is the workspace (as for VS Code) |
 
 Claude Code reads `CLAUDE.md` files and follows their `@path` imports. A

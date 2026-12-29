@@ -33,6 +33,18 @@
 #   renode_text <log> <marker> <columns>
 #       prints that array as text lines of <columns> characters (bit 7 ignored),
 #       e.g. an LCD buffer
+#   renode_lcd_trace <elf> <file>
+#       prints monitor commands for the commands file that record the LCD
+#       output of the firmware (calls of MIOS32_LCD_*, character LCDs) in
+#       <file>, for applications without an own LCD buffer (e.g. MIDIbox NG)
+#   renode_lcd_text <file> <ms> [<columns> [<lines> [<device>]]]
+#       prints the LCD content at the emulated time <ms> from this record
+#       (default: 40 columns, 2 lines, device 0); special characters (0..7,
+#       e.g. bars) are shown as '*'
+#   renode_j10_open
+#       prints monitor commands that set the J10 inputs to high level, like
+#       the pull-ups do on the hardware (Renode reads 0). Needed at the start
+#       by applications that use J10, e.g. the SCS menu buttons (modules/scs)
 #   renode_terminal_cmd <command> [<device id>]
 #       prints monitor commands that send <command> as MIOS terminal command
 #       (MIOS32 debug SysEx F0 00 00 7E 32 <id> 0D 00 <command> \n F7, like
@@ -80,7 +92,7 @@ renode_build() {
     source "$MIOS32_PATH/source_me_$core"
     cd "$APP_DIR" || exit 1
     make -s PROJECT_OUT="$O" dirs > /dev/null 2>&1
-    make -s -j"${JOBS:-10}" PROJECT_OUT="$O" "$O/project.elf" > "$T/build.log" 2>&1
+    make -s -j"${JOBS:-10}" KEEP_HEX=1 PROJECT_OUT="$O" "$O/project.elf" > "$T/build.log" 2>&1
   ) || { echo "ERROR: build for $core failed, see $T/build.log" >&2; return 1; }
   echo "$O/project.elf"
 }
@@ -104,6 +116,7 @@ renode_run() {
     echo "include @$MIOS32_PATH/etc/renode/MIOS32_SDCard.cs"  # SD card with the read timing of real cards
     echo "mach create \"$RENODE_BOARD\""
     echo "machine LoadPlatformDescription @$MIOS32_PATH/etc/renode/$RENODE_BOARD.repl"
+    echo "machine LoadPlatformDescription @$MIOS32_PATH/etc/renode/${RENODE_BOARD}_srio.repl"
     echo "machine LoadPlatformDescription @$sdrepl"
     echo "sysbus LoadELF @$elf"
     # boot like the hardware: the bootloader (linked into project.elf, flash
@@ -192,6 +205,46 @@ renode_trace() {
   : > "$file"
   # one line of Python, compiled once by Renode (execfile() per call is slow)
   echo "cpu AddHook 0x$addr \"r = [self.GetRegisterUnsafe(i).RawValue for i in range(4)]; f = open('$file', 'a'); f.write('%.3f %08x %08x %08x %08x' % (machine.LocalTimeSource.ElapsedVirtualTime.TotalMilliseconds, r[0], r[1], r[2], r[3]) + chr(10)); f.close()\""
+}
+
+renode_lcd_trace() {
+  local elf="$1" file="$2" func addr args
+  : > "$file"
+  # one line per call: <ms> <function> <arguments>
+  for func in DeviceSet Clear CursorSet PrintChar; do
+    addr=$(arm-none-eabi-nm "$elf" | awk -v f="MIOS32_LCD_$func" '$3 == f { print $1; exit }')
+    [[ -n "$addr" ]] || { echo "ERROR: function MIOS32_LCD_$func not found in $elf" >&2; return 1; }
+    echo "cpu AddHook 0x$addr \"r = [self.GetRegisterUnsafe(i).RawValue for i in range(2)]; f = open('$file', 'a'); f.write('%.3f $func %d %d' % (machine.LocalTimeSource.ElapsedVirtualTime.TotalMilliseconds, r[0], r[1]) + chr(10)); f.close()\""
+  done
+}
+
+renode_lcd_text() {
+  perl -e '
+    my ($file, $ms, $cols, $lines, $device) = @ARGV;
+    my @lcd = map { " " x $cols } 1 .. $lines;
+    my ($dev, $x, $y) = (0, 0, 0);
+    open(my $f, "<", $file) or die "$file: $!\n";
+    while( <$f> ) {
+      my ($t, $func, $a, $b) = split;
+      last if $t > $ms;
+      if( $func eq "DeviceSet" )    { $dev = $a; }
+      elsif( $func eq "Clear" )     { ($x, $y) = (0, 0); @lcd = map { " " x $cols } 1 .. $lines if $dev == $device; }
+      elsif( $func eq "CursorSet" ) { ($x, $y) = ($a & 0xffff, $b & 0xffff); }
+      elsif( $func eq "PrintChar" ) {
+        $a &= 0xff;
+        my $c = $a < 8 ? "*" : ($a >= 0x20 && $a < 0x7f) ? chr($a) : " ";
+        substr($lcd[$y], $x, 1) = $c if $dev == $device && $y < $lines && $x < $cols;
+        ++$x;
+      }
+    }
+    print "$_\n" for @lcd;' "$1" "$2" "${3:-40}" "${4:-2}" "${5:-0}"
+}
+
+renode_j10_open() {
+  local pin
+  for pin in 8 9 10 11 12 13 14 15; do echo "sysbus.gpioPortE OnGPIO $pin true"; done   # J10A
+  for pin in 13 14 15; do echo "sysbus.gpioPortC OnGPIO $pin true"; done                 # J10B
+  for pin in 2 4 5 6 7; do echo "sysbus.gpioPortE OnGPIO $pin true"; done
 }
 
 renode_terminal_cmd() {

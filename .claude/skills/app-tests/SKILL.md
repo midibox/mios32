@@ -12,11 +12,15 @@ Run or write the tests of a MIOS32 application.
    application folder of the currently open file (`apps/<category>/<app>`,
    `bootloader/updater`). For MIDIbox SEQ V4 also test
    `apps/sequencers/midibox_seq_v4_lite` (it shares the core).
-2. In bash, from the application folder:
+2. From the application folder:
    `bash -c 'source <MIOS32_PATH>/source_me_MBHP_CORE_STM32F4 && make test'`
    (`make test-all` before a release or when other cores are asked for,
    `make test-virtual` for the virtual prototype). `make test-device` and
    `make upload` only as described in the skill `device-upload`.
+   After a change of shared code (`mios32/`, `modules/`, `FreeRTOS/`,
+   `programming_models/`) also test the other applications with `ci/` that
+   use it, at least MIDIbox SEQ V4 and V4 Lite, MIDIbox NG and
+   `bootloader/updater`.
 3. Report per test: passed, FAILED (with the failed checks and the cause),
    skipped (with the reason). Don't hide failures, don't update a baseline
    to make a test pass (only for an intended and agreed change, with the
@@ -33,9 +37,19 @@ Run or write the tests of a MIOS32 application.
   application with a virtual test also sends `help` and checks the help page,
   so a firmware that doesn't answer is caught before a device upload.
   Use the bootloader's fastboot option in all tests. QEMU is not used.
+  - Files on the emulated SD card: `bin/mkfatimg.py <image> <MB> <file>...`
+  - LCD of an application without own LCD buffer: `renode_lcd_trace`,
+    `renode_lcd_text`; applications with a menu at J10: `renode_j10_open`
+  - Two tasks blocking each other: let both actions overlap, and check in the
+    test that they did, otherwise it passes without testing anything. Then
+    check that the new test fails with the old code. Examples:
+    `apps/controllers/midibox_ng_v1/ci/tests/virtual/locks*.sh`
+  - Not modelled, only a device test finds it: DMA from/to the CCM RAM, the
+    timing of real SD cards
 - Device tests: `bin/device_lib.sh` (`device_check`, `device_studio`,
   `device_board`, `device_build`, `device_upload`, `device_terminal`); they
-  exit 77 without `MIOS32_TEST_DEVICE` and in GitHub CI.
+  exit 77 without `MIOS32_TEST_DEVICE` and in GitHub CI. One script
+  (`boot.sh`) with all checks after the upload, see skill `device-upload`.
 - Add new tests to `ci/README.md`, to `CI_EXPECTED_TESTS` in `ci/ci.cfg` if
   the app has its own list, and run `make gen_review` afterwards so the
   review shows the results (skill `gen-review`).
@@ -46,7 +60,7 @@ Every application can have tests that a developer runs to check that a
 change works, without any AI tool:
 
 ```
-source source_me_MBHP_CORE_STM32F4      # sets MIOS32_PATH (bash)
+source source_me_MBHP_CORE_STM32F4      # sets MIOS32_PATH (bash or zsh)
 cd apps/<category>/<app>
 make test          # compile tests + static checks, priority cores
 make test-all      # the same for all supported cores, e.g. before a release
@@ -107,7 +121,10 @@ make upload        # the same: build, upload to the device and check that it run
   (an empty output folder) and `MIOS32_TEST_DEVICE`.
   `ci_run_tests.sh --level <level> <app-dir> <test>` runs a single test.
 - Builds run in a temporary folder. `project.hex` and `project_build/` of the
-  working copy are not touched.
+  working copy are not touched. A script with an own build has to call make
+  with `KEEP_HEX=1 PROJECT_OUT=<folder>`, otherwise `project.hex` is deleted.
+- Two runs for the same application at the same time need different output
+  folders: `ci_run_tests.sh --out <dir> ...`.
 - GitHub Actions (`.github/workflows/mios32_tests.yml`) runs the `compile`
   tests of every application that has `ci/tests`. Pushes and pull requests
   test the priority cores. Started manually with "all cores", it tests all

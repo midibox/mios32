@@ -189,14 +189,16 @@ for APP_DIR in "${APP_DIRS[@]}"; do
       source "$ROOT/source_me_$core"
       cd "$APP_DIR" || exit 1
       make -s PROJECT_OUT="$O" dirs > /dev/null 2>&1
-      make -s -j"$JOBS" PROJECT_OUT="$O" "$O/project.bin" > "$T/build.log" 2>&1 || exit 1
+      make -s -j"$JOBS" KEEP_HEX=1 PROJECT_OUT="$O" "$O/project.bin" > "$T/build.log" 2>&1 || exit 1
 
       LD="$MIOS32_PATH/etc/ld/$MIOS32_FAMILY/$MIOS32_PROCESSOR.ld"
       echo "$core $(perl "$MIOS32_PATH/bin/memusage.pl" "$O/project.elf" "$O/project.bin" "$LD") warnings=$(grep 'warning:' "$T/build.log" | grep -vc '^make[^:]*: ')" >> "$RESULTS"
 
-      # configured task stack sizes
-      if [[ -f mios32/mios32_config.h ]]; then
-        "$MIOS32_GCC_PREFIX-gcc" -E -dM -x c /dev/null -include mios32/mios32_config.h \
+      # configured task stack sizes (mios32_config.h is in mios32/ or src/)
+      config=mios32/mios32_config.h
+      [[ -f $config ]] || config=src/mios32_config.h
+      if [[ -f $config ]]; then
+        "$MIOS32_GCC_PREFIX-gcc" -E -dM -x c /dev/null -include $config \
           -DMIOS32_FAMILY_$MIOS32_FAMILY -DMIOS32_PROCESSOR_$MIOS32_PROCESSOR -DMIOS32_BOARD_$MIOS32_BOARD \
           2>/dev/null | grep "STACK_SIZE" > "$T/stack_sizes.txt"
       fi
@@ -221,7 +223,14 @@ for APP_DIR in "${APP_DIRS[@]}"; do
         my ($avs, $sizes, $func, $define) = @ARGV;
         my ($size, $est, @path);
         open(S, $sizes) or exit 0;
-        while(<S>) { $size = $1 if /^#define\s+\Q$define\E\s+(\d+)/; }
+        # a define can refer to another one, e.g. "(APP_BIG_STACK_SIZE)"
+        my %def;
+        while(<S>) { $def{$1} = $2 if /^#define\s+(\w+)\s+\(?(\w+)\)?\s*$/; }
+        # default of programming_models/traditional/main.c
+        $def{$_} //= $def{MIOS32_MINIMAL_STACK_SIZE} for qw(MIOS32_TASK_HOOKS_STACK_SIZE MIOS32_TASK_MIDI_HOOKS_STACK_SIZE);
+        $size = $define;
+        for( 1 .. 5 ) { $size = $def{$size} if defined $size && $size !~ /^\d+$/; }
+        undef $size unless defined $size && $size =~ /^\d+$/;
         exit 0 unless defined $size;
         open(F, $avs) or exit 0;
         my $in = 0;

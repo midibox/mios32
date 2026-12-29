@@ -1,0 +1,102 @@
+---
+applyTo: "apps/controllers/midibox_ng_v1/**"
+description: "MIDIbox NG: structure, tasks, SD card files, memory status, tests and known findings"
+---
+
+# MIDIbox NG knowledge
+
+Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`.
+MIDIbox FM V2.1 (`apps/synthesizers/midibox_fm_v2_1`) uses a copy of these
+sources, but isn't changed (decision of the maintainer, 2026-12-29): don't port
+fixes to it, and don't mention it in the TODO list of MIDIbox NG.
+
+## Structure (`src/`)
+
+- A MIDI controller that the user configures with text files, no compilation.
+  Everything is an *event item* (`EVENT_BUTTON`, `EVENT_LED`, `EVENT_ENC`,
+  ...) in the event pool of `mbng_event.c`: variable-length entries, 64 KB on
+  the STM32F4, 24 KB on the other cores. Items are addressed by `id`, the
+  hardware by `hw_id`.
+- Event flow: hardware driver (`mbng_din.c`, `mbng_enc.c`, `mbng_ain.c`,
+  `mbng_ainser.c`, `mbng_matrix.c`, `mbng_kb.c`, `mbng_mf.c`) →
+  `MBNG_EVENT_NotifySendValue()` → MIDI ports, forwarding (`fwd_id`), radio
+  groups, meta functions. Received MIDI → `MBNG_EVENT_MIDI_NotifyPackage()` →
+  the outputs (`mbng_dout.c`, `mbng_rgbled.c`, `mbng_cv.c`, `mbng_lcd.c`, ...).
+- The hardware configuration is in `mbng_patch.c`; `mbng_seq.c` is only the
+  MIDI clock/BPM part. The menu at the J10 buttons is `scs_config.c`
+  (`modules/scs`).
+- Files in the root directory of the SD card, one set per patch: `.NGC`
+  (configuration, `mbng_file_c.c`), `.NGL` (labels, `mbng_file_l.c`, compiled
+  into `.BIN`), `.NGR` (run script, `mbng_file_r.c`), `.NGS` (128 snapshots,
+  `mbng_file_s.c`), `.NGK` (keyboard calibration, `mbng_file_k.c`).
+  `DEFAULT.*` is loaded at the start and created if it doesn't exist.
+
+## Tasks
+
+No tasks of its own, but five recursive mutexes (`tasks.h`):
+
+| Task | Work |
+|---|---|
+| idle task: `APP_Background()` | endless loop, 1 ms by timestamp: SCS menu, LCD, scripts, RGB LEDs, `MBNG_EVENT_Tick()`; every second the SD card check, loading and creating files |
+| `TASK_Hooks` | buttons, encoders, AIN; `APP_Tick()`: matrices, CV, MAX72xx, AINSER, keyboards |
+| `TASK_MIDI_Hooks` | MIDI IN, SysEx, terminal, MIDI clock |
+| uIP task | Ethernet, OSC |
+
+- Lock order of all tasks: `MUTEX_MIDIOUT`, `MUTEX_LCD`, `MUTEX_SDCARD`.
+  Reason: scripts and the terminal print with MIDIOUT taken, and labels are
+  read from the SD card with LCD taken. Everything that can send MIDI events
+  or start scripts while it reads files (`MBNG_FILE_LoadAllFiles()`,
+  `MBNG_FILE_CreateDefaultFiles()`, `MBNG_FILE_C_Read()`, `_S_Read()`,
+  `_R_Read()`) is called with all three. Never call something that sends MIDI
+  with only LCD or SDCARD taken. Tests: `virtual/locks`, `virtual/locks_lcd`,
+  `virtual/locks_snapshot`.
+- `SCS_Tick()` runs without mutex: menu functions (`scs_config.c`) take what
+  they need; `modules/scs/scs_lcd.c` takes LCD through
+  `APP_MUTEX_SCS_LCD_Take()`.
+- MIDI OUT waits while files are loaded: 125 ms (72 elements) to 185 ms
+  (`cfg/default/default.ngc`) in the emulation, plus about 0.5 ms per SD
+  sector on hardware (91 sectors for `default.ngc`).
+- The SRIO chain is scanned permanently: `APP_SRIO_ServiceFinish()` starts the
+  next scan from the DMA interrupt (`MIOS32_DONT_SERVICE_SRIO_SCAN`).
+- On the STM32F4 the `.NGR` script is kept as tokens in RAM
+  (`NGR_TOKENIZED`), and `MBNG_FILE_R_ReadRequest()` executes it directly in
+  the task of the event, e.g. `TASK_Hooks` for a button. On the other cores
+  the script is read from the SD card in `APP_Background()`.
+
+## Memory
+
+Exact values: `ci/memusage_baseline.txt`; check with `make test`.
+
+- LPC1769: practically no RAM left (main and AHB). Any new static buffer must
+  be paid for elsewhere.
+- STM32F103: less than 2 KB of RAM left.
+- STM32F407: about 16 KB of RAM left, of the 64 KB CCM RAM only the FreeRTOS
+  heap (12 KB) is used: first choice for new buffers (no DMA access).
+
+## Tests
+
+`ci/README.md`. In the virtual tests stop TIM4 after the start (`sysbus
+WriteDoubleWord 0x40000800 0`): it clocks the WS2812 LEDs with 800 kHz and
+slows the emulation down by a factor of 10. `renode_j10_open` is needed, or
+the SCS sees pressed menu buttons.
+
+Device test: `ci/tests/device/boot.sh` (port name of a core with default
+settings: "MIOS32"). For stress tests with MIOS Studio: wait after `load`, the
+`.NGR` file is only read afterwards by `APP_Background()` (`run` reports it as
+missing until then), and don't send `sdcard` faster than its directory listing
+is printed. `load` of a patch with `.NGL` file can write its `.BIN` file.
+
+Input debugging on hardware: with `set debug on` and a patch without `ENC` and
+matrix definitions each DIN pin change prints `MBNG_DIN_NotifyToggle(<pin>, ..)`
+(pin 1 = D0 of the first DIN register). Test setup of the maintainer: DIO_MATRIX
+(2 DIN, 2 DOUT registers) first, then the LRE8x2, so all register numbers of
+`cfg/templates/lre8x2.ngc` have to be increased by 2.
+
+## Known findings (captured, not fixed; decide with the maintainer)
+
+- Static stack estimates above the configured size: NG-TODO-2.
+- `mbng_event.c`: `sprintf(str, "%s...", str, ...)` with the same buffer as
+  source and destination (4 places, `-Wrestrict`), used for the output of
+  `show pool`: undefined behaviour in C, works with newlib so far.
+- `terminal.c` calls `MBNG_FILE_K_Write()` (command `save_ngk`) without
+  including `mbng_file_k.h` (implicit declaration).

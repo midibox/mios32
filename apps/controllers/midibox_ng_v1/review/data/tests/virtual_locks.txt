@@ -1,0 +1,5 @@
+loading started at 1514.579 ms, line end of 'sdcard' sent at 1599 ms, first motorfader value at 1783.798 ms
+  ok      line end of 'sdcard' sent while the files were loaded
+  ok      loading isn't blocked: all 8 motorfader values sent (8)
+  ok      'sdcard' is answered: DEFAULT.NGS in the directory
+  ok      terminal still alive: 'help' is answered

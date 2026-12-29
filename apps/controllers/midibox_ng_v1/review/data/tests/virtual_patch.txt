@@ -1,0 +1,20 @@
+Terminal output of 'load TEST':
+  | [MBNG_FILE_C] Event Pool Number of Items: 4
+  | [MBNG_FILE_C] Event Pool Allocation: 146 of 65536 bytes (0%)
+  | [MBNG_FILE_L] new TEST.BIN file has been successfully created.
+  | [MBNG_FILE_L] 1 labels found in /TEST.BIN file
+  | Patch 'TEST' loaded from SD Card!
+LCD at the end:
+  | Enc   4 TEST                            
+  | Script started                          
+MIDI OUT1: fc b0 10 01 10 02 10 03 10 04 b1 14 7f 14 00 92 3c 64 3c 00
+  ok      patch TEST loaded from the SD card
+  ok      no errors or warnings in the .NGC, .NGL and .NGR file
+  ok      script: section 0 executed after loading ('Script started' on the LCD)
+  ok      encoder: 4 edges send CC#16 up to 4 (b0 10 ... 10 04) at MIDI OUT1
+  ok      encoder: value and label on the LCD ('Enc   4')
+  ok      button 1 (toggle): CC#20 127, then 0 (b1 14 7f 14 00)
+  ok      button 1: LED 1 on after the first, off after the second press
+  ok      button 2: the script sends a note (92 3c 64 3c 00)
+  ok      button 2: LED 5 is switched on after the script delay of 100 ms
+  ok      MIDI IN1: received CC#30 switches LED 9 on and off

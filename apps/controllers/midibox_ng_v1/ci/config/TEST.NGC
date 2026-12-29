@@ -1,0 +1,16 @@
+# Test configuration of ci/tests/virtual/patch.sh
+RESET_HW
+LCD "%C@(1:1:1)Loading TEST"
+
+# rotary encoder at DIN SR2 (pins D0/D1), sends CC#16
+ENC n=1  sr=2  pins=0:1  type=non_detented
+EVENT_ENC    id=1  type=CC  chn=1  cc=16  range=0:127  ports=0000100000000000  lcd_pos=1:1:1  label="^lbl_enc"
+
+# button 1: toggles CC#20 between 0 and 127, forwarded to LED 1
+EVENT_BUTTON id=1  type=CC  chn=2  cc=20  range=0:127  button_mode=Toggle  fwd_id=LED:1  ports=0000100000000000
+
+# button 2: runs a section of the script
+EVENT_BUTTON id=2  type=Meta  meta=RunSection:1  button_mode=OnOnly
+
+# LED 9 is controlled by a received CC#30
+EVENT_LED    id=9  type=CC  chn=1  cc=30  range=0:127  ports=0000100000000000

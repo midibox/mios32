@@ -1,0 +1,15 @@
+// SRIO chain of the MBHP_CORE_STM32F4 at J8/J9 (SPI2), latched by J8/9:RC
+// (PB12); model in MIOS32_SRIO.cs. Loaded by bin/renode_lib.sh after
+// MBHP_CORE_STM32F4.repl
+//
+// The receive DMA interrupt (DMA1 stream 3, NVIC 14) passes the model, which
+// delays it by the transfer time of the scan
+srio: SPI.MIOS32_SRIO @ spi2
+    chainLength: 32
+    IRQ -> nvic@14
+
+gpioPortB:
+    12 -> srio@0
+
+dma1:
+    3 -> srio@1

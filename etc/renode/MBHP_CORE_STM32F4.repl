@@ -90,10 +90,8 @@ gpioPortB:
 gpioPortD:
     11 -> spi1mux@1
 
-// SRIO chain at J8/J9 (SPI2), latched by J8/9:RC (PB12),
-// model in etc/renode/MIOS32_SRIO.cs (loaded by bin/renode_lib.sh)
-srio: SPI.MIOS32_SRIO @ spi2
-    chainLength: 32
-
-gpioPortB:
-    12 -> srio@0
+// SRIO chain at J8/J9 (SPI2): see MBHP_CORE_STM32F4_srio.repl. The receive DMA
+// interrupt (DMA1 stream 3) is disconnected from the CPU here and connected to
+// the model of the chain there; Renode would keep both connections otherwise
+dma1:
+    3 -> none
