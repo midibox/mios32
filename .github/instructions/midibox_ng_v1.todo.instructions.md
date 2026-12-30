@@ -250,8 +250,9 @@ keep the IDs.
   400 CCs at intervals of 10 ms: all 3000 forwarded events correct.
 - **Cost:** about 920 bytes of flash; 168 bytes of AHB RAM on the LPC17, 160 bytes
   of RAM on the other cores.
-- **Open:** OSC/Ethernet, and scripts in the background task on hardware (1472
-  bytes in the emulation).
+- **Open:** OSC/Ethernet. A script in the background task that restores a snapshot
+  needs 1600 bytes on hardware (NG-TODO-8); a script with 5 forwards through radio
+  groups was only measured in the emulation (1472 bytes).
 - **Done when:** the open points are measured on a MBHP_CORE_LPC17 with at least
   200 bytes of free stack, noted here with date.
 
@@ -285,38 +286,42 @@ keep the IDs.
 
 ## NG-TODO-7: LOAD in a script has no effect (LPC17, STM32F103)
 
-- **Status:** open, found in the emulation with untokenized scripts and in the
-  code (2026-12-30); not tested on hardware.
-- **Affected:** MIDIbox NG V1 on MBHP_CORE_LPC17 and MBHP_CORE_STM32
-- **Background:** `parseLoad()` (`mbng_file_r.c`) stores the file name and the
-  script ends, but `MBNG_FILE_R_Read()` never uses this name. Only the
-  tokenized scripts of the STM32F4 call `MBNG_PATCH_Load()`.
-- **Proposal:** call `MBNG_PATCH_Load()` in `MBNG_FILE_R_CheckRequest()` after the
-  script file has been closed and the mutexes were given (so the stack of
-  the parser is free). Can share the code with NG-TODO-2, part 1.
-- **Cost:** some flash, about 10 bytes of RAM for the file name (ask first).
-- **How to try:** a script section with `LOAD <patch>`, started by a button.
-- **Done when:** the patch is loaded on a MBHP_CORE_LPC17, noted here with date.
+- **Status:** done (2026-12-30), tested in the emulation and on a MBHP_CORE_LPC17.
+- **Affected:** MIDIbox NG V1 on MBHP_CORE_LPC17 and MBHP_CORE_STM32, and on the
+  STM32F4 with `TokenizedNgr 0`
+- **Background:** `parseLoad()` stored the file name and the script ended, but
+  `MBNG_FILE_R_Read()` never used the name.
+- **Change:** `MBNG_FILE_R_Read()` returns the name, `MBNG_FILE_R_CheckRequest()`
+  calls `MBNG_PATCH_Load()` after the script file has been closed and the mutexes
+  were given. Names with 8 characters are terminated.
+- **Cost:** together with NG-TODO-8 about 130 bytes of flash, no static RAM.
+- **Test:** `ci/tests/virtual/files.sh`, section 4.
+- **Result on hardware** (2026-12-30, MBHP_CORE_LPC17): the patch was loaded and its
+  script started, also with a name of 8 characters.
 
 ---
 
-## NG-TODO-8: label from the SD card disturbs a running script (LPC17, STM32F103)
+## NG-TODO-8: files which are read while another file is open
 
-- **Status:** open, found in the emulation with untokenized scripts
-  (2026-12-30); not tested on hardware.
-- **Affected:** MIDIbox NG V1 on MBHP_CORE_LPC17 and MBHP_CORE_STM32
-- **Background:** these cores execute a script while they read the `.NGR` file.
-  `modules/file` has only one read handle: if a script command needs a label
-  of the `.BIN` file (e.g. `trigger` of an element with SysEx `^label`),
-  `FILE_ReadReOpen()` fails and `MBNG_FILE_L_GetLabel()` moves and closes the file
-  of the script. The script then started again and again, and the terminal
-  didn't answer any more.
-- **Proposal** (not tried): `MBNG_FILE_L_GetLabel()` saves the state of the open
-  file (`FILE_ReadClose()` with a `file_t`) and restores it with
-  `FILE_ReadReOpen()`. Check the stack: `file_t` is about 40 bytes.
-- **Cost:** some flash, no static RAM.
-- **How to try:** `EVENT_SENDER id=62 type=SysEx stream="0xf0 ^label 0xf7"
-  label="^lbl_a"`, the label in the `.NGL` file, and a script with
-  `trigger SENDER:62`.
-- **Done when:** the script is executed once and the label is sent, on a
-  MBHP_CORE_LPC17, noted here with date.
+- **Status:** done (2026-12-30), tested in the emulation and on a MBHP_CORE_LPC17.
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** `modules/file` has only one read handle. `MBNG_FILE_L_GetLabel()`
+  reads labels from the `.BIN` file, also while another file is read, and left
+  this file at a wrong position. Reproduced with the old code:
+  - all cores: `LCD "^label"` in a `.NGC` file: endless loop when the patch is
+    loaded a second time (the labels are valid then)
+  - all cores: values missing after a snapshot was restored, if an element
+    sends a SysEx `^label` meanwhile (e.g. with `fwd_id`)
+  - LPC17, STM32F103: a script with `trigger` of an element with SysEx `^label`, or
+    with `exec_meta SaveSnapshot`, was executed again and again
+- **Change:** `MBNG_FILE_L_GetLabel()` closes the open file and opens it again at the
+  same position (new function `FILE_ReadIsOpen()`). `MBNG_FILE_R_Read()` closes the
+  script while a line is executed, so that snapshots can be used in it.
+- **Results in the emulation:** `ci/tests/virtual/files.sh` passes, fails with the old
+  code. The background task needs up to 1592 bytes of stack (snapshot restored
+  by a script, forward to an element with SysEx `^label`); the LPC17 has 2048.
+- **Results on hardware** (2026-12-30, MBHP_CORE_LPC17, the files of `ci/config/files`
+  with USB1 as output): all sections executed exactly once with the right labels
+  and values, also with debug messages on; the patch with `LCD "^label"` was loaded
+  twice. Highest stack use of 2048 bytes: background task 1600, `TASK_MIDI_Hooks`
+  1416 (patch loaded by a terminal command).

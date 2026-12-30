@@ -3915,6 +3915,7 @@ s32 MBNG_FILE_C_Read(char *filename)
 #if DEBUG_VERBOSE_LEVEL >= 1
     DEBUG_MSG("[MBNG_FILE_C] FATAL: out of heap memory!\n");
 #endif
+    FILE_ReadClose(&file);
     return -1;
   }
 

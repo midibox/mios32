@@ -1,0 +1,4 @@
+# Loaded by the script of ci/tests/virtual/files.sh (name with 8 characters)
+RESET_HW
+TokenizedNgr 0
+EVENT_BUTTON id=1 type=CC chn=3 cc=12 range=0:127 button_mode=OnOnly ports=0000100000000000

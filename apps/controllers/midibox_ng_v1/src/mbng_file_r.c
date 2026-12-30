@@ -260,7 +260,8 @@ s32 MBNG_FILE_R_Load(char *filename)
   }
 #endif
 
-  error = MBNG_FILE_R_Read(filename, 0, tokenize_req);
+  char load_filename[MBNG_FILE_R_FILENAME_LEN+1];
+  error = MBNG_FILE_R_Read(filename, 0, tokenize_req, load_filename);
 #if DEBUG_VERBOSE_LEVEL >= 2
   DEBUG_MSG("[MBNG_FILE_R] Tried to open script %s, status: %d\n", filename, error);
 #endif
@@ -2305,7 +2306,8 @@ s32 parseLoad(u32 line, char *command, char **brkt, char *load_filename, u8 toke
 #endif
   {
     // take over filename
-    strncpy(load_filename, filename, 8);
+    strncpy(load_filename, filename, MBNG_FILE_R_FILENAME_LEN);
+    load_filename[MBNG_FILE_R_FILENAME_LEN] = 0;
 
 #if DEBUG_VERBOSE_LEVEL >= 2
     DEBUG_MSG("[MBNG_FILE_R:%d] LOAD %s\n", line, load_filename);
@@ -2910,14 +2912,18 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
 
 /////////////////////////////////////////////////////////////////////////////
 //! reads the config file content (again)
+//! \param load_filename (MBNG_FILE_R_FILENAME_LEN+1 chars) returns the name of the
+//!        patch if the script has been stopped by a LOAD command, otherwise an
+//!        empty string. The caller has to load the patch, because the script
+//!        file has to be closed before.
 //! \returns < 0 on errors (error codes are documented in mbng_file.h)
 /////////////////////////////////////////////////////////////////////////////
-s32 MBNG_FILE_R_Read(char *filename, u8 cont_script, u8 tokenize_req)
+s32 MBNG_FILE_R_Read(char *filename, u8 cont_script, u8 tokenize_req, char *load_filename)
 {
   s32 status = 0;
   mbng_file_r_info_t *info = &mbng_file_r_info;
 
-  char load_filename[9];
+  load_filename[0] = 0; // no patch requested
 
   if( !info->valid ) {
     // store current file name in global variable for UI
@@ -2962,6 +2968,7 @@ s32 MBNG_FILE_R_Read(char *filename, u8 cont_script, u8 tokenize_req)
 #if DEBUG_VERBOSE_LEVEL >= 1
     DEBUG_MSG("[MBNG_FILE_R] FATAL: out of heap memory!\n");
 #endif
+    FILE_ReadClose(&info->r_file);
     return -1;
   }
 
@@ -3000,7 +3007,10 @@ s32 MBNG_FILE_R_Read(char *filename, u8 cont_script, u8 tokenize_req)
       load_filename[0] = 0; // invalidate filename
 
       // parse line
+      // the file is closed meanwhile, because a command can access other files (e.g. exec_meta LoadSnapshot)
+      FILE_ReadClose(&info->r_file);
       exit = MBNG_FILE_R_Parser(line, line_buffer, if_state, &nesting_level, load_filename, tokenize_req);
+      FILE_ReadReOpen(&info->r_file);
     }
 
   } while( !exit && !mbng_file_r_delay_ctr && status >= 1 );
@@ -3125,14 +3135,25 @@ s32 MBNG_FILE_R_CheckRequest(void)
       }
 #endif
 
+      char load_filename[MBNG_FILE_R_FILENAME_LEN+1];
+
       // lock order: MIDIOUT, LCD, SDCARD
       MUTEX_MIDIOUT_TAKE;
       MUTEX_LCD_TAKE;
       MUTEX_SDCARD_TAKE;
-      MBNG_FILE_R_Read(mbng_file_r_script_name, cont_script, tokenize_req);
+      MBNG_FILE_R_Read(mbng_file_r_script_name, cont_script, tokenize_req, load_filename);
       MUTEX_SDCARD_GIVE;
       MUTEX_LCD_GIVE;
       MUTEX_MIDIOUT_GIVE;
+
+      // LOAD command: the script file is closed now, and the stack of the parser is free again
+      if( load_filename[0] ) {
+	if( MBNG_PATCH_Load(load_filename) < 0 ) {
+#if DEBUG_VERBOSE_LEVEL >= 1
+	  DEBUG_MSG("[MBNG_FILE_R] ERROR while loading patch %s\n", load_filename);
+#endif
+	}
+      }
     }
 
 #if NGR_TOKENIZED

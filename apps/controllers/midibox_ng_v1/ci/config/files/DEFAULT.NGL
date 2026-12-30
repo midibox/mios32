@@ -1,0 +1,3 @@
+# Labels of ci/tests/virtual/files.sh
+LABEL lbl_a  "AAA"
+LABEL lbl_b  "BBB"

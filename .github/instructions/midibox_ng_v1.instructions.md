@@ -94,6 +94,11 @@ matrix definitions each DIN pin change prints `MBNG_DIN_NotifyToggle(<pin>, ..)`
 
 ## Known findings (captured, not fixed; decide with the maintainer)
 
+- One read handle for all files (`modules/file`): a function that reads a file
+  and can be called while another one is read must close the open file and
+  reopen it afterwards, like `MBNG_FILE_L_GetLabel()` (NG-TODO-8). The virtual test
+  `files` covers this. `TokenizedNgr 0` in a `.NGC` file lets the STM32F4 execute
+  scripts like the LPC17: use it to test this path in the emulation.
 - Task stacks too small for some patches: nested scripts on the STM32F4
   (NG-TODO-2). Nested forwards are solved (NG-TODO-5): `MBNG_EVENT_FwdRun()`
   works off a list of levels (`fwd_list`, protected by MIDIOUT) instead of

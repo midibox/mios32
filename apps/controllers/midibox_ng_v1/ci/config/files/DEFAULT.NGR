@@ -1,0 +1,38 @@
+# Script of ci/tests/virtual/files.sh
+if ^section == 1
+  # the labels are read from the .BIN file
+  trigger SENDER:2
+  trigger SENDER:3
+  SEND CC OUT1 2 1 1
+endif
+
+if ^section == 2
+  # store a snapshot, then change the values
+  set SENDER:1 11
+  set SENDER:4 44
+  set SENDER:5 55
+  exec_meta SetSnapshot 3
+  exec_meta SaveSnapshot
+  set SENDER:1 0
+  set SENDER:4 0
+  set SENDER:5 0
+  SEND CC OUT1 2 2 2
+endif
+
+if ^section == 3
+  # restore it: element 4 forwards to element 3, which reads its label meanwhile
+  # (lbl_a is read before, so that lbl_b is not in the buffer anymore)
+  trigger SENDER:2
+  exec_meta LoadSnapshot
+  trigger SENDER:1
+  trigger SENDER:4
+  trigger SENDER:5
+  SEND CC OUT1 2 3 3
+endif
+
+if ^section == 4
+  SEND CC OUT1 2 4 4
+  LOAD PATCH_12
+  # not executed anymore
+  SEND CC OUT1 2 4 5
+endif

@@ -1,0 +1,23 @@
+# Configuration of ci/tests/virtual/files.sh: labels, snapshots and LOAD while a file is read
+RESET_HW
+# execute the script while the .NGR file is read, like the LPC17 and STM32F103 (no tokens)
+TokenizedNgr 0
+
+EVENT_SENDER id=1 type=CC chn=1 cc=1 range=0:127 ports=0000100000000000
+
+# after "load DEFAULT" the labels are known before this line is read: each one is read from the .BIN file
+LCD "@(1:1:1)^lbl_a"
+LCD "@(1:1:2)^lbl_b"
+
+# send the label as SysEx string
+EVENT_SENDER id=2 type=SysEx stream="0xf0 0x7d ^label 0xf7" range=0:127 ports=0000100000000000 label="^lbl_a"
+EVENT_SENDER id=3 type=SysEx stream="0xf0 0x7d ^label 0xf7" range=0:127 ports=0000100000000000 label="^lbl_b"
+# element 4 sends the label of element 3 as well, also while a snapshot is restored
+EVENT_SENDER id=4 type=CC chn=1 cc=4 range=0:127 ports=0000100000000000 fwd_id=SENDER:3
+EVENT_SENDER id=5 type=CC chn=1 cc=5 range=0:127 ports=0000100000000000
+
+# the buttons run the sections of the script
+EVENT_BUTTON id=1 type=Meta meta=RunSection:1 button_mode=OnOnly
+EVENT_BUTTON id=2 type=Meta meta=RunSection:2 button_mode=OnOnly
+EVENT_BUTTON id=3 type=Meta meta=RunSection:3 button_mode=OnOnly
+EVENT_BUTTON id=4 type=Meta meta=RunSection:4 button_mode=OnOnly
