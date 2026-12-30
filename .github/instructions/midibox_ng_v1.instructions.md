@@ -60,7 +60,9 @@ No tasks of its own, but five recursive mutexes (`tasks.h`):
   next scan from the DMA interrupt (`MIOS32_DONT_SERVICE_SRIO_SCAN`).
 - On the STM32F4 the `.NGR` script is kept as tokens in RAM
   (`NGR_TOKENIZED`), and `MBNG_FILE_R_ReadRequest()` executes it directly in
-  the task of the event, e.g. `TASK_Hooks` for a button. On the other cores
+  the task of the event, e.g. `TASK_Hooks` for a button. Sections requested by the
+  running script wait in a queue (`MBNG_FILE_R_ExecSections()`), and `LOAD` is
+  done by `MBNG_FILE_R_CheckRequest()` in the background task. On the other cores
   the script is read from the SD card in `APP_Background()`.
 
 ## Memory
@@ -99,8 +101,10 @@ matrix definitions each DIN pin change prints `MBNG_DIN_NotifyToggle(<pin>, ..)`
   reopen it afterwards, like `MBNG_FILE_L_GetLabel()` (NG-TODO-8). The virtual test
   `files` covers this. `TokenizedNgr 0` in a `.NGC` file lets the STM32F4 execute
   scripts like the LPC17: use it to test this path in the emulation.
-- Task stacks too small for some patches: nested scripts on the STM32F4
-  (NG-TODO-2). Nested forwards are solved (NG-TODO-5): `MBNG_EVENT_FwdRun()`
+- Task stacks on the STM32F4: up to 2160 of 2400 bytes measured, without OSC.
+  Accepted limitation: OSC together with long chains of forwards, scripts and
+  labels can overflow the stack (about 2900 bytes calculated, NG-TODO-2). Scripts don't nest any more: never call `MBNG_FILE_R_Exec()`
+  from a script command. Nested forwards are solved (NG-TODO-5): `MBNG_EVENT_FwdRun()`
   works off a list of levels (`fwd_list`, protected by MIDIOUT) instead of
   recursive calls. Keep it like this: no recursion with a
   `mbng_event_item_t` on the stack.

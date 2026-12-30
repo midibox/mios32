@@ -1,0 +1,50 @@
+# Configuration of ci/tests/virtual/sections.sh: script sections which start other sections
+RESET_HW
+
+# received CC number n -> section n
+EVENT_RECEIVER id=1 type=CC chn=1 cc=1 fwd_id=SENDER:1
+EVENT_RECEIVER id=2 type=CC chn=1 cc=2 fwd_id=SENDER:2
+EVENT_RECEIVER id=3 type=CC chn=1 cc=3 fwd_id=SENDER:3
+EVENT_RECEIVER id=4 type=CC chn=1 cc=4 fwd_id=SENDER:4
+EVENT_RECEIVER id=5 type=CC chn=1 cc=5 fwd_id=SENDER:5
+EVENT_RECEIVER id=6 type=CC chn=1 cc=6 fwd_id=SENDER:6
+EVENT_RECEIVER id=7 type=CC chn=1 cc=7 fwd_id=SENDER:7
+EVENT_SENDER id=1 type=Meta meta=RunSection:1
+EVENT_SENDER id=2 type=Meta meta=RunSection:2
+EVENT_SENDER id=3 type=Meta meta=RunSection:3
+EVENT_SENDER id=4 type=Meta meta=RunSection:4
+EVENT_SENDER id=5 type=Meta meta=RunSection:5
+EVENT_SENDER id=6 type=Meta meta=RunSection:6
+EVENT_SENDER id=7 type=Meta meta=RunSection:7
+
+# started by the script
+EVENT_SENDER id=11 type=Meta meta=RunSection:11
+EVENT_SENDER id=12 type=Meta meta=RunSection:12
+EVENT_SENDER id=13 type=Meta meta=RunSection:13
+EVENT_SENDER id=21 type=Meta meta=RunSection:21
+EVENT_SENDER id=22 type=Meta meta=RunSection:22
+
+# much stack: 5 forwards through radio groups -> section 31 -> SysEx with a label of the .NGL file
+EVENT_RECEIVER id=31 type=CC chn=1 cc=31 fwd_id=SENDER:41
+EVENT_SENDER id=41 type=CC chn=3 cc=41 radio_group=1 range=0:127
+EVENT_SENDER id=51 type=CC chn=3 cc=51 radio_group=1 range=0:127 fwd_id=SENDER:42
+EVENT_SENDER id=42 type=CC chn=3 cc=42 radio_group=2 range=0:127
+EVENT_SENDER id=52 type=CC chn=3 cc=52 radio_group=2 range=0:127 fwd_id=SENDER:43
+EVENT_SENDER id=43 type=CC chn=3 cc=43 radio_group=3 range=0:127
+EVENT_SENDER id=53 type=CC chn=3 cc=53 radio_group=3 range=0:127 fwd_id=SENDER:44
+EVENT_SENDER id=44 type=CC chn=3 cc=44 radio_group=4 range=0:127
+EVENT_SENDER id=54 type=CC chn=3 cc=54 radio_group=4 range=0:127 fwd_id=SENDER:45
+EVENT_SENDER id=45 type=CC chn=3 cc=45 radio_group=5 range=0:127
+EVENT_SENDER id=55 type=Meta meta=RunSection:31 radio_group=5 range=0:127
+EVENT_SENDER id=61 type=CC chn=3 cc=61 radio_group=6 range=0:127
+EVENT_SENDER id=62 type=SysEx stream="0xf0 0x7d ^label 0xf7" label="^lbl" radio_group=6 range=0:127
+
+# much stack: 5 forwards -> section 32 -> section 33 -> section 34 -> LOAD
+EVENT_RECEIVER id=32 type=CC chn=1 cc=32 fwd_id=SENDER:71
+EVENT_SENDER id=71 type=CC chn=3 cc=71 fwd_id=SENDER:72
+EVENT_SENDER id=72 type=CC chn=3 cc=72 fwd_id=SENDER:73
+EVENT_SENDER id=73 type=CC chn=3 cc=73 fwd_id=SENDER:74
+EVENT_SENDER id=74 type=CC chn=3 cc=74 fwd_id=SENDER:75
+EVENT_SENDER id=75 type=Meta meta=RunSection:32
+EVENT_SENDER id=33 type=Meta meta=RunSection:33
+EVENT_SENDER id=34 type=Meta meta=RunSection:34

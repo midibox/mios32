@@ -69,70 +69,68 @@ keep the IDs.
 
 ## NG-TODO-2: task stacks too small for some patches (STM32F4)
 
-- **Status:** open. Overflow shown by measurements in the emulation
-  (2026-12-30), not seen on hardware. Solution proposed and partly tried out;
-  not implemented. Ask the maintainer before changing any stack or heap size.
+- **Status:** done (2026-12-30, V1.038; part 1, scripts), tested in the
+  emulation and on a MBHP_CORE_STM32F4. The remaining limitation is accepted
+  (maintainer, 2026-12-30): the stacks stay at 2400 bytes. Don't propose larger
+  ones again, unless a crash is reported or a change needs more stack.
 - **Affected:** MIDIbox NG V1 on MBHP_CORE_STM32F4. MBHP_CORE_LPC17: scripts
   don't nest there, see NG-TODO-5 for the forwards.
 - **Background:** all four tasks have 2400 bytes (`APP_BIG_STACK_SIZE` in
   `mios32_config.h`). On the STM32F4 a script started by an event runs in the
-  task of the event, and `LOAD` loads the patch there. Three things add up:
-  - `LOAD` (`MBNG_PATCH_Load()` with FatFs)
-  - scripts that start scripts: `TRIGGER` or `SET` on an element with
-    `meta=RunSection` runs `MBNG_FILE_R_Exec()` inside the running one, about
-    700 bytes per level, without limit
-  - forwarding: up to 5 levels, 136 to 250 bytes each. Solved with NG-TODO-5
-    after the measurements below: the values with forwards are lower now and
-    have to be measured again before the stack size is decided
-  The estimates of `make test` count only one level of each, so they
-  are too low for such patches.
-- **Measured in the emulation** (Renode, 2026-12-30, test build with 6000
-  bytes per stack, bytes used by the busiest task, debug messages on):
+  task of the event. Before part 1, `LOAD` loaded the patch there, and a script
+  that starts a section (`TRIGGER`, `SET`, `RunSection`, a loaded snapshot) ran
+  `MBNG_FILE_R_Exec()` inside the running one: about 700 bytes per level, without
+  limit. The outer script also lost its position and its `^section`/`^value`.
+- **Part 1, scripts** (`mbng_file_r.c`, only for `NGR_TOKENIZED`):
+  - `MBNG_FILE_R_ReadRequest()`: a section requested by the running script is put
+    into a queue (8 entries) and executed by `MBNG_FILE_R_ExecSections()` after the
+    running one, incl. its `DELAY_MS`. Without delay it stops after 32 sections.
+  - `LOAD` only sets a request; `MBNG_FILE_R_CheckRequest()` loads the patch in the
+    background task. Until then other script requests are ignored.
+  - a section started from outside replaces a script waiting for a delay (as
+    before), and discards the queue; `RunStop` and loading a patch, too
+  - the script continues behind `EXEC_META RunSection` (before, it stopped there)
+  - difference to scripts that are executed while they are read (LPC17,
+    `TokenizedNgr 0`): only the last requested section is executed there, and a
+    `DELAY_MS` behind the request is cut off
+- **Measured in the emulation** (Renode, 2026-12-30, after NG-TODO-5, test build
+  with 6000 bytes per stack, bytes used by the busiest task, debug messages on;
+  "part 1" with the prototype):
 
-  | Scenario | V1.038 | With part 1 |
+  | Scenario | Before | Part 1 |
   |---|---|---|
-  | button, script, `LOAD` | 1720 | 912 |
-  | button, 5 forwards, script, `LOAD` | 2360 | 1552 |
-  | button, script, `TRIGGER`, script, `LOAD` | **2416** | 1272 |
-  | button, script, 2 x `TRIGGER`, `LOAD` | **3112** | 1296 |
-  | CC, 5 forwards, script, `LOAD` | **2504** | 1696 |
-  | CC, 5 forwards, script, `TRIGGER`, script, `LOAD` | **3200** | 2072 |
-  | CC, 5 forwards through radio groups, script, `TRIGGER`, radio group, SysEx with label | **2896** | **2960** |
+  | button, script, `LOAD` | 1736 | 928 |
+  | button, script, `TRIGGER`, script, `LOAD` | **2448** | 1312 |
+  | button, script, 2 x `TRIGGER`, `LOAD` | **3160** | 1312 |
+  | CC, 5 forwards, script, `TRIGGER`, script, `LOAD` | **2760** | 1624 |
+  | button, script, `TRIGGER`, 5 radio group forwards, script | **2688** | 1656 |
+  | CC, 5 radio group forwards, script, SysEx with label | 2128 | 2152 |
+  | CC, 5 forwards, script that saves and loads a snapshot | 2120 | 2144 |
 
-  Bold: more than the 2400 bytes of the released firmware. The highest value
-  of the uIP task was 344. This is no proven maximum: a rough calculation of
-  all call paths gives 5400 to 6800 bytes, including combinations that
-  probably can't occur.
-- **Measured on hardware** (2026-12-29, MBHP_CORE_STM32F4, V1.038, no
+  Bold: more than the 2400 bytes of the firmware. The final code needs up to 2160
+  bytes in the virtual test.
+- **Measured on hardware** (2026-12-30, MBHP_CORE_STM32F4, final code, script of
+  the virtual test with `USB1` instead of `OUT1`, same MIDI events, no
+  OSC/Ethernet): `TASK_MIDI_Hooks` 2160, idle task 912, uIP task 360,
+  `TASK_Hooks` 272.
+- **Measured on hardware** (2026-12-29, MBHP_CORE_STM32F4, before NG-TODO-5, no
   forwarding, no `LOAD` by a button, no OSC/Ethernet): `TASK_MIDI_Hooks` 1448,
   idle task 1352, `TASK_Hooks` 736, uIP task 344.
-- **Proposal, part 1: scripts** (`mbng_file_r.c`, only for `NGR_TOKENIZED`):
-  - `LOAD` only sets a request; `MBNG_FILE_R_CheckRequest()` loads the patch in
-    the background task, about 1 ms later. Script requests in between are
-    ignored.
-  - a section requested while a script is running is executed after it instead
-    of inside it, in a loop with a limit (32) against endless scripts. Use a
-    small queue: in the first try only the last section ran if one command
-    requested several (e.g. `TRIGGER` with a range).
-  - This also fixes errors: after `LOAD`, `MBNG_EVENT_NotifySendValue()` still
-    writes to the pool position of the previous patch; the outer script
-    continues at a wrong position ("invalid token"); after `EXIT` in an inner
-    section the outer script continues behind that `EXIT`.
-  - Tell the users in the CHANGELOG: such a section now runs after the script
-    that started it.
-- **Proposal, part 2: larger stacks**, only for the STM32F4:
-  `APP_BIG_STACK_SIZE` 2400 to 6000, `MIOS32_HEAP_SIZE` 12 to 28 KB. Part 1
-  alone isn't enough (last line of the table).
-- **Cost:** part 1: 272 bytes of flash, no RAM (without the queue, which needs a
-  few bytes). Part 2: 16 KB of the CCM RAM (52 KB free, 36 KB remain), none in
-  the main RAM.
-- **How to try:** the scenarios of the table as a permanent virtual test, which
-  must fail with the V1.038. Then on hardware, with OSC and debug messages
-  enabled: the terminal command `memory` dumps the heap blocks, the unused
-  part of a stack is still filled with A5.
-- **Done when:** the virtual test passes, the free stack of all tasks on
-  hardware is noted here with date and is at least 200 bytes in these
-  scenarios, and the finding in `review/ai/findings.md` is updated.
+- **Accepted limitation:** patches which combine OSC with long chains of forwards,
+  scripts and labels can still overflow a stack (crash). Not seen so far.
+  OSC isn't covered by the measurements. Sending an event via
+  OSC adds up to about 570 bytes (calculated from the call path). Received OSC
+  messages are handled in the uIP task (`osc_server.c` calls
+  `APP_MIDI_NotifyPackage()`), which adds roughly 200 bytes. Together with the
+  highest scenario this is about 2900 bytes, more than 2400. The calculated
+  maximum of all call paths is about 7200 bytes, with chains like five snapshots
+  loading each other.
+- **Part 2, not implemented: larger stacks**, only for the STM32F4, if it is
+  needed one day:
+  `APP_BIG_STACK_SIZE` 2400 to 4000, `MIOS32_HEAP_SIZE` 12 to 20 KB: 8 KB of the
+  CCM RAM (52 KB free), none in the main RAM.
+- **Test:** `ci/tests/virtual/sections.sh`; with the firmware before part 1 it
+  corrupts the heap and stops answering.
 
 ---
 
