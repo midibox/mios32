@@ -994,6 +994,14 @@ const char *MBNG_FILE_L_GetLabel(char *label, u16 value)
       if( strncmp(mbng_file_l_info.labels[i], label, 8) == 0 ) {
 
 	MUTEX_SDCARD_TAKE;
+
+	// this function can be called while a .NGC, .NGR or .NGS file is read:
+	// continue at the same position of this file afterwards
+	file_t prev_file;
+	u8 prev_file_open = FILE_ReadIsOpen();
+	if( prev_file_open )
+	  FILE_ReadClose(&prev_file);
+
 	s32 status;
 	u32 pos = mbng_file_l_info.label_pos[i];
 	if( (status=FILE_ReadReOpen(&mbng_file_l_info.bin_file)) < 0 ||
@@ -1008,14 +1016,12 @@ const char *MBNG_FILE_L_GetLabel(char *label, u16 value)
 	  label_buffer[0] = 0; // invalidate
 	}
 	FILE_ReadClose(&mbng_file_l_info.bin_file);
-	MUTEX_SDCARD_GIVE;
 
 	if( label_buffer[0] ) {
 	  u8 label_type = label_buffer[1];
 
 	  if( label_type == MBNG_FILE_L_ITEM_CONDITIONAL ) {
 	    // search for matching condition
-	    MUTEX_SDCARD_TAKE;
 	    u8 condition_block = 1;
 	    u8 condition_matched = 0;
 
@@ -1050,21 +1056,24 @@ const char *MBNG_FILE_L_GetLabel(char *label, u16 value)
 	    }
 
 	    FILE_ReadClose(&mbng_file_l_info.bin_file);
-	    MUTEX_SDCARD_GIVE;
 
 	    if( !condition_block || !condition_matched ) {
 	      label_buffer[0] = 0; // invalidate buffer
 	    }
 	  }
+	}
 
-	  if( label_buffer[0] ) {
-	    char *label_str = (char *)&label_buffer[3 + label_buffer[2] + 1];
+	if( prev_file_open )
+	  FILE_ReadReOpen(&prev_file);
+	MUTEX_SDCARD_GIVE;
+
+	if( label_buffer[0] ) {
+	  char *label_str = (char *)&label_buffer[3 + label_buffer[2] + 1];
 #if DEBUG_VERBOSE_LEVEL >= 2
-	    DEBUG_MSG("[MBNG_FILE_L] label %s read into buffer: '%s'\n", label, label_str);
+	  DEBUG_MSG("[MBNG_FILE_L] label %s read into buffer: '%s'\n", label, label_str);
 #endif
-	    if( label_str[0] )
-	      return label_str;
-	  }
+	  if( label_str[0] )
+	    return label_str;
 	}
       }
     }

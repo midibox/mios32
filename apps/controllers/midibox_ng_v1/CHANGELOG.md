@@ -18,6 +18,17 @@ Existing patches can be used without changes.
 - the MIDIbox froze if a label or LCD text contained the character @ and it wasn't
   followed by a position like @(1:1:1). Now the character is displayed
 
+- labels of the .NGL file (e.g. "^my_label") could cause problems while another file was read:
+  - the MIDIbox froze when a patch was loaded again, if its .NGC file contains an LCD line
+    with such a label
+  - not all values were restored from a snapshot, if an element sends such a label as SysEx
+    string while the snapshot is loaded
+  - MBHP_CORE_LPC17 and MBHP_CORE_STM32: a .NGR script which triggers such an element was
+    executed again and again
+
+- .NGR scripts on MBHP_CORE_LPC17 and MBHP_CORE_STM32: the LOAD command had no effect. Now the
+  patch is loaded like on MBHP_CORE_STM32F4. Snapshots can be loaded and saved with exec_meta
+
 - snapshots: loading or saving a snapshot in the menu could get into conflict with other
   accesses to the SD Card at the same moment, e.g. from the File Browser of MIOS Studio
 

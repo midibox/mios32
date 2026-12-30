@@ -495,6 +495,19 @@ s32 FILE_ReadClose(file_t *file)
 
 
 /////////////////////////////////////////////////////////////////////////////
+//! There is only one read handle: a function which can be called while another
+//! file is read has to close this file with FILE_ReadClose(), and to open it
+//! again with FILE_ReadReOpen() once it has read its own file.
+//! \return 1 if a file is currently opened for reading
+//! \return 0 if no file is opened for reading
+/////////////////////////////////////////////////////////////////////////////
+s32 FILE_ReadIsOpen(void)
+{
+  return file_read_is_open;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 //! Changes to a new file position
 //! \return < 0 on errors (error codes are documented in file.h)
 /////////////////////////////////////////////////////////////////////////////

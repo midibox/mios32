@@ -1,0 +1,4 @@
+# Started after PATCH_12.NGC has been loaded
+if ^section == 0
+  SEND CC OUT1 2 12 12
+endif
