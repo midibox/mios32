@@ -42,6 +42,20 @@ Existing patches can be used without changes.
     event which is forwarded 5 times through radio groups, and then starts a script which sends
     a SysEx string with a label of the .NGL file. If this happens, please use less forwards
 
+- .NGR scripts, SEND and SEND_SEQ commands:
+  - "SEND SYSEX" sent the variables ^dev, ^pat, ^bnk, ^ins and ^chn twice. Now they are sent once.
+    Please check your script if you found a workaround for this
+  - "SEND SYSEX" now also supports the other SysEx variables, such as ^chk (checksum) and ^val,
+    and ^section and ^bank
+  - PitchBend and NRPN events were sent with a wrong value if it was larger than 255 or
+    negative, NRPN events also with a wrong number. "SEND_SEQ PitchBend" sent a random value
+  - the maximum value 16383 is accepted now
+
+- .NGR scripts on MBHP_CORE_STM32F4:
+  - DELAY_MS with more than 32767 milliseconds was ignored (maximum: 65535)
+  - if the result of a calculation is out of range, e.g. a negative delay, the command is
+    ignored, and an error message is displayed in the MIOS Terminal. Before, a wrong value was used
+
 - .NGR scripts: a mistake in a single line doesn't stop the whole script anymore. The line is
   reported with its number in the MIOS Terminal and skipped, all other lines are executed. If the
   mistake is in the condition of an IF or ELSEIF line, everything up to the ENDIF is skipped
