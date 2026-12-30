@@ -145,3 +145,31 @@ GitHub CI runs the `compile` and `virtual` levels.
   virtual tests and after `device_build` (without upload). Normal builds:
   `project.hex` exists after repeated `make` and `make -j10`, and no old file is
   left after a compiler or linker error (macOS, GNU Make 3.81).
+
+---
+
+## MIOS32-TODO-5: a missing file can destroy a running upload
+
+- **Status:** open. Seen once on a MBHP_CORE_LPC17 (2026-12-30), the cause was
+  derived from the code and the log, not proven yet.
+- **Affected:** all applications which use `modules/file` and read files in
+  another task while MIOS Studio uploads a file.
+- **Background:** five files were sent with one call of `MIOS_Studio --batch
+  --upload_file=...`. One of them (a `.NGL` file with 76 bytes) was reported as
+  finished, but wasn't on the SD card. While it was written, the background task
+  tried to open a `.NGR` file that didn't exist. `FILE_ReadOpen()` handles each
+  error of `f_open()` with `FILE_MountFS()`, which invalidates the file that is
+  open for writing. The SDCARD mutex doesn't help: an upload consists of many
+  messages, and the mutex is only taken for each of them.
+- **Proposal** (not tried): in `FILE_ReadOpen()` mount again only if the error isn't
+  `FR_NO_FILE` or `FR_NO_PATH`, and never while a file is open for writing. Also
+  report an error to MIOS Studio if `FILE_WriteByte()` or `FILE_WriteClose()`
+  fails in `FILE_BrowserHandler()`: at the moment "finished" is sent anyway.
+- **Cost:** some flash, no RAM.
+- **How to try:** MIDIbox NG: upload `<name>.NGC` and `<name>.NGL` in one call, without a
+  `.NGR` file on the card, several times; compare the directory (`sdcard`). In
+  the emulation: open a missing file while an upload is in progress.
+- **Workaround:** upload the files one by one, and check the directory.
+- **Also seen:** MIOS Studio crashed at the end of this batch upload (exit code 139,
+  macOS), not with a single file. Not investigated.
+- **Done when:** the upload is complete in this situation, and a test covers it.
