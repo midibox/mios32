@@ -147,6 +147,8 @@ typedef enum {
   TOKEN_VALUE_SYSEX_INS = 0xbc,
   TOKEN_VALUE_SYSEX_CHN = 0xbd,
 
+  TOKEN_VALUE_CONST16U  = 0xbe, // +2 bytes for a constant value > 32767
+
 } ngr_token_t;
 
 
@@ -883,7 +885,7 @@ static s32 parseValue(u32 line, char *command, char *value_str, u8 tokenize_req)
       }
 
       if( value & 0xff00 ) {
-	if( MBNG_FILE_R_PushToken(TOKEN_VALUE_CONST16, line) < 0 ||
+	if( MBNG_FILE_R_PushToken((value > 32767) ? TOKEN_VALUE_CONST16U : TOKEN_VALUE_CONST16, line) < 0 ||
 	    MBNG_FILE_R_PushToken((value >> 0) & 0xff, line) < 0 ||
 	    MBNG_FILE_R_PushToken((value >> 8) & 0xff, line) < 0 )
 	  return -1000000000; // exit due to error
@@ -985,6 +987,12 @@ static s32 parseTokenizedValue(void)
     return value;
   } break;
 
+  case TOKEN_VALUE_CONST16U: {
+    u16 value = (u16)ngr_token_mem[ngr_token_mem_run_pos++];
+    value |= ((u16)ngr_token_mem[ngr_token_mem_run_pos++] << 8);
+    return value;
+  } break;
+
   case TOKEN_VALUE_ID:
   case TOKEN_VALUE_HW_ID: {
     u8 is_hw_id = token == TOKEN_VALUE_HW_ID;
@@ -1018,6 +1026,23 @@ static s32 parseTokenizedValue(void)
   DEBUG_MSG("[MBNG_FILE_R_Exec] ERROR: unsupported value at mem pos 0x%x!", init_ngr_token_mem_run_pos);
 #endif
   return -1000000000;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+//! help function which checks the value of a command which is executed
+//! (variables and calculations can't be checked while the script is loaded)
+//! \returns 1 if value is valid
+//! \returns 0 if value is out of range (the command has to be ignored)
+/////////////////////////////////////////////////////////////////////////////
+static s32 checkTokenizedRange(s32 value, s32 min, s32 max)
+{
+  if( value >= min && value <= max )
+    return 1;
+
+#if DEBUG_VERBOSE_LEVEL >= 1
+  DEBUG_MSG("[MBNG_FILE_R_Exec] ERROR: command ignored in section %d: value %d not in %d..%d!", vars.section, value, min, max);
+#endif
+  return 0;
 }
 #endif
 
@@ -1167,22 +1192,42 @@ s32 parseTokenizedCondition(void)
 
 
 /////////////////////////////////////////////////////////////////////////////
+//! help functions which store and read a value of SEND and SEND_SEQ in the stream buffer:
+//! 2 bytes per value, since PitchBend and NRPN need more than 8 bits. Not used for SysEx (1 byte)
+/////////////////////////////////////////////////////////////////////////////
+static inline void streamValueSet(u8 *stream, u32 ix, s32 value)
+{
+  stream[2*ix+0] = value;
+  stream[2*ix+1] = value >> 8;
+}
+
+static inline s16 streamValueGet(u8 *stream, u32 ix)
+{
+  return (s16)(stream[2*ix+0] | (stream[2*ix+1] << 8));
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 //! help function which executes a tokenized SEND command
 /////////////////////////////////////////////////////////////////////////////
 //static // TK: removed static to avoid inlining in MBNG_FILE_R_Read - this will blow up the stack usage too much!
 s32 sendTokenized(mios32_midi_port_t port, mbng_event_type_t event_type, u8 *stream, u32 stream_size)
 {
+  s16 v0 = streamValueGet(stream, 0); // not relevant for SysEx
+  s16 v1 = streamValueGet(stream, 1);
+  s16 v2 = streamValueGet(stream, 2);
+
   MUTEX_MIDIOUT_TAKE;
   switch( event_type ) {
-  case MBNG_EVENT_TYPE_NOTE_OFF:       MIOS32_MIDI_SendNoteOff(port, (stream[0]-1) & 0xf, stream[1] & 0x7f, stream[2] & 0x7f); break;
-  case MBNG_EVENT_TYPE_NOTE_ON:        MIOS32_MIDI_SendNoteOn(port, (stream[0]-1) & 0xf, stream[1] & 0x7f, stream[2] & 0x7f); break;
-  case MBNG_EVENT_TYPE_NOTE_ON_OFF:    MIOS32_MIDI_SendNoteOn(port, (stream[0]-1) & 0xf, stream[1] & 0x7f, stream[2] & 0x7f); MIOS32_MIDI_SendNoteOn(port, (stream[0]-1) & 0xf, stream[1] & 0x7f, 0); break;
-  case MBNG_EVENT_TYPE_POLY_PRESSURE:  MIOS32_MIDI_SendPolyPressure(port, (stream[0]-1) & 0xf, stream[1] & 0x7f, stream[2] & 0x7f); break;
-  case MBNG_EVENT_TYPE_CC:             MIOS32_MIDI_SendCC(port, (stream[0]-1), stream[1] & 0x7f, stream[2] & 0x7f); break;
-  case MBNG_EVENT_TYPE_PROGRAM_CHANGE: MIOS32_MIDI_SendProgramChange(port, (stream[0]-1) & 0xf, stream[1] & 0x7f); break;
-  case MBNG_EVENT_TYPE_AFTERTOUCH:     MIOS32_MIDI_SendAftertouch(port, (stream[0]-1) & 0xf, stream[1] & 0x7f); break;
-  case MBNG_EVENT_TYPE_PITCHBEND:      MIOS32_MIDI_SendPitchBend(port, (stream[0]-1) & 0xf, (stream[1] + 8192) & 0x3fff); break;
-  case MBNG_EVENT_TYPE_NRPN:           MBNG_EVENT_SendOptimizedNRPN(port, (stream[0]-1) & 0xf, stream[1], stream[2], 0); break; // msb_only == 0
+  case MBNG_EVENT_TYPE_NOTE_OFF:       MIOS32_MIDI_SendNoteOff(port, (v0-1) & 0xf, v1 & 0x7f, v2 & 0x7f); break;
+  case MBNG_EVENT_TYPE_NOTE_ON:        MIOS32_MIDI_SendNoteOn(port, (v0-1) & 0xf, v1 & 0x7f, v2 & 0x7f); break;
+  case MBNG_EVENT_TYPE_NOTE_ON_OFF:    MIOS32_MIDI_SendNoteOn(port, (v0-1) & 0xf, v1 & 0x7f, v2 & 0x7f); MIOS32_MIDI_SendNoteOn(port, (v0-1) & 0xf, v1 & 0x7f, 0); break;
+  case MBNG_EVENT_TYPE_POLY_PRESSURE:  MIOS32_MIDI_SendPolyPressure(port, (v0-1) & 0xf, v1 & 0x7f, v2 & 0x7f); break;
+  case MBNG_EVENT_TYPE_CC:             MIOS32_MIDI_SendCC(port, (v0-1) & 0xf, v1 & 0x7f, v2 & 0x7f); break;
+  case MBNG_EVENT_TYPE_PROGRAM_CHANGE: MIOS32_MIDI_SendProgramChange(port, (v0-1) & 0xf, v1 & 0x7f); break;
+  case MBNG_EVENT_TYPE_AFTERTOUCH:     MIOS32_MIDI_SendAftertouch(port, (v0-1) & 0xf, v1 & 0x7f); break;
+  case MBNG_EVENT_TYPE_PITCHBEND:      MIOS32_MIDI_SendPitchBend(port, (v0-1) & 0xf, (v1 + 8192) & 0x3fff); break;
+  case MBNG_EVENT_TYPE_NRPN:           MBNG_EVENT_SendOptimizedNRPN(port, (v0-1) & 0xf, v1, v2, 0); break; // msb_only == 0
 
   case MBNG_EVENT_TYPE_SYSEX: {
     if( !stream_size ) {
@@ -1292,19 +1337,15 @@ s32 parseSend(u32 line, char *command, char **brkt, u8 tokenize_req)
     u8 *stream_pos = (u8 *)&stream[0];
     // check for STREAM_MAX_SIZE-2, since a meta entry allocates up to 3 bytes
     while( stream_size < (STREAM_MAX_SIZE-2) && (stream_str = ngr_strtok_r(NULL, separators, &brkt_local)) ) {
-      if( *stream_str == '^' ) {
-	mbng_event_sysex_var_t sysex_var = MBNG_EVENT_ItemSysExVarFromStrGet((char *)&stream_str[1]);
-	if( sysex_var == MBNG_EVENT_SYSEX_VAR_UNDEFINED ) {
-#if DEBUG_VERBOSE_LEVEL >= 1
-	  DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: unknown SysEx variable '%s' in command '%s'\n", line, stream_str, command);
-#endif
-	  return -1;
-	} else {
-	  *(stream_pos++) = 0xff; // meta indicator
-	  ++stream_size;
-	  *(stream_pos++) = (u8)sysex_var;
-	  ++stream_size;
-	}
+      mbng_event_sysex_var_t sysex_var = MBNG_EVENT_SYSEX_VAR_UNDEFINED;
+      if( *stream_str == '^' )
+	sysex_var = MBNG_EVENT_ItemSysExVarFromStrGet((char *)&stream_str[1]); // undefined for ^section and ^bank: handled by parseValue()
+
+      if( sysex_var != MBNG_EVENT_SYSEX_VAR_UNDEFINED ) {
+	*(stream_pos++) = 0xff; // meta indicator
+	++stream_size;
+	*(stream_pos++) = (u8)sysex_var;
+	++stream_size;
 #if NGR_TOKENIZED
 	if( tokenize_req ) {
 	  if( MBNG_FILE_R_PushToken(TOKEN_VALUE_CONST8, line) < 0 ||
@@ -1314,7 +1355,7 @@ s32 parseSend(u32 line, char *command, char **brkt, u8 tokenize_req)
 	    return -1;
 	}
 #endif
-      } if( *stream_str == '"' ) {
+      } else if( *stream_str == '"' ) {
 	// parse string
 	// consider that it has been tokenized disable break and parse until terminating quote
 	{
@@ -1416,14 +1457,14 @@ s32 parseSend(u32 line, char *command, char **brkt, u8 tokenize_req)
 	}
 
 	s32 value;
-	if( (value=parseValue(line, command, value_str, tokenize_req)) < -16384 || value >= 16383 ) {
+	if( (value=parseValue(line, command, value_str, tokenize_req)) < -16384 || value > 16383 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
 	  DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: invalid value for '%s' event in '%s' command!", line, event_str, command);
 #endif
 	  return -1;
 	}
       
-	stream[i] = value;
+	streamValueSet(stream, i, value);
       }
       stream_size = num_values;
 
@@ -1455,9 +1496,12 @@ s32 sendSeqTokenized(u16 delay, u16 len, mios32_midi_port_t port, mbng_event_typ
 {
   mios32_midi_package_t p;
   p.ALL = 0;
-  p.chn = (stream[0]-1) & 0xf;
-  p.evnt1 = stream[1] & 0x7f;
-  p.evnt2 = stream[2] & 0x7f;
+  p.chn = (streamValueGet(stream, 0)-1) & 0xf;
+  p.evnt1 = streamValueGet(stream, 1) & 0x7f;
+  if( event_type == MBNG_EVENT_TYPE_PITCHBEND )
+    p.evnt2 = ((streamValueGet(stream, 1) + 8192) >> 7) & 0x7f;
+  else if( stream_size >= 3 )
+    p.evnt2 = streamValueGet(stream, 2) & 0x7f;
 
   switch( event_type ) {
   case MBNG_EVENT_TYPE_NOTE_OFF:       p.type = p.event = NoteOff; break;
@@ -1663,14 +1707,14 @@ s32 parseSendSeq(u32 line, char *command, char **brkt, u8 tokenize_req)
 	}
 
 	s32 value;
-	if( (value=parseValue(line, command, value_str, tokenize_req)) < -16384 || value >= 16383 ) {
+	if( (value=parseValue(line, command, value_str, tokenize_req)) < -16384 || value > 16383 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
 	  DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: invalid value for '%s' event in '%s' command!", line, event_str, command);
 #endif
 	  return -1;
 	}
       
-	stream[i] = value;
+	streamValueSet(stream, i, value);
       }
       stream_size = num_values;
 
@@ -2031,6 +2075,8 @@ s32 execToken(ngr_token_t command_token, u8 if_condition_matching, s32 (*exec_fu
 
   default:
     value = parseTokenizedValue();
+    if( if_condition_matching && !checkTokenizedRange(value, -16384, 16383) )
+      return 0; // ignore command
   }
 
   if( if_condition_matching && value >= -16384 ) {
@@ -2251,7 +2297,7 @@ s32 parseCommand(u32 line, char *command, char **brkt, u8 tokenize_req, ngr_toke
       return -1;
     }
 
-    if( (value=parseValue(line, command, value_str, tokenize_req)) < -16384 || value >= 16383 ) {
+    if( (value=parseValue(line, command, value_str, tokenize_req)) < -16384 || value > 16383 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
       DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: invalid value in '%s %s %s' command (expecting -16384..16383!\n", line, command, dst_str, value_str);
 #endif
@@ -2298,9 +2344,9 @@ s32 parseDelay(u32 line, char *command, char **brkt, u8 tokenize_req)
   }
 #endif
 
-  if( (value=parseValue(line, command, value_str, tokenize_req)) < 0 || value > 100000 ) {
+  if( (value=parseValue(line, command, value_str, tokenize_req)) < 0 || value > 65535 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-    DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: invalid value in '%s %s' command (expecting 0..100000)!\n", line, command, value_str);
+    DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: invalid value in '%s %s' command (expecting 0..65535)!\n", line, command, value_str);
 #endif
     return -1;
   }
@@ -2837,7 +2883,7 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
     /////////////////////////////////////////////////////////////////////////
     case TOKEN_DELAY_MS: {
       s32 value = parseTokenizedValue();
-      if( if_condition_matching && value >= 0 ) {
+      if( if_condition_matching && checkTokenizedRange(value, 0, 65535) ) {
 	mbng_file_r_delay_ctr = value;
 	return 1;
       }
@@ -2903,7 +2949,15 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
       int i;
       for(i=0; i<stream_size && ngr_token_mem_run_pos < ngr_token_mem_end; ++i) {
 	s32 value = parseTokenizedValue();
-	stream[i] = value;
+	if( event_type == MBNG_EVENT_TYPE_SYSEX ) {
+	  if( if_condition_matching && !checkTokenizedRange(value, 0, 255) )
+	    if_condition_matching = 0; // ignore command
+	  stream[i] = value;
+	} else {
+	  if( if_condition_matching && !checkTokenizedRange(value, -16384, 16383) )
+	    if_condition_matching = 0; // ignore command
+	  streamValueSet(stream, i, value);
+	}
       }
 
       if( if_condition_matching ) {
@@ -2917,6 +2971,8 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
     case TOKEN_SEND_SEQ: {
       s32 delay = parseTokenizedValue();
       s32 len = parseTokenizedValue();
+      if( if_condition_matching && (!checkTokenizedRange(delay, 0, 65535) || !checkTokenizedRange(len, 0, 65535)) )
+	if_condition_matching = 0; // ignore command
       mbng_event_type_t event_type = ngr_token_mem[ngr_token_mem_run_pos++];
       mios32_midi_port_t port = ngr_token_mem[ngr_token_mem_run_pos++];
       u8 stream_size = ngr_token_mem[ngr_token_mem_run_pos++];
@@ -2927,7 +2983,9 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
       int i;
       for(i=0; i<stream_size && ngr_token_mem_run_pos < ngr_token_mem_end; ++i) {
 	s32 value = parseTokenizedValue();
-	stream[i] = value;
+	if( if_condition_matching && !checkTokenizedRange(value, -16384, 16383) )
+	  if_condition_matching = 0; // ignore command
+	streamValueSet(stream, i, value);
       }
 
       if( if_condition_matching ) {
@@ -2956,7 +3014,7 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
       s32 value = parseTokenizedValue();
       item.value = value;
 
-      if( if_condition_matching ) {
+      if( if_condition_matching && checkTokenizedRange(value, -16384, 16383) ) {
 	MUTEX_MIDIOUT_TAKE;
 	MBNG_EVENT_ExecMeta(&item);
 	MUTEX_MIDIOUT_GIVE;

@@ -1,0 +1,52 @@
+# Script of ci/tests/virtual/values.sh: each section sends its events to OUT1
+
+# 1: SysEx variables, also combined with values
+if ^section == 1
+  SEND SYSEX OUT1 0xf0 0x7d ^dev 0x55 0xf7
+  SEND SYSEX OUT1 0xf0 0x7d ^dev ^pat ^bnk ^ins ^chn 0xf7
+  SEND SYSEX OUT1 0xf0 0x7d ^chk_start 1 2 3 ^chk 0xf7
+  SEND SYSEX OUT1 0xf0 0x7d "AB" ^dev [^section + 1] ^section 0xf7
+endif
+
+# 2: variables which have no meaning here
+if ^section == 2
+  SEND SYSEX OUT1 0xf0 0x7d ^val 0xf7
+  SEND SYSEX OUT1 0xf0 0x7d ^label 0x01 0xf7
+  SEND CC OUT1 1 2 1
+endif
+
+# 3: events with values larger than 255
+if ^section == 3
+  SEND PitchBend OUT1 1 0
+  SEND PitchBend OUT1 1 1000
+  SEND PitchBend OUT1 1 -8192
+  SEND NRPN OUT1 1 1000 2000
+  SEND NRPN OUT1 1 1000 16383
+  SEND_SEQ 0 10 PitchBend OUT1 1 1000
+endif
+
+# 4: a delay larger than 32767 mS: the second event must not come immediately
+if ^section == 4
+  SEND CC OUT1 1 4 1
+  DELAY_MS 40000
+  SEND CC OUT1 1 4 2
+endif
+
+# 5: invalid delay, only known when the section is executed: the event is skipped
+if ^section == 5
+  SEND CC OUT1 1 5 1
+  SEND_SEQ [^section - 10] 10 CC OUT1 1 5 2
+  SEND_SEQ 10 [^section * 20000] CC OUT1 1 5 3
+  SEND SYSEX OUT1 0xf0 0x7d [^section * 100] 0xf7
+  DELAY_MS [^section * 20000]
+  SEND CC OUT1 1 5 4
+endif
+# 6: negative numbers
+if ^section == 6
+  if ^value == -5
+    SEND CC OUT1 1 6 1
+  endif
+  if ^value > -16384
+    SEND CC OUT1 1 6 2
+  endif
+endif

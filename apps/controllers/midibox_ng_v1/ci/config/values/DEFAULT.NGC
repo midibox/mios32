@@ -1,0 +1,4 @@
+# Configuration of ci/tests/virtual/values.sh: values in scripts
+RESET_HW
+SYSEX_VAR dev=3 pat=4 bnk=5 ins=6 chn=7
+EVENT_SENDER id=1 type=CC chn=16 cc=1 range=0:127 ports=0000100000000000

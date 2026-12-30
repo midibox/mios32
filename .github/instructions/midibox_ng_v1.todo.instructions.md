@@ -331,25 +331,25 @@ keep the IDs.
   twice. Highest stack use of 2048 bytes: background task 1600, `TASK_MIDI_Hooks`
   1416 (patch loaded by a terminal command).
 
-## NG-TODO-9: values in scripts which are handled differently with tokens
+## NG-TODO-9: wrong values in scripts
 
-- **Status:** open, found while working on NG-TODO-6 (2026-12-30, V1.038).
-- **Affected:** `.NGR` scripts (`mbng_file_r.c`); 1 all core modules, 2 and 3
+- **Status:** done (2026-12-30, V1.038), tested in the emulation; not tried on
+  hardware.
+- **Affected:** `.NGR` scripts (`mbng_file_r.c`); 1 and 4 all core modules, 2 and 3
   MBHP_CORE_STM32F4
-- **Findings:**
-  1. `SEND SYSEX` sends `^dev` twice (seen in the emulation:
-     `SEND SYSEX OUT1 0xf0 0x7d ^dev 0x55 0xf7` sends `f0 7d 00 00 55 f7`).
-     In `parseSend()` an `else` is missing between the checks for `^` and `"`,
-     so the variable is stored as SysEx variable and as value.
-  2. constants above 32767 are read as negative numbers (`s16` in
-     `parseTokenizedValue()`), so `DELAY_MS 40000` should be ignored (from the
-     code, not tried)
-  3. values aren't range checked when tokens are executed: a negative delay of
-     `SEND_SEQ` is a very long one (`u16`; from the code, not tried). While a
-     script is read, such a line is reported instead.
-- **Proposal** (not tried): 1. `else if`, but existing patches could work around
-  the double value: ask the maintainer first. 2. read constants as `u16`, but
-  check first how negative constants are stored. 3. check the ranges in
-  `MBNG_FILE_R_Exec()`.
-- **Done when:** a virtual test sends the same MIDI events with and without
-  tokens for these lines.
+- **Findings**, all reproduced with the old code:
+  1. `SEND SYSEX` sent `^dev`, `^pat`, `^bnk`, `^ins`, `^chn` twice, other SysEx
+     variables (`^chk`, `^val`, ...) were rejected: a missing `else` in `parseSend()`
+  2. constants above 32767 were read as negative numbers: `DELAY_MS 40000` was
+     ignored. Now they have an own token (`TOKEN_VALUE_CONST16U`)
+  3. values weren't range checked when tokens are executed. Now
+     `checkTokenizedRange()` reports them, and the command is ignored
+  4. `SEND` and `SEND_SEQ` stored all values in 8 bits: wrong `PitchBend` and `NRPN`
+     events; the high byte of `SEND_SEQ PitchBend` was random. Now 16 bits
+     (`streamValueSet()`, `streamValueGet()`), SysEx still 8 bits
+- **Also changed:** 16383 is accepted (was rejected, although the message named
+  it as maximum); `DELAY_MS` is limited to 65535 (`u16` counter), before up to
+  100000 was accepted without tokens, but was much shorter.
+- **Limit:** a calculation can't start with a negative number (`[-5 + 10]`): the
+  `-` is taken as operator. Reported as an error.
+- **Test:** `ci/tests/virtual/values.sh`.
