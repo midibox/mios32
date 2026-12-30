@@ -20,6 +20,7 @@ tests the headless batch mode (`--batch` / `--headless`, see `../README.md`).
 | help lists the headless option | none | `--help` prints the options |
 | unknown option | none | error message, exit code 1 |
 | unknown MIDI IN/OUT port, no dialog | none | error message, exit code 1, no dialog blocks the run |
+| quit while MIDI messages arrive | none (MacOS, clang) | a virtual MIDI port (`midi_flood.c`) sends messages without a break: MIOS Studio quits without a crash |
 | query the core | core | `--query` prints the core information, exit code 0 |
 | terminal command | core | `--terminal=help` is sent, exit code 0 |
 | missing .hex file, later jobs skipped | core | error, the following jobs are skipped, exit code 1 |
@@ -35,7 +36,8 @@ of the MIDI port name, e.g.:
 MIOS_STUDIO_TEST_PORT="MIDIbox SEQ" make test
 ```
 
-Like the GUI, MIOS Studio stores the selected ports in its settings.
+Like the GUI, MIOS Studio stores the selected ports in its settings. The test
+with the virtual MIDI port restores the settings afterwards.
 
 Another binary can be tested with `ci/test_headless.sh <binary>`, e.g. the
 Release build. Supported: MacOS and Linux (without display via `xvfb-run`).

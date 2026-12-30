@@ -294,6 +294,12 @@ MiosStudio::MiosStudio()
 
 MiosStudio::~MiosStudio()
 {
+    // first stop the timer and the MIDI input: handleIncomingMidiMessage() is called by
+    // the MIDI thread and accesses the upload handler, which is deleted below.
+    // (JUCE waits here until a running callback is finished)
+    Timer::stopTimer();
+    audioDeviceManager.removeMidiInputDeviceCallback(String(), this);
+
     if( uploadHandler )
         deleteAndZero(uploadHandler);
     if( sysexToolWindow )
