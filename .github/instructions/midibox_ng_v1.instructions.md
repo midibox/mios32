@@ -49,7 +49,7 @@ No tasks of its own, but five recursive mutexes (`tasks.h`):
   `MBNG_FILE_CreateDefaultFiles()`, `MBNG_FILE_C_Read()`, `_S_Read()`,
   `_R_Read()`) is called with all three. Never call something that sends MIDI
   with only LCD or SDCARD taken. Tests: `virtual/locks`, `virtual/locks_lcd`,
-  `virtual/locks_snapshot`.
+  `virtual/locks_snapshot`, `virtual/notes`.
 - `SCS_Tick()` runs without mutex: menu functions (`scs_config.c`) take what
   they need; `modules/scs/scs_lcd.c` takes LCD through
   `APP_MUTEX_SCS_LCD_Take()`.
