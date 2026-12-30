@@ -221,6 +221,22 @@ static mbng_file_r_info_t mbng_file_r_info;
 static u16 mbng_file_r_delay_ctr;
 static mbng_file_r_req_t mbng_file_r_req;
 
+#if NGR_TOKENIZED
+// a section or patch which is requested by the script itself isn't processed inside
+// the running script (needs too much stack), but afterwards
+// these variables are changed with MUTEX_MIDIOUT
+#define SECTION_QUEUE_SIZE  8 // max. number of waiting sections
+#define EXEC_MAX_SECTIONS  32 // sections which are executed one after another without delay (stops endless scripts)
+static struct {
+  s16 value;
+  u8 section;
+} section_queue[SECTION_QUEUE_SIZE];
+static u8 section_queue_len;
+static u8 exec_running;   // MBNG_FILE_R_ExecSections() is active
+static u8 load_patch_req; // the LOAD command requested load_patch_name
+static char load_patch_name[MBNG_FILE_R_FILENAME_LEN+1];
+#endif
+
 static mbng_file_r_var_t vars;
 
 static const char *separators = " \t";
@@ -286,6 +302,8 @@ s32 MBNG_FILE_R_Unload(void)
 #if NGR_TOKENIZED
   ngr_token_mem_run_pos = 0;
   ngr_token_mem_end = 0;
+  section_queue_len = 0;
+  load_patch_req = 0;
 #endif
 
   return 0; // no error
@@ -2811,6 +2829,7 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
     case TOKEN_EXIT: {
       if( if_condition_matching ) {
 	nesting_level = 0; // doesn't matter anymore
+	ngr_token_mem_run_pos = ngr_token_mem_end; // never continue behind EXIT
 	return 1;
       }
     } break;
@@ -2858,14 +2877,12 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
       if( if_condition_matching ) {
 	nesting_level = 0; // doesn't matter anymore
 
-	char *load_filename = (char *)&ngr_token_mem[ngr_token_mem_run_pos];
-	s32 status = MBNG_PATCH_Load(load_filename);
-	if( status < 0 ) {
-#if DEBUG_VERBOSE_LEVEL >= 1
-	  DEBUG_MSG("[MBNG_FILE_R] ERROR while loading patch %s\n", load_filename);
-#endif
-	}
-
+	// will be loaded by MBNG_FILE_R_CheckRequest(): needs too much stack here, and the
+	// calling functions are still working with items of the current patch
+	strncpy(load_patch_name, (char *)&ngr_token_mem[ngr_token_mem_run_pos], MBNG_FILE_R_FILENAME_LEN);
+	load_patch_name[MBNG_FILE_R_FILENAME_LEN] = 0;
+	load_patch_req = 1;
+	ngr_token_mem_run_pos = ngr_token_mem_end; // never continue behind LOAD
 	return 1;
       }
 
@@ -2943,9 +2960,6 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
 	MUTEX_MIDIOUT_TAKE;
 	MBNG_EVENT_ExecMeta(&item);
 	MUTEX_MIDIOUT_GIVE;
-
-	if( item.stream[0] == MBNG_EVENT_META_TYPE_RUN_SECTION )
-	  return 1; // prevent recursion
       }
     } break;
 
@@ -2978,6 +2992,51 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
   return 0; // no error
 #endif
 }
+
+
+#if NGR_TOKENIZED
+/////////////////////////////////////////////////////////////////////////////
+//! Executes the tokenized script, and thereafter the sections which have been
+//! requested by the script itself (e.g. with TRIGGER), one after another.
+//! If a section is interrupted by DELAY_MS, the remaining ones have to wait.
+//! Has to be called with MUTEX_MIDIOUT
+/////////////////////////////////////////////////////////////////////////////
+static void MBNG_FILE_R_ExecSections(u8 cont_script)
+{
+  int num_sections = 0;
+
+  exec_running = 1;
+  while( 1 ) {
+    MBNG_FILE_R_Exec(cont_script, 0);
+    cont_script = 0;
+
+    if( mbng_file_r_delay_ctr || !section_queue_len )
+      break;
+
+    if( load_patch_req ) { // the sections belong to the previous patch
+      section_queue_len = 0;
+      break;
+    }
+
+    if( ++num_sections >= EXEC_MAX_SECTIONS ) {
+#if DEBUG_VERBOSE_LEVEL >= 1
+      DEBUG_MSG("[MBNG_FILE_R_Exec] ERROR: script stopped, since its sections start each other endlessly!");
+#endif
+      section_queue_len = 0;
+      break;
+    }
+
+    // next section (also stored in request structure, so that it can be continued after a delay)
+    vars.section = mbng_file_r_req.section = section_queue[0].section;
+    vars.value = mbng_file_r_req.value = section_queue[0].value;
+    --section_queue_len;
+    int i;
+    for(i=0; i<section_queue_len; ++i)
+      section_queue[i] = section_queue[i+1];
+  }
+  exec_running = 0;
+}
+#endif
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -3139,25 +3198,47 @@ s32 MBNG_FILE_R_ReadRequest(char *filename, u8 section, s16 value, u8 notify_don
     memcpy(mbng_file_r_script_name, filename, MBNG_FILE_R_FILENAME_LEN+1);
   }
 
+#if NGR_TOKENIZED
+  if( !disable_tokenized_ngr && mbng_file_r_info.valid && mbng_file_r_info.tokenized ) {
+    MUTEX_MIDIOUT_TAKE;
+    if( load_patch_req || !mbng_file_r_info.valid ) {
+      // ignore request: the script will be replaced soon, or has been replaced while waiting for the mutex
+    } else if( exec_running ) {
+      // called by the running script: execute the section afterwards
+      if( section_queue_len < SECTION_QUEUE_SIZE ) {
+	section_queue[section_queue_len].section = section;
+	section_queue[section_queue_len].value = value;
+	++section_queue_len;
+      } else {
+#if DEBUG_VERBOSE_LEVEL >= 1
+	DEBUG_MSG("[MBNG_FILE_R_Exec] ERROR: section %d ignored, the script already requested %d sections!", section, SECTION_QUEUE_SIZE);
+#endif
+      }
+    } else {
+      // replaces a script which is waiting for the end of a DELAY_MS
+      mbng_file_r_delay_ctr = 0;
+      section_queue_len = 0;
+
+      mbng_file_r_req.load = 0;
+      mbng_file_r_req.section = section;
+      mbng_file_r_req.value = value;
+      mbng_file_r_req.notify_done = notify_done;
+      vars.section = section;
+      vars.value = value;
+
+      MBNG_FILE_R_ExecSections(0);
+    }
+    MUTEX_MIDIOUT_GIVE;
+
+    return 0; // no error
+  }
+#endif
+
   // set request (and value)
   mbng_file_r_req.section = section;
   mbng_file_r_req.value = value;
   mbng_file_r_req.notify_done = notify_done;
-
-#if NGR_TOKENIZED
-  if( !disable_tokenized_ngr && mbng_file_r_info.valid && mbng_file_r_info.tokenized ) {
-    mbng_file_r_req.load = 0;
-    vars.section = section;
-    vars.value = value;
-
-    MUTEX_MIDIOUT_TAKE;
-    MBNG_FILE_R_Exec(0, 0);
-    MUTEX_MIDIOUT_GIVE;
-  } else
-#endif
-  {
-    mbng_file_r_req.load = 1;
-  }
+  mbng_file_r_req.load = 1;
 
   return 0; // no error
 }
@@ -3169,6 +3250,22 @@ s32 MBNG_FILE_R_ReadRequest(char *filename, u8 section, s16 value, u8 notify_don
 /////////////////////////////////////////////////////////////////////////////
 s32 MBNG_FILE_R_CheckRequest(void)
 {
+#if NGR_TOKENIZED
+  // patch requested by the LOAD command of a script?
+  if( load_patch_req ) {
+    MUTEX_MIDIOUT_TAKE;
+    if( load_patch_req ) { // still requested?
+      load_patch_req = 0;
+      if( MBNG_PATCH_Load(load_patch_name) < 0 ) {
+#if DEBUG_VERBOSE_LEVEL >= 1
+	DEBUG_MSG("[MBNG_FILE_R] ERROR while loading patch %s\n", load_patch_name);
+#endif
+      }
+    }
+    MUTEX_MIDIOUT_GIVE;
+  }
+#endif
+
   // load requested? reset delay counter
   if( mbng_file_r_req.load )
     mbng_file_r_delay_ctr = 0;
@@ -3229,7 +3326,7 @@ s32 MBNG_FILE_R_CheckRequest(void)
 #if NGR_TOKENIZED
     if( mbng_file_r_info.valid && mbng_file_r_info.tokenized ) {
       MUTEX_MIDIOUT_TAKE;
-      MBNG_FILE_R_Exec(cont_script, 0);
+      MBNG_FILE_R_ExecSections(cont_script);
       MUTEX_MIDIOUT_GIVE;
     }
 #endif
@@ -3259,6 +3356,11 @@ s32 MBNG_FILE_R_CheckRequest(void)
 /////////////////////////////////////////////////////////////////////////////
 s32 MBNG_FILE_R_RunStop(void)
 {
+#if NGR_TOKENIZED
+  section_queue_len = 0;
+  load_patch_req = 0;
+#endif
+
   if( mbng_file_r_delay_ctr || mbng_file_r_req.load ) {
     mbng_file_r_delay_ctr = 0;
     mbng_file_r_req.load = 0;

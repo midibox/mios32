@@ -1,0 +1,3 @@
+if ^section == 0
+  SEND CC OUT1 2 100 1
+endif

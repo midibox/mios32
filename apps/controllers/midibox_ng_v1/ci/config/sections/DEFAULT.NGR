@@ -1,0 +1,98 @@
+# Script of ci/tests/virtual/sections.sh. CC number = section, value = step
+
+# executed for each section: value which has been passed to it
+if ^section >= 11
+  if ^section <= 13
+    SEND CC OUT1 2 ^section ^value
+  endif
+endif
+
+# 1: two sections are started, both have to be executed after this one
+if ^section == 1
+  SEND CC OUT1 2 1 1
+  change SENDER:11 5
+  exec_meta RunSection:12 6
+  SEND CC OUT1 2 1 2
+  # ^section and ^value haven't been changed
+  SEND CC OUT1 2 ^section ^value
+endif
+
+# 2: a delay after the section has been started
+if ^section == 2
+  SEND CC OUT1 2 2 1
+  exec_meta RunSection:13 7
+  DELAY_MS 50
+  SEND CC OUT1 2 ^section 2
+endif
+
+# 3: nothing is executed behind EXIT, neither here nor in section 21
+if ^section == 3
+  SEND CC OUT1 2 3 1
+  trigger SENDER:21
+  exit
+  SEND CC OUT1 2 3 99
+endif
+if ^section == 21
+  SEND CC OUT1 2 21 1
+  DELAY_MS 10
+  exit
+  SEND CC OUT1 2 21 99
+endif
+
+# 4: starts itself endlessly, has to be stopped
+if ^section == 4
+  SEND CC OUT1 2 4 1
+  trigger SENDER:4
+endif
+
+# 5: more sections than the queue can take (8)
+if ^section == 5
+  exec_meta RunSection:22 1
+  exec_meta RunSection:22 2
+  exec_meta RunSection:22 3
+  exec_meta RunSection:22 4
+  exec_meta RunSection:22 5
+  exec_meta RunSection:22 6
+  exec_meta RunSection:22 7
+  exec_meta RunSection:22 8
+  exec_meta RunSection:22 9
+endif
+if ^section == 22
+  SEND CC OUT1 2 22 ^value
+endif
+
+# 6: loads a snapshot, which also restores (and so starts) the elements with RunSection
+if ^section == 6
+  if ^value > 0
+    SEND CC OUT1 2 6 1
+    exec_meta SaveSnapshot
+    exec_meta LoadSnapshot
+    SEND CC OUT1 2 6 2
+  endif
+endif
+
+# 7: starts itself with a delay, until it's stopped by another section
+if ^section == 7
+  SEND CC OUT1 2 7 1
+  trigger SENDER:7
+  DELAY_MS 100
+endif
+
+if ^section == 31
+  change SENDER:61 100
+  trigger SENDER:61
+endif
+
+if ^section == 32
+  SEND CC OUT1 2 32 1
+  trigger SENDER:33
+endif
+if ^section == 33
+  SEND CC OUT1 2 33 1
+  trigger SENDER:34
+endif
+if ^section == 34
+  SEND CC OUT1 2 34 1
+  LOAD TEST2
+  SEND CC OUT1 2 34 99
+endif

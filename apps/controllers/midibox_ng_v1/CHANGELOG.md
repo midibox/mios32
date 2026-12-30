@@ -29,6 +29,19 @@ Existing patches can be used without changes.
 - .NGR scripts on MBHP_CORE_LPC17 and MBHP_CORE_STM32: the LOAD command had no effect. Now the
   patch is loaded like on MBHP_CORE_STM32F4. Snapshots can be loaded and saved with exec_meta
 
+- .NGR scripts on MBHP_CORE_STM32F4: the MIDIbox could crash or freeze if a section starts
+  other sections (with TRIGGER, SET, CHANGE or EXEC_META RunSection), or if it loads a snapshot.
+  This works reliably now. Please note the changed order:
+  - the running section is finished first, also if it contains a DELAY_MS. Thereafter the
+    started sections are executed one after another. Before, the commands behind the start of
+    another section were not executed, or only by chance
+  - up to 8 sections can wait. If sections start each other endlessly without a DELAY_MS, the
+    script is stopped and an error message is displayed in the MIOS Terminal
+  - LOAD: the new patch is loaded immediately after the script has been stopped
+  - known limitation: if OSC is used, a very long chain could still crash the MIDIbox: a received
+    event which is forwarded 5 times through radio groups, and then starts a script which sends
+    a SysEx string with a label of the .NGL file. If this happens, please use less forwards
+
 - .NGR scripts: a mistake in a single line doesn't stop the whole script anymore. The line is
   reported with its number in the MIOS Terminal and skipped, all other lines are executed. If the
   mistake is in the condition of an IF or ELSEIF line, everything up to the ENDIF is skipped
