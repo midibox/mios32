@@ -23,6 +23,7 @@ repository root). The builds are done in a temporary folder;
 | compile | `tests/compile/static_check.sh` | Builds the application per core and compares each compiler warning of the make output with `static_check_baseline.txt` | a build fails, or a warning isn't in the baseline |
 | virtual | `tests/virtual/boot.sh` | Boots the MBHP_CORE_STM32F4 firmware in Renode with an empty FAT16 SD card: boot message, default files created on the SD card, terminal commands `help`, `system` and `sdcard` (debug SysEx at MIDI IN1, like MIOS Studio), button 1 of the default configuration (note at MIDI OUT1, LED 1, LCD), a received note switches LED 2 | the LCD text, the terminal answers, the MIDI output or the LEDs differ, or the firmware hangs |
 | virtual | `tests/virtual/patch.sh` | Loads the patch `config/TEST.NGC` with labels (`.NGL`) and script (`.NGR`) from the SD card: rotary encoder, toggle button, LED forwarding, a script section started by a button (`SEND`, `DELAY_MS`, `set`), a received CC, the label on the LCD, a single `@` in an LCD text | the patch has errors, the MIDI output, the LEDs or the LCD text differ, or the firmware hangs |
+| virtual | `tests/virtual/forward.sh` | Received CCs are forwarded up to 5 times, also through radio groups (`config/forward/DEFAULT.NGC`): order of the MIDI events, forwarded value, `stop_on_match`, stack use of the MIDI task (see NG-TODO-5) | the MIDI output differs, or the task needs more than 1000 bytes of stack |
 | virtual | `tests/virtual/locks.sh` | Sends the terminal command `sdcard` while a card with motorfader events and a snapshot (`config/locks/DEFAULT.NGC`) is loaded: loading and terminal continue (lock order MIDIOUT before SDCARD, see NG-TODO-1) | a task takes the mutexes in the opposite order and both block each other, or loading and the command don't overlap any more (then adapt the time in the test) |
 | virtual | `tests/virtual/locks_lcd.sh` | Sends terminal commands `lcd` while a script with delays changes 24 elements on the LCD: script and terminal continue (lock order MIDIOUT, LCD, SDCARD, see NG-TODO-3) | a task takes the mutexes in another order and both block each other, or no command is executed while the script runs (then adapt the time in the test) |
 | virtual | `tests/virtual/locks_snapshot.sh` | Stores and loads a snapshot with the menu buttons and sends the terminal command `sdcard` while it is stored: the command waits for the SD card (see NG-TODO-4) | the menu accesses the SD card without the SDCARD mutex, the menu messages differ, or storing and the command don't overlap any more (then adapt the time in the test) |
@@ -37,6 +38,7 @@ the LPC1769 and STM32F103.
 - `ci.cfg`: cores, the tasks and the function-pointer calls for the stack
   estimate, the tests the review expects
 - `config/TEST.*`: the patch of `tests/virtual/patch.sh`
+- `config/forward/DEFAULT.NGC`: the configuration of `tests/virtual/forward.sh`
 - `config/locks/DEFAULT.NGC`: the configuration of `tests/virtual/locks.sh`
   and `locks_snapshot.sh`
 - `memusage_baseline.txt`: values of the last agreed state. Update it only

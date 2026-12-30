@@ -135,6 +135,109 @@ s32 MBNG_ENC_AutoSpeed(u32 enc, mbng_event_item_t *item, u32 range)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+//! Changes the value of an ENC item (not stored in the event pool here)
+//! \retval 1 if the new value should be sent
+//! \retval 0 if the value hasn't been changed
+/////////////////////////////////////////////////////////////////////////////
+s32 MBNG_ENC_ItemChange(u32 encoder, mbng_event_item_t *item, s32 incrementer)
+{
+  if( debug_verbose_level >= DEBUG_VERBOSE_LEVEL_INFO ) {
+    MBNG_EVENT_ItemPrint(item, 0);
+  }
+
+  s32 event_incrementer = incrementer;
+  if( enc_speed_multiplier > 1 ) {
+    event_incrementer *= (s32)enc_speed_multiplier;
+  }
+
+  // set speed mode
+  int map_len = 0;
+  {
+    mbng_event_map_type_t map_type;
+    u8 *map_values;
+    map_len = MBNG_EVENT_MapGet(item->map, &map_type, &map_values);
+  }
+  int range = (map_len > 0) ? map_len : ((item->min <= item->max) ? (item->max - item->min + 1) : (item->min - item->max + 1));
+  MBNG_ENC_AutoSpeed(encoder, item, range);
+
+  // change value
+  u8 dont_send = 0;
+  switch( item->custom_flags.ENC.enc_mode ) {
+  case MBNG_EVENT_ENC_MODE_40SPEED: {
+    s32 value = 0x40 + event_incrementer;
+
+    if( value < 0 )
+      value = 0;
+    else if( value >= 0x7f )
+      value = 0x7f;
+
+    item->value = value;
+  } break;
+
+  case MBNG_EVENT_ENC_MODE_00SPEED:
+    item->value = event_incrementer & 0x7f;
+    break;
+
+  case MBNG_EVENT_ENC_MODE_INC00SPEED_DEC40SPEED: {
+    s32 value;
+    if( event_incrementer < 0 ) {
+      if( event_incrementer < -63 )
+        event_incrementer = -63;
+      value = -event_incrementer | 0x40;
+    } else {
+      if( event_incrementer > 63 )
+        event_incrementer = 63;
+      value = event_incrementer;
+    }
+    item->value = value;
+  } break;
+
+  case MBNG_EVENT_ENC_MODE_INC41_DEC3F:
+    item->value = event_incrementer > 0 ? 0x41 : 0x3f;
+    break;
+
+  case MBNG_EVENT_ENC_MODE_INC01_DEC7F:
+    item->value = event_incrementer > 0 ? 0x01 : 0x7f;
+    break;
+
+  case MBNG_EVENT_ENC_MODE_INC01_DEC41:
+    item->value = event_incrementer > 0 ? 0x01 : 0x41;
+    break;
+
+  default: { // MBNG_EVENT_ENC_MODE_ABSOLUTE
+    s32 ix_updated;
+    s16 prev_value = item->value;
+    if( (ix_updated=MBNG_EVENT_MapItemValueInc(item->map, item, event_incrementer, 0)) >= 0 ) {
+      dont_send = (prev_value == item->value) && !ix_updated;
+    } else {
+      s16 value = item->value;
+      if( item->min <= item->max ) {
+        value += event_incrementer;
+        if( value < item->min )
+          value = item->min;
+        else if( value > item->max )
+          value = item->max;
+      } else {
+        // reversed range
+        value -= event_incrementer;
+        if( value < item->max )
+          value = item->max;
+        else if( value > (s32)item->min )
+          value = item->min;
+      }
+
+      item->value = value;
+
+      dont_send = value == prev_value;
+    }
+  }
+  }
+
+  return dont_send ? 0 : 1;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 //! This function should be called from APP_ENC_NotifyChange when an encoder
 //! has been moved
 /////////////////////////////////////////////////////////////////////////////
@@ -161,99 +264,7 @@ s32 MBNG_ENC_NotifyChange(u32 encoder, s32 incrementer)
       return -2; // no event assigned
     }
 
-    if( debug_verbose_level >= DEBUG_VERBOSE_LEVEL_INFO ) {
-      MBNG_EVENT_ItemPrint(&item, 0);
-    }
-
-    s32 event_incrementer = incrementer;
-    if( enc_speed_multiplier > 1 ) {
-      event_incrementer *= (s32)enc_speed_multiplier;
-    }
-
-    // set speed mode
-    int map_len = 0;
-    {
-      mbng_event_map_type_t map_type;
-      u8 *map_values;
-      map_len = MBNG_EVENT_MapGet(item.map, &map_type, &map_values);
-    }
-    int range = (map_len > 0) ? map_len : ((item.min <= item.max) ? (item.max - item.min + 1) : (item.min - item.max + 1));
-    MBNG_ENC_AutoSpeed(encoder, &item, range);
-
-    // change value
-    u8 dont_send = 0;
-    switch( item.custom_flags.ENC.enc_mode ) {
-    case MBNG_EVENT_ENC_MODE_40SPEED: {
-      s32 value = 0x40 + event_incrementer;
-
-      if( value < 0 )
-	value = 0;
-      else if( value >= 0x7f )
-	value = 0x7f;
-
-      item.value = value;
-    } break;
-
-    case MBNG_EVENT_ENC_MODE_00SPEED:
-      item.value = event_incrementer & 0x7f;
-      break;
-
-    case MBNG_EVENT_ENC_MODE_INC00SPEED_DEC40SPEED: {
-      s32 value;
-      if( event_incrementer < 0 ) {
-	if( event_incrementer < -63 )
-	  event_incrementer = -63;
-	value = -event_incrementer | 0x40;
-      } else {
-	if( event_incrementer > 63 )
-	  event_incrementer = 63;
-	value = event_incrementer;
-      }
-      item.value = value;
-    } break;
-
-    case MBNG_EVENT_ENC_MODE_INC41_DEC3F:
-      item.value = event_incrementer > 0 ? 0x41 : 0x3f;
-      break;
-
-    case MBNG_EVENT_ENC_MODE_INC01_DEC7F:
-      item.value = event_incrementer > 0 ? 0x01 : 0x7f;
-      break;
-
-    case MBNG_EVENT_ENC_MODE_INC01_DEC41:
-      item.value = event_incrementer > 0 ? 0x01 : 0x41;
-      break;
-
-    default: { // MBNG_EVENT_ENC_MODE_ABSOLUTE
-      s32 ix_updated;
-      s16 prev_value = item.value;
-      if( (ix_updated=MBNG_EVENT_MapItemValueInc(item.map, &item, event_incrementer, 0)) >= 0 ) {
-	dont_send = (prev_value == item.value) && !ix_updated;
-      } else {
-	s16 value = item.value;
-	if( item.min <= item.max ) {
-	  value += event_incrementer;
-	  if( value < item.min )
-	    value = item.min;
-	  else if( value > item.max )
-	    value = item.max;
-	} else {
-	  // reversed range
-	  value -= event_incrementer;
-	  if( value < item.max )
-	    value = item.max;
-	  else if( value > (s32)item.min )
-	    value = item.min;
-	}
-
-	item.value = value;
-
-	dont_send = value == prev_value;
-      }
-    }
-    }
-
-    if( !dont_send ) {
+    if( MBNG_ENC_ItemChange(encoder, &item, incrementer) ) {
       if( MBNG_EVENT_NotifySendValue(&item) == 2 )
 	break; // stop has been requested
     }

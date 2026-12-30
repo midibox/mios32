@@ -1,0 +1,28 @@
+# Configuration of ci/tests/virtual/forward.sh: nested forwards
+RESET_HW
+LCD "%C@(1:1:1)FORWARD TEST"
+# received CC#1: 6 forwards, each through a radio group (the 6th one isn't executed: max. 5)
+EVENT_RECEIVER id=1 type=CC chn=1 cc=1 fwd_id=SENDER:11
+EVENT_SENDER id=11 type=CC chn=2 cc=11 radio_group=1 range=0:127
+EVENT_SENDER id=21 type=CC chn=2 cc=21 radio_group=1 range=0:127 fwd_id=SENDER:12
+EVENT_SENDER id=12 type=CC chn=2 cc=12 radio_group=2 range=0:127
+EVENT_SENDER id=22 type=CC chn=2 cc=22 radio_group=2 range=0:127 fwd_id=SENDER:13
+EVENT_SENDER id=13 type=CC chn=2 cc=13 radio_group=3 range=0:127
+EVENT_SENDER id=23 type=CC chn=2 cc=23 radio_group=3 range=0:127 fwd_id=SENDER:14
+EVENT_SENDER id=14 type=CC chn=2 cc=14 radio_group=4 range=0:127
+EVENT_SENDER id=24 type=CC chn=2 cc=24 radio_group=4 range=0:127 fwd_id=SENDER:15
+EVENT_SENDER id=15 type=CC chn=2 cc=15 radio_group=5 range=0:127
+EVENT_SENDER id=25 type=CC chn=2 cc=25 radio_group=5 range=0:127 fwd_id=SENDER:16
+EVENT_SENDER id=16 type=CC chn=2 cc=16
+# received CC#2: two elements with the same hw_id, the first one forwards again:
+# all of its forwards come before the second element
+EVENT_RECEIVER id=2 type=CC chn=1 cc=2 fwd_id=SENDER:31
+EVENT_SENDER id=31 hw_id=31 type=CC chn=3 cc=31 fwd_id=SENDER:33
+EVENT_SENDER id=32 hw_id=31 type=CC chn=3 cc=32
+EVENT_SENDER id=33 type=CC chn=3 cc=33 fwd_id=SENDER:34:5
+EVENT_SENDER id=34 type=CC chn=3 cc=34
+# received CC#3: the element 41 stops with values below 64, but its own forward is executed
+EVENT_RECEIVER id=3 type=CC chn=1 cc=3 fwd_id=SENDER:41
+EVENT_SENDER id=41 hw_id=41 type=CC chn=4 cc=41 fwd_id=SENDER:43 if_less_stop_on_match=64
+EVENT_SENDER id=42 hw_id=41 type=CC chn=4 cc=42
+EVENT_SENDER id=43 type=CC chn=4 cc=43
