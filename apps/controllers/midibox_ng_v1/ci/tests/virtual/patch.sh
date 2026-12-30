@@ -11,6 +11,8 @@
 #  - button 2 runs section 1 of the script: note on, delay of 100 ms, note off,
 #    LED 5 is switched on after the delay
 #  - a received CC#30 switches LED 9 on and off
+#  - terminal command "lcd" with a single "@" in the text (V1.037 and older
+#    stopped here in an endless loop), afterwards "help" is answered
 # Started by "make test-virtual", see $MIOS32_PATH/bin/ci_run_tests.sh
 source "$MIOS32_PATH/bin/renode_lib.sh"
 
@@ -46,6 +48,10 @@ cc() { for b in 0xb0 $1 $2; do echo "sysbus.usart2 WriteChar $b"; done; run 0.05
   run 0.2; mark LED5_AFTER 4
   cc 0x1e 0x7f; mark LED9_ON 8
   cc 0x1e 0x00; mark LED9_OFF 8
+  renode_terminal_cmd "lcd @(1:25:2)a@b@@c"
+  run 0.2
+  renode_terminal_cmd "help"
+  run 1.0
 } > "$TEST_OUT/commands.txt"
 
 renode_run "$elf" "$TEST_OUT/commands.txt" "$TEST_OUT/renode.log" || exit 1
@@ -76,4 +82,6 @@ check "button 1: LED 1 on after the first, off after the second press" $(( $(led
 check "button 2: the script sends a note (92 3c 64 3c 00)" $(has "$bytes" "92 3c 64 3c 00")
 check "button 2: LED 5 is switched on after the script delay of 100 ms" $(( $(led LED5_DELAY) == 0 && $(led LED5_AFTER) == 1 ))
 check "MIDI IN1: received CC#30 switches LED 9 on and off" $(( $(led LED9_ON) == 1 && $(led LED9_OFF) == 0 ))
+check "LCD text with '@' is printed ('a@b@c')" $(has "$display" "a@b@c")
+check "terminal: 'help' is answered afterwards" $(grep -q 'this page' "$t" && echo 1 || echo 0)
 exit $fail
