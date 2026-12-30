@@ -118,6 +118,7 @@ typedef enum {
   TOKEN_COND_LTEQ       = 0x93,
   TOKEN_COND_GT         = 0x94,
   TOKEN_COND_LT         = 0x95,
+  TOKEN_COND_INVALID    = 0x96, // no parameters, condition of an IF/ELSEIF line which contains an error
 
 #define TOKEN_MATH_BEGIN TOKEN_MATH_PLUS // for parseTokenizedValue()
   TOKEN_MATH_PLUS       = 0xa0,
@@ -721,6 +722,11 @@ static s32 parseValue(u32 line, char *command, char *value_str, u8 tokenize_req)
       return -1000000000;
     }
 
+#if NGR_TOKENIZED
+    if( tokenize_req )
+      return 0; // the value isn't known before the script is executed, ranges can't be checked yet
+#endif
+
     switch( math_token ) {
     case TOKEN_MATH_PLUS:   return lValue + rValue;
     case TOKEN_MATH_MINUS:  return lValue - rValue;
@@ -752,6 +758,7 @@ static s32 parseValue(u32 line, char *command, char *value_str, u8 tokenize_req)
       if( tokenize_req ) { // store token
 	if( MBNG_FILE_R_PushToken(TOKEN_VALUE_VALUE, line) < 0 )
 	  return -1000000000; // exit due to error
+	return 0; // the value isn't known before the script is executed, ranges can't be checked yet
       }
 #endif
       return vars.value;
@@ -832,6 +839,10 @@ static s32 parseValue(u32 line, char *command, char *value_str, u8 tokenize_req)
     u32 continue_ix = 0;
     if( (id.is_hw_id && MBNG_EVENT_ItemSearchByHwId(id.id, id.range, &item, &continue_ix) >= 0) ||
 	(!id.is_hw_id && MBNG_EVENT_ItemSearchById(id.id, id.range, &item, &continue_ix) >= 0) ) {
+#if NGR_TOKENIZED
+      if( tokenize_req )
+        return 0; // the value isn't known before the script is executed, ranges can't be checked yet
+#endif
       return item.value;
     } else {
 #if DEBUG_VERBOSE_LEVEL >= 1
@@ -867,6 +878,24 @@ static s32 parseValue(u32 line, char *command, char *value_str, u8 tokenize_req)
 #endif
 
   return value;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! help function which determines a MIDI port which isn't specified by its name
+//! \returns >= 0 if value is valid
+//! \returns < 0 if value is invalid
+/////////////////////////////////////////////////////////////////////////////
+static s32 parsePortNumber(u32 line, char *command, char *port_str, u8 tokenize_req)
+{
+#if NGR_TOKENIZED
+  // the port is stored as a constant by the SEND commands, therefore variables aren't supported,
+  // and parseValue() must not store its own tokens
+  if( tokenize_req )
+    return get_dec(port_str);
+#endif
+
+  return parseValue(line, command, port_str, tokenize_req);
 }
 
 
@@ -1080,6 +1109,9 @@ s32 parseTokenizedCondition(void)
   u32 init_ngr_token_mem_run_pos = ngr_token_mem_run_pos;
   ngr_token_t cond_token = ngr_token_mem[ngr_token_mem_run_pos++];
 
+  if( cond_token == TOKEN_COND_INVALID )
+    return 2; // line contains an error: skip all commands until ENDIF
+
   u32 prev_ngr_token_mem_run_pos = ngr_token_mem_run_pos;
   s32 lvalue = parseTokenizedValue();
   if( lvalue <= -1000000000 ) {
@@ -1207,7 +1239,7 @@ s32 parseSend(u32 line, char *command, char **brkt, u8 tokenize_req)
       }
     }
     
-    if( out_port == 0xff && ((out_port=parseValue(line, command, port_str, tokenize_req)) < 0 || out_port > 0xff) ) {
+    if( out_port == 0xff && ((out_port=parsePortNumber(line, command, port_str, tokenize_req)) < 0 || out_port > 0xff) ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
       DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: invalid MIDI port '%s' in '%s' command!", line, port_str, command);
 #endif
@@ -1539,7 +1571,7 @@ s32 parseSendSeq(u32 line, char *command, char **brkt, u8 tokenize_req)
       }
     }
     
-    if( out_port == 0xff && ((out_port=parseValue(line, command, port_str, tokenize_req)) < 0 || out_port > 0xff) ) {
+    if( out_port == 0xff && ((out_port=parsePortNumber(line, command, port_str, tokenize_req)) < 0 || out_port > 0xff) ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
       DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: invalid MIDI port '%s' in '%s' command!", line, port_str, command);
 #endif
@@ -2299,8 +2331,9 @@ s32 parseLoad(u32 line, char *command, char **brkt, char *load_filename, u8 toke
 
 #if NGR_TOKENIZED
   if( tokenize_req ) {
-    MBNG_FILE_R_PushToken(TOKEN_LOAD, line);
-    MBNG_FILE_R_PushString(filename, line);
+    if( MBNG_FILE_R_PushToken(TOKEN_LOAD, line) < 0 ||
+	MBNG_FILE_R_PushString(filename, line) < 0 )
+      return -4; // exit due to error
     return 0;
   } else
 #endif
@@ -2371,10 +2404,21 @@ s32 MBNG_FILE_R_Parser(u32 line, char *line_buffer, u8 *if_state, u8 *nesting_le
 	  }
 #endif
 
+#if NGR_TOKENIZED
+	  u32 cond_token_pos = ngr_token_mem_end;
+#endif
 	  s32 match = parseCondition(line, parameter, &brkt, tokenize_req);
 
 	  if( match < 0 ) {
-	    return 2; // exit due to error
+	    // error has already been reported: skip all commands until ENDIF
+#if NGR_TOKENIZED
+	    if( tokenize_req ) {
+	      ngr_token_mem_end = cond_token_pos;
+	      if( MBNG_FILE_R_PushToken(TOKEN_COND_INVALID, line) < 0 )
+		return 2; // exit due to error
+	    }
+#endif
+	    if_state[*nesting_level-1] = 2;
 	  } else {
 	    if_state[*nesting_level-1] = match ? 1 : 0;
 	  }
@@ -2410,9 +2454,20 @@ s32 MBNG_FILE_R_Parser(u32 line, char *line_buffer, u8 *if_state, u8 *nesting_le
 	    }
 #endif
 
+#if NGR_TOKENIZED
+	    u32 cond_token_pos = ngr_token_mem_end;
+#endif
 	    s32 match = parseCondition(line, parameter, &brkt, tokenize_req);
 	    if( match < 0 ) {
-	      return 2; // exit due to error
+	      // error has already been reported: skip all commands until ENDIF
+#if NGR_TOKENIZED
+	      if( tokenize_req ) {
+		ngr_token_mem_end = cond_token_pos;
+		if( MBNG_FILE_R_PushToken(TOKEN_COND_INVALID, line) < 0 )
+		  return 2; // exit due to error
+	      }
+#endif
+	      if_state[*nesting_level-1] = 2;
 	    } else {
 	      if_state[*nesting_level-1] = match ? 1 : 0;
 	    }
@@ -2436,7 +2491,7 @@ s32 MBNG_FILE_R_Parser(u32 line, char *line_buffer, u8 *if_state, u8 *nesting_le
 #if DEBUG_VERBOSE_LEVEL >= 1
 	DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: no program code allowed in the same line as ENDIF!\n", line);
 #endif
-	return -1;
+	// ignore the remaining line
       }
 
       if( *nesting_level == 0 ) {
@@ -2467,7 +2522,7 @@ s32 MBNG_FILE_R_Parser(u32 line, char *line_buffer, u8 *if_state, u8 *nesting_le
 #if DEBUG_VERBOSE_LEVEL >= 1
 	DEBUG_MSG("[MBNG_FILE_R:%d] ERROR: no program code allowed in the same line as ELSE!\n", line);
 #endif
-	return -1;
+	// ignore the remaining line
       }
 
       if( *nesting_level == 0 ) {
@@ -2504,6 +2559,11 @@ s32 MBNG_FILE_R_Parser(u32 line, char *line_buffer, u8 *if_state, u8 *nesting_le
     //
     /////////////////////////////////////////////////////////////////////////
     if( !if_state || tokenize_req || *nesting_level == 0 || if_state[*nesting_level-1] == 1 ) {
+      s32 cmd_status = 0; // < 0 if the command contains an error
+#if NGR_TOKENIZED
+      u32 cmd_token_pos = ngr_token_mem_end;
+#endif
+
       if( strcasecmp(parameter, "LCD") == 0 ) {
 	char *str = brkt;
 	if( !(str=remove_quotes(str)) ) {
@@ -2513,8 +2573,9 @@ s32 MBNG_FILE_R_Parser(u32 line, char *line_buffer, u8 *if_state, u8 *nesting_le
 	} else {
 #if NGR_TOKENIZED
 	  if( tokenize_req ) {
-	    MBNG_FILE_R_PushToken(TOKEN_LCD, line);
-	    MBNG_FILE_R_PushString(str, line);
+	    if( MBNG_FILE_R_PushToken(TOKEN_LCD, line) < 0 ||
+		MBNG_FILE_R_PushString(str, line) < 0 )
+	      cmd_status = -1;
 	  } else
 #endif
 	  {
@@ -2537,8 +2598,9 @@ s32 MBNG_FILE_R_Parser(u32 line, char *line_buffer, u8 *if_state, u8 *nesting_le
 	} else {
 #if NGR_TOKENIZED
 	  if( tokenize_req ) {
-	    MBNG_FILE_R_PushToken(TOKEN_LOG, line);
-	    MBNG_FILE_R_PushString(str, line);
+	    if( MBNG_FILE_R_PushToken(TOKEN_LOG, line) < 0 ||
+		MBNG_FILE_R_PushString(str, line) < 0 )
+	      cmd_status = -1;
 	  } else
 #endif
 	  {
@@ -2546,11 +2608,11 @@ s32 MBNG_FILE_R_Parser(u32 line, char *line_buffer, u8 *if_state, u8 *nesting_le
 	  }
 	}
       } else if( strcasecmp(parameter, "SEND") == 0 ) {
-	parseSend(line, parameter, &brkt, tokenize_req);
+	cmd_status = parseSend(line, parameter, &brkt, tokenize_req);
       } else if( strcasecmp(parameter, "SEND_SEQ") == 0 ) {
-	parseSendSeq(line, parameter, &brkt, tokenize_req);
+	cmd_status = parseSendSeq(line, parameter, &brkt, tokenize_req);
       } else if( strcasecmp(parameter, "EXEC_META") == 0 ) {
-	parseExecMeta(line, parameter, &brkt, tokenize_req);
+	cmd_status = parseExecMeta(line, parameter, &brkt, tokenize_req);
       } else if( strcasecmp(parameter, "EXIT") == 0 ) {
 #if NGR_TOKENIZED
 	if( tokenize_req ) {
@@ -2563,37 +2625,38 @@ s32 MBNG_FILE_R_Parser(u32 line, char *line_buffer, u8 *if_state, u8 *nesting_le
 	  return 1;
 	}
       } else if( strcasecmp(parameter, "SET") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET, execSET, execCHANGE_Virtual);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET, execSET, execCHANGE_Virtual);
       } else if( strcasecmp(parameter, "CHANGE") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_CHANGE, execCHANGE, execCHANGE_Virtual);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_CHANGE, execCHANGE, execCHANGE_Virtual);
       } else if( strcasecmp(parameter, "SET_RGB") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_RGB, execSET_RGB, execSET_RGB_Virtual);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_RGB, execSET_RGB, execSET_RGB_Virtual);
       } else if( strcasecmp(parameter, "SET_HSV") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_HSV, execSET_HSV, execSET_HSV_Virtual);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_HSV, execSET_HSV, execSET_HSV_Virtual);
       } else if( strcasecmp(parameter, "SET_LOCK") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_LOCK, execSET_LOCK, NULL);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_LOCK, execSET_LOCK, NULL);
       } else if( strcasecmp(parameter, "SET_ACTIVE") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_ACTIVE, execSET_ACTIVE, NULL);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_ACTIVE, execSET_ACTIVE, NULL);
       } else if( strcasecmp(parameter, "SET_NO_DUMP") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_NO_DUMP, execSET_NO_DUMP, NULL);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_NO_DUMP, execSET_NO_DUMP, NULL);
       } else if( strcasecmp(parameter, "SET_MIN") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_MIN, execSET_MIN, NULL);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_MIN, execSET_MIN, NULL);
       } else if( strcasecmp(parameter, "SET_MAX") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_MAX, execSET_MAX, NULL);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_MAX, execSET_MAX, NULL);
       } else if( strcasecmp(parameter, "SET_KB_TRANSPOSE") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_KB_TRANSPOSE, execSET_KB_TRANSPOSE, NULL);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_KB_TRANSPOSE, execSET_KB_TRANSPOSE, NULL);
       } else if( strcasecmp(parameter, "SET_KB_VELOCITY_MAP") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_KB_VELOCITY_MAP, execSET_KB_VELOCITY_MAP, NULL);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_SET_KB_VELOCITY_MAP, execSET_KB_VELOCITY_MAP, NULL);
       } else if( strcasecmp(parameter, "TRIGGER") == 0 ) {
-	parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_TRIGGER, execTRIGGER, NULL);
+	cmd_status = parseCommand(line, parameter, &brkt, tokenize_req, TOKEN_TRIGGER, execTRIGGER, NULL);
       } else if( strcasecmp(parameter, "DELAY_MS") == 0 ) {
 	s32 delay = parseDelay(line, parameter, &brkt, tokenize_req);
+	cmd_status = delay;
 #if NGR_TOKENIZED
 	if( !tokenize_req )
 #endif
 	  mbng_file_r_delay_ctr = (delay >= 0 ) ? delay : 0;
       } else if( strcasecmp(parameter, "LOAD") == 0 ) {
-	if( parseLoad(line, parameter, &brkt, load_filename, tokenize_req) > 0 ) {
+	if( (cmd_status=parseLoad(line, parameter, &brkt, load_filename, tokenize_req)) > 0 ) {
 	  if( nesting_level )
 	    *nesting_level = 0; // doesn't matter anymore
 	  return 1;
@@ -2605,6 +2668,13 @@ s32 MBNG_FILE_R_Parser(u32 line, char *line_buffer, u8 *if_state, u8 *nesting_le
 	DEBUG_MSG("[MBNG_FILE_R:%d] WARNING: unknown command: %s", line, line_buffer);
 #endif
       }
+
+#if NGR_TOKENIZED
+      // skip a line which contains an error: remove the tokens which have already been stored,
+      // otherwise the remaining script can't be executed
+      if( tokenize_req && cmd_status < 0 )
+	ngr_token_mem_end = cmd_token_pos;
+#endif
     } else {
 #if DEBUG_VERBOSE_LEVEL >= 4
       // no real error, can for example happen in .csv file
@@ -2671,7 +2741,7 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
 	  if( match < 0 ) {
 	    return -2; // exit due to error
 	  } else {
-	    if_state[nesting_level-1] = match ? 1 : 0;
+	    if_state[nesting_level-1] = match; // 0, 1 or 2 (skip until ENDIF)
 	  }
 	}
       }
@@ -2695,7 +2765,7 @@ s32 MBNG_FILE_R_Exec(u8 cont_script, u8 determine_if_offsets)
 	    if( match < 0 ) {
 	      return -2; // exit due to error
 	    } else {
-	      if_state[nesting_level-1] = match ? 1 : 0;
+	      if_state[nesting_level-1] = match; // 0, 1 or 2 (skip until ENDIF)
 	    }
 	  } else {
 	    parseTokenizedCondition(); // dummy

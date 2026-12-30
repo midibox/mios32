@@ -1,0 +1,3 @@
+# Configuration of ci/tests/virtual/errors.sh: a script with wrong lines
+RESET_HW
+EVENT_SENDER id=1 type=CC chn=16 cc=1 range=0:127 ports=0000100000000000

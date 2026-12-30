@@ -260,29 +260,35 @@ keep the IDs.
 
 ## NG-TODO-6: a wrong line in a script stops the other sections
 
-- **Status:** open, seen in the emulation (2026-12-30, V1.038).
-- **Affected:** MIDIbox NG V1 on MBHP_CORE_STM32F4 (only there scripts are
-  tokenized)
+- **Status:** done (2026-12-30, V1.038), checked in the emulation; not tried on
+  hardware.
+- **Affected:** wrong commands: MBHP_CORE_STM32F4 (only there scripts are stored
+  as tokens). Wrong `IF`/`ELSEIF` conditions, commands behind `ELSE`/`ENDIF`: all
+  core modules.
 - **Background:** the commands store their tokens while the line is parsed
-  (`mbng_file_r.c`, e.g. `parseSend()`, `parseCommand()`). If an error is found
-  in the middle of the line, the tokens stored so far stay in the memory. When
-  the script runs, the next token is misread: "tried to execute invalid token",
-  the script stops and is marked as invalid, also if the wrong line belongs to
-  a section that isn't executed.
-  Example: `send CC OUT1 1 100 (1 + ^value)` (wrong, operations are written in
-  square brackets: `[1 + ^value]`). The wrong line itself is reported correctly
-  while the file is loaded ("invalid value for 'CC' event").
-- **Proposal** (not tried): remember `ngr_token_mem_end` before a line is parsed
-  and restore it if the command returns an error, so the wrong line is
-  skipped. `IF`/`ELSEIF` lines need a separate look: without their token the
-  `ENDIF` doesn't match any more.
-- **Cost:** a few bytes of flash, no static RAM.
-- **How to try:** virtual test with a script that contains the line above in one
-  section, and run another section behind it.
-- **Done when:** the error is reported while loading, all other lines and
-  sections are executed, and a virtual test checks it.
-
----
+  (`mbng_file_r.c`, e.g. `parseSend()`, `parseCommand()`). After an error in the
+  middle of a line the tokens stored so far stayed in the memory, the next token
+  was misread ("tried to execute invalid token") and the script stopped, also if
+  the line belongs to another section. A wrong condition, or a command behind
+  `ELSE`/`ENDIF`, stopped reading the script at this line.
+- **Change** (`MBNG_FILE_R_Parser()`, `parseValue()`, `parsePortNumber()`):
+  - if a command reports an error, `ngr_token_mem_end` is set back to the start of
+    the line
+  - a wrong condition is stored as `TOKEN_COND_INVALID`; everything up to the
+    `ENDIF` is skipped, incl. `ELSE`: nobody knows which branch was meant
+  - commands behind `ELSE`/`ENDIF` are reported and ignored, `ELSE`/`ENDIF` is
+    executed
+  - while tokens are stored, results of variables and calculations aren't range
+    checked: they are only known when the script runs (`DELAY_MS [^value - 10]`)
+  - `SEND`/`SEND_SEQ` with a port number (`0x20`) stored the number in front of
+    the command, which stopped the script
+- **Limits:**
+  - if the token memory is full or IFs are nested too deep (16), reading still
+    stops at this line
+  - a port given by a variable is reported as an error with tokens (it never
+    worked there), but works while the script is read (LPC17)
+- **Cost:** see the flash baseline; no static RAM.
+- **Test:** `ci/tests/virtual/errors.sh`.
 
 ## NG-TODO-7: LOAD in a script has no effect (LPC17, STM32F103)
 
@@ -325,3 +331,26 @@ keep the IDs.
   and values, also with debug messages on; the patch with `LCD "^label"` was loaded
   twice. Highest stack use of 2048 bytes: background task 1600, `TASK_MIDI_Hooks`
   1416 (patch loaded by a terminal command).
+
+## NG-TODO-9: values in scripts which are handled differently with tokens
+
+- **Status:** open, found while working on NG-TODO-6 (2026-12-30, V1.038).
+- **Affected:** `.NGR` scripts (`mbng_file_r.c`); 1 all core modules, 2 and 3
+  MBHP_CORE_STM32F4
+- **Findings:**
+  1. `SEND SYSEX` sends `^dev` twice (seen in the emulation:
+     `SEND SYSEX OUT1 0xf0 0x7d ^dev 0x55 0xf7` sends `f0 7d 00 00 55 f7`).
+     In `parseSend()` an `else` is missing between the checks for `^` and `"`,
+     so the variable is stored as SysEx variable and as value.
+  2. constants above 32767 are read as negative numbers (`s16` in
+     `parseTokenizedValue()`), so `DELAY_MS 40000` should be ignored (from the
+     code, not tried)
+  3. values aren't range checked when tokens are executed: a negative delay of
+     `SEND_SEQ` is a very long one (`u16`; from the code, not tried). While a
+     script is read, such a line is reported instead.
+- **Proposal** (not tried): 1. `else if`, but existing patches could work around
+  the double value: ask the maintainer first. 2. read constants as `u16`, but
+  check first how negative constants are stored. 3. check the ranges in
+  `MBNG_FILE_R_Exec()`.
+- **Done when:** a virtual test sends the same MIDI events with and without
+  tokens for these lines.

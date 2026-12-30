@@ -29,6 +29,16 @@ Existing patches can be used without changes.
 - .NGR scripts on MBHP_CORE_LPC17 and MBHP_CORE_STM32: the LOAD command had no effect. Now the
   patch is loaded like on MBHP_CORE_STM32F4. Snapshots can be loaded and saved with exec_meta
 
+- .NGR scripts: a mistake in a single line doesn't stop the whole script anymore. The line is
+  reported with its number in the MIOS Terminal and skipped, all other lines are executed. If the
+  mistake is in the condition of an IF or ELSEIF line, everything up to the ENDIF is skipped
+
+- .NGR scripts on MBHP_CORE_STM32F4: some correct lines were reported as wrong, or stopped the
+  script:
+  - calculations with a result that is only valid when the section is started,
+    e.g. DELAY_MS [^value - 10]
+  - SEND and SEND_SEQ with a port number instead of a port name, e.g. SEND CC 0x20 1 7 100
+
 - snapshots: loading or saving a snapshot in the menu could get into conflict with other
   accesses to the SD Card at the same moment, e.g. from the File Browser of MIOS Studio
 
