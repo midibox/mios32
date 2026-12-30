@@ -103,7 +103,9 @@ below).
   pushed into `midiInQueue` under `midiInQueueLock` (SysEx fragments are
   joined first). `timerCallback()` (1 ms) forwards at most 5 messages per
   tick to the components on the message thread. Only `UploadHandler` gets
-  messages directly on the MIDI thread.
+  messages directly on the MIDI thread. Therefore `~MiosStudio()` removes the
+  MIDI input callback before it deletes anything (JUCE waits for a running
+  callback): keep this order.
 - GUI and `AlertWindow` only from the message thread. Synchronous
   `AlertWindow::showMessageBox()` needs `JUCE_MODAL_LOOPS_PERMITTED`.
 - Settings (`midiIn`, `midiOut`, recent files, paths) are stored in
@@ -154,7 +156,9 @@ Rules for changes:
 - `make test` builds the Debug version and runs `ci/test_headless.sh`
   (see `ci/README.md`). Without hardware it checks the error paths (no
   dialog, exit code 1); with `MIOS_STUDIO_TEST_PORT=<port name part>` it
-  also queries a connected core and sends a terminal command.
+  also queries a connected core and sends a terminal command. On macOS a
+  virtual MIDI port (`ci/midi_flood.c`) sends messages while MIOS Studio
+  quits; use it for other tests which need MIDI input without a core.
 - A GUI change needs a manual check: `make run`, look at the changed part,
   and say what was checked.
 - On macOS, whether a window or Dock icon appears can be checked with

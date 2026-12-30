@@ -180,15 +180,16 @@ GitHub CI runs the `compile` and `virtual` levels.
 
 ## MIOS32-TODO-6: MIOS Studio crashes if a MIDI message arrives while it quits
 
-- **Status:** open, seen twice (2026-12-29 and 2026-12-30, V2.4.10, macOS). Cause
-  derived from the crash reports and the code, not proven.
+- **Status:** done (2026-12-30), tested on macOS. Not in a released version yet
+  (V2.4.10 still has the error).
 - **Affected:** MIOS Studio, mostly in batch mode, e.g. `--batch` with five
   `--upload_file=...` parameters: exit code 139 although everything was done.
-- **Background:** both crash reports show an access to address 0 in
-  `MiosStudio::handleIncomingMidiMessage()`, called by the MIDI input thread. The
-  destructor of `MiosStudio` probably deletes the windows while this thread is
-  still running.
-- **Proposal** (not tried): remove the MIDI input callback and close the MIDI ports
-  first in the destructor, before anything is deleted.
-- **How to try:** quit while a core sends many terminal messages, several times.
-- **Done when:** no crash and exit code 0 in this situation.
+- **Background:** the destructor of `MiosStudio` deleted the upload handler first and
+  closed the MIDI ports last. In between, the MIDI input thread still called
+  `handleIncomingMidiMessage()`, which uses the upload handler: access to address 0
+  (seen in both crash reports).
+- **Change:** the destructor first stops the timer and removes the MIDI input
+  callback; JUCE waits until a running callback is finished.
+- **Test:** `ci/test_headless.sh` (`make test` in `tools/mios_studio`): a virtual MIDI
+  port sends messages without a break while MIOS Studio quits. Before the change it
+  crashed in 5 of 5 runs, afterwards in none. Only on macOS.

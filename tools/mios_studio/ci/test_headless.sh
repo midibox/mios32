@@ -13,6 +13,9 @@
 # to also test a query, a terminal command and missing files. Note: the
 # selected ports are stored in the MIOS Studio settings, like in the GUI.
 #
+# MacOS: a virtual MIDI port (ci/midi_flood.c, built with clang) sends messages
+# without a break while MIOS Studio quits. The settings are restored afterwards.
+#
 # Default binary: the Debug build of `make debug` for this platform.
 # Linux without display: the tests run with xvfb-run if it is installed.
 # Windows isn't supported by this script.
@@ -46,7 +49,27 @@ if [ "$(uname -s)" = "Linux" ] && [ -z "$DISPLAY" ]; then
 fi
 
 OUT=$(mktemp "${TMPDIR:-/tmp}/mios_studio_test.XXXXXX") || exit 1
-trap 'rm -f "$OUT"' EXIT
+FLOOD_DIR=""
+FLOOD_PID=""
+SETTINGS="$HOME/Library/Application Support/MIOS Studio/MIOS Studio.xml"
+cleanup()
+{
+  rm -f "$OUT"
+  if [ -n "$FLOOD_PID" ]; then
+    kill "$FLOOD_PID" 2>/dev/null
+    wait "$FLOOD_PID" 2>/dev/null
+  fi
+  if [ -n "$FLOOD_DIR" ]; then
+    # the test port must not stay selected in the settings
+    if [ -f "$FLOOD_DIR/settings.xml" ]; then
+      cp -p "$FLOOD_DIR/settings.xml" "$SETTINGS"
+    else
+      rm -f "$SETTINGS"
+    fi
+    rm -rf "$FLOOD_DIR"
+  fi
+}
+trap cleanup EXIT
 
 NUM_PASSED=0
 NUM_FAILED=0
@@ -89,6 +112,34 @@ run_test "help lists the headless option" 1 "--headless" --headless --help
 run_test "unknown option" 1 "unknown command line parameter" --headless --no_such_option
 run_test "unknown MIDI IN port, no dialog" 1 "MIDI IN Port '__no_such_port__' not found" --batch --in=__no_such_port__
 run_test "unknown MIDI OUT port, no dialog" 1 "MIDI OUT Port '__no_such_port__' not found" --batch --out=__no_such_port__
+
+# MIDI messages arrive while MIOS Studio quits: no crash (exit code 134 or 139).
+# Exit code 1 is expected, because no core answers at the virtual port
+if [ "$(uname -s)" = "Darwin" ] && command -v clang >/dev/null 2>&1; then
+  FLOOD_PORT="__mios_studio_test_$$__"
+  dir=$(mktemp -d "${TMPDIR:-/tmp}/mios_studio_flood.XXXXXX") || exit 1
+  if [ -f "$SETTINGS" ]; then
+    cp -p "$SETTINGS" "$dir/settings.xml" || exit 1
+  fi
+  FLOOD_DIR=$dir # from now on cleanup() restores the settings
+  if clang -Wno-deprecated-declarations -o "$FLOOD_DIR/midi_flood" ci/midi_flood.c \
+       -framework CoreMIDI -framework CoreFoundation; then
+    "$FLOOD_DIR/midi_flood" "$FLOOD_PORT" 60 >"$FLOOD_DIR/log" &
+    FLOOD_PID=$!
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      grep -q ready "$FLOOD_DIR/log" && break
+      sleep 0.5
+    done
+    for i in 1 2 3 4 5; do
+      run_test "quit while MIDI messages arrive, run $i" 1 "Batch jobs failed" --batch --in="$FLOOD_PORT" --out="$FLOOD_PORT"
+    done
+  else
+    NUM_FAILED=$((NUM_FAILED + 1))
+    echo "[FAILED] ci/midi_flood.c can't be compiled"
+  fi
+else
+  echo "(test with a virtual MIDI port skipped: needs MacOS and clang)"
+fi
 
 # with a connected core
 if [ -n "$PORT" ]; then
