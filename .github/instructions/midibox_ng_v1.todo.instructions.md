@@ -260,8 +260,8 @@ keep the IDs.
 
 ## NG-TODO-6: a wrong line in a script stops the other sections
 
-- **Status:** done (2026-12-30, V1.038), checked in the emulation; not tried on
-  hardware.
+- **Status:** done (2026-12-30, V1.038), tested in the emulation and on a
+  MBHP_CORE_STM32F4 and a MBHP_CORE_LPC17.
 - **Affected:** wrong commands: MBHP_CORE_STM32F4 (only there scripts are stored
   as tokens). Wrong `IF`/`ELSEIF` conditions, commands behind `ELSE`/`ENDIF`: all
   core modules.
@@ -288,7 +288,8 @@ keep the IDs.
   - a port given by a variable is reported as an error with tokens (it never
     worked there), but works while the script is read (LPC17)
 - **Cost:** see the flash baseline; no static RAM.
-- **Test:** `ci/tests/virtual/errors.sh`.
+- **Test:** `ci/tests/virtual/errors.sh`. On hardware the same script was used
+  with `USB1` instead of `OUT1`: same MIDI events and reported lines on both cores.
 
 ## NG-TODO-7: LOAD in a script has no effect (LPC17, STM32F103)
 
