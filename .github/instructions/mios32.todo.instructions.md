@@ -150,26 +150,28 @@ GitHub CI runs the `compile` and `virtual` levels.
 
 ## MIOS32-TODO-5: a missing file can destroy a running upload
 
-- **Status:** open. Seen once on a MBHP_CORE_LPC17 (2026-12-30), the cause was
-  derived from the code and the log, not proven yet.
+- **Status:** done (2026-12-30), tested in the emulation and on a MBHP_CORE_LPC17.
 - **Affected:** all applications which use `modules/file` and read files in
   another task while MIOS Studio uploads a file.
-- **Background:** five files were sent with one call of `MIOS_Studio --batch
-  --upload_file=...`. One of them (a `.NGL` file with 76 bytes) was reported as
-  finished, but wasn't on the SD card. While it was written, the background task
-  tried to open a `.NGR` file that didn't exist. `FILE_ReadOpen()` handles each
-  error of `f_open()` with `FILE_MountFS()`, which invalidates the file that is
-  open for writing. The SDCARD mutex doesn't help: an upload consists of many
-  messages, and the mutex is only taken for each of them.
-- **Proposal** (not tried): in `FILE_ReadOpen()` mount again only if the error isn't
-  `FR_NO_FILE` or `FR_NO_PATH`, and never while a file is open for writing. Also
-  report an error to MIOS Studio if `FILE_WriteByte()` or `FILE_WriteClose()`
-  fails in `FILE_BrowserHandler()`: at the moment "finished" is sent anyway.
-- **Cost:** some flash, no RAM.
-- **How to try:** MIDIbox NG: upload `<name>.NGC` and `<name>.NGL` in one call, without a
-  `.NGR` file on the card, several times; compare the directory (`sdcard`). In
-  the emulation: open a missing file while an upload is in progress.
-- **Workaround:** upload the files one by one, and check the directory.
-- **Also seen:** MIOS Studio crashed at the end of this batch upload (exit code 139,
-  macOS), not with a single file. Not investigated.
-- **Done when:** the upload is complete in this situation, and a test covers it.
+- **Background:** `FILE_ReadOpen()` handled each error of `f_open()` with
+  `FILE_MountFS()`, also if the file just didn't exist. Mounting gives the file
+  system a new ID: FatFs rejects the file that is open for writing, and its
+  directory entry is lost. The SDCARD mutex doesn't help: an upload consists of
+  many messages, and the mutex is only taken for each of them.
+  `FILE_BrowserHandler()` ignored the errors and reported "finished". Seen on a
+  MBHP_CORE_LPC17, when five files were uploaded with one call of `MIOS_Studio
+  --batch --upload_file=...`; reproduced in the emulation.
+- **Change** (`modules/file/file.c`):
+  - `FILE_ReadOpen()` doesn't mount again if the file doesn't exist and another
+    file is open for writing
+  - `FILE_BrowserHandler()` answers `-` if a block couldn't be written, or if the
+    file was closed by another function: MIOS Studio displays an error
+- **Limit:** a function that wants to write a file during an upload can't open it,
+  and many of them call `FILE_WriteClose()` in this case, which closes the
+  uploaded file. The upload fails then, but this is reported now.
+- **Cost:** about 200 bytes of flash, no RAM.
+- **Test:** `apps/controllers/midibox_ng_v1/ci/tests/virtual/upload.sh` (fails with
+  the old code).
+- **Result on hardware** (2026-12-30, MBHP_CORE_LPC17, MIDIbox NG): five small files
+  uploaded in one call, five times. Each time a missing `.NGR` file was opened
+  during the uploads, and all files were on the card with the right size.

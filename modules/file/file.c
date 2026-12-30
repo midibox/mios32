@@ -147,6 +147,7 @@ static u8 tmp_buffer[TMP_BUFFER_SIZE];
 // for FILE_BrowserHandler
 static u32 browser_write_file_size;
 static u32 browser_write_file_pos;
+#define BROWSER_WRITE_FILE_POS_FAILED 0xffffffff // the upload has been aborted due to an error
 
 static s32 (*browser_upload_callback_func)(char *filename);
 
@@ -381,6 +382,11 @@ s32 FILE_ReadOpen(file_t* file, char *filepath)
   }
 
   if( (file_dfs_errno=f_open(&file_read, filepath, FA_OPEN_EXISTING | FA_READ)) != FR_OK ) {
+    // mounting invalidates the file which is currently written (e.g. an upload from MIOS Studio)
+    // don't do this just because a file doesn't exist
+    if( file_write_is_open && (file_dfs_errno == FR_NO_FILE || file_dfs_errno == FR_NO_PATH) )
+      return FILE_ERR_OPEN_READ;
+
 #if DEBUG_VERBOSE_LEVEL >= 2
     DEBUG_MSG("[FILE] Error opening file - try mounting the partition again\n");
 #endif
@@ -2074,12 +2080,18 @@ s32 FILE_BrowserHandler(mios32_midi_port_t port, char *command)
 	}
       }
 
-      if( !parameters_valid || address_offset != browser_write_file_pos ) {
+      if( parameters_valid && browser_write_file_pos == BROWSER_WRITE_FILE_POS_FAILED ) {
+	// remaining blocks of an aborted upload: MIOS Studio sends multiple blocks at once
+	status |= MIOS32_MIDI_SendDebugStringBody(port, "-", 1);
+      } else if( !parameters_valid || address_offset != browser_write_file_pos ) {
 	status |= MIOS32_MIDI_SendDebugStringBody(port, "~", 1); // missing or invalid parameter
       } else {
 	if( !volume_available ) {
 	  status |= MIOS32_MIDI_SendDebugStringBody(port, "!", 1); // SD Card not mounted
 	} else {
+
+	  // the file could have been closed by another function meanwhile
+	  s32 write_status = file_write_is_open ? 0 : FILE_ERR_WRITE;
 
 	  char *str_ptr = brkt;
 	  int num_bytes;
@@ -2101,12 +2113,26 @@ s32 FILE_BrowserHandler(mios32_midi_port_t port, char *command)
 	      break;
 	    ++str_ptr;
 
-	    FILE_WriteByte(b);
+	    if( write_status >= 0 )
+	      write_status = FILE_WriteByte(b);
 	  }
 
 	  browser_write_file_pos += num_bytes;
-	  if( browser_write_file_pos >= browser_write_file_size ) {
-	    FILE_WriteClose();
+	  u8 upload_finished = browser_write_file_pos >= browser_write_file_size;
+	  if( file_write_is_open && (upload_finished || write_status < 0) ) {
+	    s32 close_status = FILE_WriteClose();
+	    if( write_status >= 0 )
+	      write_status = close_status;
+	  }
+
+	  if( write_status < 0 ) {
+	    browser_write_file_pos = BROWSER_WRITE_FILE_POS_FAILED;
+	    status |= MIOS32_MIDI_SendDebugStringBody(port, "-", 1); // failed to write file
+	    status |= MIOS32_MIDI_SendDebugStringFooter(port);
+	    send_footer = 0;
+
+	    DEBUG_MSG("[FILE] ERROR: upload failed, status: %d (FatFs status: %d)", write_status, file_dfs_errno);
+	  } else if( upload_finished ) {
 	    status |= MIOS32_MIDI_SendDebugStringBody(port, "#", 1); // done
 	    status |= MIOS32_MIDI_SendDebugStringFooter(port);
 	    send_footer = 0;
