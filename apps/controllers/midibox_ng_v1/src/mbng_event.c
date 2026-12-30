@@ -3953,6 +3953,38 @@ s32 MBNG_EVENT_ItemSendVirtual(mbng_event_item_t *item, mbng_event_item_id_t sen
 
 
 /////////////////////////////////////////////////////////////////////////////
+//! RECEIVER with ENC emulation: returns the incrementer
+//! (0 if there is no change, or if the absolute value should be forwarded)
+/////////////////////////////////////////////////////////////////////////////
+static s32 MBNG_EVENT_EmuEncIncrementer(mbng_event_item_t *item)
+{
+  s32 value = item->value;
+
+  switch( item->custom_flags.RECEIVER.emu_enc_mode ) {
+  case MBNG_EVENT_ENC_MODE_40SPEED:
+    return value - 0x40;
+
+  case MBNG_EVENT_ENC_MODE_00SPEED:
+    return (value < 64) ? value : -(128 - value);
+
+  case MBNG_EVENT_ENC_MODE_INC00SPEED_DEC40SPEED:
+    return (value < 64) ? value : -(value - 0x40);
+
+  case MBNG_EVENT_ENC_MODE_INC41_DEC3F:
+    return (value == 0x40) ? 0 : ((value > 0x40) ? 1 : -1);
+
+  case MBNG_EVENT_ENC_MODE_INC01_DEC7F:
+    return (value == 0x00) ? 0 : ((value < 0x40) ? 1 : -1);
+
+  case MBNG_EVENT_ENC_MODE_INC01_DEC41:
+    return (value == 0x00 || value == 0x40) ? 0 : ((value < 0x40) ? 1 : -1);
+  }
+
+  return 0; // MBNG_EVENT_ENC_MODE_ABSOLUTE
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 //! Called when an item should be notified about a new value
 //! \retval 0 if no matching condition
 //! \retval 1 if matching condition (or no condition)
@@ -4068,59 +4100,25 @@ s32 MBNG_EVENT_ItemReceive(mbng_event_item_t *item, u16 value, u8 from_midi, u8 
     }
 
     // ENC emulation mode?
-    if( item->custom_flags.RECEIVER.emu_enc_hw_id ) {
-      s32 incrementer = 0;
+    if( item->custom_flags.RECEIVER.emu_enc_hw_id && fwd_enabled != 2 ) {
+      s32 incrementer = MBNG_EVENT_EmuEncIncrementer(item);
 
-      switch( item->custom_flags.RECEIVER.emu_enc_mode ) {
-      case MBNG_EVENT_ENC_MODE_40SPEED:
-	incrementer = (s32)item->value - 0x40;
-	break;
-
-      case MBNG_EVENT_ENC_MODE_00SPEED:
-	incrementer = (item->value < 64) ? item->value : -(128-(s32)item->value);
-	break;
-
-      case MBNG_EVENT_ENC_MODE_INC00SPEED_DEC40SPEED:
-	incrementer = (item->value < 64) ? item->value : -(((s32)item->value) - 0x40);
-	break;
-
-      case MBNG_EVENT_ENC_MODE_INC41_DEC3F:
-	if( item->value != 0x40 ) {
-	  incrementer = (item->value > 0x40) ? 1 : -1;
-	}
-	break;
-
-      case MBNG_EVENT_ENC_MODE_INC01_DEC7F:
-	if( item->value != 0x00 ) {
-	  incrementer = (item->value < 0x40) ? 1 : -1;
-	}
-	break;
-
-      case MBNG_EVENT_ENC_MODE_INC01_DEC41:
-	if( item->value != 0x00 && item->value != 0x40 ) {
-	  incrementer = (item->value < 0x40) ? 1 : -1;
-	}
-	break;
-
-    default: { // MBNG_EVENT_ENC_MODE_ABSOLUTE
-      // forward value directly to ENC
-      mbng_event_item_id_t fwd_id = item->fwd_id;
-      item->fwd_id = MBNG_EVENT_CONTROLLER_ENC | item->custom_flags.RECEIVER.emu_enc_hw_id;
-      MBNG_EVENT_ItemForward(item);
-      item->fwd_id = fwd_id;
-    }
-    }
-
-    if( incrementer ) {
-      MBNG_ENC_NotifyChange(item->custom_flags.RECEIVER.emu_enc_hw_id - 1, incrementer);
-    }
+      if( item->custom_flags.RECEIVER.emu_enc_mode <= MBNG_EVENT_ENC_MODE_ABSOLUTE ) {
+	// forward value directly to ENC
+	mbng_event_item_id_t fwd_id = item->fwd_id;
+	item->fwd_id = MBNG_EVENT_CONTROLLER_ENC | item->custom_flags.RECEIVER.emu_enc_hw_id;
+	MBNG_EVENT_ItemForward(item);
+	item->fwd_id = fwd_id;
+      } else if( incrementer ) {
+	MBNG_ENC_NotifyChange(item->custom_flags.RECEIVER.emu_enc_hw_id - 1, incrementer);
+      }
     }
   } break;
   }
 
 
-  // forward
-  if( fwd_enabled ) {
+  // forward (fwd_enabled == 2: this and the ENC emulation is done by MBNG_EVENT_FwdRun())
+  if( fwd_enabled == 1 ) {
     if( item->fwd_id )
       MBNG_EVENT_ItemForward(item);
     else {
@@ -4141,145 +4139,13 @@ s32 MBNG_EVENT_ItemReceive(mbng_event_item_t *item, u16 value, u8 from_midi, u8 
 
 
 /////////////////////////////////////////////////////////////////////////////
-//! Called to forward an event
-/////////////////////////////////////////////////////////////////////////////
-s32 MBNG_EVENT_ItemForward(mbng_event_item_t *item)
-{
-  static u8 recursion_ctr = 0;
-
-  if( !item->fwd_id )
-    return -1; // no forwarding enabled
-
-  if( item->fwd_id == item->hw_id )
-    return -2; // avoid feedback
-
-  if( recursion_ctr >= MBNG_EVENT_MAX_FWD_RECURSION )
-    return -3;
-  ++recursion_ctr;
-
-  // search for fwd item
-  mbng_event_item_t fwd_item;
-  u32 continue_ix = 0;
-  u32 num_forwarded = 0;
-  do {
-    if( MBNG_EVENT_ItemSearchByHwId(item->fwd_id, 0, &fwd_item, &continue_ix) < 0 ) {
-      break;
-    } else {
-      ++num_forwarded;
-
-      // clear the custom flags if not the same event type, because they are very likely not compatible
-      // see also http://midibox.org/forums/topic/19709-dio-matrix-going-haywire/#comment-171691
-      if( ((fwd_item.id ^ item->id) & 0xf000) != 0 ) {
-	fwd_item.custom_flags.ALL = 0;
-      }
-
-      // notify item (will also store value in pool item)
-      if( fwd_item.flags.use_key_or_cc || fwd_item.flags.use_any_key_or_cc ) // only change secondary value if key_or_cc option selected, or if fwd item allows to change the key value
-	fwd_item.secondary_value = item->secondary_value;
-      if( item->fwd_value == 0xffff ) { // no forward value
-	if( MBNG_EVENT_ItemReceive(&fwd_item, item->value, 0, 1) == 2 )
-	  break; // stop has been requested
-      } else { // with forward value
-	if( MBNG_EVENT_ItemReceive(&fwd_item, item->fwd_value, 0, 1) == 2 )
-	  break; // stop has been requested
-      }
-
-      // special: if EVENT_RECEIVER forwarded to EVENT_AIN, EVENT_AINSER or EVENT_BUTTON, send also MIDI event
-      u16 id_type = item->id & 0xf000;
-      u16 fwd_type = fwd_item.id & 0xf000;
-      if( id_type == MBNG_EVENT_CONTROLLER_RECEIVER &&
-	  (fwd_type == MBNG_EVENT_CONTROLLER_AIN ||
-	   fwd_type == MBNG_EVENT_CONTROLLER_AINSER ||
-	   fwd_type == MBNG_EVENT_CONTROLLER_BUTTON) ) {
-	MBNG_EVENT_ItemSend(&fwd_item);
-      }
-    }
-  } while( continue_ix );
-
-  // no matching ID found - create "virtual" event based on parameters of original item
-  if( !num_forwarded ) {
-    MBNG_EVENT_ItemSendVirtual(item, item->fwd_id);
-  }
-
-  if( recursion_ctr )
-    --recursion_ctr;
-
-  return 0; // no error
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-//! Called to forward an event to a radio group
-/////////////////////////////////////////////////////////////////////////////
-s32 MBNG_EVENT_ItemForwardToRadioGroup(mbng_event_item_t *item, u8 radio_group)
-{
-  // search for all items in the pool which are part of the radio group
-  u8 *pool_ptr = (u8 *)&event_pool[0];
-  u32 i;
-  for(i=0; i<event_pool_num_items; ++i) {
-    mbng_event_pool_item_t *pool_item = (mbng_event_pool_item_t *)pool_ptr;
-
-    if( pool_item->flags.radio_group == radio_group ) {
-      mbng_event_item_t fwd_item;
-      MBNG_EVENT_ItemCopy2User(pool_item, &fwd_item);
-
-      // clear the custom flags if not the same event type, because they are very likely not compatible
-      // see also http://midibox.org/forums/topic/19709-dio-matrix-going-haywire/#comment-171691
-      if( ((fwd_item.id ^ item->id) & 0xf000) != 0 ) {
-	fwd_item.custom_flags.ALL = 0;
-      }
-
-      // value in range?
-      // (currently only used to filter MIDI output of an EVENT_SENDER)
-      fwd_item.value = item->value; // forward the value of the sender
-      u8 value_in_range = (fwd_item.value >= fwd_item.min) && (fwd_item.value <= fwd_item.max);
-
-      // sender/receiver will map the value
-      u16 fwd_id_type = fwd_item.id & 0xf000;
-      if( fwd_id_type == MBNG_EVENT_CONTROLLER_SENDER || fwd_id_type == MBNG_EVENT_CONTROLLER_RECEIVER ) {
-	s32 mapped_value;
-	if( (mapped_value=MBNG_EVENT_MapValue(fwd_item.map, fwd_item.value, 0, 0)) >= 0 ) {
-	  fwd_item.value = mapped_value;
-	}
-      }
-
-      // take over value of item in pool item
-      if( fwd_item.pool_address < (MBNG_EVENT_POOL_MAX_SIZE-1) ) {
-	mbng_event_pool_item_t *pool_item = (mbng_event_pool_item_t *)((u32)&event_pool[0] + fwd_item.pool_address);
-	pool_item->value = fwd_item.value;
-	if( fwd_item.flags.use_key_or_cc ) // only change secondary value if key_or_cc option selected
-	  pool_item->secondary_value = fwd_item.secondary_value;
-	pool_item->flags.value_from_midi = item->flags.value_from_midi;
-      }
-      if( fwd_item.flags.use_key_or_cc ) // only change secondary value if key_or_cc option selected
-	fwd_item.secondary_value = item->secondary_value;
-
-      // notify button/LED element
-      if( fwd_id_type == MBNG_EVENT_CONTROLLER_BUTTON )
-	MBNG_DIN_NotifyReceivedValue(&fwd_item);
-      else if( fwd_id_type == MBNG_EVENT_CONTROLLER_LED )
-	MBNG_DOUT_NotifyReceivedValue(&fwd_item);
-      else if( fwd_id_type == MBNG_EVENT_CONTROLLER_SENDER && value_in_range ) // or send MIDI value?
-	MBNG_EVENT_ItemSend(&fwd_item);
-
-      // and trigger forwarding
-      MBNG_EVENT_ItemForward(&fwd_item);
-    }
-
-    pool_ptr += pool_item->len;
-  }
-
-  return 0; // no error
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-//! called from a controller to notify that a value should be sent
+//! help function for MBNG_EVENT_NotifySendValue and MBNG_EVENT_FwdRun:
+//! stores and sends the value without forwarding
 //! \retval 0 if no matching condition
 //! \retval 1 if matching condition (or no condition)
 //! \retval 2 if matching condition and stop requested
 /////////////////////////////////////////////////////////////////////////////
-s32 MBNG_EVENT_NotifySendValue(mbng_event_item_t *item)
+static s32 MBNG_EVENT_ItemSendValue(mbng_event_item_t *item)
 {
   // value not modified from MIDI anymore
   item->flags.value_from_midi = 0;
@@ -4336,6 +4202,386 @@ s32 MBNG_EVENT_NotifySendValue(mbng_event_item_t *item)
 
   // send MIDI event
   MBNG_EVENT_ItemSend(item);
+
+  return cond_match;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Forwarding: an element can forward to other ones, which forward again, etc.
+// The levels are stored in a small list instead of calling the functions
+// recursively, since each call would need its own copy of the item on the
+// stack (LPC17: only 2048 bytes per task). The elements are handled in the same
+// order as with recursive calls.
+/////////////////////////////////////////////////////////////////////////////
+
+// If there are more levels, a second list will be allocated on the stack. Each of the
+// MBNG_EVENT_MAX_FWD_RECURSION forwards can be combined with a radio group or an ENC emulation
+#define FWD_MAX_LEVELS 10
+
+typedef enum {
+  FWD_TYPE_ID = 0,       // forward to all elements with the given hw_id
+  FWD_TYPE_RADIO_GROUP,  // forward to all elements of a radio group
+  FWD_TYPE_EMU_ENC,      // ENC emulated by a RECEIVER: notify all elements with the hw_id of the ENC
+} fwd_type_t;
+
+// what has to be done with an item once all of its forwards have been handled
+#define FWD_DONE_FORWARD (1 << 0) // the ENC emulation is finished, now forward the RECEIVER itself
+#define FWD_DONE_LCD     (1 << 1) // update item on the LCD
+#define FWD_DONE_STOP    (1 << 2) // stop has been requested: skip remaining elements of the previous level
+#define FWD_DONE_SEND    (1 << 3) // send MIDI event of the item
+
+typedef struct {
+  u16 next_ix;          // index of the next pool item which will be checked
+  u16 next_offset;      // and the offset to this item
+  u16 dst;              // hw_id, or the radio group
+  u16 value;            // forwarded value, or the incrementer
+  u16 id;               // the item which forwards
+  u16 pool_address;     // its location in the pool
+  u16 item_value;       // its value
+  u8  secondary_value;  // its secondary value
+  u8  type:2;           // fwd_type_t
+  u8  value_from_midi:1;
+  u8  done:4;           // FWD_DONE_*
+} fwd_level_t;
+
+typedef struct {
+  u8 num_levels;
+  u8 num_fwd; // only FWD_TYPE_ID, limited to MBNG_EVENT_MAX_FWD_RECURSION
+  fwd_level_t level[FWD_MAX_LEVELS];
+} fwd_list_t;
+
+// both protected by MUTEX_MIDIOUT
+static fwd_list_t AHB_SECTION fwd_list_static;
+static fwd_list_t *fwd_list; // set in MBNG_EVENT_FwdStart(), not initialized here to save RAM (LPC17)
+
+static void MBNG_EVENT_FwdStartNewList(mbng_event_item_t *item, fwd_type_t type, u16 dst);
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! returns the next matching pool item of a level, NULL if there are no more
+/////////////////////////////////////////////////////////////////////////////
+static mbng_event_pool_item_t *MBNG_EVENT_FwdNext(fwd_level_t *level)
+{
+  while( level->next_ix < event_pool_num_items ) {
+    mbng_event_pool_item_t *pool_item = (mbng_event_pool_item_t *)((u32)&event_pool[0] + level->next_offset);
+    ++level->next_ix;
+    level->next_offset += pool_item->len;
+
+    if( level->type == FWD_TYPE_RADIO_GROUP ?
+	(pool_item->flags.radio_group == level->dst) :
+	(pool_item->flags.active && pool_item->hw_id == level->dst) )
+      return pool_item;
+  }
+
+  return NULL;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! adds a level to the list
+//! \returns 1 if the level has been added, it will be handled by MBNG_EVENT_FwdRun()
+//! \returns 0 if there is nothing (more) to do
+/////////////////////////////////////////////////////////////////////////////
+static s32 MBNG_EVENT_FwdAdd(mbng_event_item_t *item, fwd_type_t type, u16 dst, u8 done)
+{
+  if( type == FWD_TYPE_ID ) {
+    if( dst == item->hw_id )
+      return 0; // avoid feedback
+
+    if( fwd_list->num_fwd >= MBNG_EVENT_MAX_FWD_RECURSION )
+      return 0;
+  }
+
+  if( fwd_list->num_levels >= FWD_MAX_LEVELS ) {
+    MBNG_EVENT_FwdStartNewList(item, type, dst);
+    return 0;
+  }
+
+  fwd_level_t *level = &fwd_list->level[fwd_list->num_levels];
+  level->next_ix = 0;
+  level->next_offset = 0;
+  level->dst = dst;
+  level->id = item->id;
+  level->pool_address = item->pool_address;
+  level->item_value = item->value;
+  level->secondary_value = item->secondary_value;
+  level->type = type;
+  level->value_from_midi = item->flags.value_from_midi;
+  level->done = done;
+
+  if( type == FWD_TYPE_EMU_ENC )
+    level->value = MBNG_EVENT_EmuEncIncrementer(item);
+  else if( type == FWD_TYPE_ID && item->fwd_value != 0xffff )
+    level->value = item->fwd_value;
+  else
+    level->value = item->value;
+
+  // no matching ID found?
+  if( type != FWD_TYPE_RADIO_GROUP && !MBNG_EVENT_FwdNext(level) ) {
+    if( type == FWD_TYPE_ID ) {
+      // create "virtual" event based on parameters of original item
+      ++fwd_list->num_fwd;
+      MBNG_EVENT_ItemSendVirtual(item, dst);
+      --fwd_list->num_fwd;
+    } else {
+      if( debug_verbose_level >= DEBUG_VERBOSE_LEVEL_INFO ) {
+	DEBUG_MSG("No event assigned to ENC hw_id=%d\n", dst & 0xfff);
+      }
+    }
+    return 0;
+  }
+  level->next_ix = 0;
+  level->next_offset = 0;
+
+  if( type == FWD_TYPE_ID )
+    ++fwd_list->num_fwd;
+  ++fwd_list->num_levels;
+
+  return 1;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! called when all forwards of an item have been handled
+/////////////////////////////////////////////////////////////////////////////
+static void MBNG_EVENT_FwdDone(mbng_event_item_t *item, u8 done)
+{
+  if( done & FWD_DONE_FORWARD ) {
+    done &= ~FWD_DONE_FORWARD;
+    if( item->fwd_id ) {
+      if( MBNG_EVENT_FwdAdd(item, FWD_TYPE_ID, item->fwd_id, done) )
+	return; // this function will be called again later
+    } else if( item->flags.radio_group ) {
+      if( MBNG_EVENT_FwdAdd(item, FWD_TYPE_RADIO_GROUP, item->flags.radio_group, done) )
+	return; // this function will be called again later
+    }
+  }
+
+  if( (done & FWD_DONE_LCD) && item->pool_address < (MBNG_EVENT_POOL_MAX_SIZE-1) ) {
+    mbng_event_pool_item_t *pool_item = (mbng_event_pool_item_t *)((u32)&event_pool[0] + item->pool_address);
+    pool_item->flags.update_lcd = 1;
+    last_event_item_id = pool_item->id;
+  }
+
+  if( done & FWD_DONE_STOP ) {
+    if( fwd_list->num_levels )
+      fwd_list->level[fwd_list->num_levels-1].next_ix = 0xffff;
+  } else if( done & FWD_DONE_SEND ) {
+    MBNG_EVENT_ItemSend(item);
+  }
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! handles all levels above first_level
+/////////////////////////////////////////////////////////////////////////////
+static __attribute__((noinline)) void MBNG_EVENT_FwdRun(u8 first_level)
+{
+  mbng_event_item_t item;
+
+  while( fwd_list->num_levels > first_level ) {
+    fwd_level_t *level = &fwd_list->level[fwd_list->num_levels-1];
+    mbng_event_pool_item_t *pool_item = MBNG_EVENT_FwdNext(level);
+
+    if( !pool_item ) { // level finished: continue with the previous one
+      --fwd_list->num_levels;
+      if( level->type == FWD_TYPE_ID )
+	--fwd_list->num_fwd;
+
+      if( level->done && level->pool_address < (MBNG_EVENT_POOL_MAX_SIZE-1) ) {
+	// restore the item which was forwarded
+	MBNG_EVENT_ItemCopy2User((mbng_event_pool_item_t *)((u32)&event_pool[0] + level->pool_address), &item);
+	item.value = level->item_value;
+	item.secondary_value = level->secondary_value;
+	item.flags.value_from_midi = level->value_from_midi;
+	if( level->done & FWD_DONE_SEND )
+	  item.custom_flags.ALL = 0; // was notified by a RECEIVER, see below
+	MBNG_EVENT_FwdDone(&item, level->done);
+      }
+      continue;
+    }
+
+    MBNG_EVENT_ItemCopy2User(pool_item, &item);
+    u16 id_type = item.id & 0xf000;
+
+    // ENC emulation: change value like if the ENC has been moved
+    if( level->type == FWD_TYPE_EMU_ENC ) {
+      if( MBNG_ENC_ItemChange((level->dst & 0xfff) - 1, &item, (s16)level->value) ) {
+	s32 cond_match = MBNG_EVENT_ItemSendValue(&item);
+	if( cond_match >= 1 ) {
+	  u8 done = FWD_DONE_LCD | ((cond_match == 2) ? FWD_DONE_STOP : 0);
+	  if( item.flags.radio_group ) {
+	    if( !MBNG_EVENT_FwdAdd(&item, FWD_TYPE_RADIO_GROUP, item.flags.radio_group, done) )
+	      MBNG_EVENT_FwdDone(&item, done);
+	  } else {
+	    MBNG_EVENT_FwdDone(&item, done | FWD_DONE_FORWARD);
+	  }
+	}
+      }
+      continue;
+    }
+
+    // clear the custom flags if not the same event type, because they are very likely not compatible
+    // see also http://midibox.org/forums/topic/19709-dio-matrix-going-haywire/#comment-171691
+    if( ((item.id ^ level->id) & 0xf000) != 0 ) {
+      item.custom_flags.ALL = 0;
+    }
+
+    if( level->type == FWD_TYPE_RADIO_GROUP ) {
+      // value in range?
+      // (currently only used to filter MIDI output of an EVENT_SENDER)
+      item.value = level->value;
+      u8 value_in_range = (item.value >= item.min) && (item.value <= item.max);
+
+      // sender/receiver will map the value
+      if( id_type == MBNG_EVENT_CONTROLLER_SENDER || id_type == MBNG_EVENT_CONTROLLER_RECEIVER ) {
+	s32 mapped_value;
+	if( (mapped_value=MBNG_EVENT_MapValue(item.map, item.value, 0, 0)) >= 0 ) {
+	  item.value = mapped_value;
+	}
+      }
+
+      // take over value of item in pool item
+      pool_item->value = item.value;
+      pool_item->flags.value_from_midi = level->value_from_midi;
+
+      if( item.flags.use_key_or_cc ) // only change secondary value if key_or_cc option selected
+	item.secondary_value = level->secondary_value;
+
+      // notify button/LED element
+      if( id_type == MBNG_EVENT_CONTROLLER_BUTTON )
+	MBNG_DIN_NotifyReceivedValue(&item);
+      else if( id_type == MBNG_EVENT_CONTROLLER_LED )
+	MBNG_DOUT_NotifyReceivedValue(&item);
+      else if( id_type == MBNG_EVENT_CONTROLLER_SENDER && value_in_range ) // or send MIDI value?
+	MBNG_EVENT_ItemSend(&item);
+
+      // and trigger forwarding
+      if( item.fwd_id )
+	MBNG_EVENT_FwdAdd(&item, FWD_TYPE_ID, item.fwd_id, 0);
+
+    } else {
+      // notify item (will also store value in pool item)
+      if( item.flags.use_key_or_cc || item.flags.use_any_key_or_cc ) // only change secondary value if key_or_cc option selected, or if fwd item allows to change the key value
+	item.secondary_value = level->secondary_value;
+
+      s32 cond_match = MBNG_EVENT_ItemReceive(&item, level->value, 0, 2);
+
+      u8 done = 0;
+      if( cond_match >= 1 ) {
+	done |= FWD_DONE_FORWARD;
+	if( item.flags.fwd_to_lcd )
+	  done |= FWD_DONE_LCD;
+	if( cond_match == 2 )
+	  done |= FWD_DONE_STOP;
+      }
+
+      // special: if EVENT_RECEIVER forwarded to EVENT_AIN, EVENT_AINSER or EVENT_BUTTON, send also MIDI event
+      if( (level->id & 0xf000) == MBNG_EVENT_CONTROLLER_RECEIVER &&
+	  (id_type == MBNG_EVENT_CONTROLLER_AIN ||
+	   id_type == MBNG_EVENT_CONTROLLER_AINSER ||
+	   id_type == MBNG_EVENT_CONTROLLER_BUTTON) ) {
+	done |= FWD_DONE_SEND;
+      }
+
+      // ENC emulation mode?
+      if( cond_match >= 1 && id_type == MBNG_EVENT_CONTROLLER_RECEIVER && item.custom_flags.RECEIVER.emu_enc_hw_id ) {
+	u16 enc_id = MBNG_EVENT_CONTROLLER_ENC | item.custom_flags.RECEIVER.emu_enc_hw_id;
+
+	if( item.custom_flags.RECEIVER.emu_enc_mode <= MBNG_EVENT_ENC_MODE_ABSOLUTE ) {
+	  // forward value directly to ENC
+	  if( MBNG_EVENT_FwdAdd(&item, FWD_TYPE_ID, enc_id, done) )
+	    continue;
+	} else if( MBNG_EVENT_EmuEncIncrementer(&item) ) {
+	  if( debug_verbose_level >= DEBUG_VERBOSE_LEVEL_INFO ) {
+	    DEBUG_MSG("MBNG_ENC_NotifyChange(%d, %d)\n", enc_id & 0xfff, MBNG_EVENT_EmuEncIncrementer(&item));
+	  }
+	  MBNG_EVENT_MidiLearnIt(enc_id);
+
+	  if( MBNG_EVENT_FwdAdd(&item, FWD_TYPE_EMU_ENC, enc_id, done) )
+	    continue;
+	}
+      }
+
+      MBNG_EVENT_FwdDone(&item, done);
+    }
+  }
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! uses a second list on the stack: only if there are not enough free levels
+/////////////////////////////////////////////////////////////////////////////
+static __attribute__((noinline)) void MBNG_EVENT_FwdStartNewList(mbng_event_item_t *item, fwd_type_t type, u16 dst)
+{
+  fwd_list_t new_list;
+  fwd_list_t *prev_list = fwd_list;
+
+  new_list.num_levels = 0;
+  new_list.num_fwd = prev_list->num_fwd;
+  fwd_list = &new_list;
+  if( MBNG_EVENT_FwdAdd(item, type, dst, 0) )
+    MBNG_EVENT_FwdRun(0);
+  fwd_list = prev_list;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! starts forwarding, returns when all forwards have been handled
+/////////////////////////////////////////////////////////////////////////////
+static void MBNG_EVENT_FwdStart(mbng_event_item_t *item, fwd_type_t type, u16 dst)
+{
+  MUTEX_MIDIOUT_TAKE;
+  if( !fwd_list )
+    fwd_list = &fwd_list_static;
+
+  u8 first_level = fwd_list->num_levels;
+  if( MBNG_EVENT_FwdAdd(item, type, dst, 0) )
+    MBNG_EVENT_FwdRun(first_level);
+  MUTEX_MIDIOUT_GIVE;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! Called to forward an event
+/////////////////////////////////////////////////////////////////////////////
+s32 MBNG_EVENT_ItemForward(mbng_event_item_t *item)
+{
+  if( !item->fwd_id )
+    return -1; // no forwarding enabled
+
+  MBNG_EVENT_FwdStart(item, FWD_TYPE_ID, item->fwd_id);
+
+  return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! Called to forward an event to a radio group
+/////////////////////////////////////////////////////////////////////////////
+s32 MBNG_EVENT_ItemForwardToRadioGroup(mbng_event_item_t *item, u8 radio_group)
+{
+  if( !radio_group )
+    return -1; // no radio group
+
+  MBNG_EVENT_FwdStart(item, FWD_TYPE_RADIO_GROUP, radio_group);
+
+  return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! called from a controller to notify that a value should be sent
+//! \retval 0 if no matching condition
+//! \retval 1 if matching condition (or no condition)
+//! \retval 2 if matching condition and stop requested
+/////////////////////////////////////////////////////////////////////////////
+s32 MBNG_EVENT_NotifySendValue(mbng_event_item_t *item)
+{
+  s32 cond_match;
+  if( (cond_match=MBNG_EVENT_ItemSendValue(item)) < 1 )
+    return 0; // stop here
 
   // forward - optionally to whole radio group
   if( item->flags.radio_group )

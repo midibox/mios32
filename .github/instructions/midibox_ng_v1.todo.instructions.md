@@ -72,7 +72,8 @@ keep the IDs.
 - **Status:** open. Overflow shown by measurements in the emulation
   (2026-12-30), not seen on hardware. Solution proposed and partly tried out;
   not implemented. Ask the maintainer before changing any stack or heap size.
-- **Affected:** MIDIbox NG V1 on MBHP_CORE_STM32F4. MBHP_CORE_LPC17: NG-TODO-5.
+- **Affected:** MIDIbox NG V1 on MBHP_CORE_STM32F4. MBHP_CORE_LPC17: scripts
+  don't nest there, see NG-TODO-5 for the forwards.
 - **Background:** all four tasks have 2400 bytes (`APP_BIG_STACK_SIZE` in
   `mios32_config.h`). On the STM32F4 a script started by an event runs in the
   task of the event, and `LOAD` loads the patch there. Three things add up:
@@ -80,8 +81,9 @@ keep the IDs.
   - scripts that start scripts: `TRIGGER` or `SET` on an element with
     `meta=RunSection` runs `MBNG_FILE_R_Exec()` inside the running one, about
     700 bytes per level, without limit
-  - forwarding: up to 5 levels (`MBNG_EVENT_MAX_FWD_RECURSION`), 136 bytes
-    each, about 250 bytes each if it goes through radio groups
+  - forwarding: up to 5 levels, 136 to 250 bytes each. Solved with NG-TODO-5
+    after the measurements below: the values with forwards are lower now and
+    have to be measured again before the stack size is decided
   The estimates of `make test` count only one level of each, so they
   are too low for such patches.
 - **Measured in the emulation** (Renode, 2026-12-30, test build with 6000
@@ -204,54 +206,54 @@ keep the IDs.
 
 ---
 
-## NG-TODO-5: task stacks too small for some patches (LPC17)
+## NG-TODO-5: nested forwards need too much stack (LPC17)
 
-- **Status:** open, a solution is required (maintainer, 2026-12-30). Nothing
-  measured on this core yet, an overflow was never observed.
-- **Affected:** MIDIbox NG V1 on MBHP_CORE_LPC17. MBHP_CORE_STM32 has the same
-  problem in principle (2400 bytes per task, 1.7 KB of RAM free).
-- **Background:** the tasks have 2048 bytes. Scripts aren't tokenized: an event
-  only requests a section, the background task reads the file and executes it.
-  So scripts don't nest and `LOAD` isn't executed in the task of an event
-  (NG-TODO-2, part 1 isn't needed). What remains:
-  - forwarding in `TASK_Hooks` and `TASK_MIDI_Hooks`: the functions need as
-    much stack as on the STM32F4, i.e. up to 5 levels with 136 bytes, or about
-    250 bytes through radio groups. The estimates (2172 and 2316 bytes)
-    contain only one level.
-  - scripts and `LOAD` in the background task: estimate 2544 bytes, plus the
-    forwards started by a script command
-- **Why larger stacks aren't the solution here:** only 152 bytes of the main RAM
-  and 1096 bytes of the AHB RAM are free. The heap (10 KB) holds the four
-  stacks (8 KB), and of the other 2 KB a line buffer of 1 KB is needed while
-  files are read.
-- **Proposal** (none of this has been tried; order = recommendation):
-  1. Measure the real use first, see below.
-  2. Forward one after another instead of nested: `MBNG_EVENT_ItemForward()`
-     and `MBNG_EVENT_ItemForwardToRadioGroup()` put the next forward into a
-     small queue, the outermost call works it off. Then the stack doesn't
-     grow with the number of levels. Helps all cores. To be checked: the
-     order of the MIDI events changes, the stop condition of `.._stop_on_match`
-     and the limit of 5 levels must work as before, the queue must fit into
-     the free RAM, and it is used by several tasks.
-  3. Smaller stack frames in the deepest paths: the item copies in the
-     forward functions, large local buffers in functions that forward.
-  4. Distribute the 8 KB differently: the uIP task has 2048 bytes, its estimate
-     is 968. Its stack could become smaller in favour of the other tasks. This
-     reduces a stack: only with the OK of the maintainer and after a
-     measurement with Ethernet, OSC and telnet.
-  5. Last resort: less RAM for something else, e.g. the event pool (24 KB, limits
-     the size of the patches). Only with the OK of the maintainer.
-- **Cost:** 2: some flash, a queue of probably less than 100 bytes RAM
-  (estimated; ask first). 3 and 4: no RAM.
-- **How to try:** there is no virtual prototype of this core, so the values must
-  be measured on a MBHP_CORE_LPC17: the scenarios of NG-TODO-2 (5 forwards, also
-  through radio groups, started by a button and by a received CC; script with
-  `LOAD`), then the terminal command `memory`. The forwarding itself can be
-  tested with the virtual prototype of the STM32F4: same MIDI output before
-  and after the change.
-- **Done when:** the free stack of all tasks is at least 200 bytes in these
-  scenarios on a MBHP_CORE_LPC17, noted here with date, without less event pool
-  or a larger static RAM than agreed.
+- **Status:** fixed in the code (2026-12-30), tested in the emulation and on a
+  MBHP_CORE_LPC17. OSC/Ethernet and scripts still have to be measured there.
+- **Affected:** MIDIbox NG V1, all cores; critical on MBHP_CORE_LPC17 with 2048
+  bytes per task and no free RAM for larger stacks.
+- **Background:** each forward (`fwd_id`, up to 5 levels) called the functions
+  recursively, with a copy of the item on the stack: 136 bytes per level,
+  about 250 through radio groups, about 350 through a RECEIVER that emulates
+  an encoder.
+- **Change:** `MBNG_EVENT_FwdRun()` in `mbng_event.c` works off a list with 16
+  bytes per level, in the same order as before. If the 10 levels of the static
+  list aren't enough, a second list on the stack is used. The list is
+  protected by MIDIOUT, which is now held while an event is forwarded.
+  `MBNG_ENC_ItemChange()` was split from `MBNG_ENC_NotifyChange()`.
+- **Results in the emulation** (Renode, STM32F4 build with large stacks which
+  executes scripts like the LPC17; bytes used, limit 2048):
+
+  | Scenario | before | after |
+  |---|---|---|
+  | received CC, 5 forwards through radio groups | 1800 | 888 |
+  | script, 5 forwards through radio groups | 2008 | 1472 |
+  | highest value of 26 random patches (debug messages on) | 2632 | 1400 |
+
+  The values of the first two lines were measured with a first version of the
+  change. The MIDI output of the random patches is identical, byte for byte
+  (the final code was compared with 14 of them).
+  Permanent test: `ci/tests/virtual/forward.sh` (old 1752, new 704 bytes).
+- **Results on hardware** (2026-12-30, MBHP_CORE_LPC17, button matrix and LRE8x2,
+  a patch with 113 elements plus test elements, no Ethernet cable), highest
+  use of 2048 bytes:
+
+  | Task | Scenario | Used |
+  |---|---|---|
+  | `TASK_MIDI_Hooks` | received CC, 5 forwards through radio groups | 712 |
+  | `TASK_MIDI_Hooks` | the same, an emulated encoder and other terminal commands, debug messages on | 1088 |
+  | `TASK_Hooks` | buttons, 5 forwards through radio groups | 656, with debug messages 832 |
+  | `TASK_Hooks` | encoders, 5 forwards through radio groups | 720 |
+  | idle task (`APP_Background()`) | patch loaded at start | 832 |
+  | uIP task | without cable | 384 |
+
+  400 CCs at intervals of 10 ms: all 3000 forwarded events correct.
+- **Cost:** about 920 bytes of flash; 168 bytes of AHB RAM on the LPC17, 160 bytes
+  of RAM on the other cores.
+- **Open:** OSC/Ethernet, and scripts in the background task on hardware (1472
+  bytes in the emulation).
+- **Done when:** the open points are measured on a MBHP_CORE_LPC17 with at least
+  200 bytes of free stack, noted here with date.
 
 ---
 
@@ -278,3 +280,43 @@ keep the IDs.
   section, and run another section behind it.
 - **Done when:** the error is reported while loading, all other lines and
   sections are executed, and a virtual test checks it.
+
+---
+
+## NG-TODO-7: LOAD in a script has no effect (LPC17, STM32F103)
+
+- **Status:** open, found in the emulation with untokenized scripts and in the
+  code (2026-12-30); not tested on hardware.
+- **Affected:** MIDIbox NG V1 on MBHP_CORE_LPC17 and MBHP_CORE_STM32
+- **Background:** `parseLoad()` (`mbng_file_r.c`) stores the file name and the
+  script ends, but `MBNG_FILE_R_Read()` never uses this name. Only the
+  tokenized scripts of the STM32F4 call `MBNG_PATCH_Load()`.
+- **Proposal:** call `MBNG_PATCH_Load()` in `MBNG_FILE_R_CheckRequest()` after the
+  script file has been closed and the mutexes were given (so the stack of
+  the parser is free). Can share the code with NG-TODO-2, part 1.
+- **Cost:** some flash, about 10 bytes of RAM for the file name (ask first).
+- **How to try:** a script section with `LOAD <patch>`, started by a button.
+- **Done when:** the patch is loaded on a MBHP_CORE_LPC17, noted here with date.
+
+---
+
+## NG-TODO-8: label from the SD card disturbs a running script (LPC17, STM32F103)
+
+- **Status:** open, found in the emulation with untokenized scripts
+  (2026-12-30); not tested on hardware.
+- **Affected:** MIDIbox NG V1 on MBHP_CORE_LPC17 and MBHP_CORE_STM32
+- **Background:** these cores execute a script while they read the `.NGR` file.
+  `modules/file` has only one read handle: if a script command needs a label
+  of the `.BIN` file (e.g. `trigger` of an element with SysEx `^label`),
+  `FILE_ReadReOpen()` fails and `MBNG_FILE_L_GetLabel()` moves and closes the file
+  of the script. The script then started again and again, and the terminal
+  didn't answer any more.
+- **Proposal** (not tried): `MBNG_FILE_L_GetLabel()` saves the state of the open
+  file (`FILE_ReadClose()` with a `file_t`) and restores it with
+  `FILE_ReadReOpen()`. Check the stack: `file_t` is about 40 bytes.
+- **Cost:** some flash, no static RAM.
+- **How to try:** `EVENT_SENDER id=62 type=SysEx stream="0xf0 ^label 0xf7"
+  label="^lbl_a"`, the label in the `.NGL` file, and a script with
+  `trigger SENDER:62`.
+- **Done when:** the script is executed once and the label is sent, on a
+  MBHP_CORE_LPC17, noted here with date.

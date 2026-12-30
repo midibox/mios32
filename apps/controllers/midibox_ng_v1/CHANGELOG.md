@@ -11,6 +11,13 @@ Existing patches can be used without changes.
     (or from the File Browser of MIOS Studio)
   - a .NGR script changed the display while a command was received from the MIOS Terminal
 
+- the MIDIbox could crash if many elements forward to each other in a chain (fwd_id, radio
+  groups, or EVENT_RECEIVER which emulates an encoder). This affected especially
+  MBHP_CORE_LPC17. Such chains work reliably now, the order of the MIDI events hasn't changed
+
+- the MIDIbox froze if a label or LCD text contained the character @ and it wasn't
+  followed by a position like @(1:1:1). Now the character is displayed
+
 - snapshots: loading or saving a snapshot in the menu could get into conflict with other
   accesses to the SD Card at the same moment, e.g. from the File Browser of MIOS Studio
 

@@ -508,9 +508,9 @@ s32 MBNG_LCD_PrintItemLabel(mbng_event_item_t *item, char *out_buffer, u32 max_b
     }
 
     if( *str == '@' ) {
-      if( str[1] == '@' )
+      if( str[1] == '@' ) {
 	++str; // print single @
-      else if( str[1] == '(' ) {
+      } else if( str[1] == '(' ) {
 	// new LCD pos
 	char *pos_str = (char *)(str + 2);
 	char *next;
@@ -537,9 +537,9 @@ s32 MBNG_LCD_PrintItemLabel(mbng_event_item_t *item, char *out_buffer, u32 max_b
 	  MBNG_LCD_PRINT_CHAR('@'); // print invalid string without resolving
 	  ++str; // will be decremented below
 	}
+	--str;
+	continue; // re-start from top - required for "@(d:x:y)^label"
       }
-      --str;
-      continue; // re-start from top - required for "@(d:x:y)^label"
     }
 
     // could be 0 meanwhile

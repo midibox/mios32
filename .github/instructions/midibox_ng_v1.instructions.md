@@ -94,8 +94,11 @@ matrix definitions each DIN pin change prints `MBNG_DIN_NotifyToggle(<pin>, ..)`
 
 ## Known findings (captured, not fixed; decide with the maintainer)
 
-- Task stacks too small for some patches (nested forwards and scripts):
-  NG-TODO-2 (STM32F4), NG-TODO-5 (LPC17).
+- Task stacks too small for some patches: nested scripts on the STM32F4
+  (NG-TODO-2). Nested forwards are solved (NG-TODO-5): `MBNG_EVENT_FwdRun()`
+  works off a list of levels (`fwd_list`, protected by MIDIOUT) instead of
+  recursive calls. Keep it like this: no recursion with a
+  `mbng_event_item_t` on the stack.
 - `mbng_event.c`: `sprintf(str, "%s...", str, ...)` with the same buffer as
   source and destination (4 places, `-Wrestrict`), used for the output of
   `show pool`: undefined behaviour in C, works with newlib so far.
