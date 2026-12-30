@@ -333,8 +333,8 @@ keep the IDs.
 
 ## NG-TODO-9: wrong values in scripts
 
-- **Status:** done (2026-12-30, V1.038), tested in the emulation; not tried on
-  hardware.
+- **Status:** done (2026-12-30, V1.038), tested in the emulation and on a
+  MBHP_CORE_STM32F4 and a MBHP_CORE_LPC17.
 - **Affected:** `.NGR` scripts (`mbng_file_r.c`); 1 and 4 all core modules, 2 and 3
   MBHP_CORE_STM32F4
 - **Findings**, all reproduced with the old code:
@@ -352,4 +352,6 @@ keep the IDs.
   100000 was accepted without tokens, but was much shorter.
 - **Limit:** a calculation can't start with a negative number (`[-5 + 10]`): the
   `-` is taken as operator. Reported as an error.
-- **Test:** `ci/tests/virtual/values.sh`.
+- **Test:** `ci/tests/virtual/values.sh`. On hardware the same script was used with
+  `USB1` instead of `OUT1`: same MIDI events, only the NRPN number is repeated for
+  each event (`MBNG_EVENT_SendOptimizedNRPN()` leaves it out at MIDI OUT1-4 only).
