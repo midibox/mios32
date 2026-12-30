@@ -32,6 +32,10 @@ Existing patches can be used without changes.
 - snapshots: loading or saving a snapshot in the menu could get into conflict with other
   accesses to the SD Card at the same moment, e.g. from the File Browser of MIOS Studio
 
+- file upload with MIOS Studio: an uploaded file could be missing on the SD Card, although the
+  upload was reported as finished. This could happen if several files were uploaded in a row.
+  If a file can't be written, MIOS Studio displays an error message now
+
 - please note: while a patch is loaded from the menu or by a .NGR script, the MIDIbox now
   always pauses the MIDI communication until all files have been read. This takes less than
   a second (ca. 0.7 seconds for a large patch).

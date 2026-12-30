@@ -165,6 +165,9 @@ and save memory.
   handle**. Several files are used in turn by keeping a `file_t` per
   file: `FILE_ReadOpen` once, then `FILE_ReadReOpen` / `FILE_ReadClose`
   around each access. `FILE_CheckSDCard()` is polled to detect card changes.
+  An upload from MIOS Studio keeps the write handle open over many messages,
+  while other tasks run: never mount the card again meanwhile, and expect that
+  `FILE_WriteOpen()` fails.
 - All file access is synchronous and blocks the calling task.
 
 ## Debugging
