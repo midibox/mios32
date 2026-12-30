@@ -1,0 +1,66 @@
+# Script of ci/tests/virtual/errors.sh. Lines marked with WRONG contain an error:
+# they have to be reported and skipped, all other lines have to be executed
+
+if ^section == 1
+  SEND CC OUT1 1 1 1
+  # WRONG: operations are written in square brackets
+  SEND CC OUT1 1 100 (1 + ^value)
+  SEND CC OUT1 1 1 2
+  # WRONG: missing operand
+  set SENDER:1 [5 + ]
+  SEND CC OUT1 1 1 3
+  # WRONG: no number
+  exec_meta SetSnapshot abc
+  SEND CC OUT1 1 1 4
+  # WRONG: no number
+  DELAY_MS abc
+  SEND CC OUT1 1 1 5
+  # WRONG: length missing
+  SEND_SEQ 10 abc NoteOn OUT1 1 60 100
+  SEND CC OUT1 1 1 6
+  # WRONG: only two of three colours
+  set_rgb SENDER:1 1:2
+  SEND CC OUT1 1 1 7
+endif
+
+# WRONG: "=" instead of "==". Nothing is executed until ENDIF
+if ^section = 2
+  SEND CC OUT1 1 2 1
+  if ^section == 2
+    SEND CC OUT1 1 2 2
+  else
+    SEND CC OUT1 1 2 3
+  endif
+else
+  SEND CC OUT1 1 2 4
+endif
+
+if ^section == 3
+  SEND CC OUT1 1 3 1
+# WRONG: missing operand. Nothing is executed from here until ENDIF
+elseif ^section == [4 + ]
+  SEND CC OUT1 1 3 2
+elseif ^section == 4
+  SEND CC OUT1 1 3 3
+else
+  SEND CC OUT1 1 3 4
+endif
+
+if ^section == 4
+  SEND CC OUT1 1 4 1
+# WRONG: commands behind ELSE and ENDIF are ignored
+else SEND CC OUT1 1 4 2
+  SEND CC OUT1 1 4 3
+endif SEND CC OUT1 1 4 4
+
+# these lines are correct: they must not be reported while the script is loaded,
+# although the results are out of range as long as ^section is 0
+if ^section == 5
+  SEND CC 0x20 1 5 1
+  SEND_SEQ [^section - 5] 10 CC 0x20 1 5 2
+  DELAY_MS [^section - 4]
+  SEND CC OUT1 1 5 [15 / ^section]
+endif
+
+# end of the script: executed by each section
+SEND CC OUT1 1 9 ^section
