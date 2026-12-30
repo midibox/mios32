@@ -1,0 +1,7 @@
+# Script of ci/tests/virtual/notes.sh: started when the patch has been loaded
+if ^section == 0
+  SEND CC USB1 3 1 1
+  SEND CC OUT1 3 1 1
+  DELAY_MS 300
+  LOAD NGN2
+endif

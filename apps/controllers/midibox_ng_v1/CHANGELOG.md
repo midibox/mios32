@@ -76,7 +76,12 @@ Existing patches can be used without changes.
 - please note: while a patch is loaded from the menu or by a .NGR script, the MIDIbox now
   always pauses the MIDI communication until all files have been read. This takes less than
   a second (ca. 0.7 seconds for a large patch).
-  Before, this was only the case if the patch was loaded with a terminal command
+  Before, this was only the case if the patch was loaded with a terminal command.
+  Notes and controllers which are received meanwhile are processed afterwards. MIDI IN1-4 can
+  store about 20 of them, further ones get lost; via USB nothing gets lost
+
+- the terminal command "ngr LOAD <patch>" tried to load a patch with the name "ngr". Now the
+  specified patch is loaded
 
 - MBHP_CORE_STM32F4: the terminal command "sdcard" doesn't freeze the MIDIbox anymore, and it
   shows the correct name and size of the SD Card

@@ -459,9 +459,9 @@ s32 TERMINAL_ParseLine(char *input, void *_output_function)
 	out("Executed command with ^section==%d ^value==%d", ngr_section, ngr_value);
 
 	if( load_filename[0] ) {
-	  s32 status = MBNG_PATCH_Load(parameter);
+	  s32 status = MBNG_PATCH_Load(load_filename);
 	  if( status < 0 ) {
-	    out("ERROR: failed to load patch '%s' on SD Card (status %d)!", parameter, status);
+	    out("ERROR: failed to load patch '%s' on SD Card (status %d)!", load_filename, status);
 	  }
 	}
       }

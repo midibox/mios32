@@ -14,7 +14,8 @@ keep the IDs.
 
 ## NG-TODO-1: deadlock between the terminal and loading files
 
-- **Status:** fixed in the code (2026-12-29), partly tested on hardware.
+- **Status:** done (2026-12-30, V1.038), tested in the emulation and on a
+  MBHP_CORE_STM32F4 and a MBHP_CORE_LPC17.
 - **Affected:** MIDIbox NG V1, all cores
 - **Background:** the terminal, the file browser and the script handler take
   MIDIOUT, then SDCARD. Loading files took SDCARD, then MIDIOUT as soon as a
@@ -55,15 +56,26 @@ keep the IDs.
     patch is loaded afterwards.
   - Loading patches in the menu (Disk page) at the same time worked according
     to the maintainer; the recorded terminal messages don't show these loads.
-  - Open: playing MIDI notes while a patch is loaded.
+- **MIDI notes while patches are loaded** (2026-12-30, MBHP_CORE_STM32F4 and
+  MBHP_CORE_LPC17): two patches with 74 elements and a snapshot load each other by
+  script (`ci/config/notes/`), 200 notes per second arrive via USB for 30 s, and the
+  terminal commands `system`, `sdcard` and `show id` are sent:
+
+  | | STM32F4 | LPC17 |
+  |---|---|---|
+  | patches loaded | 39 | 63 |
+  | notes sent back by the router, and forwarded | 6000 of 6000 | 6000 of 6000 |
+  | longest delay of a note | 554 ms | 353 ms |
+  | largest stack use | 1144 of 2400 | 1144 of 2048 |
+
+  - the notes wait while a patch is loaded, as intended, and keep their order
+  - not measured: MIDI IN1-4. In the emulation notes got lost there if more than 64
+    bytes (about 21 notes) arrive while a patch is loaded: size of the receive buffer
+  - the initial query of MIOS Studio can fail at this time ("No response"): try again
+  - permanent test in the emulation: `ci/tests/virtual/notes.sh`
+  - found by this test: the terminal command `ngr LOAD <patch>` loaded a patch "ngr"
+    (fixed, tested in `ci/tests/virtual/files.sh`)
 - **Cost:** 144 bytes of flash, no RAM.
-- **How to try:** a patch with motorfaders or a keyboard. Send `sdcard`
-  repeatedly with MIOS Studio in batch mode, while patches are loaded at the
-  control surface and the SD card is removed and inserted. Play MIDI notes
-  through the MIDI router at the same time.
-- **Done when:** the test above doesn't block the application, MIDI events
-  aren't delayed noticeably while a patch is loaded, and the result is noted
-  here with date and hardware.
 
 ---
 

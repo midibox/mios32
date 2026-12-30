@@ -11,6 +11,7 @@
 #    element sends a label meanwhile
 #  - section 4: "LOAD PATCH_12" loads this patch, starts its script, and its
 #    button works
+#  - terminal command "ngr LOAD PATCH_12" loads this patch (and not "ngr")
 #  - stack: the background task, which reads the files and executes the script,
 #    may use up to 1800 bytes (the LPC17 has 2048 bytes per task)
 # Each section has to be executed exactly once. A CC on channel 2 marks its end.
@@ -48,6 +49,8 @@ press() { echo "sysbus.spi2.srio Press $1"; run 0.05; echo "sysbus.spi2.srio Rel
   press 3                                     # section 4: LOAD PATCH_12
   run 0.5
   press 0                                     # button of PATCH_12
+  renode_terminal_cmd "ngr LOAD PATCH_12"     # starts its script again
+  run 1.0
   echo 'echo "HEAP"'
   echo "sysbus ReadBytes ${heap% *} $(( ${heap#* } ))"
   renode_terminal_cmd "help"
@@ -105,8 +108,10 @@ check "section 3: the snapshot restores all values, also behind the element with
   $([[ "$events" =~ \ b0:1:11\ .*b0:4:44\ .*b0:5:55\ b1:3:3 ]] && echo 1 || echo 0)
 check "each section is executed once" $(( $(count b1:1:1) == 1 && $(count b1:2:2) == 1 && $(count b1:3:3) == 1 && $(count b1:4:4) == 1 ))
 check "section 4: commands behind LOAD aren't executed" $(( $(count b1:4:4) == 1 && $(count b1:4:5) == 0 ))
-check "section 4: the script of PATCH_12 is started" $(( $(count b1:12:12) == 1 ))
+check "section 4: the script of PATCH_12 is started" $([[ "$events" =~ b1:4:4\ (.*\ )?b1:12:12\ (.*\ )?b2:12:127 ]] && echo 1 || echo 0)
 check "section 4: the button of PATCH_12 works" $(( $(count b2:12:127) == 1 ))
+check "terminal: 'ngr LOAD PATCH_12' loads this patch and starts its script" \
+  $([[ "$events" =~ b2:12:127\ (.*\ )?b1:12:12 && $(count b1:12:12) -eq 2 ]] && echo 1 || echo 0)
 check "no error messages" $(grep -q -E 'ERROR|FAILURE' "$t" && echo 0 || echo 1)
 check "terminal: 'help' is answered afterwards" $(grep -q 'this page' "$t" && echo 1 || echo 0)
 check "stack of the background task: not more than $max_stack bytes" $([[ -n "$used" && $used -gt 0 && $used -le $max_stack ]] && echo 1 || echo 0)
