@@ -175,3 +175,20 @@ GitHub CI runs the `compile` and `virtual` levels.
 - **Result on hardware** (2026-12-30, MBHP_CORE_LPC17, MIDIbox NG): five small files
   uploaded in one call, five times. Each time a missing `.NGR` file was opened
   during the uploads, and all files were on the card with the right size.
+
+---
+
+## MIOS32-TODO-6: MIOS Studio crashes if a MIDI message arrives while it quits
+
+- **Status:** open, seen twice (2026-12-29 and 2026-12-30, V2.4.10, macOS). Cause
+  derived from the crash reports and the code, not proven.
+- **Affected:** MIOS Studio, mostly in batch mode, e.g. `--batch` with five
+  `--upload_file=...` parameters: exit code 139 although everything was done.
+- **Background:** both crash reports show an access to address 0 in
+  `MiosStudio::handleIncomingMidiMessage()`, called by the MIDI input thread. The
+  destructor of `MiosStudio` probably deletes the windows while this thread is
+  still running.
+- **Proposal** (not tried): remove the MIDI input callback and close the MIDI ports
+  first in the destructor, before anything is deleted.
+- **How to try:** quit while a core sends many terminal messages, several times.
+- **Done when:** no crash and exit code 0 in this situation.
