@@ -55,6 +55,7 @@ static u8 *osc_send_packet;
 
 // keep these small variables together, so that they share a single word
 static u16 osc_send_len; // always smaller than UIP_BUFSIZE
+extern u16_t uip_slen; // part of uip.c, not declared in uip.h
 static u8 osc_parsed_from_con;
 static volatile u8 osc_init_req;
 
@@ -404,6 +405,10 @@ s32 OSC_SERVER_SendPacket(u8 con, u8 *packet, u32 len)
       network_device_send();
       uip_len = 0;
     }
+
+    // the packet has been sent: if we have been called while a received packet is handled,
+    // uIP would send it again (to port 0) once OSC_SERVER_AppCall() returns
+    uip_slen = 0;
   }
 
   // clear remote port again so that we accept packets sent from any port

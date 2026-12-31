@@ -53,7 +53,7 @@ void network_device_init(void)
 
   if( ored == 0 ) {
     // get serial number
-    char serial[32];
+    char serial[33]; // 32 digits and the terminating zero
     MIOS32_SYS_SerialNumberGet(serial);
     int len = strlen(serial);
     if( len < 12 ) {

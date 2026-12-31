@@ -192,6 +192,9 @@ extern void APP_MUTEX_MIDIIN_Give(void);
 #define UIP_TASK_MUTEX_MIDIIN_TAKE  { APP_MUTEX_MIDIIN_Take(); }
 #define UIP_TASK_MUTEX_MIDIIN_GIVE  { APP_MUTEX_MIDIIN_Give(); }
 
+// received OSC messages can send MIDI events: same mutex order as in the other tasks (MIDIOUT, UIP)
+#define UIP_TASK_MIDIOUT_BEFORE_UIP 1
+
 // LCD mutex for the menu (modules/scs/scs_lcd.c), located in app.c
 // tasks.h replaces these macros by the direct access for the application
 extern void APP_MUTEX_SCS_LCD_Take(void);
