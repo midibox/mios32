@@ -34,6 +34,12 @@
 - MIDI IN, USB, Ethernet and the buttons were blocked for several seconds while a session was being
   copied or created, and the MIDI clock was sent in bursts via USB
 
+- MBSEQ V4+: more stack reserve if a mixer map is sent to Bus1..Bus4 while recording, e.g. on
+  pattern changes or during a MIDI file export (in rare cases it could have caused a crash)
+
+- MIDI file export: steps could be missing if a live pattern was played with a held key during the
+  export
+
 - MIOS Studio: the answers to its commands aren't mixed with MIDI events anymore, which are sent to the
   same port at the same time
 

@@ -1120,7 +1120,8 @@ s32 SEQ_CORE_Tick(u32 bpm_tick, s8 export_track, u8 mute_nonloopback_tracks)
 
 	  // forward to live function (for repeats)
 	  // if it returns 1, the step won't be played
-	  if( SEQ_LIVE_NewStep(track, prev_step, t->step, bpm_tick) == 1 )
+	  // not during a MIDI file export: the step would be missing in the file
+	  if( export_track == -1 && SEQ_LIVE_NewStep(track, prev_step, t->step, bpm_tick) == 1 )
 	    mute_this_step = 1;
 
 	  // inform UI about a new step (UI will clear this variable)
