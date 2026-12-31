@@ -53,6 +53,9 @@ when it sends via OSC (UIP) or plays to a Bus (MIDIIN); the uIP task takes MIDIO
 if a packet was received (`UIP_TASK_MIDIOUT_BEFORE_UIP`). MIDIIN only protects the note
 stacks of `seq_midi_in.c`: never take another mutex while holding it. The test
 `ci/tests/virtual/osc.sh` records the order.
+Known limitation, accepted by the maintainer (2026-12-31): the MIDI clock isn't sent to OSC
+ports. `SEQ_MIDI_ROUTER_SendMIDIClockEvent()` skips them, because `MIOS32_MIDI_CheckAvailable()`
+returns 0 for OSC, although the BPM page and `set mclk_out` offer them.
 
 SD card (SEQ-TODO-5): the order is MIDIOUT, SDCARD, e.g. to load patterns, for the MIDI
 export and SysEx dumps. A task that uses the card for a long time (session copy, format,

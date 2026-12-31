@@ -4,8 +4,8 @@
 # sends OSC and MIDI events. The locks (mutexes) MIDIOUT, UIP and MIDIIN have to
 # be taken in this order by all tasks, otherwise two tasks can wait for each
 # other endlessly:
-#  - all received OSC messages are forwarded to MIDI OUT1, and the clock is still
-#    sent to OSC1 after the last one
+#  - all received OSC messages are forwarded to MIDI OUT1, and events are still
+#    sent to OSC1 and OSC2 after the last one
 #  - the terminal still answers
 #  - no lock is taken while a lock which comes later in the order is held. This is
 #    independent of the timing: also found if the tasks don't block each other.
@@ -16,7 +16,7 @@
 #    each time it is called while the test runs (the uIP task calls it each ms),
 #    after 0.05..0.45 ms: about the time to read it from the ENC28J60
 #  - network_device_send() takes 0.4 ms
-# Meanwhile the sequencer sends the MIDI clock to OSC1 and plays track 1 to Bus1,
+# Meanwhile the sequencer plays track 1 to Bus1 (the MIDI clock isn't sent via OSC),
 # and MIDI IN1 receives CCs: forwarded to OSC1 and OSC2, used as remote control
 # (CC#80) and to change the pattern bank of group 1 (CC#116).
 # Started by "make test-virtual", see $MIOS32_PATH/bin/ci_run_tests.sh
@@ -58,7 +58,7 @@ hook() { echo "cpu AddHook $(addr "$1") \"$2\""; } # <function> <python>
 cmd() { echo "sysbus.usart2 WriteChar 0xf7"; renode_terminal_cmd "$1"; echo 'emulation RunFor "00:00:00.3"'; }
 now="machine.LocalTimeSource.ElapsedVirtualTime.TotalMilliseconds"
 
-begin=8500   # ms: OSC messages are received from now on. The CCs start at 8480 ms, see below
+begin=8170   # ms: OSC messages are received from now on. The CCs start at 8150 ms, see below
 locks="MIDIOUT UIP MIDIIN SDCard"
 
 # commands <name> <number of CCs> <end of the OSC messages in ms> <1: record the locks>
@@ -74,7 +74,6 @@ commands() {
   cmd "set router 1 IN1 all OSC1 all"
   cmd "set router 2 IN1 all OSC2 all"
   cmd "set router 3 OSC1 all OUT1 all"
-  cmd "set mclk_out OSC1 on"
   poke seq_cc_trk 0xf0 $port_offset      # track 1 plays to Bus1
   poke seq_midi_in_options 0             # Bus1: transposer/arpeggiator instead of live play
   poke seq_midi_in_remote 0xd0           # remote control with CC#80
@@ -107,7 +106,7 @@ commands() {
   echo 'emulation RunFor "00:00:00.5"'
 }
 
-commands load 200 9000 0 > "$TEST_OUT/load.txt" && commands locks 30 8590 1 > "$TEST_OUT/locks.txt" || exit 1
+commands load 200 8670 0 > "$TEST_OUT/load.txt" && commands locks 30 8260 1 > "$TEST_OUT/locks.txt" || exit 1
 renode_run "$elf" "$TEST_OUT/load.txt" "$TEST_OUT/renode.log" & load=$!
 renode_run "$elf" "$TEST_OUT/locks.txt" "$TEST_OUT/renode_locks.log" & locks=$!
 wait $load && wait $locks || exit 1
@@ -120,7 +119,7 @@ out="$TEST_OUT/load"
 renode_terminal_out "$out.midi.bin" > "$TEST_OUT/terminal.txt"
 received=$(wc -l < "$out.received.txt")
 forwarded=$(LC_ALL=C perl -0777 -ne '$n = () = /\x01\x55/g; print $n' "$out.midi.bin")  # without status byte: running status
-after=$(awk '$1 > 9350' "$out.sent.txt" | wc -l)
+after=$(awk '$1 > 9020' "$out.sent.txt" | wc -l)
 order=$(sort -u "$TEST_OUT/locks.locks.txt")
 echo "Locks taken while another one was held (<held> <taken>: count):"
 sort "$TEST_OUT/locks.locks.txt" | uniq -c | awk '{ print "  " $2 " " $3 ": " $1 }'
