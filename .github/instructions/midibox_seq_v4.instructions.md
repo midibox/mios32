@@ -66,6 +66,8 @@ Therefore take SDCARD with `MUTEX_SDCARD_TAKE` only, and never in the middle of 
 message. `SEQ_PATTERN_Handler(max_wait_ms)` doesn't wait longer for the card and tries it
 again later. To request patterns for several groups at once, hold MIDIOUT (no critical
 section). Test: `ci/tests/virtual/sdlocks.sh`.
+Long accesses of low priority tasks (SEQ-TODO-6): a task keeps an inherited priority as long
+as it holds SDCARD, therefore `TASKS_SDCard_Break()` lets other tasks run each 2 ms.
 
 Plus the MIOS32 `TASK_Hooks` (buttons, encoders) and `TASK_MIDI_Hooks` (MIDI in, SysEx).
 

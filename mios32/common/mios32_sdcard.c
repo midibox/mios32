@@ -58,6 +58,13 @@
 #define MIOS32_SDCARD_MUTEX_GIVE {}
 #endif
 
+// optionally called while waiting for the card after a sector has been written.
+// This can take more than 100 mS, e.g. a RTOS based application can execute
+// other tasks meanwhile (the SPI port mustn't be used by them -> mutex)
+#if !defined(MIOS32_SDCARD_BUSY_HOOK)
+#define MIOS32_SDCARD_BUSY_HOOK {}
+#endif
+
 
 // SPI prescaler used for fast transfers
 #ifndef MIOS32_SDCARD_SPI_PRESCALER
@@ -560,6 +567,7 @@ s32 MIOS32_SDCARD_SectorWrite(u32 sector, u8 *buffer)
     u8 ret = MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
     if( ret != 0x00 )
       break;
+    MIOS32_SDCARD_BUSY_HOOK;
   }
   if( i == 32*65536 ) {
 

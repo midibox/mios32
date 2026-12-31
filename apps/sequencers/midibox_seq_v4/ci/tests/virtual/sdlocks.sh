@@ -5,7 +5,8 @@
 #  - play:  the sequencer plays with synchronized pattern changes, and patterns
 #           are changed with CC#112..115 at MIDI IN1. Meanwhile a session is
 #           copied, which prints a message for each file, then the session is
-#           loaded several times. The MIDI clock is still sent
+#           loaded several times. The MIDI clock is still sent, and MIDI IN and
+#           USB are handled during the copy (SEQ-TODO-6)
 #  - stop:  the sequencer is stopped, patterns are changed with CC#112..115 while
 #           a session is copied. The copy gets finished, the last patterns are
 #           selected
@@ -53,6 +54,8 @@ commands_play() {
   local i
   start play
   renode_trace "$elf" SEQ_MIDI_ROUTER_SendMIDIClockEvent "$TEST_OUT/clock.txt" || return 1
+  renode_trace "$elf" MIOS32_MIDI_Periodic_mS "$TEST_OUT/usb.txt" || return 1
+  renode_trace "$elf" FILE_Copy "$TEST_OUT/copy.txt" || return 1
   cmd "play"
   # the copy usually starts within a second, but it can take up to 10 seconds: the task that copies
   # has a low priority, and the LCD update is slow while the message is displayed
@@ -60,12 +63,13 @@ commands_play() {
   poke seq_core_options 1 1              # SYNCHED_PATTERN_CHANGE
   poke seq_core_steps_per_pattern 0      # checked with each step
   for (( i=0; i<85; ++i )); do pattern $(( i % 4 )) $(( i / 4 % 2 + 5 )); run 00.120; done
+  echo "cpu RemoveHooksAt $(addr MIOS32_MIDI_Periodic_mS)"
   for (( i=0; i<6; ++i )); do
     cmd "open DEFAULT"
     poke seq_core_options 1 1            # overwritten when a session is loaded
     poke seq_core_steps_per_pattern 0
     pattern $(( i % 4 )) 6
-    run 00.250                           # the UART buffer is small: load the session before the next command
+    run 00.400                           # the UART buffer is small: load the session before the next command
   done
   finish
 }
@@ -111,6 +115,11 @@ loaded=$(grep -c "Changed to session 'DEFAULT'" "$TEST_OUT/play.terminal.txt")
 clocks=$(awk '{ if( n++ && $1 - t > max ) max = $1 - t; t = $1 } END { printf "%d %d", n, max }' "$TEST_OUT/clock.txt")
 check "play: session loaded $loaded times (expected 6)" $(( loaded == 6 ))
 check "play: MIDI clock sent ${clocks% *} times, longest gap ${clocks#* } ms" $(( ${clocks% *} >= 600 && ${clocks#* } <= 80 ))
+# between the start of the first and of the last file: how long didn't the task run that handles MIDI IN and USB?
+usb=$(awk 'NR == FNR { if( !a ) a = $1; e = $1; next } !t { t = a } $1 > a && $1 < e { ++n; if( $1 - t > max ) max = $1 - t; t = $1 }
+           END { if( e - t > max ) max = e - t; printf "%d %d %d", n, e - a, max }' "$TEST_OUT/copy.txt" "$TEST_OUT/usb.txt")
+read n ms gap <<< "$usb"
+check "play: MIDI IN and USB handled $n times in $ms ms while files are copied, longest gap $gap ms" $(( ms > 50 && n * 3 > ms && gap <= 40 ))
 for s in play stop; do
   copied=$(( $(grep -aoE '^0x[0-9A-Fa-f]{2}\b' "$TEST_OUT/$s.log" | tail -5 | head -1) ))
   check "$s: session copied, $copied %" $(( copied == 100 ))

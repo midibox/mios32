@@ -75,6 +75,9 @@ static void TASK_Period1mS_LowPrio(void *pvParameters);
 // set while the task which holds MIDIOUT waits for the SD Card
 static volatile u8 midiout_holder_waits_for_sdcard;
 
+// last time (in ms, lower 8 bits) when other tasks got CPU time during a long SD Card access
+static u8 sdcard_break_ms;
+
  
 /////////////////////////////////////////////////////////////////////////////
 // Initialize all tasks
@@ -181,6 +184,37 @@ static void TASK_Period1mS_LowPrio(void *pvParameters)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Called after each access to the SD Card (J16), and while waiting for the card
+// (see MIOS32_SDCARD_BUSY_HOOK in mios32_config.h)
+// If another task waited for a mutex (e.g. TASK_MIDI for MIDIOUT while a message
+// was sent), the task which copies files has inherited its priority. FreeRTOS
+// doesn't restore the original priority before the task has released all mutexes.
+// Since it holds SDCARD, this would only happen at the end of the copy operation.
+// Meanwhile the tasks with the same or a lower priority would get no CPU time:
+// MIDI IN, USB, network, buttons. Therefore: a short break each 2 ms.
+/////////////////////////////////////////////////////////////////////////////
+void TASKS_SDCard_Break(void)
+{
+  if( (u8)((u8)xTaskGetTickCount() - sdcard_break_ms) < 2 )
+    return;
+
+  // inherited priority? Always the case if a task other than TASK_MIDI has its priority. The tasks
+  // Period1mS and Period1mS_LP can also inherit the priority of MIDI_Hooks, Hooks and uIP
+  u8 priority = uxTaskPriorityGet(NULL);
+  u8 inherited = priority == PRIORITY_TASK_MIDI || (priority > PRIORITY_TASK_PERIOD1MS && pcTaskGetName(NULL)[0] == 'P');
+
+  xTaskHandle task = xTaskGetCurrentTaskHandle();
+  if( inherited &&
+      xSemaphoreGetMutexHolder(xSDCardSemaphore) == task &&
+      xSemaphoreGetMutexHolder(xMIDIOUTSemaphore) != task && // TASK_MIDI, or a task for which it has to wait
+      !midiout_holder_waits_for_sdcard ) {
+    vTaskDelay(1);
+    sdcard_break_ms = (u8)xTaskGetTickCount();
+  }
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // functions to access J16 semaphore
 // see also mios32_config.h
 /////////////////////////////////////////////////////////////////////////////
@@ -192,8 +226,10 @@ void TASKS_J16SemaphoreTake(void)
 
 void TASKS_J16SemaphoreGive(void)
 {
-  if( xJ16Semaphore != NULL )
+  if( xJ16Semaphore != NULL ) {
     MUTEX_J16_GIVE;
+    TASKS_SDCard_Break();
+  }
 }
 
 

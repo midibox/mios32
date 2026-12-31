@@ -31,6 +31,9 @@
   while it was stopped. Now the sequencer continues to play, and the new patterns are loaded once
   the SD Card is available again
 
+- MIDI IN, USB, Ethernet and the buttons were blocked for several seconds while a session was being
+  copied or created, and the MIDI clock was sent in bursts via USB
+
 - MIOS Studio: the answers to its commands aren't mixed with MIDI events anymore, which are sent to the
   same port at the same time
 
