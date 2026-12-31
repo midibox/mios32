@@ -21,6 +21,9 @@ Existing patches can be used without changes.
 - the MIDIbox froze if a label or LCD text contained the character @ and it wasn't
   followed by a position like @(1:1:1). Now the character is displayed
 
+- the menu disappeared from the display, or was only partly displayed, if a patch was loaded
+  while the menu was open. Now it's displayed again after loading
+
 - labels of the .NGL file (e.g. "^my_label") could cause problems while another file was read:
   - the MIDIbox froze when a patch was loaded again, if its .NGC file contains an LCD line
     with such a label

@@ -33,6 +33,7 @@ repository root). The builds are done in a temporary folder;
 | virtual | `tests/virtual/locks.sh` | Sends the terminal command `sdcard` while a card with motorfader events and a snapshot (`config/locks/DEFAULT.NGC`) is loaded: loading and terminal continue (lock order MIDIOUT before SDCARD, see NG-TODO-1) | a task takes the mutexes in the opposite order and both block each other, or loading and the command don't overlap any more (then adapt the time in the test) |
 | virtual | `tests/virtual/locks_lcd.sh` | Sends terminal commands `lcd` while a script with delays changes 24 elements on the LCD: script and terminal continue (lock order MIDIOUT, LCD, SDCARD, see NG-TODO-3) | a task takes the mutexes in another order and both block each other, or no command is executed while the script runs (then adapt the time in the test) |
 | virtual | `tests/virtual/locks_snapshot.sh` | Stores and loads a snapshot with the menu buttons and sends the terminal command `sdcard` while it is stored: the command waits for the SD card (see NG-TODO-4) | the menu accesses the SD card without the SDCARD mutex, the menu messages differ, or storing and the command don't overlap any more (then adapt the time in the test) |
+| virtual | `tests/virtual/menu_redraw.sh` | Opens the menu and loads a patch with the terminal command `load DEFAULT` (`config/locks/DEFAULT.NGC`): the LCD is cleared, the menu is displayed again completely (see NG-TODO-3) | parts of the menu are missing after loading, or the menu remains on the main page |
 | device | `tests/device/boot.sh` | Uploads the firmware to a connected core module (set `MIOS32_TEST_DEVICE`, SD card in the slot; replaces the firmware on the device): boot message, terminal commands `help` and `sdcard`, and the core still answers afterwards | the core is another board, the upload fails, or a terminal command isn't answered |
 
 Not covered: AIN, AINSER, AOUT/CV, motorfaders, keyboards, button and LED
@@ -50,8 +51,8 @@ the LPC1769 and STM32F103.
 - `config/sections/`: the two patches of `tests/virtual/sections.sh`
 - `config/values/`: the patch of `tests/virtual/values.sh`
 - `config/notes/`: the two patches of `tests/virtual/notes.sh`
-- `config/locks/DEFAULT.NGC`: the configuration of `tests/virtual/locks.sh`
-  and `locks_snapshot.sh`
+- `config/locks/DEFAULT.NGC`: the configuration of `tests/virtual/locks.sh`,
+  `locks_snapshot.sh` and `menu_redraw.sh`
 - `memusage_baseline.txt`: values of the last agreed state. Update it only
   for an intended change, with
   `bin/ci_memcheck.sh --all-cores --update apps/controllers/midibox_ng_v1`
