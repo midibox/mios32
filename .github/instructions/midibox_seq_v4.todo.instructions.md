@@ -210,27 +210,32 @@ Add new entries at the end and keep the IDs.
 
 ## SEQ-TODO-6: no MIDI IN, USB, network and buttons while a session is copied
 
-- **Status:** open; cause verified in the emulation, fix not tried
-- **Affected:** all variants and cores; not a regression, the firmware before SEQ-TODO-5 does
-  the same (emulation: no USB service for 313 ms in both, that's the whole copy to the very
-  fast emulated card)
-- **Background:** on a MBHP_CORE_LPC17 the MIDI clock at USB comes in bursts of 16 (one USB
-  packet, gaps of 286 ms at 140 BPM) while a session is copied (about 13 s), and terminal
-  commands are answered after the copy. `TASK_Period1mS_LowPrio` (priority 2) copies while it
-  holds SDCARD. It also takes MIDIOUT for the message "Copy ...". `TASK_MIDI` (priority 4)
-  waits for MIDIOUT, so the copying task inherits priority 4. FreeRTOS only restores the own
-  priority when a task has released **all** mutexes, i.e. after the copy. The copy waits
-  actively for the SD card, so all tasks with priority 2 and 3 get no CPU time:
+- **Status:** done (2026-12-31, V4.099), tested in the emulation (MBHP_CORE_STM32F4), on
+  a MBHP_CORE_LPC17 and on a MBHP_CORE_STM32F4
+- **Affected:** all variants and cores (not caused by SEQ-TODO-5, older firmware does the same)
+- **Background:** `TASK_Period1mS_LowPrio` (priority 2) copies files while it holds SDCARD.
+  If a task with a higher priority waits for a mutex that it holds (e.g. `TASK_MIDI` for
+  MIDIOUT during the message "Copy ..."), it inherits the priority. FreeRTOS only restores
+  the own priority when **all** mutexes are released, i.e. after the copy. The SD card
+  driver waits actively, so the tasks with the same or a lower priority starved:
   `TASK_MIDI_Hooks` (MIDI IN, terminal, sends the USB buffer), `TASK_Hooks`, uIP,
-  `TASK_Period1mS`. The sequencer (priority 4) continues to play. The same can happen with
-  each long access of a low priority task: new session, `backup`.
-- **Proposal:** give the CPU away while the priority is inherited, in the function that
-  releases J16 after each sector (`TASKS_J16SemaphoreGive()`, `mios32/tasks.c`): if the running
-  task isn't `TASK_MIDI`, but has its priority (`uxTaskPriorityGet()`), call `vTaskDelay(1)`
-  every 1..2 ms. Not in `FILE_Copy()`: other functions have the same problem.
-- **Cost:** a few bytes flash and RAM (time of the last delay), copying takes longer.
-- **How to try:** extend `ci/tests/virtual/sdlocks.sh`: trace `MIOS32_MIDI_Periodic_mS()`
-  during the copy; then copy a session on hardware while playing and record the MIDI clock
-  at USB.
-- **Done when:** the longest gap between two calls stays below 20 ms, the clock at USB has no
-  gaps above 50 ms, the terminal answers during the copy, and all virtual tests pass.
+  `TASK_Period1mS`. The sequencer continued to play.
+- **Change:** `TASKS_SDCard_Break()` (`mios32/tasks.c`): a task that holds SDCARD with an
+  inherited priority sleeps 1 ms after 2 ms. Called after each sector (J16 released) and
+  while the card is busy after a write: new optional `MIOS32_SDCARD_BUSY_HOOK` in
+  `mios32_sdcard.c`, empty for other applications. A 1 GB card was busy for about 180 ms
+  several times in a row; the emulated card is never busy, so the virtual test doesn't
+  cover the hook.
+  No break if the sequencer waits for the task (it holds MIDIOUT, or the holder of MIDIOUT
+  waits for the card).
+- **Results** (MBHP_CORE_LPC17, session copied while playing, 8 pattern changes/s via USB):
+  longest gap between two MIDI clocks at USB during the copy 286 ms before, below 30 ms
+  now. The terminal answers during the copy. Copying takes 14..15 s instead of 13 s.
+  Emulation: `ci/tests/virtual/sdlocks.sh`. Flash +176..192 bytes, no RAM.
+  MBHP_CORE_STM32F4 with a 4 GB card (new firmware only): copied in 19..20 s while playing
+  and while stopped, no gap above 30 ms; the bank 1, mixer and song files of the copy are
+  identical to the original.
+- **Remaining:** the command `save` itself blocks `TASK_MIDI_Hooks` for about 0.5 s (4 GB
+  card: 1.9 s), because it stores the current session first.
+  A pattern change via MIDI while the sequencer is **stopped** waits until the copy is
+  finished, MIDI IN isn't handled meanwhile.

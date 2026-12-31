@@ -255,6 +255,8 @@ extern void TASKS_J16SemaphoreTake(void);
 extern void TASKS_J16SemaphoreGive(void);
 #define MIOS32_SDCARD_MUTEX_TAKE   { TASKS_J16SemaphoreTake(); }
 #define MIOS32_SDCARD_MUTEX_GIVE   { TASKS_J16SemaphoreGive(); }
+extern void TASKS_SDCard_Break(void);
+#define MIOS32_SDCARD_BUSY_HOOK    { TASKS_SDCard_Break(); }
 #define MIOS32_ENC28J60_MUTEX_TAKE { TASKS_J16SemaphoreTake(); }
 #define MIOS32_ENC28J60_MUTEX_GIVE { TASKS_J16SemaphoreGive(); }
 
