@@ -236,6 +236,33 @@ s32 SEQ_RECORD_PrintEditScreen(void)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Plays all events of a step (step recording with FWD_MIDI)
+// V4+: separate function (never inlined), because the array takes 664 bytes of the
+// stack. Only notes need it, but not CCs, e.g. of a mixer map which is sent to a bus
+// (this can happen deep in the call stack: pattern change while a song is exported)
+/////////////////////////////////////////////////////////////////////////////
+#ifdef MBSEQV4P
+static __attribute__((noinline)) void SEQ_RECORD_PlayStep(u8 track, u16 step)
+#else
+static void SEQ_RECORD_PlayStep(u8 track, u16 step)
+#endif
+{
+#ifdef MBSEQV4P
+  seq_layer_evnt_t layer_events[83];
+  s32 number_of_events = SEQ_LAYER_GetEventsPlus(track, step, layer_events, 0, 1);
+#else
+  seq_layer_evnt_t layer_events[16];
+  s32 number_of_events = SEQ_LAYER_GetEvents(track, step, layer_events, 0, 1);
+#endif
+
+  int i;
+  seq_layer_evnt_t *e = &layer_events[0];
+  for(i=0; i<number_of_events; ++e, ++i)
+    SEQ_LIVE_PlayEvent(track, e->midi_package);
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // Called from SEQ_MIDI_IN_Receive() if MIDI event has been received on
 // matching IN port and channel
 /////////////////////////////////////////////////////////////////////////////
@@ -632,19 +659,7 @@ s32 SEQ_RECORD_Receive(mios32_midi_package_t midi_package, u8 track)
 	    record_step *= 4;
 #endif
 
-#ifdef MBSEQV4P
-	  seq_layer_evnt_t layer_events[83];
-	  s32 number_of_events = SEQ_LAYER_GetEventsPlus(track, record_step, layer_events, 0, 1);
-#else
-	  seq_layer_evnt_t layer_events[16];
-	  s32 number_of_events = SEQ_LAYER_GetEvents(track, record_step, layer_events, 0, 1);
-#endif
-	  if( number_of_events > 0 ) {
-	    int i;
-	    seq_layer_evnt_t *e = &layer_events[0];
-	    for(i=0; i<number_of_events; ++e, ++i)
-	      SEQ_LIVE_PlayEvent(track, e->midi_package);
-	  }
+	  SEQ_RECORD_PlayStep(track, record_step);
 	}
       }
 

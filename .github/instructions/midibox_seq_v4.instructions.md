@@ -179,8 +179,10 @@ The unused 64 KB of CCM RAM on the STM32F4 is the first choice for V4+-only buff
 ## Known findings (captured, not fixed; decide with the maintainer)
 
 Proposed fixes that still have to be tried are in
-`midibox_seq_v4.todo.instructions.md` (SEQ-TODO-1: V4+ stacks, SEQ-TODO-2:
-V4 Lite on STM32F4, SEQ-TODO-3: disk operations outside of the UI callbacks).
+`midibox_seq_v4.todo.instructions.md` (SEQ-TODO-2: V4 Lite on STM32F4). V4+ stacks:
+the calculated worst case fits (SEQ-TODO-1); no large local arrays in functions which are called deep in
+the call stack (recording, sequencer core). Don't move disk operations to another task (SEQ-TODO-3, rejected):
+they run in the calling task by intention, for the fastest response.
 
 Stack figures are static upper bounds of `ci_memcheck.sh` (`avstack.pl` with
 the call edges of `ci/ci.cfg`), judged on MBHP_CORE_STM32F4, the core
@@ -188,14 +190,14 @@ with the highest priority. They exceed the configured sizes, partly through path
 that can't occur together; check them with `avstack.pl --path <task>`.
 Bytes, configured size in brackets:
 
-| Task | V4+ (F4) | V4+ without debug output | V4 Lite (F4) | V4 Lite without debug output |
+| Task | V4+ (F4) | V4+ possible paths (SEQ-TODO-1) | V4 Lite (F4) | V4 Lite without debug output (V4.098) |
 |---|---|---|---|---|
-| `TASK_Hooks` | 2732 (2100) | 2308 | 1624 (1000) | 1040 |
-| `TASK_MIDI_Hooks` | 2880 (2100) | 2456 | 2080 (1200) | 1604 |
-| `TASK_MIDI` | 2368 (2100) | 1944 | 1828 (1400) | 1352 |
-| `TASK_Period1mS` | 2748 (2100) | 2324 | 1760 (1400) | 1284 |
-| `TASK_Period1mS_LowPrio` | 2124 (1400) | 1568 | 1968 (1400) | 1512 |
-| uIP task | 1116 (2100) | 544 | 1116 (512) | 544 |
+| `TASK_Hooks` | 2680 (2100) | 1812 | 1508 (1000) | 1040 |
+| `TASK_MIDI_Hooks` | 2828 (2100) | 1960 | 1948 (1200) | 1604 |
+| `TASK_MIDI` | 2348 (2100) | 1700 | 1720 (1400) | 1352 |
+| `TASK_Period1mS` | 2696 (2100) | 1828 | 1644 (1400) | 1284 |
+| `TASK_Period1mS_LowPrio` | 2000 (1400) | 1236 | 1844 (1400) | 1512 |
+| uIP task | 1024 (2100) | - | 1024 (512) | 544 |
 
 ("without debug output" = `MIOS32_MIDI_SendDebug*` and `APP_SendDebugMessage`
 treated as leaf, +64 for the context switch.) On MBHP_CORE_STM32

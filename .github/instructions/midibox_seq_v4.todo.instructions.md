@@ -21,7 +21,9 @@ Add new entries at the end and keep the IDs.
 
 ## SEQ-TODO-1: V4+ task stacks too small for the worst case
 
-- **Status:** open
+- **Status:** done without bigger stacks (2026-12-31, V4.099), tested in the emulation and on
+  a MBHP_CORE_STM32F4. The estimates of `ci_memcheck.sh` stay above the stack sizes, see
+  "Results".
 - **Affected:** MIDIbox SEQ V4+ (MBHP_CORE_STM32F4, `MBSEQV4P`)
 - **Background:** the static stack analysis of `bin/ci_memcheck.sh`
   (2026-12-18, V4.098) gives worst-case estimates above the configured
@@ -43,6 +45,40 @@ Add new entries at the end and keep the IDs.
   buttons (`TASK_Period1mS`). Some of the chained paths are probably
   infeasible (see "Known findings" in `midibox_seq_v4.instructions.md`),
   so the real use may be lower. Nobody has seen a crash from this so far.
+- **Change:**
+  - `SEQ_RECORD_PlayStep()` (`seq_record.c`): the array for 83 events (664 bytes, `MBSEQV4P`
+    only) is in a separate function which is only called for notes. Before, each recorded
+    event reserved it, e.g. also the CCs of a mixer map which is sent to a bus. This can
+    happen deep in the call stack (pattern change during a song export).
+  - `SEQ_CORE_Tick()`: no live patterns (`SEQ_LIVE_NewStep()`) during a MIDI file export;
+    they also muted the exported step.
+- **Results** (bytes): calculated = `avstack.pl` + 64. Not counted, because it can't happen
+  together: debug messages of internal errors, notes from the mixer map (sends only CC and
+  PC), MIDI clock during an export, the edit page during backup/format (shows the progress).
+
+  | Task | Configured | Calculated before | Calculated now | Highest measured value |
+  |---|---|---|---|---|
+  | `TASK_MIDI_Hooks` | 2100 | 2332 | 1960 | 1576 (song export) |
+  | `TASK_Hooks` | 2100 | 2184 | 1812 | buttons and encoders not used |
+  | `TASK_Period1mS` | 2100 | 2200 | 1828 | 560 (before the change: 932, same actions) |
+  | `TASK_MIDI` | 2100 | 1852 | 1700 | 1128 |
+  | `TASK_Period1mS_LowPrio` | 1400 | 1236 | 1236 | 1160 (before the change; now 1128) |
+
+  Minimum free heap 2912 of 20480 bytes (the MIDI out queue allocates its 4 KB at once).
+  Measured with the terminal command `memory`, buttons via MIDI remote key.
+  - Before and after the change: mixer map to Bus4 on pattern changes while recording, song
+    export (both files identical), recording of notes.
+  - Only before the change: new session, session copy while playing, pattern and session
+    import, MIDI file export of all groups, MIDI file import and play, preset store and load,
+    live recording.
+  - Not covered (calculated only): a song export with pattern changes and such a mixer map,
+    a held live pattern during an export, OSC ports, BLM, real buttons and encoders, SD card
+    errors.
+- **Rejected alternatives:** a static array (+664 bytes RAM); recording disabled during the
+  export (the mixer map to a bus while recording is a valid use case, maintainer).
+
+The bigger stacks proposed before (not required anymore):
+
 - **Proposal** (configuration only, `mios32/mios32_config.h`, inside the
   existing `#ifdef MBSEQV4P` blocks):
 
@@ -122,8 +158,10 @@ Add new entries at the end and keep the IDs.
 
 ## SEQ-TODO-3: run disk operations outside of the UI callbacks
 
-- **Status:** open (larger change, design to be agreed with the maintainer)
-- **Affected:** all variants and cores; the real fix behind SEQ-TODO-1/2
+- **Status:** rejected (2026-12-31, maintainer): disk operations run in the different tasks
+  by intention, e.g. in `TASK_MIDI_Hooks`, to get the fastest response. Don't move them to
+  another task; the stacks have to be large enough for them (SEQ-TODO-1/2).
+- **Affected:** all variants and cores
 - **Background:** `seq_ui_disk.c` runs SD operations and the MIDI file export
   directly in `Button_Handler`/`Encoder_Handler`. Every task that can call
   the UI handlers (hooks, remote, BLM) needs stack for the deepest SD path.
