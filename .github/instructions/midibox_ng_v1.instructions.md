@@ -42,7 +42,9 @@ No tasks of its own, but five recursive mutexes (`tasks.h`):
 | `TASK_MIDI_Hooks` | MIDI IN, SysEx, terminal, MIDI clock |
 | uIP task | Ethernet, OSC |
 
-- Lock order of all tasks: `MUTEX_MIDIOUT`, `MUTEX_LCD`, `MUTEX_SDCARD`.
+- Lock order of all tasks: `MUTEX_MIDIOUT`, `MUTEX_LCD`, `MUTEX_SDCARD`. `MUTEX_UIP`
+  comes after MIDIOUT, too: the uIP task takes MIDIOUT first
+  (`UIP_TASK_MIDIOUT_BEFORE_UIP`, NG-TODO-10).
   Reason: scripts and the terminal print with MIDIOUT taken, and labels are
   read from the SD card with LCD taken. Everything that can send MIDI events
   or start scripts while it reads files (`MBNG_FILE_LoadAllFiles()`,

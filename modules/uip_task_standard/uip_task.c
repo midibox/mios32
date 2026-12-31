@@ -200,6 +200,19 @@ static void UIP_TASK_Handler(void *pvParameters)
     vTaskDelayUntil(&xLastExecutionTime, 1 / portTICK_RATE_MS);
 #endif
 
+#if UIP_TASK_MIDIOUT_BEFORE_UIP
+    // received OSC messages are handled by the application while MUTEX_UIP is taken.
+    // If it sends MIDI there, MIDIOUT has to be taken before UIP like in all other tasks,
+    // otherwise two tasks can wait for each other endlessly.
+    // Not required (and no packet will be read) as long as there is no network connection
+    u8 service_network = network_device_available();
+    if( service_network ) {
+      UIP_TASK_MUTEX_MIDIOUT_TAKE;
+    }
+#else
+    const u8 service_network = 1;
+#endif
+
     // take over exclusive access to UIP functions
     MUTEX_UIP_TAKE;
 
@@ -217,7 +230,7 @@ static void UIP_TASK_Handler(void *pvParameters)
       UIP_TASK_DHCP_Init();
     OSC_SERVER_InitHandler();
 
-    if( network_device_available() ) {
+    if( service_network && network_device_available() ) {
       uip_len = network_device_read();
 
       if( uip_len > 0 ) {
@@ -278,6 +291,12 @@ static void UIP_TASK_Handler(void *pvParameters)
 
     // release exclusive access to UIP functions
     MUTEX_UIP_GIVE;
+
+#if UIP_TASK_MIDIOUT_BEFORE_UIP
+    if( service_network ) {
+      UIP_TASK_MUTEX_MIDIOUT_GIVE;
+    }
+#endif
 
     // print messages without MUTEX_UIP: a task which sends OSC packets takes the mutexes
     // in the opposite order (MIDIOUT, UIP), this would lead to a deadlock

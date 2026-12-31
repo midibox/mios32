@@ -10,6 +10,9 @@ Existing patches can be used without changes.
   - a patch or snapshot was loaded while a command was received from the MIOS Terminal
     (or from the File Browser of MIOS Studio)
   - a .NGR script changed the display while a command was received from the MIOS Terminal
+  - OSC messages were received via Ethernet while MIDI events, buttons, encoders or scripts
+    sent OSC messages. Please note: OSC messages which are received while a patch is
+    loaded (less than a second) can be lost
 
 - the MIDIbox could crash if many elements forward to each other in a chain (fwd_id, radio
   groups, or EVENT_RECEIVER which emulates an encoder). This affected especially

@@ -130,7 +130,7 @@ keep the IDs.
   idle task 1352, `TASK_Hooks` 736, uIP task 344.
 - **Accepted limitation:** patches which combine OSC with long chains of forwards,
   scripts and labels can still overflow a stack (crash). Not seen so far.
-  OSC isn't covered by the measurements. Sending an event via
+  OSC isn't covered by the measurements above (measured on the LPC17: NG-TODO-5). Sending an event via
   OSC adds up to about 570 bytes (calculated from the call path). Received OSC
   messages are handled in the uIP task (`osc_server.c` calls
   `APP_MIDI_NotifyPackage()`), which adds roughly 200 bytes. Together with the
@@ -218,8 +218,8 @@ keep the IDs.
 
 ## NG-TODO-5: nested forwards need too much stack (LPC17)
 
-- **Status:** fixed in the code (2026-12-30), tested in the emulation and on a
-  MBHP_CORE_LPC17. OSC/Ethernet and scripts still have to be measured there.
+- **Status:** done (2026-12-31, V1.038), tested in the emulation and on a
+  MBHP_CORE_LPC17, with OSC/Ethernet.
 - **Affected:** MIDIbox NG V1, all cores; critical on MBHP_CORE_LPC17 with 2048
   bytes per task and no free RAM for larger stacks.
 - **Background:** each forward (`fwd_id`, up to 5 levels) called the functions
@@ -260,11 +260,19 @@ keep the IDs.
   400 CCs at intervals of 10 ms: all 3000 forwarded events correct.
 - **Cost:** about 920 bytes of flash; 168 bytes of AHB RAM on the LPC17, 160 bytes
   of RAM on the other cores.
-- **Open:** OSC/Ethernet. A script in the background task that restores a snapshot
-  needs 1600 bytes on hardware (NG-TODO-8); a script with 5 forwards through radio
-  groups was only measured in the emulation (1472 bytes).
-- **Done when:** the open points are measured on a MBHP_CORE_LPC17 with at least
-  200 bytes of free stack, noted here with date.
+- **Results on hardware with OSC/Ethernet** (2026-12-31, MBHP_CORE_LPC17, all events
+  sent to USB1 and OSC1, transfer mode TouchOSC, debug messages on except for the
+  buttons and encoders), highest use of 2048 bytes:
+
+  | Task | Scenario | Used |
+  |---|---|---|
+  | idle task | script saves and restores a snapshot | 1672 |
+  | idle task | script, 2 x 5 forwards through radio groups, SysEx with label | 1344 |
+  | `TASK_MIDI_Hooks` | patch loaded; received CC, 5 forwards, SysEx with label | 1416 |
+  | uIP task | received OSC message, 5 forwards, SysEx with label | 1384 |
+  | `TASK_Hooks` | buttons and encoders, 5 forwards, SysEx with label | 1088 |
+
+  At least 376 bytes stay free. The freeze found by this test: NG-TODO-10.
 
 ---
 
@@ -367,3 +375,31 @@ keep the IDs.
 - **Test:** `ci/tests/virtual/values.sh`. On hardware the same script was used with
   `USB1` instead of `OUT1`: same MIDI events, only the NRPN number is repeated for
   each event (`MBNG_EVENT_SendOptimizedNRPN()` leaves it out at MIDI OUT1-4 only).
+
+---
+
+## NG-TODO-10: freeze when OSC messages are received and sent
+
+- **Status:** done (2026-12-31, V1.038), tested on a MBHP_CORE_LPC17. Not tested on a
+  STM32F4 with MBHP_ETH; the emulation has no Ethernet.
+- **Affected:** MIDIbox NG V1, all cores with Ethernet, if OSC messages are received
+  while another task sends via OSC (OSC1 is a default port of all elements).
+- **Background:** the uIP task handles a received OSC message with `MUTEX_UIP` taken;
+  the event handler then takes MIDIOUT. All other tasks take MIDIOUT, then UIP.
+  Each task waited for the other one: no USB, no ping, reset required.
+- **Change:**
+  - `UIP_TASK_MIDIOUT_BEFORE_UIP` (`uip_task.h`, default 0, set in `mios32_config.h` of
+    MIDIbox NG): the uIP task takes MIDIOUT before UIP as long as there is a network
+    connection
+  - `OSC_SERVER_SendPacket()` clears `uip_slen`: otherwise uIP would send an answer to
+    a received message a second time, to port 0 (found in the code, not observed)
+  - `network-device.c` of the LPC17: the buffer for the serial number was one byte too
+    small. The terminating zero changed a saved register of the uIP task; depending
+    on the compiled code this led to a hard fault at the start
+- **Drawback:** no network packets are handled while a patch is loaded (up to 0.9 s).
+- **Results on hardware** (300 CCs and 300 OSC messages at the same time, 15 OSC
+  messages sent for each): the old firmware froze after about 2500 of 9000 messages.
+  The new one returned all 36000 messages of a run with 1200 + 1200, and
+  kept answering with scripts, snapshots and OSC messages at the same time.
+- **Cost:** 40 bytes of flash, no RAM.
+- **Open:** several messages in one OSC packet, other applications: MIOS32-TODO-7.

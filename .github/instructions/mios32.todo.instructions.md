@@ -193,3 +193,22 @@ GitHub CI runs the `compile` and `virtual` levels.
 - **Test:** `ci/test_headless.sh` (`make test` in `tools/mios_studio`): a virtual MIDI
   port sends messages without a break while MIOS Studio quits. Before the change it
   crashed in 5 of 5 runs, afterwards in none. Only on macOS.
+
+---
+
+## MIOS32-TODO-7: received OSC messages which are answered via OSC
+
+- **Status:** open, found in the code (2026-12-31), not reproduced.
+- **Affected:** applications with `modules/uip_task_standard`.
+- **Findings:**
+  1. `uip_buf` is used for received and sent packets. If a received OSC packet
+     contains several messages (bundle) or a SysEx string, and the first part is
+     answered via OSC, the answer overwrites the parts which aren't handled yet.
+     The fix needs a copy of the received data: RAM, ask the maintainer.
+  2. lock order: an application that takes MIDIOUT while it handles a received OSC
+     message, and sends OSC messages from other tasks, can freeze like MIDIbox NG
+     (NG-TODO-10). MIDIO128 V3, LoopA, MB909 and MIDIbox SEQ V4 have to be checked;
+     `UIP_TASK_MIDIOUT_BEFORE_UIP 1` solves it, but delays the network, and MIDI OUT
+     waits while packets are handled.
+- **Done when:** each application is checked, and a bundle of two messages which are
+  both answered works on hardware.
