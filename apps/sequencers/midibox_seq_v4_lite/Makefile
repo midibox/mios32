@@ -128,6 +128,7 @@ THUMB_SOURCE    = $(MIDIBOX_SEQ_V4_PATH)/core/app.c \
 		$(MIDIBOX_SEQ_V4_PATH)/core/seq_mixer.c \
 		$(MIDIBOX_SEQ_V4_PATH)/core/seq_song.c \
 		$(MIDIBOX_SEQ_V4_PATH)/core/seq_terminal.c \
+		$(MIDIBOX_SEQ_V4_PATH)/core/seq_terminal_ai.c \
 		$(MIDIBOX_SEQ_V4_PATH)/core/seq_statistics.c
 
 # (following source stubs not relevant for Cortex M3 derivatives)

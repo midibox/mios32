@@ -17,6 +17,7 @@
 
 #include <mios32.h>
 #include <string.h>
+#include <stddef.h>
 #include <blm.h>
 #include <seq_midi_out.h>
 #include <seq_bpm.h>
@@ -2442,6 +2443,102 @@ static s32 SEQ_UI_Button_EncBtnFwd(s32 depressed)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Names of the buttons and encoders for the terminal commands "ai button" and
+// "ai enc". The buttons are named like BUTTON_* in the MBSEQ_HW file, but they
+// are also available if no pin is assigned
+/////////////////////////////////////////////////////////////////////////////
+
+// the pin of a button which is pressed by the terminal command: SEQ_UI_BUTTON_VIRTUAL_PIN + index in seq_hwcfg_button
+#define BUTTON_IX(button)  (offsetof(seq_hwcfg_button_t, button) / sizeof(u16))
+#define IS_BUTTON(button)  (pin == seq_hwcfg_button.button || pin == (SEQ_UI_BUTTON_VIRTUAL_PIN + BUTTON_IX(button)))
+
+const terminal_ai_name_t seq_ui_button_names[] = {
+  { "gp", BUTTON_IX(gp[0]), SEQ_HWCFG_NUM_GP },
+  { "track", BUTTON_IX(track[0]), SEQ_HWCFG_NUM_TRACK },
+  { "group", BUTTON_IX(group[0]), SEQ_HWCFG_NUM_GROUP },
+  { "par_layer_", BUTTON_IX(par_layer[0]), TERMINAL_AI_LETTERS(3) },
+  { "trg_layer_", BUTTON_IX(trg_layer[0]), TERMINAL_AI_LETTERS(3) },
+  { "direct_track", BUTTON_IX(direct_track[0]), SEQ_HWCFG_NUM_DIRECT_TRACK },
+  { "direct_bookmark", BUTTON_IX(direct_bookmark[0]), SEQ_HWCFG_NUM_DIRECT_BOOKMARK },
+  { "enc", BUTTON_IX(enc[1]), 16 },
+  { "down", BUTTON_IX(down), 1 },
+  { "up", BUTTON_IX(up), 1 },
+  { "left", BUTTON_IX(left), 1 },
+  { "right", BUTTON_IX(right), 1 },
+  { "scrub", BUTTON_IX(scrub), 1 },
+  { "metronome", BUTTON_IX(metronome), 1 },
+  { "record", BUTTON_IX(record), 1 },
+  { "jam_live", BUTTON_IX(jam_live), 1 },
+  { "jam_step", BUTTON_IX(jam_step), 1 },
+  { "live", BUTTON_IX(live), 1 },
+  { "stop", BUTTON_IX(stop), 1 },
+  { "pause", BUTTON_IX(pause), 1 },
+  { "play", BUTTON_IX(play), 1 },
+  { "rew", BUTTON_IX(rew), 1 },
+  { "fwd", BUTTON_IX(fwd), 1 },
+  { "loop", BUTTON_IX(loop), 1 },
+  { "follow", BUTTON_IX(follow), 1 },
+  { "menu", BUTTON_IX(menu), 1 },
+  { "select", BUTTON_IX(select), 1 },
+  { "exit", BUTTON_IX(exit), 1 },
+  { "bookmark", BUTTON_IX(bookmark), 1 },
+  { "edit", BUTTON_IX(edit), 1 },
+  { "mute", BUTTON_IX(mute), 1 },
+  { "pattern", BUTTON_IX(pattern), 1 },
+  { "song", BUTTON_IX(song), 1 },
+  { "phrase", BUTTON_IX(phrase), 1 },
+  { "solo", BUTTON_IX(solo), 1 },
+  { "fast", BUTTON_IX(fast), 1 },
+  { "fast2", BUTTON_IX(fast2), 1 },
+  { "all", BUTTON_IX(all), 1 },
+  { "utility", BUTTON_IX(utility), 1 },
+  { "step_view", BUTTON_IX(step_view), 1 },
+  { "trg_layer_sel", BUTTON_IX(trg_layer_sel), 1 },
+  { "par_layer_sel", BUTTON_IX(par_layer_sel), 1 },
+  { "ins_sel", BUTTON_IX(ins_sel), 1 },
+  { "track_sel", BUTTON_IX(track_sel), 1 },
+  { "tap_tempo", BUTTON_IX(tap_tempo), 1 },
+  { "tempo_preset", BUTTON_IX(tempo_preset), 1 },
+  { "ext_restart", BUTTON_IX(ext_restart), 1 },
+  { "copy", BUTTON_IX(copy), 1 },
+  { "paste", BUTTON_IX(paste), 1 },
+  { "clear", BUTTON_IX(clear), 1 },
+  { "undo", BUTTON_IX(undo), 1 },
+  { "move", BUTTON_IX(move), 1 },
+  { "scroll", BUTTON_IX(scroll), 1 },
+  { "mixer", BUTTON_IX(mixer), 1 },
+  { "save", BUTTON_IX(save), 1 },
+  { "save_all", BUTTON_IX(save_all), 1 },
+  { "track_mode", BUTTON_IX(track_mode), 1 },
+  { "track_groove", BUTTON_IX(track_groove), 1 },
+  { "track_length", BUTTON_IX(track_length), 1 },
+  { "track_direction", BUTTON_IX(track_direction), 1 },
+  { "track_morph", BUTTON_IX(track_morph), 1 },
+  { "track_transpose", BUTTON_IX(track_transpose), 1 },
+  { "fx", BUTTON_IX(fx), 1 },
+  { "mute_all_tracks", BUTTON_IX(mute_all_tracks), 1 },
+  { "mute_track_layers", BUTTON_IX(mute_track_layers), 1 },
+  { "mute_all_tracks_and_layers", BUTTON_IX(mute_all_tracks_and_layers), 1 },
+  { "unmute_all_tracks", BUTTON_IX(unmute_all_tracks), 1 },
+  { "unmute_track_layers", BUTTON_IX(unmute_track_layers), 1 },
+  { "unmute_all_tracks_and_layers", BUTTON_IX(unmute_all_tracks_and_layers), 1 },
+  { "footswitch", BUTTON_IX(footswitch), 1 },
+  { "enc_btn_fwd", BUTTON_IX(enc_btn_fwd), 1 },
+  { "pattern_rmx", BUTTON_IX(pattern_remix), 1 },
+  { "enc_datawheel", BUTTON_IX(enc[0]), 1 },
+  { "enc_bpm", BUTTON_IX(enc[17]), 1 },
+  { NULL, 0, 0 }
+};
+
+const terminal_ai_name_t seq_ui_encoder_names[] = {
+  { "datawheel", 0, 1 },
+  { "gp", 1, 16 },
+  { "bpm", 17, 1 },
+  { NULL, 0, 0 }
+};
+
+
+/////////////////////////////////////////////////////////////////////////////
 // Button handler
 /////////////////////////////////////////////////////////////////////////////
 s32 SEQ_UI_Button_Handler(u32 pin, u32 pin_value)
@@ -2476,178 +2573,178 @@ s32 SEQ_UI_Button_Handler(u32 pin, u32 pin_value)
   // the resulting ASM doesn't look that bad!
 
   for(i=0; i<SEQ_HWCFG_NUM_GP; ++i)
-    if( pin == seq_hwcfg_button.gp[i] )
+    if( IS_BUTTON(gp[i]) )
       return SEQ_UI_Button_GP(pin_value, i);
 
   for(i=0; i<SEQ_HWCFG_NUM_TRACK; ++i)
-    if( pin == seq_hwcfg_button.track[i] )
+    if( IS_BUTTON(track[i]) )
       return SEQ_UI_Button_Track(pin_value, i);
 
   for(i=0; i<SEQ_HWCFG_NUM_DIRECT_TRACK; ++i)
-    if( pin == seq_hwcfg_button.direct_track[i] )
+    if( IS_BUTTON(direct_track[i]) )
       return SEQ_UI_Button_DirectTrack(pin_value, i);
 
   for(i=0; i<SEQ_HWCFG_NUM_DIRECT_BOOKMARK; ++i)
-    if( pin == seq_hwcfg_button.direct_bookmark[i] )
+    if( IS_BUTTON(direct_bookmark[i]) )
       return SEQ_UI_Button_DirectBookmark(pin_value, i);
 
   for(i=0; i<SEQ_HWCFG_NUM_ENCODERS; ++i)
-    if( pin == seq_hwcfg_button.enc[i] )
+    if( IS_BUTTON(enc[i]) )
       return SEQ_UI_Button_Enc(pin_value, i);
 
-  if( pin == seq_hwcfg_button.track_sel )
+  if( IS_BUTTON(track_sel) )
     return SEQ_UI_Button_TrackSel(pin_value);
 
   for(i=0; i<SEQ_HWCFG_NUM_GROUP; ++i)
-    if( pin == seq_hwcfg_button.group[i] )
+    if( IS_BUTTON(group[i]) )
       return SEQ_UI_Button_Group(pin_value, i);
 
   for(i=0; i<SEQ_HWCFG_NUM_PAR_LAYER; ++i)
-    if( pin == seq_hwcfg_button.par_layer[i] )
+    if( IS_BUTTON(par_layer[i]) )
       return SEQ_UI_Button_ParLayer(pin_value, i);
-  if( pin == seq_hwcfg_button.par_layer_sel )
+  if( IS_BUTTON(par_layer_sel) )
     return SEQ_UI_Button_ParLayerSel(pin_value);
 
   for(i=0; i<SEQ_HWCFG_NUM_TRG_LAYER; ++i)
-    if( pin == seq_hwcfg_button.trg_layer[i] )
+    if( IS_BUTTON(trg_layer[i]) )
       return SEQ_UI_Button_TrgLayer(pin_value, i);
-  if( pin == seq_hwcfg_button.trg_layer_sel )
+  if( IS_BUTTON(trg_layer_sel) )
     return SEQ_UI_Button_TrgLayerSel(pin_value);
-  if( pin == seq_hwcfg_button.ins_sel )
+  if( IS_BUTTON(ins_sel) )
     return SEQ_UI_Button_InsSel(pin_value);
 
-  if( pin == seq_hwcfg_button.left )
+  if( IS_BUTTON(left) )
     return SEQ_UI_Button_Left(pin_value);
-  if( pin == seq_hwcfg_button.right )
+  if( IS_BUTTON(right) )
     return SEQ_UI_Button_Right(pin_value);
-  if( pin == seq_hwcfg_button.down )
+  if( IS_BUTTON(down) )
     return SEQ_UI_Button_Down(pin_value);
-  if( pin == seq_hwcfg_button.up )
+  if( IS_BUTTON(up) )
     return SEQ_UI_Button_Up(pin_value);
 
-  if( pin == seq_hwcfg_button.scrub )
+  if( IS_BUTTON(scrub) )
     return SEQ_UI_Button_Scrub(pin_value);
-  if( pin == seq_hwcfg_button.metronome )
+  if( IS_BUTTON(metronome) )
     return SEQ_UI_Button_Metronome(pin_value);
 
-  if( pin == seq_hwcfg_button.record )
+  if( IS_BUTTON(record) )
     return SEQ_UI_Button_Record(pin_value);
-  if( pin == seq_hwcfg_button.jam_live )
+  if( IS_BUTTON(jam_live) )
     return SEQ_UI_Button_JamLive(pin_value);
-  if( pin == seq_hwcfg_button.jam_step )
+  if( IS_BUTTON(jam_step) )
     return SEQ_UI_Button_JamStep(pin_value);
-  if( pin == seq_hwcfg_button.live )
+  if( IS_BUTTON(live) )
     return SEQ_UI_Button_Live(pin_value);
 
-  if( pin == seq_hwcfg_button.stop )
+  if( IS_BUTTON(stop) )
     return SEQ_UI_Button_Stop(pin_value);
-  if( pin == seq_hwcfg_button.pause )
+  if( IS_BUTTON(pause) )
     return SEQ_UI_Button_Pause(pin_value);
-  if( pin == seq_hwcfg_button.play )
+  if( IS_BUTTON(play) )
     return SEQ_UI_Button_Play(pin_value);
-  if( pin == seq_hwcfg_button.rew )
+  if( IS_BUTTON(rew) )
     return SEQ_UI_Button_Rew(pin_value);
-  if( pin == seq_hwcfg_button.fwd )
+  if( IS_BUTTON(fwd) )
     return SEQ_UI_Button_Fwd(pin_value);
-  if( pin == seq_hwcfg_button.loop )
+  if( IS_BUTTON(loop) )
     return SEQ_UI_Button_Loop(pin_value);
-  if( pin == seq_hwcfg_button.follow )
+  if( IS_BUTTON(follow) )
     return SEQ_UI_Button_Follow(pin_value);
 
-  if( pin == seq_hwcfg_button.utility )
+  if( IS_BUTTON(utility) )
     return SEQ_UI_Button_Utility(pin_value);
-  if( pin == seq_hwcfg_button.copy )
+  if( IS_BUTTON(copy) )
     return SEQ_UI_Button_Copy(pin_value);
-  if( pin == seq_hwcfg_button.paste )
+  if( IS_BUTTON(paste) )
     return SEQ_UI_Button_Paste(pin_value);
-  if( pin == seq_hwcfg_button.clear )
+  if( IS_BUTTON(clear) )
     return SEQ_UI_Button_Clear(pin_value);
-  if( pin == seq_hwcfg_button.undo )
+  if( IS_BUTTON(undo) )
     return SEQ_UI_Button_Undo(pin_value);
-  if( pin == seq_hwcfg_button.move )
+  if( IS_BUTTON(move) )
     return SEQ_UI_Button_Move(pin_value);
-  if( pin == seq_hwcfg_button.scroll )
+  if( IS_BUTTON(scroll) )
     return SEQ_UI_Button_Scroll(pin_value);
 
-  if( pin == seq_hwcfg_button.menu )
+  if( IS_BUTTON(menu) )
     return SEQ_UI_Button_Menu(pin_value);
-  if( pin == seq_hwcfg_button.bookmark )
+  if( IS_BUTTON(bookmark) )
     return SEQ_UI_Button_Bookmark(pin_value);
-  if( pin == seq_hwcfg_button.select )
+  if( IS_BUTTON(select) )
     return SEQ_UI_Button_Select(pin_value);
-  if( pin == seq_hwcfg_button.exit )
+  if( IS_BUTTON(exit) )
     return SEQ_UI_Button_Exit(pin_value);
 
-  if( pin == seq_hwcfg_button.tap_tempo )
+  if( IS_BUTTON(tap_tempo) )
     return SEQ_UI_Button_TapTempo(pin_value);
-  if( pin == seq_hwcfg_button.tempo_preset )
+  if( IS_BUTTON(tempo_preset) )
     return SEQ_UI_Button_TempoPreset(pin_value);
-  if( pin == seq_hwcfg_button.ext_restart )
+  if( IS_BUTTON(ext_restart) )
     return SEQ_UI_Button_ExtRestart(pin_value);
 
-  if( pin == seq_hwcfg_button.edit )
+  if( IS_BUTTON(edit) )
     return SEQ_UI_Button_Edit(pin_value);
-  if( pin == seq_hwcfg_button.mute )
+  if( IS_BUTTON(mute) )
     return SEQ_UI_Button_Mute(pin_value);
-  if( pin == seq_hwcfg_button.pattern )
+  if( IS_BUTTON(pattern) )
     return SEQ_UI_Button_Pattern(pin_value);
-  if( pin == seq_hwcfg_button.song )
+  if( IS_BUTTON(song) )
     return SEQ_UI_Button_Song(pin_value);
-  if( pin == seq_hwcfg_button.phrase )
+  if( IS_BUTTON(phrase) )
     return SEQ_UI_Button_Phrase(pin_value);
 
-  if( pin == seq_hwcfg_button.solo )
+  if( IS_BUTTON(solo) )
     return SEQ_UI_Button_Solo(pin_value);
-  if( pin == seq_hwcfg_button.fast )
+  if( IS_BUTTON(fast) )
     return SEQ_UI_Button_Fast(pin_value);
-  if( pin == seq_hwcfg_button.fast2 )
+  if( IS_BUTTON(fast2) )
     return SEQ_UI_Button_Fast2(pin_value);
-  if( pin == seq_hwcfg_button.all )
+  if( IS_BUTTON(all) )
     return SEQ_UI_Button_All(pin_value);
 
-  if( pin == seq_hwcfg_button.step_view )
+  if( IS_BUTTON(step_view) )
     return SEQ_UI_Button_StepView(pin_value);
 
-  if( pin == seq_hwcfg_button.mixer )
+  if( IS_BUTTON(mixer) )
     return SEQ_UI_Button_Mixer(pin_value);
 
-  if( pin == seq_hwcfg_button.save )
+  if( IS_BUTTON(save) )
     return SEQ_UI_Button_Save(pin_value);
-  if( pin == seq_hwcfg_button.save_all )
+  if( IS_BUTTON(save_all) )
     return SEQ_UI_Button_SaveAll(pin_value);
 
-  if( pin == seq_hwcfg_button.track_mode )
+  if( IS_BUTTON(track_mode) )
     return SEQ_UI_Button_TrackMode(pin_value);
-  if( pin == seq_hwcfg_button.track_groove )
+  if( IS_BUTTON(track_groove) )
     return SEQ_UI_Button_TrackGroove(pin_value);
-  if( pin == seq_hwcfg_button.track_length )
+  if( IS_BUTTON(track_length) )
     return SEQ_UI_Button_TrackLength(pin_value);
-  if( pin == seq_hwcfg_button.track_direction )
+  if( IS_BUTTON(track_direction) )
     return SEQ_UI_Button_TrackDirection(pin_value);
-  if( pin == seq_hwcfg_button.track_morph )
+  if( IS_BUTTON(track_morph) )
     return SEQ_UI_Button_TrackMorph(pin_value);
-  if( pin == seq_hwcfg_button.track_transpose )
+  if( IS_BUTTON(track_transpose) )
     return SEQ_UI_Button_TrackTranspose(pin_value);
-  if( pin == seq_hwcfg_button.fx )
+  if( IS_BUTTON(fx) )
     return SEQ_UI_Button_Fx(pin_value);
-  if( pin == seq_hwcfg_button.footswitch )
+  if( IS_BUTTON(footswitch) )
     return SEQ_UI_Button_FootSwitch(pin_value);
-  if( pin == seq_hwcfg_button.enc_btn_fwd )
+  if( IS_BUTTON(enc_btn_fwd) )
     return SEQ_UI_Button_EncBtnFwd(pin_value);
-  if( pin == seq_hwcfg_button.pattern_remix )
+  if( IS_BUTTON(pattern_remix) )
     return SEQ_UI_Button_Pattern_Remix(pin_value);
 
-  if( pin == seq_hwcfg_button.mute_all_tracks )
+  if( IS_BUTTON(mute_all_tracks) )
     return SEQ_UI_Button_MuteAllTracks(pin_value);
-  if( pin == seq_hwcfg_button.mute_track_layers )
+  if( IS_BUTTON(mute_track_layers) )
     return SEQ_UI_Button_MuteTrackLayers(pin_value);
-  if( pin == seq_hwcfg_button.mute_all_tracks_and_layers )
+  if( IS_BUTTON(mute_all_tracks_and_layers) )
     return SEQ_UI_Button_MuteAllTracksAndLayers(pin_value);
-  if( pin == seq_hwcfg_button.unmute_all_tracks )
+  if( IS_BUTTON(unmute_all_tracks) )
     return SEQ_UI_Button_UnMuteAllTracks(pin_value);
-  if( pin == seq_hwcfg_button.unmute_track_layers )
+  if( IS_BUTTON(unmute_track_layers) )
     return SEQ_UI_Button_UnMuteTrackLayers(pin_value);
-  if( pin == seq_hwcfg_button.unmute_all_tracks_and_layers )
+  if( IS_BUTTON(unmute_all_tracks_and_layers) )
     return SEQ_UI_Button_UnMuteAllTracksAndLayers(pin_value);
 
   // always print debugging message

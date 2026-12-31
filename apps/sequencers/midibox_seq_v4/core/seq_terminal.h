@@ -19,6 +19,9 @@
 // Global definitions
 /////////////////////////////////////////////////////////////////////////////
 
+// size of the command line buffer, incl. terminator
+#define SEQ_TERMINAL_LINE_SIZE 100
+
 
 /////////////////////////////////////////////////////////////////////////////
 // Global Types
@@ -32,6 +35,7 @@
 extern s32 SEQ_TERMINAL_Init(u32 mode);
 extern s32 SEQ_TERMINAL_Parse(mios32_midi_port_t port, char byte);
 extern s32 SEQ_TERMINAL_ParseLine(char *input, void *_output_function);
+extern char *SEQ_TERMINAL_LineBufferGet(void);
 
 extern s32 SEQ_TERMINAL_PrintHelp(void *_output_function);
 extern s32 SEQ_TERMINAL_PrintSystem(void *_output_function);

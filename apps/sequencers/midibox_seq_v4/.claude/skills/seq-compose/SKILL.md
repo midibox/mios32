@@ -5,7 +5,7 @@ argument-hint: "[track] <musical request>"
 ---
 
 Compose on a physical MIDIbox SEQ V4 with the terminal commands `ai ...`
-(protocol `ai v1`, implemented in `core/seq_terminal.c`). The sequencer is
+(protocol `ai v1`, implemented in `core/seq_terminal_ai.c`). The sequencer is
 the user's instrument: change only what the request asks for, always keep a
 way back, and never save to the SD card unless asked.
 
@@ -53,6 +53,9 @@ longer ones with `#end error command too long`): split long `ai set` and
 | `ai fx <track> [<key>=<value> ...]` | without keys: all effect settings of the track as `key=value` lines; with keys: changes them, see below |
 | `ai global [bpm=<2.5..300>] [ramp=<0..99>] [scale=<n>] [root=keyb\|C..B]` | without keys: tempo (`bpm` = effective, `preset_bpm`), BPM mode, scale; with keys: sets the tempo of the current BPM preset (ramp: seconds to reach it) and the global scale for `force_scale` |
 | `ai list scales\|grooves\|delays\|waves\|chords1\|chords2\|chords3` | the numbers and names for `scale=`, `groove=`, `echo_delay=`, `lfo_wave=`, and the chords of the layer types chord1/2/3 with their intervals |
+
+Don't use `ai button` and `ai enc` to compose: they are made for tests, and
+buttons can overwrite patterns or delete sessions without a way back.
 
 Tracks 1..16 (G1T1..G4T4), layers A..P, steps from 1, instruments i1..
 (drum tracks). `ai set` and `ai cfg` check all values first: on an error

@@ -297,6 +297,30 @@ s32 SEQ_LCD_Update(u8 force)
 }
 
 
+// copies a line of the display into the string (SEQ_LCD_LINE_LENGTH characters + terminator)
+// special characters are replaced by '~', the arrows by '>' and '<'
+// returns 1 if the display shows this content, 0 if characters haven't been transfered yet,
+// -1 if the line doesn't exist
+s32 SEQ_LCD_LineGet(u8 line, char *str)
+{
+  int x;
+  u8 updated = 0x80;
+
+  if( line >= LCD_MAX_LINES )
+    return -1;
+
+  for(x=0; x<LCD_MAX_COLUMNS && x<SEQ_LCD_LINE_LENGTH; ++x) {
+    u8 c = lcd_buffer[line][x];
+    updated &= c;
+    c &= 0x7f;
+    *str++ = (c < 0x20) ? '~' : (c == 0x7e) ? '>' : (c == 0x7f) ? '<' : c;
+  }
+  *str = 0;
+
+  return updated ? 1 : 0;
+}
+
+
 /////////////////////////////////////////////////////////////////////////////
 // initialise character set (if not already active)
 /////////////////////////////////////////////////////////////////////////////
