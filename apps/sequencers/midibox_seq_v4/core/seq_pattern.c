@@ -169,27 +169,45 @@ s32 SEQ_PATTERN_Change(u8 group, seq_pattern_t pattern, u8 force_immediate_chang
 /////////////////////////////////////////////////////////////////////////////
 // This function should be called from a separate task to handle pattern
 // change requests
+// If the SD Card is used by another task (e.g. to copy a session) for more than
+// max_wait_ms, the requests stay active and will be handled with the next call:
+// the sequencer shouldn't wait for this
 /////////////////////////////////////////////////////////////////////////////
-s32 SEQ_PATTERN_Handler(void)
+s32 SEQ_PATTERN_Handler(u32 max_wait_ms)
 {
   u8 group;
   u8 any_pattern_loaded = 0;
+
+  u8 any_req = 0;
+  for(group=0; group<SEQ_CORE_NUM_GROUPS; ++group)
+    any_req |= seq_pattern_req[group].REQ;
+  if( !any_req )
+    return 0; // nothing to do
 
 #if LED_PERFORMANCE_MEASURING
   MIOS32_BOARD_LED_Set(0x00000001, 1);
 #endif
 
-  MUTEX_SDCARD_TAKE; // take SD Card Mutex before entering critical section, because within the section we won't get it anymore -> hangup
-  portENTER_CRITICAL();
+  // MIDIOUT ensures that the sequencer doesn't play a pattern which is only partly loaded.
+  // Not done in a critical section: other mutexes (J16, UIP) are taken while patterns are loaded
+  // and program changes are sent. If another task holds them, we would wait endlessly
+  MUTEX_MIDIOUT_TAKE;
+  if( !MUTEX_SDCARD_TRY_TAKE(max_wait_ms) ) {
+    MUTEX_MIDIOUT_GIVE;
+    return 0; // SD Card in use, try again later
+  }
 
   if( seq_pattern_log_load_time ) {
-    MIOS32_STOPWATCH_Reset(); // note: conflicts with SEQ_STATISTICS_Stopwatch, but can be accepted if executed in critical section
+    MIOS32_STOPWATCH_Reset(); // note: also used by SEQ_STATISTICS_Stopwatch, but the sequencer doesn't run while we hold MIDIOUT
   }
 
   for(group=0; group<SEQ_CORE_NUM_GROUPS; ++group) {
-    if( seq_pattern_req[group].REQ ) {
-      seq_pattern_req[group].REQ = 0;
+    portENTER_CRITICAL(); // another task could request a new pattern
+    u8 req = seq_pattern_req[group].REQ;
+    seq_pattern_req[group].REQ = 0;
+    portEXIT_CRITICAL();
 
+    if( req ) {
       if( seq_core_options.PATTERN_MIXER_MAP_COUPLING ) {
 	u8 mixer_num = 0;
 	u8 track;
@@ -234,8 +252,8 @@ s32 SEQ_PATTERN_Handler(void)
     }
   }
   u32 stopwatch_delta = MIOS32_STOPWATCH_ValueGet();
-  portEXIT_CRITICAL();
   MUTEX_SDCARD_GIVE;
+  MUTEX_MIDIOUT_GIVE;
   
 #if LED_PERFORMANCE_MEASURING
   MIOS32_BOARD_LED_Set(0x00000001, 0);

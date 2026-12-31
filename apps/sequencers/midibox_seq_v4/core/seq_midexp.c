@@ -260,8 +260,8 @@ s32 SEQ_MIDEXP_GenerateFile(char *path)
   }
 
   // request control over SD Card and MIDI Out
-  MUTEX_SDCARD_TAKE;
   MUTEX_MIDIOUT_TAKE;
+  MUTEX_SDCARD_TAKE;
 
   // install private hooks for MIDI Scheduler
   SEQ_MIDI_OUT_Callback_MIDI_SendPackage_Set(Hook_MIDI_SendPackage);
@@ -388,7 +388,7 @@ s32 SEQ_MIDEXP_GenerateFile(char *path)
 	if( SEQ_SONG_ActiveGet() ) {
 	  SEQ_SONG_NextPos();
 	} else if( seq_core_options.SYNCHED_PATTERN_CHANGE ) {
-	  SEQ_PATTERN_Handler();
+	  SEQ_PATTERN_Handler(0);
 	}
       }
 
@@ -429,8 +429,8 @@ error:
   export_track = -1;
 
   // give back control over SD Card and MIDI Out
-  MUTEX_MIDIOUT_GIVE;
   MUTEX_SDCARD_GIVE;
+  MUTEX_MIDIOUT_GIVE;
 
   return 0; // no error
 }

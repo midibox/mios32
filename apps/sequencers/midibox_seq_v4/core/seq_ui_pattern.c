@@ -150,9 +150,11 @@ static s32 Encoder_Handler(seq_ui_encoder_t encoder, s32 incrementer)
     pattern->bank = tmp;
   }
 
-  u8 is_critical = SEQ_BPM_IsRunning();
-  if( is_critical )
-    portENTER_CRITICAL();
+  // request the patterns of all groups at once: they are only loaded while MIDIOUT is held.
+  // (not if they are loaded immediately, since this could take longer if the SD Card is in use)
+  u8 request_at_once = SEQ_BPM_IsRunning() && !seq_ui_button_state.SELECT_PRESSED;
+  if( request_at_once )
+    MUTEX_MIDIOUT_TAKE;
   int group;
   for(group=0; group<SEQ_CORE_NUM_GROUPS; ++group) {
     if( seq_ui_button_state.CHANGE_ALL_STEPS || group == ui_selected_group ) {
@@ -171,8 +173,8 @@ static s32 Encoder_Handler(seq_ui_encoder_t encoder, s32 incrementer)
       SEQ_PATTERN_Change(group, selected_pattern[group], seq_ui_button_state.SELECT_PRESSED);
     }
   }
-  if( is_critical )
-    portEXIT_CRITICAL();
+  if( request_at_once )
+    MUTEX_MIDIOUT_GIVE;
 
   // send to external
   {

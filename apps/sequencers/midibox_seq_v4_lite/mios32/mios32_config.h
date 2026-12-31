@@ -178,6 +178,9 @@ extern void TASKS_MUTEX_MIDIOUT_Give(void);
 // lock order MIDIOUT, UIP, MIDIIN: received OSC messages are forwarded to MIDI OUT, sequencer events to OSC.
 // (MIDIIN isn't taken by the uIP task, seq_midi_in.c takes it where required)
 #define UIP_TASK_MIDIOUT_BEFORE_UIP 1
+// drops an OSC packet instead of waiting endlessly, see tasks.c
+extern int TASKS_OSC_SendBlocked(void);
+#define OSC_SERVER_SEND_BLOCKED TASKS_OSC_SendBlocked()
 
 // the same for the SysEx acknowledge messages of MIOS32 (mios32_midi.c)
 #define MIOS32_MIDI_MUTEX_TAKE      { TASKS_MUTEX_MIDIOUT_Take(); }

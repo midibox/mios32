@@ -52,7 +52,17 @@ Lock order of all tasks: MIDIOUT, UIP, MIDIIN (SEQ-TODO-4). `TASK_MIDI` holds MI
 when it sends via OSC (UIP) or plays to a Bus (MIDIIN); the uIP task takes MIDIOUT first
 if a packet was received (`UIP_TASK_MIDIOUT_BEFORE_UIP`). MIDIIN only protects the note
 stacks of `seq_midi_in.c`: never take another mutex while holding it. The test
-`ci/tests/virtual/osc.sh` records the order. SDCARD has no defined order yet: SEQ-TODO-5.
+`ci/tests/virtual/osc.sh` records the order.
+
+SD card (SEQ-TODO-5): the order is MIDIOUT, SDCARD, e.g. to load patterns, for the MIDI
+export and SysEx dumps. A task that uses the card for a long time (session copy, format,
+load) holds SDCARD only, since the sequencer needs MIDIOUT; it can still call `DEBUG_MSG`
+or send MIDI: if the holder of MIDIOUT waits for the card at this moment,
+`TASKS_MUTEX_MIDIOUT_Take()` (`mios32/tasks.c`) lets the task send without the mutex.
+Therefore take SDCARD with `MUTEX_SDCARD_TAKE` only, and never in the middle of a MIDI
+message. `SEQ_PATTERN_Handler(max_wait_ms)` doesn't wait longer for the card and tries it
+again later. To request patterns for several groups at once, hold MIDIOUT (no critical
+section). Test: `ci/tests/virtual/sdlocks.sh`.
 
 Plus the MIOS32 `TASK_Hooks` (buttons, encoders) and `TASK_MIDI_Hooks` (MIDI in, SysEx).
 

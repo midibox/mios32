@@ -994,8 +994,6 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlCC(u8 cc, u8 value)
       case SEQ_MIDI_IN_EXT_CTRL_PATTERN_G3:
       case SEQ_MIDI_IN_EXT_CTRL_PATTERN_G4: {
 	u8 group = i - SEQ_MIDI_IN_EXT_CTRL_PATTERN_G1;
-	MUTEX_MIDIOUT_TAKE; // before the critical section, because within the section we won't get it anymore -> hangup
-	portENTER_CRITICAL();
 	seq_pattern_t pattern = seq_pattern[group];
 	if( value < SEQ_FILE_B_NumPatterns(pattern.bank) ) {
 	  pattern.pattern = value;
@@ -1003,8 +1001,6 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlCC(u8 cc, u8 value)
 	  pattern.SYNCHED = 0;
 	  SEQ_PATTERN_Change(group, pattern, 0);
 	}
-	portEXIT_CRITICAL();
-	MUTEX_MIDIOUT_GIVE;
       } break;
 
       case SEQ_MIDI_IN_EXT_CTRL_SONG: {
@@ -1032,8 +1028,6 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlCC(u8 cc, u8 value)
       case SEQ_MIDI_IN_EXT_CTRL_BANK_G3:
       case SEQ_MIDI_IN_EXT_CTRL_BANK_G4: {
 	u8 group = i - SEQ_MIDI_IN_EXT_CTRL_BANK_G1;
-	MUTEX_MIDIOUT_TAKE; // before the critical section, because within the section we won't get it anymore -> hangup
-	portENTER_CRITICAL();
 	seq_pattern_t pattern = seq_pattern[group];
 	if( value < SEQ_FILE_B_NUM_BANKS ) {
 	  pattern.bank = value;
@@ -1041,8 +1035,6 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlCC(u8 cc, u8 value)
 	  pattern.SYNCHED = 0;
 	  SEQ_PATTERN_Change(group, pattern, 0);
 	}
-	portEXIT_CRITICAL();
-	MUTEX_MIDIOUT_GIVE;
       } break;
 
       case SEQ_MIDI_IN_EXT_CTRL_ALL_NOTES_OFF: {
@@ -1116,8 +1108,10 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlPC(u8 value)
     break; // do nothing...
 
   case SEQ_MIDI_IN_EXT_CTRL_PC_MODE_PATTERNS: {
-    MUTEX_MIDIOUT_TAKE; // before the critical section, because within the section we won't get it anymore -> hangup
-    portENTER_CRITICAL();
+    // request the patterns of all groups at once: they are only loaded while MIDIOUT is held
+    u8 request_at_once = SEQ_BPM_IsRunning();
+    if( request_at_once )
+      MUTEX_MIDIOUT_TAKE;
     // switch all patterns (don't switch banks!)
     int group;
     for(group=0; group<SEQ_CORE_NUM_GROUPS; ++group) {
@@ -1129,8 +1123,8 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlPC(u8 value)
 	SEQ_PATTERN_Change(group, pattern, 0);
       }
     }
-    portEXIT_CRITICAL();
-    MUTEX_MIDIOUT_GIVE;
+    if( request_at_once )
+      MUTEX_MIDIOUT_GIVE;
   } break;
     
   case SEQ_MIDI_IN_EXT_CTRL_PC_MODE_SONG:

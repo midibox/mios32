@@ -41,10 +41,14 @@ extern "C" {
   extern void TASKS_SDCardSemaphoreTake(void);
   extern void TASKS_SDCardSemaphoreGive(void);
 # define MUTEX_SDCARD_TAKE { TASKS_SDCardSemaphoreTake(); }
+# define MUTEX_SDCARD_TRY_TAKE(ms) (TASKS_SDCardSemaphoreTake(), 1)
 # define MUTEX_SDCARD_GIVE { TASKS_SDCardSemaphoreGive(); }
 #else
   extern xSemaphoreHandle xSDCardSemaphore;
-# define MUTEX_SDCARD_TAKE { while( xSemaphoreTakeRecursive(xSDCardSemaphore, (portTickType)1) != pdTRUE ); }
+// lock order: MIDIOUT, SDCARD. If MIDIOUT is taken while SDCARD is held (e.g. for debug messages), see TASKS_MUTEX_MIDIOUT_Take()
+# define MUTEX_SDCARD_TAKE { TASKS_MUTEX_SDCARD_Take(); }
+// returns 0 if the SD Card is still used by another task after the given time
+# define MUTEX_SDCARD_TRY_TAKE(ms) (xSemaphoreTakeRecursive(xSDCardSemaphore, (portTickType)((ms) / portTICK_RATE_MS)) == pdTRUE)
 # define MUTEX_SDCARD_GIVE { xSemaphoreGiveRecursive(xSDCardSemaphore); }
 #endif
 
@@ -81,7 +85,7 @@ extern "C" {
 # define MUTEX_MIDIOUT_GIVE { TASKS_MIDIOUTSemaphoreGive(); }
 #else
   extern xSemaphoreHandle xMIDIOUTSemaphore;
-# define MUTEX_MIDIOUT_TAKE { if( xMIDIOUTSemaphore ) while( xSemaphoreTakeRecursive(xMIDIOUTSemaphore, (portTickType)1) != pdTRUE ); }
+# define MUTEX_MIDIOUT_TAKE { TASKS_MUTEX_MIDIOUT_Take(); }
 # define MUTEX_MIDIOUT_GIVE { if( xMIDIOUTSemaphore ) xSemaphoreGiveRecursive(xMIDIOUTSemaphore); }
 #endif
 
@@ -109,6 +113,13 @@ extern "C" {
 
 // called from tasks.c
 extern s32 TASKS_Init(u32 mode);
+
+#ifndef MIOS32_FAMILY_EMULATION
+extern void TASKS_MUTEX_SDCARD_Take(void);
+extern void TASKS_MUTEX_MIDIOUT_Take(void);
+extern void TASKS_MUTEX_MIDIOUT_Give(void);
+extern int TASKS_OSC_SendBlocked(void);
+#endif
 
 extern void SEQ_TASK_MIDI(void);
 extern void SEQ_TASK_Period1mS(void);

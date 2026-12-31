@@ -163,7 +163,8 @@ Add new entries at the end and keep the IDs.
 
 ## SEQ-TODO-5: the SD card mutex is taken in both orders
 
-- **Status:** open, found in the code (2026-12-31), no freeze reproduced
+- **Status:** done (2026-12-31, V4.099), tested in the emulation only (MBHP_CORE_STM32F4),
+  not on hardware
 - **Affected:** all variants and cores
 - **Background:**
   1. MIDIOUT, then SDCARD: file browser (`TERMINAL_ParseFilebrowser()`),
@@ -174,10 +175,23 @@ Add new entries at the end and keep the IDs.
   2. mutexes taken in a critical section: `SEQ_PATTERN_Load()` called by
      `SEQ_PATTERN_Handler()` (MIDIOUT), and by external pattern changes while the sequencer
      is stopped (SDCARD). If another task holds the mutex, the core hangs.
-- **Proposal:** order MIDIOUT, SDCARD like in MIDIbox NG (NG-TODO-1), taken before the
-  critical section. Take care: the sequencer waits for MIDIOUT, so MIDIOUT must not be held
-  while a file is written (backup, save, export).
-- **How to try:** record the order like in `ci/tests/virtual/osc.sh`; check the timing of
-  the MIDI clock while patterns are changed and saved.
-- **Done when:** all tasks take the mutexes in the same order, none is taken in a critical
-  section, and the timing isn't worse than before.
+- **Reproduced** with the previous firmware (`ci/tests/virtual/sdlocks.sh`), both while a
+  session is copied: the sequencer and the terminal stop when it plays with synchronized
+  pattern changes; the core hangs when a pattern is changed with a CC while it is stopped.
+- **Change:** a common order alone isn't possible: MIDIOUT can't be held while a session is
+  copied, but messages are sent meanwhile.
+  1. order MIDIOUT, SDCARD for pattern changes, MIDI export and SysEx dumps
+  2. a task that holds SDCARD may send without MIDIOUT while the holder of MIDIOUT waits for
+     the card (`mios32/tasks.c`). OSC packets are dropped if the uIP task is the one that
+     waits (`OSC_SERVER_SEND_BLOCKED`, `osc_server.c`)
+  3. patterns aren't loaded in a critical section anymore: J16 and UIP were also taken
+     there. MIDIOUT ensures that the sequencer doesn't play partly loaded patterns
+  4. the pattern handler only takes the card if a pattern was requested, and tries it again
+     later if the card is in use (20 ms at most in the synchronized mode)
+  5. terminal command `backup`: no critical section, the MIDIbox isn't blocked meanwhile
+- **Results:** both cases of the test pass, no mutex is requested in a critical section.
+  Longest gap between two MIDI clocks (17.9 ms at 140 BPM) while patterns are changed,
+  previous/new firmware: 57/60 ms (4 patterns at once), 44/46 ms (synchronized). No RAM,
+  stack estimates up to 24 bytes lower, flash V4 -1.6 KB, V4 Lite -0.7 KB.
+- **Not tested:** the dropped OSC packets, `backup`, MIDI export and SysEx dumps (changed
+  because of the code), and real SD cards, which are slower when writing.

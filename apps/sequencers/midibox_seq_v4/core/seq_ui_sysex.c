@@ -217,11 +217,11 @@ static s32 Button_Handler(seq_ui_button_t button, s32 depressed)
 	    char path[40];
 	    sprintf(path, "/SYSEX/%s/%s.SYX", dir_name, syx_file);
 	    SEQ_UI_Msg((ui_selected_item < 4) ? SEQ_UI_MSG_USER : SEQ_UI_MSG_USER_R, 10000, "Sending:", syx_file);
-	    MUTEX_SDCARD_TAKE;
 	    MUTEX_MIDIOUT_TAKE;
+	    MUTEX_SDCARD_TAKE;
 	    s32 status = FILE_SendSyxDump(path, sysex_port, sysex_delay_between_dumps);
-	    MUTEX_MIDIOUT_GIVE;
 	    MUTEX_SDCARD_GIVE;
+	    MUTEX_MIDIOUT_GIVE;
 	    if( status < 0 )
 	      SEQ_UI_SDCardErrMsg(2000, status);
 	    else {

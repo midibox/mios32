@@ -72,6 +72,9 @@ static void TASK_Period1mS_LowPrio(void *pvParameters);
 // Local variables
 /////////////////////////////////////////////////////////////////////////////
 
+// set while the task which holds MIDIOUT waits for the SD Card
+static volatile u8 midiout_holder_waits_for_sdcard;
+
  
 /////////////////////////////////////////////////////////////////////////////
 // Initialize all tasks
@@ -195,8 +198,59 @@ void TASKS_J16SemaphoreGive(void)
 
 
 /////////////////////////////////////////////////////////////////////////////
-// functions to access MIDI OUT Mutex
-// see also mios32_config.h
+// functions to access the SD Card and MIDI OUT mutex
+// see also mios32_config.h and tasks.h
+//
+// The order is MIDIOUT, SDCARD: TASK_MIDI holds MIDIOUT all the time and loads
+// patterns, songs and MIDI files. But a task which uses the SD Card for a long
+// time (e.g. to copy a session) can't hold MIDIOUT meanwhile, because the
+// sequencer would stop, and it has to send (debug) messages from time to time.
+// Therefore: if the holder of MIDIOUT waits for the SD Card, the task which
+// holds the SD Card is allowed to send without MIDIOUT. Nobody else can send at
+// this moment, and the waiting task can't continue before the SD Card is
+// released. Without this both tasks would wait for each other endlessly.
 /////////////////////////////////////////////////////////////////////////////
-void TASKS_MUTEX_MIDIOUT_Take(void) { MUTEX_MIDIOUT_TAKE; }
+void TASKS_MUTEX_SDCARD_Take(void)
+{
+  if( xSemaphoreTakeRecursive(xSDCardSemaphore, 0) == pdTRUE )
+    return;
+
+  u8 holds_midiout = xSemaphoreGetMutexHolder(xMIDIOUTSemaphore) == xTaskGetCurrentTaskHandle();
+  if( holds_midiout )
+    midiout_holder_waits_for_sdcard = 1;
+
+  while( xSemaphoreTakeRecursive(xSDCardSemaphore, (portTickType)1) != pdTRUE );
+
+  if( holds_midiout )
+    midiout_holder_waits_for_sdcard = 0;
+}
+
+static s32 TASKS_MIDIOUT_IsLent(void)
+{
+  return midiout_holder_waits_for_sdcard && xSemaphoreGetMutexHolder(xSDCardSemaphore) == xTaskGetCurrentTaskHandle();
+}
+
+void TASKS_MUTEX_MIDIOUT_Take(void)
+{
+  if( xMIDIOUTSemaphore ) {
+    do {
+      if( TASKS_MIDIOUT_IsLent() )
+	return; // TASKS_MUTEX_MIDIOUT_Give() has no effect in this case, because this task isn't the holder
+    } while( xSemaphoreTakeRecursive(xMIDIOUTSemaphore, (portTickType)1) != pdTRUE );
+  }
+}
+
+// The same situation, but the uIP task waits for the SD Card since it has received
+// an OSC message: the UDP buffer is in use, nothing can be sent via OSC
+// (called by osc_server.c while it waits for the UIP mutex: the packet is dropped)
+int TASKS_OSC_SendBlocked(void)
+{
+#if !defined(MIOS32_DONT_USE_OSC)
+  return TASKS_MIDIOUT_IsLent() &&
+    xSemaphoreGetMutexHolder(xUIPSemaphore) == xSemaphoreGetMutexHolder(xMIDIOUTSemaphore);
+#else
+  return 0;
+#endif
+}
+
 void TASKS_MUTEX_MIDIOUT_Give(void) { MUTEX_MIDIOUT_GIVE; }
