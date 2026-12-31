@@ -510,7 +510,7 @@ void SEQ_TASK_Period1mS(void)
 #if MEASURE_IDLE_CTR == 0
   // pattern switching if not in sync mode
   if( !seq_core_options.SYNCHED_PATTERN_CHANGE || SEQ_SONG_ActiveGet() ) {
-    SEQ_PATTERN_Handler();
+    SEQ_PATTERN_Handler(0); // if the SD Card is in use: try again with the next call
   }
 
   // update high-prio LED functions

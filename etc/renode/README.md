@@ -107,6 +107,12 @@ Notes:
   content at a given time.
 - Files on the SD card: `bin/mkfatimg.py <image> 64 <file> ...` and
   `RENODE_SDCARD`, see `apps/controllers/midibox_ng_v1/ci/tests/virtual/patch.sh`.
+- A byte received at a MIDI IN can get lost while the firmware sends at the OUT of the
+  same UART: Renode executes the 16 bit write to the data register as read and write, and
+  the read removes the received byte. This doesn't happen on the chip. It mostly hits the
+  `F7` of a terminal command, since the answer is sent before it arrives; then the next
+  command is ignored. If a test sends several commands, send `0xf7` before each of them
+  (see `cmd` in `apps/sequencers/midibox_seq_v4/ci/tests/virtual/osc.sh`).
 - Pull-ups aren't emulated: open inputs read 0. `renode_j10_open` sets the
   J10 inputs to 1 (menu buttons of `modules/scs`).
 - A timer that runs with a high frequency all the time makes the emulation

@@ -346,7 +346,15 @@ s32 OSC_SERVER_SendPacket(u8 con, u8 *packet, u32 len)
   }
 
   // take over exclusive access to UIP functions
+#ifdef OSC_SERVER_SEND_BLOCKED
+  // optional check of the application: does the uIP task wait for a mutex which is held by this task?
+  while( xSemaphoreTakeRecursive(xUIPSemaphore, (portTickType)1) != pdTRUE ) {
+    if( OSC_SERVER_SEND_BLOCKED )
+      return -1; // packet dropped
+  }
+#else
   MUTEX_UIP_TAKE;
+#endif
 
   // set remote port now!
   osc_conn[con]->rport = HTONS(osc_remote_port[con]);

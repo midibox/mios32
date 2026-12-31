@@ -3,7 +3,9 @@
 commands and the comparison of the results.
 
   songmode.py list                                scenario names
-  songmode.py sdcard <image>                      FAT16 image with pattern banks and songs
+  songmode.py sdcard <image> [all]                FAT16 image with pattern banks and songs;
+                                                  all: also mixer maps and grooves, so that the
+                                                  session is complete (can be loaded and copied)
   songmode.py commands <scenario> <symbols>       monitor commands (stdout)
   songmode.py check <scenario> <symbols> <log>    compares the states, exit code 1 on differences
 
@@ -102,7 +104,13 @@ def song_file():
     return out
 
 
-def sdcard(path):
+def mixer_file():
+    maps = 8
+    out = struct.pack("<10s20sHH", b"MBSEQV4_M", b"Test".ljust(20), maps, 22 + 16 * 16)
+    return out + (b"Mixer".ljust(20) + bytes([16, 16]) + bytes(16 * 16)) * maps
+
+
+def sdcard(path, complete=False):
     mkfat16(path, 64)
     with open(path, "r+b") as f:
         spc, reserved, fats, root_entries = struct.unpack_from("<BHBH", f.read(512), 13)
@@ -126,6 +134,8 @@ def sdcard(path):
             return struct.pack("<8s3sB8xHHHHI", name.ljust(8).encode(), ext.ljust(3).encode(), attr, 0, 0, 0x21, cluster, length)
 
         files = [("MBSEQ_B%d" % (g + 1), bank_file(g)) for g in range(4)] + [("MBSEQ_S", song_file())]
+        if complete:
+            files += [("MBSEQ_M", mixer_file()), ("MBSEQ_G", b"# no grooves\n")]
         entries = b"".join(entry(name, "V4", 0x20, store(content), len(content)) for name, content in files)
         # the clusters of both directories are known in advance
         session = len(fat)
@@ -269,7 +279,7 @@ if __name__ == "__main__":
     if mode == "list":
         print(" ".join(SCENARIOS))
     elif mode == "sdcard":
-        sdcard(sys.argv[2])
+        sdcard(sys.argv[2], sys.argv[3:] == ["all"])
     elif mode == "commands":
         print(commands(sys.argv[2], symbols(sys.argv[3])))
     elif mode == "check":

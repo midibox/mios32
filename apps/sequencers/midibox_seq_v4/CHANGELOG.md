@@ -23,6 +23,11 @@
 - the MIDIbox could freeze in rare cases if the external control or MIDI remote function was used
   via MIDI while a track was playing to Bus1..Bus4
 
+- the MIDIbox could freeze if patterns were changed while a session was being copied ("Save as"):
+  with synchronized pattern changes while the sequencer was playing, or via external MIDI control
+  while it was stopped. Now the sequencer continues to play, and the new patterns are loaded once
+  the SD Card is available again
+
 - MIOS Studio: the answers to its commands aren't mixed with MIDI events anymore, which are sent to the
   same port at the same time
 

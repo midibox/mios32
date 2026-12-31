@@ -847,10 +847,8 @@ s32 SEQ_TERMINAL_ParseLine(char *input, void *_output_function)
 	out("Ongoing session creation - please wait!");
       } else {
 	MUTEX_SDCARD_TAKE;
-	portENTER_CRITICAL();
 	u8 max_depth = 3;
 	FILE_BackupDiskAutoName(max_depth);
-	portEXIT_CRITICAL();
 	MUTEX_SDCARD_GIVE;
       }
     } else if( strcmp(parameter, "dbg_record") == 0 ) {

@@ -54,7 +54,8 @@ patch() { # <function> <opcode>...
   for op in "$@"; do echo "sysbus WriteWord $(addr "$f" $i) $op"; i=$(( i + 2 )); done
 }
 hook() { echo "cpu AddHook $(addr "$1") \"$2\""; } # <function> <python>
-cmd() { renode_terminal_cmd "$1"; echo 'emulation RunFor "00:00:00.3"'; }
+# F7: the end of the previous command can get lost in the emulation, see etc/renode/README.md
+cmd() { echo "sysbus.usart2 WriteChar 0xf7"; renode_terminal_cmd "$1"; echo 'emulation RunFor "00:00:00.3"'; }
 now="machine.LocalTimeSource.ElapsedVirtualTime.TotalMilliseconds"
 
 begin=8500   # ms: OSC messages are received from now on. The CCs start at 8480 ms, see below
@@ -102,7 +103,7 @@ commands() {
   done
   [[ $record == 1 ]] && return
   echo 'emulation RunFor "00:00:00.5"'
-  renode_terminal_cmd "help"
+  cmd "help"
   echo 'emulation RunFor "00:00:00.5"'
 }
 
