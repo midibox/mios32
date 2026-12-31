@@ -272,7 +272,7 @@ s32 SEQ_MIDI_ROUTER_SendMIDIClockEvent(u8 evnt0, u32 bpm_tick)
       // coding: USB0..7, UART0..7, IIC0..7, OSC0..7
       mios32_midi_port_t port = (USB0 + ((i&0x18) << 1)) | (i&7);
 
-      // TODO: special check for OSC, since MIOS32_MIDI_CheckAvailable() won't work here
+      // note: MIOS32_MIDI_CheckAvailable() always returns 0 for OSC ports, so the clock isn't sent there (known limitation)
       if( MIOS32_MIDI_CheckAvailable(port) ) {
 	if( bpm_tick )
 	  SEQ_MIDI_OUT_Send(port, p, SEQ_MIDI_OUT_ClkEvent, bpm_tick, 0);

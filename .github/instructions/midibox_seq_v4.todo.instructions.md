@@ -141,8 +141,8 @@ Add new entries at the end and keep the IDs.
 
 ## SEQ-TODO-4: freeze when OSC messages are received and sent
 
-- **Status:** done (2026-12-31, V4.099), tested in the emulation only. Not tested on
-  hardware with Ethernet.
+- **Status:** done (2026-12-31, V4.099), tested in the emulation and on a MBHP_CORE_LPC17
+  with Ethernet. Not tested with an ENC28J60.
 - **Affected:** MIDIbox SEQ V4 and V4+ with Ethernet; the second item without Ethernet, too.
 - **Background:** two tasks took two mutexes in opposite order and waited for each other
   endlessly (reproduced in the emulation: frozen after about 10 OSC messages):
@@ -158,13 +158,18 @@ Add new entries at the end and keep the IDs.
   - external pattern and bank changes take MIDIOUT before the critical section (precaution)
 - **Drawback:** MIDI OUT waits while a received packet is handled (less than a ms).
 - **Test:** `ci/tests/virtual/osc.sh`.
+- **Hardware** (MBHP_CORE_LPC17, new firmware only):
+  - 200 OSC messages/s for 30 s: 5998 of 6000 forwarded, all terminal commands answered
+  - 300 OSC messages/s and 300 USB MIDI events/s to OSC2 for 40 s while playing: 11997 of
+    12000 forwarded in each direction, longest gap between two MIDI clocks at USB 19 ms, all
+    terminal commands answered, CPU load 28 %, no dropped packets
 
 ---
 
 ## SEQ-TODO-5: the SD card mutex is taken in both orders
 
-- **Status:** done (2026-12-31, V4.099), tested in the emulation only (MBHP_CORE_STM32F4),
-  not on hardware
+- **Status:** done (2026-12-31, V4.099), tested in the emulation (MBHP_CORE_STM32F4) and on
+  a MBHP_CORE_LPC17
 - **Affected:** all variants and cores
 - **Background:**
   1. MIDIOUT, then SDCARD: file browser (`TERMINAL_ParseFilebrowser()`),
@@ -193,5 +198,39 @@ Add new entries at the end and keep the IDs.
   Longest gap between two MIDI clocks (17.9 ms at 140 BPM) while patterns are changed,
   previous/new firmware: 57/60 ms (4 patterns at once), 44/46 ms (synchronized). No RAM,
   stack estimates up to 24 bytes lower, flash V4 -1.6 KB, V4 Lite -0.7 KB.
+- **Hardware** (MBHP_CORE_LPC17, 1 GB SD card, new firmware only): session copied while 8
+  patterns/s were changed with CC#112..115 via USB, while playing with synchronized pattern
+  changes and while stopped. No freeze, copy complete (13 s), the last requested patterns were
+  selected (stopped). Pattern changes without a copy: longest gap between two MIDI clocks 44 ms.
+  During the copy the gaps are up to 286 ms at USB, also without pattern changes: SEQ-TODO-6.
 - **Not tested:** the dropped OSC packets, `backup`, MIDI export and SysEx dumps (changed
-  because of the code), and real SD cards, which are slower when writing.
+  because of the code).
+
+---
+
+## SEQ-TODO-6: no MIDI IN, USB, network and buttons while a session is copied
+
+- **Status:** open; cause verified in the emulation, fix not tried
+- **Affected:** all variants and cores; not a regression, the firmware before SEQ-TODO-5 does
+  the same (emulation: no USB service for 313 ms in both, that's the whole copy to the very
+  fast emulated card)
+- **Background:** on a MBHP_CORE_LPC17 the MIDI clock at USB comes in bursts of 16 (one USB
+  packet, gaps of 286 ms at 140 BPM) while a session is copied (about 13 s), and terminal
+  commands are answered after the copy. `TASK_Period1mS_LowPrio` (priority 2) copies while it
+  holds SDCARD. It also takes MIDIOUT for the message "Copy ...". `TASK_MIDI` (priority 4)
+  waits for MIDIOUT, so the copying task inherits priority 4. FreeRTOS only restores the own
+  priority when a task has released **all** mutexes, i.e. after the copy. The copy waits
+  actively for the SD card, so all tasks with priority 2 and 3 get no CPU time:
+  `TASK_MIDI_Hooks` (MIDI IN, terminal, sends the USB buffer), `TASK_Hooks`, uIP,
+  `TASK_Period1mS`. The sequencer (priority 4) continues to play. The same can happen with
+  each long access of a low priority task: new session, `backup`.
+- **Proposal:** give the CPU away while the priority is inherited, in the function that
+  releases J16 after each sector (`TASKS_J16SemaphoreGive()`, `mios32/tasks.c`): if the running
+  task isn't `TASK_MIDI`, but has its priority (`uxTaskPriorityGet()`), call `vTaskDelay(1)`
+  every 1..2 ms. Not in `FILE_Copy()`: other functions have the same problem.
+- **Cost:** a few bytes flash and RAM (time of the last delay), copying takes longer.
+- **How to try:** extend `ci/tests/virtual/sdlocks.sh`: trace `MIOS32_MIDI_Periodic_mS()`
+  during the copy; then copy a session on hardware while playing and record the MIDI clock
+  at USB.
+- **Done when:** the longest gap between two calls stays below 20 ms, the clock at USB has no
+  gaps above 50 ms, the terminal answers during the copy, and all virtual tests pass.

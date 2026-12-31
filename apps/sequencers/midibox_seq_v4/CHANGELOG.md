@@ -17,8 +17,11 @@
   a network/OSC command (`network`, `set dhcp`, `set osc_remote`, ...), a CV command or a LCD command
   had been entered (reported by Keeze)
 
-- Ethernet/OSC: the MIDIbox could freeze if OSC messages were received while the sequencer was sending
-  events or the MIDI clock to an OSC port, and the received messages were forwarded to a MIDI port
+- Ethernet/OSC: the MIDIbox could freeze if OSC messages were received while events were sent to an
+  OSC port, and the received messages were forwarded to a MIDI port
+
+- known limitation: the MIDI clock isn't sent to the OSC ports, although it can be enabled for them
+  in the BPM page and with the terminal command `set mclk_out`
 
 - the MIDIbox could freeze in rare cases if the external control or MIDI remote function was used
   via MIDI while a track was playing to Bus1..Bus4
