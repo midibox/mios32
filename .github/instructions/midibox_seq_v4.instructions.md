@@ -46,7 +46,13 @@ MIDI OUT, LCD, J16):
 | `TASK_MIDI` → `SEQ_TASK_MIDI` | +4, every 1 ms | holds MIDI OUT mutex; `SEQ_CORE_Handler()`, `SEQ_MIDI_OUT_Handler()`, `SEQ_CV_Update()` |
 | `TASK_Period1mS` → `SEQ_TASK_Period1mS` | +2 | pattern switch (not synced), fast LEDs, menu timers, BPM sweep, BLM/BLM8x8 button scan |
 | `TASK_Period1mS_LowPrio` | +2, `vTaskDelay` | LCD and LED redraw via page callbacks, TPD, MIDI monitor; every 1000 iterations `SEQ_TASK_Period1S`: SD card detection, session load, deferred format/backup/save-all (`seq_ui_*_req` flags) |
-| uIP task (`modules/uip_task_standard`) | +3 | Ethernet/OSC; also started on V4 Lite (uses V4's `tasks.c`). Only this task changes the uIP connections: `UIP_TASK_DHCP_EnableSet()` and `OSC_SERVER_Init()` just leave a request. Never take MIDIOUT while holding `MUTEX_UIP`: OSC senders take them in the order MIDIOUT, UIP |
+| uIP task (`modules/uip_task_standard`) | +3 | Ethernet/OSC; also started on V4 Lite (uses V4's `tasks.c`). Only this task changes the uIP connections: `UIP_TASK_DHCP_EnableSet()` and `OSC_SERVER_Init()` just leave a request |
+
+Lock order of all tasks: MIDIOUT, UIP, MIDIIN (SEQ-TODO-4). `TASK_MIDI` holds MIDIOUT
+when it sends via OSC (UIP) or plays to a Bus (MIDIIN); the uIP task takes MIDIOUT first
+if a packet was received (`UIP_TASK_MIDIOUT_BEFORE_UIP`). MIDIIN only protects the note
+stacks of `seq_midi_in.c`: never take another mutex while holding it. The test
+`ci/tests/virtual/osc.sh` records the order. SDCARD has no defined order yet: SEQ-TODO-5.
 
 Plus the MIOS32 `TASK_Hooks` (buttons, encoders) and `TASK_MIDI_Hooks` (MIDI in, SysEx).
 

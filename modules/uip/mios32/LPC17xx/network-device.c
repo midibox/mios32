@@ -140,6 +140,12 @@ int network_device_available(void)
   return netdev_state == CONNECT_STATE_LINKED;
 }
 
+// returns 0 if network_device_read() has nothing to do
+int network_device_packet_waiting(void)
+{
+  return EMAC_PacketWaiting();
+}
+
 int network_device_read(void)
 {
   s32 status = 0;

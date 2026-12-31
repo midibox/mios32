@@ -601,6 +601,40 @@ error:
 
 
 /////////////////////////////////////////////////////////////////////////////
+//! Checks for received packages without reading them
+//! \return < 0 on errors
+//! \return 0 if no package has been received
+//! \return > 0 number of packages which can be read with MIOS32_ENC28J60_PackageReceive()
+/////////////////////////////////////////////////////////////////////////////
+s32 MIOS32_ENC28J60_PackageWaiting(void)
+{
+  s32 status = 0;
+
+  // disable ENC28J60 device if conflict with SPI MIDI
+#if !defined(MIOS32_DONT_USE_SPI_MIDI) && (MIOS32_SPI_MIDI_NUM_PORTS > 0) && (MIOS32_SPI_MIDI_SPI == MIOS32_ENC28J60_SPI) && (MIOS32_SPI_MIDI_SPI_RC_PIN == MIOS32_ENC28J60_SPI_RC_PIN)
+  if( MIOS32_SPI_MIDI_Enabled() ) // TODO: think about better device control concept!
+    return -3; // ENC28J60 overruled by SPI MIDI
+#endif
+
+  MIOS32_ENC28J60_MUTEX_TAKE;
+
+  // re-init SPI port for fast frequency access (ca. 18 MBit/s)
+  // this is required for the case that the SPI port is shared with other devices
+  if( (status=MIOS32_SPI_TransferModeInit(MIOS32_ENC28J60_SPI, MIOS32_SPI_MODE_CLK0_PHASE0, MIOS32_SPI_PRESCALER_4)) >= 0 &&
+      (status=MIOS32_ENC28J60_BankSel(EPKTCNT)) >= 0 ) {
+    status = MIOS32_ENC28J60_ReadETHReg((u8)EPKTCNT);
+    s32 bank_status = MIOS32_ENC28J60_BankSel(ERDPTL); // default bank, see MIOS32_ENC28J60_PackageReceive()
+    if( bank_status < 0 )
+      status = bank_status;
+  }
+
+  MIOS32_ENC28J60_MUTEX_GIVE;
+
+  return status;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 //! Receives a package from ENC28J60 chip
 //! param[in] buffer Pointer to buffer which gets the playload
 //! param[in] buffer_size Max. number of bytes which can be received

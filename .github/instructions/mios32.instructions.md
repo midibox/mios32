@@ -147,7 +147,8 @@ and save memory.
   can deadlock. Terminals and the file browser handler take MIDIOUT, then
   SDCARD; OSC senders take MIDIOUT, then UIP. Received OSC messages are handled
   with UIP taken: if the application takes MIDIOUT there, set
-  `UIP_TASK_MIDIOUT_BEFORE_UIP 1` in its `mios32_config.h`. So don't send MIDI or print
+  `UIP_TASK_MIDIOUT_BEFORE_UIP 1` in its `mios32_config.h` (MIDIOUT is only taken if a
+  packet has been received). So don't send MIDI or print
   debug messages with `MUTEX_MIDIOUT` while holding only SDCARD or UIP. Known
   violations are listed in the TODO files and wishlists of the applications.
 - Never take a mutex inside `portENTER_CRITICAL()`: take it first, then enter

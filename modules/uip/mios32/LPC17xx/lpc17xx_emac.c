@@ -359,6 +359,13 @@ static UNS_16 read_PHY (UNS_8 PhyReg)
   return (LPC_EMAC->MRDD);
 }
 
+/*--------------------------- EMAC_PacketWaiting ------------------------------*/
+
+BOOL_32 EMAC_PacketWaiting(void)
+{
+  return LPC_EMAC->RxConsumeIndex != LPC_EMAC->RxProduceIndex;
+}
+
 /*--------------------------- EMAC_ReadPacket ---------------------------------*/
 
 UNS_32 EMAC_ReadPacket(void * pPacket)

@@ -397,8 +397,8 @@ keep the IDs.
   Each task waited for the other one: no USB, no ping, reset required.
 - **Change:**
   - `UIP_TASK_MIDIOUT_BEFORE_UIP` (`uip_task.h`, default 0, set in `mios32_config.h` of
-    MIDIbox NG): the uIP task takes MIDIOUT before UIP as long as there is a network
-    connection
+    MIDIbox NG): the uIP task takes MIDIOUT before UIP if a packet has been received (until
+    2026-12-31 also without a packet; this version was tested on hardware, see below)
   - `OSC_SERVER_SendPacket()` clears `uip_slen`: otherwise uIP would send an answer to
     a received message a second time, to port 0 (found in the code, not observed)
   - `network-device.c` of the LPC17: the buffer for the serial number was one byte too

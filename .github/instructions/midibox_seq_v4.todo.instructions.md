@@ -136,3 +136,48 @@ Add new entries at the end and keep the IDs.
 - **Done when:** the static worst case of `TASK_Hooks`, `TASK_MIDI_Hooks` and
   `TASK_Period1mS` no longer contains disk paths, all variants build
   (`make test-all`), and the hardware tests pass.
+
+---
+
+## SEQ-TODO-4: freeze when OSC messages are received and sent
+
+- **Status:** done (2026-12-31, V4.099), tested in the emulation only. Not tested on
+  hardware with Ethernet.
+- **Affected:** MIDIbox SEQ V4 and V4+ with Ethernet; the second item without Ethernet, too.
+- **Background:** two tasks took two mutexes in opposite order and waited for each other
+  endlessly (reproduced in the emulation: frozen after about 10 OSC messages):
+  - `TASK_MIDI` holds MIDIOUT and sends via OSC (UIP); the uIP task handled a received
+    message with UIP taken, and the MIDI router then took MIDIOUT
+  - `TASK_MIDI` holds MIDIOUT and plays to a Bus (MIDIIN); external control and MIDI
+    remote took MIDIOUT while MIDIIN was held (order recorded, freeze not reproduced)
+- **Change:** order MIDIOUT, UIP, MIDIIN
+  - `UIP_TASK_MIDIOUT_BEFORE_UIP 1` for V4 and V4 Lite. `uip_task.c` takes MIDIOUT only if
+    a packet is waiting (new `network_device_packet_waiting()`): the ENC28J60 shares J16 with
+    the SD card, polling it with MIDIOUT taken would stop the sequencer while a file is written
+  - `seq_midi_in.c`: MIDIIN is only taken for the note stacks
+  - external pattern and bank changes take MIDIOUT before the critical section (precaution)
+- **Drawback:** MIDI OUT waits while a received packet is handled (less than a ms).
+- **Test:** `ci/tests/virtual/osc.sh`.
+
+---
+
+## SEQ-TODO-5: the SD card mutex is taken in both orders
+
+- **Status:** open, found in the code (2026-12-31), no freeze reproduced
+- **Affected:** all variants and cores
+- **Background:**
+  1. MIDIOUT, then SDCARD: file browser (`TERMINAL_ParseFilebrowser()`),
+     `SEQ_MIDPLY_ReadFile()`, song and mixer map changes in `TASK_MIDI`. SDCARD, then MIDIOUT:
+     `SEQ_PATTERN_Handler()`, `SEQ_MIDEXP_GenerateFile()`, SysEx dumps (`seq_ui_sysex.c`),
+     `SEQ_TASK_Period1S()` (messages while SDCARD is held). Two of them at the same time,
+     e.g. an upload with MIOS Studio during an export, can wait for each other endlessly.
+  2. mutexes taken in a critical section: `SEQ_PATTERN_Load()` called by
+     `SEQ_PATTERN_Handler()` (MIDIOUT), and by external pattern changes while the sequencer
+     is stopped (SDCARD). If another task holds the mutex, the core hangs.
+- **Proposal:** order MIDIOUT, SDCARD like in MIDIbox NG (NG-TODO-1), taken before the
+  critical section. Take care: the sequencer waits for MIDIOUT, so MIDIOUT must not be held
+  while a file is written (backup, save, export).
+- **How to try:** record the order like in `ci/tests/virtual/osc.sh`; check the timing of
+  the MIDI clock while patterns are changed and saved.
+- **Done when:** all tasks take the mutexes in the same order, none is taken in a critical
+  section, and the timing isn't worse than before.

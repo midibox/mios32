@@ -17,8 +17,21 @@
   a network/OSC command (`network`, `set dhcp`, `set osc_remote`, ...), a CV command or a LCD command
   had been entered (reported by Keeze)
 
+- Ethernet/OSC: the MIDIbox could freeze if OSC messages were received while the sequencer was sending
+  events or the MIDI clock to an OSC port, and the received messages were forwarded to a MIDI port
+
+- the MIDIbox could freeze in rare cases if the external control or MIDI remote function was used
+  via MIDI while a track was playing to Bus1..Bus4
+
 - MIOS Studio: the answers to its commands aren't mixed with MIDI events anymore, which are sent to the
   same port at the same time
+
+- MIOS Studio: an uploaded file could be missing on the SD Card, although the upload was reported as
+  finished (e.g. if several files were uploaded in a row). If a file can't be written, MIOS Studio
+  displays an error message now
+
+- V4+ (MBHP_CORE_STM32F4): the terminal command `sdcard` works reliably with fast SD Cards, and it
+  shows the correct name and size of the card
 
 - Ethernet: DHCP and OSC settings can be changed as often as desired. Before, each `set dhcp on` used
   up a network connection, after some repetitions OSC didn't work anymore. Changes made in the
@@ -26,6 +39,12 @@
 
 - Ethernet: with `set dhcp off`, a late answer of the DHCP server doesn't overwrite the static IP
   address anymore
+
+- OSC: if a received OSC message was answered or forwarded via OSC, an additional packet was sent to
+  a wrong port
+
+- MBHP_CORE_LPC17: fixed a memory error in the Ethernet driver, which could lead to a crash when the
+  MIDIbox is switched on
 
 - MIDI slave mode: improved synchronisation to an external MIDI clock
   - Start (FA): always starts at the beginning, even if a song position (F2) was received
