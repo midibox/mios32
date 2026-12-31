@@ -45,6 +45,8 @@ reply() { awk -v n="$1" 'BEGIN { r = 1 } r == n; /^#end/ { ++r }' "$TEST_OUT/ter
 has() { [[ "$(reply "$1")" =~ $2 ]] && echo 1 || echo 0; } # <n> <regular expression>
 n=$(grep -c '^#end' "$TEST_OUT/terminal.txt")
 check "each command is answered: $n of ${#commands[@]} replies" $(( n == ${#commands[@]} ))
+check "the answers show the command ($(reply 1 | head -1), $(reply 5 | head -1))" \
+  $([[ $(has 1 '^done=1 ai button gp1') == 1 && $(has 5 '^done=1 ai enc bpm 10') == 1 ]] && echo 1 || echo 0)
 reply 4 | sed 's/^/  /'
 check "gp1, gp9, gp16: steps 1, 9 and 16 are set" $(has 4 ' 1-16: 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 1')
 check "bpm 10: 140 -> 141 BPM ($(reply 6 | tr '\n' ' '))" $(has 6 'preset_bpm=141')

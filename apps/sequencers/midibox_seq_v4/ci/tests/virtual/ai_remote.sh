@@ -60,6 +60,10 @@ has() { [[ "$(reply "$1")" =~ $2 ]] && echo 1 || echo 0; } # <n> <regular expres
 n=$(grep -c '^#end' "$TEST_OUT/terminal.txt")
 check "each command is answered: $n of ${#commands[@]} replies" $(( n == ${#commands[@]} ))
 for i in 2 4 6 8 12; do reply $i | sed -n 's/^lcd/  lcd/p'; done
+e=0; for (( i=0; i<18; ++i )); do # the answer shows the command (nothing else to do for ai lcd, global, info)
+  c=${commands[$i]}; [[ $c != "ai button"* && $c != "ai enc"* ]] || reply $(( i + 1 )) | grep -qxF "done=1 $c" || e=$(( e + 1 ))
+done
+check "executed buttons and encoders are answered with done=1 and the command ($(reply 9 | head -1))" $(( e == 0 ))
 check "edit: edit page of G1T1" $(has 2 'lcd1=\|G1T1 .*Step  1 ')
 check "track2: G1T2" $(has 4 'lcd1=\|G1T2 ')
 check "datawheel 4: step 5" $(has 6 'Step  5 ')

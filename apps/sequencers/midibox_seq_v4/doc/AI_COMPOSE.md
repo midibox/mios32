@@ -792,9 +792,9 @@ encoders. An assistant that composes doesn't need them.
 Buttons can overwrite patterns or delete sessions, e.g. SAVE, CLEAR or the
 Disk page. `ai undo` can't restore this.
 
-`ai button` and `ai enc` answer `done=1` when the function is finished. If it
-takes longer than 0.5 seconds (e.g. a MIDI file export), they answer `done=0`,
-and the next `ai button` or `ai enc` is rejected with `#end error busy` until
+`ai button` and `ai enc` answer `done=1` and the command when the function is
+finished, e.g. `done=1 ai button exit press`. If it takes longer than 0.5 seconds
+(e.g. a MIDI file export), they answer `done=0` and the command, and the next `ai button` or `ai enc` is rejected with `#end error busy` until
 the function is finished. During a backup or while files are created, buttons
 are rejected with `#end error busy`, too.
 During a MIDI file export the MIDI output is reserved for the export: all
