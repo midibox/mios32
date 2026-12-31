@@ -295,7 +295,8 @@ static void ai_remote_tick(void)
 
 // passes a request to ai_remote_tick() and waits until it is executed.
 // Not longer than 500 mS, because no MIDI events are received meanwhile
-static s32 ai_ui_request(void *_output_function, u32 req)
+// cmd, name, arg: the command as entered, displayed in the answer (arg can be NULL)
+static s32 ai_ui_request(void *_output_function, u32 req, const char *cmd, const char *name, const char *arg)
 {
   void (*out)(char *format, ...) = _output_function;
   const char *locked = ai_ui_locked();
@@ -315,7 +316,7 @@ static s32 ai_ui_request(void *_output_function, u32 req)
   for(i=0; i<500 && ai_ui_req; ++i)
     vTaskDelay(1 / portTICK_RATE_MS);
 
-  out("done=%d", ai_ui_req ? 0 : 1);
+  out("done=%d ai %s %s%s%s", ai_ui_req ? 0 : 1, cmd, name, arg ? " " : "", arg ? arg : "");
   out("#end ok");
   return 0;
 }
@@ -353,7 +354,7 @@ static s32 ai_button(void *_output_function, char **brkt)
     }
   }
 
-  return ai_ui_request(out, req | (AI_BUTTON_PIN_OFFSET + id));
+  return ai_ui_request(out, req | (AI_BUTTON_PIN_OFFSET + id), "button", name, arg);
 }
 
 
@@ -383,7 +384,7 @@ static s32 ai_enc(void *_output_function, char **brkt)
     return -1;
   }
 
-  return ai_ui_request(out, AI_UI_REQ_ENC | ((inc + 128) << 16) | id);
+  return ai_ui_request(out, AI_UI_REQ_ENC | ((inc + 128) << 16) | id, "enc", name, arg);
 }
 
 
