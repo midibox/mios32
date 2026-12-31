@@ -148,8 +148,8 @@ keep the IDs.
 
 ## NG-TODO-3: lock order of the LCD mutex
 
-- **Status:** fixed in the code of MIDIbox NG (2026-12-29), partly tested on
-  hardware.
+- **Status:** done (2026-12-31), tested on MBHP_CORE_STM32F4 with a character
+  and a graphical LCD.
 - **Affected:** MIDIbox NG V1, all cores
 - **Background:** `APP_Background()` held LCD while it ran the menu (which can
   load a patch) and `MBNG_FILE_R_CheckRequest()`: LCD, then MIDIOUT and SDCARD.
@@ -170,19 +170,27 @@ keep the IDs.
     blocks (script stops, `help` isn't answered), the new one doesn't.
     Permanent test: `ci/tests/virtual/locks_lcd.sh`.
   - Menu (page selection, disk page, loading a patch): same LCD output with
-    the old and the new firmware. Graphical LCDs weren't tested.
+    the old and the new firmware.
   - The other orders were fixed because of the code only.
 - **Results on hardware** (2026-12-29, 2x20 LCD, LRE8x2): a script with
   delays changes 16 encoder values 30 times (LCD, LED rings, MIDI) in 10
   rounds; 1000 `lcd` commands arrived while it was running: all executed, the
   script always reached its end. The menu (SCS) was operated while `lcd` and
-  `sdcard` were sent, no problem. Open: graphical LCD.
+  `sdcard` were sent, no problem.
+- **Results on hardware with a graphical LCD** (2026-12-31, MBHP_CORE_STM32F4,
+  GLCD_DOG 128x64): two patches with 7 fonts load each other by script, the
+  script changes 9 values 24 times per run; meanwhile 9 `lcd` commands per
+  second and `sdcard` every 4 s, and the menu was operated (pages, patch,
+  snapshot). 3 minutes: 139 script starts, 1613 `lcd` and 48 `sdcard`
+  commands executed, 45 patches loaded by script, no error, right fonts. 8
+  scripts were replaced by the next start while they waited for a delay, as
+  intended (see NG-TODO-2). Stack: at most 1680 of 2400 bytes.
+- **Found with this test:** an open menu disappeared when a patch was loaded:
+  loading clears the LCD, but `modules/scs` only prints changed characters (in
+  older versions, too). `MBNG_LCD_Clear()` now requests a complete output of
+  the menu. Permanent test: `ci/tests/virtual/menu_redraw.sh`. 16 bytes of
+  flash, no RAM. Confirmed on the hardware above.
 - **Cost:** 96 bytes of flash, no RAM.
-- **How to try:** operate the menu (load and save patches and snapshots) while
-  a script with delays runs and `lcd` commands are sent with MIOS Studio in
-  batch mode; also with a graphical LCD and several fonts.
-- **Done when:** nothing blocks, menu, scripts and LCD output work as before,
-  and the result is noted here with date and hardware.
 
 ---
 

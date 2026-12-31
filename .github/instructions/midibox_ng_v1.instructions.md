@@ -55,6 +55,9 @@ No tasks of its own, but five recursive mutexes (`tasks.h`):
 - `SCS_Tick()` runs without mutex: menu functions (`scs_config.c`) take what
   they need; `modules/scs/scs_lcd.c` takes LCD through
   `APP_MUTEX_SCS_LCD_Take()`.
+  It only prints changed characters: whoever clears the LCD has to use
+  `MBNG_LCD_Clear()`, which also requests a complete menu output (test:
+  `virtual/menu_redraw`).
 - MIDI OUT waits while files are loaded: 125 ms (72 elements) to 185 ms
   (`cfg/default/default.ngc`) in the emulation, plus about 0.5 ms per SD
   sector on hardware (91 sectors for `default.ngc`).

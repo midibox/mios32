@@ -24,6 +24,7 @@
 #include <string.h>
 #include <glcd_font.h>
 #include <seq_bpm.h>
+#include <scs.h>
 
 #include "app.h"
 #include "mbng_lcd.h"
@@ -172,6 +173,11 @@ s32 MBNG_LCD_Clear(void)
   lcd_cursor_device = 0;
   lcd_cursor_x = 0;
   lcd_cursor_y = 0;
+
+  // the menu only prints changed characters: if it's open, it has to be
+  // printed completely again
+  SCS_LCD_Clear();
+  SCS_DisplayUpdateRequest();
 
   return 0; // no error
 }
