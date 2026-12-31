@@ -17,6 +17,9 @@
   a network/OSC command (`network`, `set dhcp`, `set osc_remote`, ...), a CV command or a LCD command
   had been entered (reported by Keeze)
 
+- MIOS Studio: the answers to its commands aren't mixed with MIDI events anymore, which are sent to the
+  same port at the same time
+
 - Ethernet: DHCP and OSC settings can be changed as often as desired. Before, each `set dhcp on` used
   up a network connection, after some repetitions OSC didn't work anymore. Changes made in the
   terminal or in the Ethernet page can't disturb the running network task anymore

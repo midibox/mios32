@@ -135,6 +135,9 @@ and save memory.
 
 - Shared resources are protected by FreeRTOS recursive mutexes, usually
   wrapped in `MUTEX_*_TAKE/GIVE` macros that poll with a 1-tick timeout.
+  Applications that send MIDI from several tasks also map
+  `MIOS32_MIDI_MUTEX_TAKE/GIVE` to MIDIOUT in `mios32_config.h` (SysEx
+  acknowledges of `mios32_midi.c`, MIOS32-TODO-8).
 - Release a mutex on every way out of a function (early `return`, error
   branch, `goto`): a missing `GIVE` blocks all other tasks until the restart,
   while the task that holds it continues (recursive mutex), so the terminal

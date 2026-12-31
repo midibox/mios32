@@ -29,6 +29,18 @@
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Local definitions
+/////////////////////////////////////////////////////////////////////////////
+
+// optional mutex for MIDI OUT, can be defined in mios32_config.h if several tasks send
+// MIDI events: ensures that an acknowledge isn't mixed with the events of another task
+#if !defined(MIOS32_MIDI_MUTEX_TAKE)
+#define MIOS32_MIDI_MUTEX_TAKE {}
+#define MIOS32_MIDI_MUTEX_GIVE {}
+#endif
+
+
+/////////////////////////////////////////////////////////////////////////////
 // Global variables
 /////////////////////////////////////////////////////////////////////////////
 
@@ -1964,7 +1976,11 @@ static s32 MIOS32_MIDI_SYSEX_SendAck(mios32_midi_port_t port, u8 ack_code, u8 ac
   *sysex_buffer_ptr++ = 0xf7;
 
   // finally send SysEx stream
-  return MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, (u32)sysex_buffer_ptr - ((u32)&sysex_buffer[0]));
+  MIOS32_MIDI_MUTEX_TAKE;
+  s32 status = MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, (u32)sysex_buffer_ptr - ((u32)&sysex_buffer[0]));
+  MIOS32_MIDI_MUTEX_GIVE;
+
+  return status;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1993,7 +2009,11 @@ static s32 MIOS32_MIDI_SYSEX_SendAckStr(mios32_midi_port_t port, char *str)
   *sysex_buffer_ptr++ = 0xf7;
 
   // finally send SysEx stream
-  return MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, (u32)sysex_buffer_ptr - ((u32)&sysex_buffer[0]));
+  MIOS32_MIDI_MUTEX_TAKE;
+  s32 status = MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, (u32)sysex_buffer_ptr - ((u32)&sysex_buffer[0]));
+  MIOS32_MIDI_MUTEX_GIVE;
+
+  return status;
 }
 
 
