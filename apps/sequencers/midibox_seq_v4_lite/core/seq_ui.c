@@ -20,6 +20,7 @@
 
 #include <mios32.h>
 #include <string.h>
+#include <stddef.h>
 #include <seq_midi_out.h>
 #include <seq_bpm.h>
 #include <blm_cheapo.h>
@@ -626,6 +627,65 @@ static s32 SEQ_UI_Button_TrackTranspose(s32 depressed)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Names of the buttons and encoders for the terminal commands "ai button" and
+// "ai enc". The buttons are named like BUTTON_* in the MBSEQ_HW file, but they
+// are also available if no pin is assigned
+/////////////////////////////////////////////////////////////////////////////
+
+// the pin of a button which is pressed by the terminal command: SEQ_UI_BUTTON_VIRTUAL_PIN + index in seq_hwcfg_button
+#define BUTTON_IX(button)  (offsetof(seq_hwcfg_button_t, button) / sizeof(u16))
+#define IS_BUTTON(button)  (pin == seq_hwcfg_button.button || pin == (SEQ_UI_BUTTON_VIRTUAL_PIN + BUTTON_IX(button)))
+
+// the GP buttons are assigned to whole shift registers, they have no entry in seq_hwcfg_button
+#define BUTTON_IX_GP       0x80
+
+const terminal_ai_name_t seq_ui_button_names[] = {
+  { "gp", BUTTON_IX_GP, 16 },
+  { "bar1", BUTTON_IX(bar1), 1 },
+  { "bar2", BUTTON_IX(bar2), 1 },
+  { "bar3", BUTTON_IX(bar3), 1 },
+  { "bar4", BUTTON_IX(bar4), 1 },
+  { "seq1", BUTTON_IX(seq1), 1 },
+  { "seq2", BUTTON_IX(seq2), 1 },
+  { "load", BUTTON_IX(load), 1 },
+  { "save", BUTTON_IX(save), 1 },
+  { "copy", BUTTON_IX(copy), 1 },
+  { "paste", BUTTON_IX(paste), 1 },
+  { "clear", BUTTON_IX(clear), 1 },
+  { "undo", BUTTON_IX(undo), 1 },
+  { "master", BUTTON_IX(master), 1 },
+  { "tap_tempo", BUTTON_IX(tap_tempo), 1 },
+  { "stop", BUTTON_IX(stop), 1 },
+  { "play", BUTTON_IX(play), 1 },
+  { "pause", BUTTON_IX(pause), 1 },
+  { "metronome", BUTTON_IX(metronome), 1 },
+  { "ext_restart", BUTTON_IX(ext_restart), 1 },
+  { "trigger", BUTTON_IX(trigger), 1 },
+  { "length", BUTTON_IX(length), 1 },
+  { "progression", BUTTON_IX(progression), 1 },
+  { "groove", BUTTON_IX(groove), 1 },
+  { "echo", BUTTON_IX(echo), 1 },
+  { "humanizer", BUTTON_IX(humanizer), 1 },
+  { "lfo", BUTTON_IX(lfo), 1 },
+  { "scale", BUTTON_IX(scale), 1 },
+  { "mute", BUTTON_IX(mute), 1 },
+  { "midichn", BUTTON_IX(midichn), 1 },
+  { "rec_arm", BUTTON_IX(rec_arm), 1 },
+  { "rec_step", BUTTON_IX(rec_step), 1 },
+  { "rec_live", BUTTON_IX(rec_live), 1 },
+  { "rec_poly", BUTTON_IX(rec_poly), 1 },
+  { "inout_fwd", BUTTON_IX(inout_fwd), 1 },
+  { "transpose", BUTTON_IX(transpose), 1 },
+  { NULL, 0, 0 }
+};
+
+const terminal_ai_name_t seq_ui_encoder_names[] = {
+  { "bpm", 0, 1 },
+  { NULL, 0, 0 }
+};
+
+
+/////////////////////////////////////////////////////////////////////////////
 // Button handler for controller mode
 /////////////////////////////////////////////////////////////////////////////
 s32 SEQ_UI_Button_Handler_Controller(u32 pin, u32 pin_value)
@@ -634,12 +694,12 @@ s32 SEQ_UI_Button_Handler_Controller(u32 pin, u32 pin_value)
   mios32_midi_port_t port = ui_controller_port;
   u8 chn = ui_controller_chn;
 
-  if( pin == seq_hwcfg_button.mute )
+  if( IS_BUTTON(mute) )
     seq_ui_button_state.MUTE_PRESSED = depressed == 0;
-  if( pin == seq_hwcfg_button.midichn )
+  if( IS_BUTTON(midichn) )
     seq_ui_button_state.MIDICHN_PRESSED = depressed == 0;
 
-  if( pin == seq_hwcfg_button.mute || pin == seq_hwcfg_button.midichn ) {
+  if( IS_BUTTON(mute) || IS_BUTTON(midichn) ) {
     // special key combination to toggle controller mode
     if( seq_ui_button_state.MUTE_PRESSED && seq_ui_button_state.MIDICHN_PRESSED ) {
       if( ++ui_controller_mode >= UI_CONTROLLER_MODE_NUM )
@@ -654,28 +714,28 @@ s32 SEQ_UI_Button_Handler_Controller(u32 pin, u32 pin_value)
     if( depressed )
       return 0;
 
-    if( pin == seq_hwcfg_button.bar1 ) { MIOS32_MIDI_SendProgramChange(port, chn, 0x00); return 1; } // Select Row1
-    if( pin == seq_hwcfg_button.bar2 ) { MIOS32_MIDI_SendProgramChange(port, chn, 0x01); return 1; } // Select Row2
-    if( pin == seq_hwcfg_button.bar3 ) { MIOS32_MIDI_SendProgramChange(port, chn, 0x02); return 1; } // Select Row2
-    if( pin == seq_hwcfg_button.bar4 ) { return 1; } // not assigned
+    if( IS_BUTTON(bar1) ) { MIOS32_MIDI_SendProgramChange(port, chn, 0x00); return 1; } // Select Row1
+    if( IS_BUTTON(bar2) ) { MIOS32_MIDI_SendProgramChange(port, chn, 0x01); return 1; } // Select Row2
+    if( IS_BUTTON(bar3) ) { MIOS32_MIDI_SendProgramChange(port, chn, 0x02); return 1; } // Select Row2
+    if( IS_BUTTON(bar4) ) { return 1; } // not assigned
 
-    if( pin == seq_hwcfg_button.seq1  ) { return 1; } // not assigned
-    if( pin == seq_hwcfg_button.seq2  ) { return 1; } // not assigned
-    if( pin == seq_hwcfg_button.load ) { MIOS32_MIDI_SendProgramChange(port, chn, 0x05); return 1; } // Steps on
-    if( pin == seq_hwcfg_button.save ) { MIOS32_MIDI_SendProgramChange(port, chn, 0x06); return 1; } // Steps off?
+    if( IS_BUTTON(seq1)  ) { return 1; } // not assigned
+    if( IS_BUTTON(seq2)  ) { return 1; } // not assigned
+    if( IS_BUTTON(load) ) { MIOS32_MIDI_SendProgramChange(port, chn, 0x05); return 1; } // Steps on
+    if( IS_BUTTON(save) ) { MIOS32_MIDI_SendProgramChange(port, chn, 0x06); return 1; } // Steps off?
 
-    if( pin == seq_hwcfg_button.copy  ) { return 1; } // not assigned
-    if( pin == seq_hwcfg_button.paste ) { return 1; } // not assigned
-    if( pin == seq_hwcfg_button.clear ) { return 1; } // not assigned
-    if( pin == seq_hwcfg_button.undo  ) { return 1; } // not assigned
+    if( IS_BUTTON(copy)  ) { return 1; } // not assigned
+    if( IS_BUTTON(paste) ) { return 1; } // not assigned
+    if( IS_BUTTON(clear) ) { return 1; } // not assigned
+    if( IS_BUTTON(undo)  ) { return 1; } // not assigned
 
     // note: master/tempo/stop/play still working as usual
 
     // note: UI pages handled in seq_ui_pages.c
 
-    if( pin == seq_hwcfg_button.rec_poly )  { return 1; } // not assigned
-    if( pin == seq_hwcfg_button.inout_fwd ) { return 1; } // not assigned
-    if( pin == seq_hwcfg_button.transpose ) { return 1; } // not assigned
+    if( IS_BUTTON(rec_poly) )  { return 1; } // not assigned
+    if( IS_BUTTON(inout_fwd) ) { return 1; } // not assigned
+    if( IS_BUTTON(transpose) ) { return 1; } // not assigned
 
     break;
   }
@@ -708,12 +768,15 @@ s32 SEQ_UI_Button_Handler(u32 pin, u32 pin_value)
   // here, but this "spagetthi code" simplifies the configuration and
   // the resulting ASM doesn't look that bad!
 
-  if( pin != seq_hwcfg_button.tap_tempo )
+  if( !IS_BUTTON(tap_tempo) )
     resetTapTempo();
 
   // controller mode?
   if( ui_controller_mode && SEQ_UI_Button_Handler_Controller(pin, pin_value) >= 0 )
     return 1;
+
+  if( pin >= (SEQ_UI_BUTTON_VIRTUAL_PIN + BUTTON_IX_GP) && pin < (SEQ_UI_BUTTON_VIRTUAL_PIN + BUTTON_IX_GP + 16) )
+    return SEQ_UI_Button_GP(pin_value, pin - (SEQ_UI_BUTTON_VIRTUAL_PIN + BUTTON_IX_GP));
 
   for(i=0; i<8; ++i)
     if( pin == (8*(seq_hwcfg_button.gp_din_l_sr-1) + i) )
@@ -728,83 +791,83 @@ s32 SEQ_UI_Button_Handler(u32 pin, u32 pin_value)
     }
   }
 
-  if( pin == seq_hwcfg_button.bar1 )
+  if( IS_BUTTON(bar1) )
     return SEQ_UI_Button_Bar(pin_value, 0);
-  if( pin == seq_hwcfg_button.bar2 )
+  if( IS_BUTTON(bar2) )
     return SEQ_UI_Button_Bar(pin_value, 1);
-  if( pin == seq_hwcfg_button.bar3 )
+  if( IS_BUTTON(bar3) )
     return SEQ_UI_Button_Bar(pin_value, 2);
-  if( pin == seq_hwcfg_button.bar4 )
+  if( IS_BUTTON(bar4) )
     return SEQ_UI_Button_Bar(pin_value, 3);
 
-  if( pin == seq_hwcfg_button.seq1 )
+  if( IS_BUTTON(seq1) )
     return SEQ_UI_Button_Seq(pin_value, 0);
-  if( pin == seq_hwcfg_button.seq2 )
+  if( IS_BUTTON(seq2) )
     return SEQ_UI_Button_Seq(pin_value, 1);
 
-  if( pin == seq_hwcfg_button.load )
+  if( IS_BUTTON(load) )
     return SEQ_UI_Button_Load(pin_value);
-  if( pin == seq_hwcfg_button.save )
+  if( IS_BUTTON(save) )
     return SEQ_UI_Button_Save(pin_value);
 
-  if( pin == seq_hwcfg_button.copy )
+  if( IS_BUTTON(copy) )
     return SEQ_UI_Button_Copy(pin_value);
-  if( pin == seq_hwcfg_button.paste )
+  if( IS_BUTTON(paste) )
     return SEQ_UI_Button_Paste(pin_value);
-  if( pin == seq_hwcfg_button.clear )
+  if( IS_BUTTON(clear) )
     return SEQ_UI_Button_Clear(pin_value);
-  if( pin == seq_hwcfg_button.undo )
+  if( IS_BUTTON(undo) )
     return SEQ_UI_Button_Undo(pin_value);
 
-  if( pin == seq_hwcfg_button.master )
+  if( IS_BUTTON(master) )
     return SEQ_UI_Button_Master(pin_value);
-  if( pin == seq_hwcfg_button.tap_tempo )
+  if( IS_BUTTON(tap_tempo) )
     return SEQ_UI_Button_TapTempo(pin_value);
-  if( pin == seq_hwcfg_button.stop )
+  if( IS_BUTTON(stop) )
     return SEQ_UI_Button_Stop(pin_value);
-  if( pin == seq_hwcfg_button.play )
+  if( IS_BUTTON(play) )
     return SEQ_UI_Button_Play(pin_value);
 
-  if( pin == seq_hwcfg_button.pause )
+  if( IS_BUTTON(pause) )
     return SEQ_UI_Button_Pause(pin_value);
-  if( pin == seq_hwcfg_button.metronome )
+  if( IS_BUTTON(metronome) )
     return SEQ_UI_Button_Metronome(pin_value);
-  if( pin == seq_hwcfg_button.ext_restart )
+  if( IS_BUTTON(ext_restart) )
     return SEQ_UI_Button_ExtRestart(pin_value);
 
-  if( pin == seq_hwcfg_button.trigger )
+  if( IS_BUTTON(trigger) )
     return SEQ_UI_Button_TrackTrigger(pin_value);
-  if( pin == seq_hwcfg_button.length )
+  if( IS_BUTTON(length) )
     return SEQ_UI_Button_TrackLength(pin_value);
-  if( pin == seq_hwcfg_button.progression )
+  if( IS_BUTTON(progression) )
     return SEQ_UI_Button_TrackProgression(pin_value);
-  if( pin == seq_hwcfg_button.groove )
+  if( IS_BUTTON(groove) )
     return SEQ_UI_Button_TrackGroove(pin_value);
-  if( pin == seq_hwcfg_button.echo )
+  if( IS_BUTTON(echo) )
     return SEQ_UI_Button_TrackEcho(pin_value);
-  if( pin == seq_hwcfg_button.humanizer )
+  if( IS_BUTTON(humanizer) )
     return SEQ_UI_Button_TrackHumanizer(pin_value);
-  if( pin == seq_hwcfg_button.lfo )
+  if( IS_BUTTON(lfo) )
     return SEQ_UI_Button_TrackLFO(pin_value);
-  if( pin == seq_hwcfg_button.scale )
+  if( IS_BUTTON(scale) )
     return SEQ_UI_Button_TrackScale(pin_value);
 
-  if( pin == seq_hwcfg_button.mute )
+  if( IS_BUTTON(mute) )
     return SEQ_UI_Button_TrackMute(pin_value);
-  if( pin == seq_hwcfg_button.midichn )
+  if( IS_BUTTON(midichn) )
     return SEQ_UI_Button_TrackMidiChn(pin_value);
 
-  if( pin == seq_hwcfg_button.rec_arm )
+  if( IS_BUTTON(rec_arm) )
     return SEQ_UI_Button_RecArm(pin_value);
-  if( pin == seq_hwcfg_button.rec_step )
+  if( IS_BUTTON(rec_step) )
     return SEQ_UI_Button_RecStep(pin_value);
-  if( pin == seq_hwcfg_button.rec_live )
+  if( IS_BUTTON(rec_live) )
     return SEQ_UI_Button_RecLive(pin_value);
-  if( pin == seq_hwcfg_button.rec_poly )
+  if( IS_BUTTON(rec_poly) )
     return SEQ_UI_Button_RecPoly(pin_value);
-  if( pin == seq_hwcfg_button.inout_fwd )
+  if( IS_BUTTON(inout_fwd) )
     return SEQ_UI_Button_InOutFwd(pin_value);
-  if( pin == seq_hwcfg_button.transpose )
+  if( IS_BUTTON(transpose) )
     return SEQ_UI_Button_TrackTranspose(pin_value);
 
   // always print debugging message

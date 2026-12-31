@@ -126,7 +126,12 @@ Button and LED wiring is configured at runtime from `MBSEQ_HW.V4`
 
 ## Terminal commands for AI assistants (`ai ...`, since V4.099)
 
-- `TERMINAL_ParseAI()` and the `ai_*` functions in `core/seq_terminal.c`,
+- `core/seq_terminal_ai.c` has three parts: 1. application interface (`AI_*`
+  defines), 2. reusable part without any MIDIbox SEQ dependency (help functions,
+  `ai button/enc/lcd/stack`), made to be copied into other applications
+  (steps: header of the file), 3. commands of MIDIbox SEQ. Keep part 2 free of
+  `seq_*` functions, and take over improvements into the copies.
+- `SEQ_TERMINAL_AI_Parse()` and the `ai_*` functions in `core/seq_terminal_ai.c`,
   protocol version `AI_PROTOCOL_VERSION` (`ai v1`): machine-readable
   `key=value` lines, every reply ends with `#end ok` or `#end error <reason>`
   (`tools/mios32_terminal --send --end`). Output lines stay below 100
@@ -158,6 +163,25 @@ Button and LED wiring is configured at runtime from `MBSEQ_HW.V4`
   (`SEQ_UI_UTIL_UndoUpdate()`, `SEQ_UI_UTIL_UndoTrack()`, which restores the
   CCs regardless of the option `PASTE_CLR_ALL`); not available on LPC17
   (`UNDO_ENABLED 0`) and V4 Lite (undo via SD card files).
+- Remote control for tests: `ai button`, `ai enc`, `ai lcd`, `ai stack`
+  (documentation: `doc/AI_COMPOSE.md`, section 7). Use them in virtual and
+  device tests instead of the MIDI remote key, memory dumps and pin numbers.
+  - The request is executed by `SEQ_TERMINAL_AI_Tick()` (`APP_Tick()`,
+    `TASK_Hooks`) with `APP_DIN_NotifyToggle()`/`APP_ENC_NotifyChange()`: same
+    task, code and stack use as real buttons. The MIDI remote key runs in
+    `TASK_MIDI_Hooks` instead.
+  - Buttons get a virtual pin (`SEQ_UI_BUTTON_VIRTUAL_PIN` + index in
+    `seq_hwcfg_button`); compare pins in the button handlers with
+    `IS_BUTTON(<name>)`. A new button also needs an entry in `seq_ui_button_names[]`
+    (`seq_ui.c` of V4 and V4 Lite); `ci/tests/virtual/ai_remote.sh` checks the
+    names of `hwcfg/`.
+  - The terminal waits max. 500 ms for the end of the function: no MIDI is
+    received meanwhile. Longer functions answer `done=0`; a MIDI file export
+    locks MIDIOUT, all answers come after it (`--timeout`).
+- V4 Lite: `TASK_MIDI_Hooks` has only 1200 bytes. The `ai` commands use up to
+  1024 (measured in the emulation; floating point adds about 140 bytes on the
+  STM32F4). Print long lines from `AI_LINE_BUFFER` instead of a local array, once
+  all parameters are parsed (`ai get` left only 24 bytes before).
 - The procedure for assistants is the skill `seq-compose` in this app
   folder (`.claude/skills/seq-compose/SKILL.md`). Change it together with
   the protocol, and raise `AI_PROTOCOL_VERSION` on incompatible changes.

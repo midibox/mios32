@@ -22,6 +22,10 @@
 /////////////////////////////////////////////////////////////////////////////
 
 
+// max. length of a line returned by SEQ_LCD_LineGet()
+#define SEQ_LCD_LINE_LENGTH 80
+
+
 /////////////////////////////////////////////////////////////////////////////
 // Global Types
 /////////////////////////////////////////////////////////////////////////////
@@ -48,6 +52,7 @@ extern s32 SEQ_LCD_Clear(void);
 extern s32 SEQ_LCD_PrintChar(char c);
 extern s32 SEQ_LCD_CursorSet(u16 column, u16 line);
 extern s32 SEQ_LCD_Update(u8 force);
+extern s32 SEQ_LCD_LineGet(u8 line, char *str);
 
 extern s32 SEQ_LCD_InitSpecialChars(seq_lcd_charset_t charset);
 extern s32 SEQ_LCD_ReInitSpecialChars(void);

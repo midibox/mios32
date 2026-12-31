@@ -777,6 +777,39 @@ G4T4 = 16), layers are letters A..P (parameter layers `par`, trigger layers
 | `ai list chords1\|chords2\|chords3` | the chords of the layer types chord1, chord2, chord3 with their intervals |
 | `ai list groove <name\|n>` | number of steps and the delay, length and velocity offset per step of a groove style (`+`/`-` = plus/minus `groove_value`) |
 
+Commands for tests: they operate the MIDIbox like its own buttons and
+encoders. An assistant that composes doesn't need them.
+
+| Command | Effect |
+|---|---|
+| `ai button` | lists the button names |
+| `ai button <name> [press\|depress]` | presses a button; without `press` or `depress` it is pressed and released. The names are those of `BUTTON_<name>` in the `MBSEQ_HW.V4` file (upper or lower case), e.g. `edit`, `gp1`, `track2`, `par_layer_a`, `menu`. The button doesn't have to be assigned in the file |
+| `ai enc` | lists the encoder names |
+| `ai enc datawheel\|gp1..16\|bpm <-64..64>` | turns an encoder by this number of steps (V4 Lite: only `bpm`) |
+| `ai lcd` | the two lines of the display, `lcd1=\|...\|` and `lcd2=\|...\|`, special characters as `~` (not on V4 Lite) |
+| `ai stack` | size, highest use and free bytes of each task stack since the start, and the free heap |
+
+Buttons can overwrite patterns or delete sessions, e.g. SAVE, CLEAR or the
+Disk page. `ai undo` can't restore this.
+
+`ai button` and `ai enc` answer `done=1` when the function is finished. If it
+takes longer than 0.5 seconds (e.g. a MIDI file export), they answer `done=0`,
+and the next `ai button` or `ai enc` is rejected with `#end error busy` until
+the function is finished. During a backup or while files are created, buttons
+are rejected with `#end error busy`, too.
+During a MIDI file export the MIDI output is reserved for the export: all
+answers are sent when it is finished. Use a longer timeout, e.g.
+`mios32_terminal --send --end --timeout 60000 "ai button gp15"`.
+
+Example: hold MENU, press GP2, and check the page:
+
+```
+ai button menu press
+ai button gp2
+ai button menu depress
+ai lcd
+```
+
 Keys of `ai cfg`:
 
 | Key | Values | Meaning |
@@ -1133,7 +1166,7 @@ gates=$(mios32_terminal --send --end "ai get 10 trg A 1-16 i1" | sed -n 's/^trg 
 
 ## 11. For developers
 
-- Implementation: `core/seq_terminal.c` (`TERMINAL_ParseAI()` and the
+- Implementation: `core/seq_terminal_ai.c` (`SEQ_TERMINAL_AI_Parse()` and the
   `ai_*` functions), undo in `core/seq_ui_util.c`
   (`SEQ_UI_UTIL_UndoUpdate()`, `SEQ_UI_UTIL_UndoTrack()`).
 - Protocol version: `AI_PROTOCOL_VERSION` (first line of `ai info`:

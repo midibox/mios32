@@ -61,6 +61,7 @@
 #include "seq_midi_sysex.h"
 #include "seq_blm.h"
 #include "seq_terminal.h"
+#include "seq_terminal_ai.h"
 #include "seq_statistics.h"
 
 #include "file.h"
@@ -183,6 +184,16 @@ void APP_Init(void)
 
   // install timeout callback function
   MIOS32_MIDI_TimeOutCallback_Init(&NOTIFY_MIDI_TimeOut);
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// This hook is called each mS from the task which also handles the buttons and encoders
+/////////////////////////////////////////////////////////////////////////////
+void APP_Tick(void)
+{
+  // buttons and encoders which are controlled from the terminal
+  SEQ_TERMINAL_AI_Tick();
 }
 
 

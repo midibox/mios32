@@ -110,8 +110,12 @@ GitHub CI runs the `compile` and `virtual` levels.
   never run in GitHub CI: the workflow runs only `compile` and `virtual`,
   and `device_check` skips them if `GITHUB_ACTIONS=true`.
 - **Extensions (open):**
-  1. SEQ V4: terminal `system` and `memory` (minimum free heap above a
-     limit), real stack use of the tasks (SEQ-TODO-1).
+  1. SEQ V4: tests which operate the device with the terminal commands
+     `ai button`, `ai enc`, `ai lcd` and check the stacks and the free heap
+     with `ai stack` (available since V4.099). Other applications should use
+     the same command names and replies (`#end ok`, `#end error <reason>`);
+     copy the reusable part of
+     `apps/sequencers/midibox_seq_v4/core/seq_terminal_ai.c`. For MIDIbox NG: SCS buttons, and elements by their id in the .NGC file.
   2. Device tests for other applications (copy `boot.sh`, adapt the
      expected terminal output).
   3. Linux (`MIOS_Studio` in PATH, `xvfb-run`) and Windows (Git Bash with a

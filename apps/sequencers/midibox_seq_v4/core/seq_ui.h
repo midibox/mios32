@@ -14,6 +14,8 @@
 #ifndef _SEQ_UI_H
 #define _SEQ_UI_H
 
+#include "seq_terminal_ai.h"
+
 #include "seq_ui_pages.h"
 
 /////////////////////////////////////////////////////////////////////////////
@@ -287,6 +289,11 @@ extern s32 SEQ_UI_InitEncSpeed(u32 auto_config);
 extern s32 SEQ_UI_Button_Handler(u32 pin, u32 pin_value);
 extern s32 SEQ_UI_BLM_Button_Handler(u32 row, u32 pin, u32 pin_value);
 extern s32 SEQ_UI_Encoder_Handler(u32 encoder, s32 incrementer);
+
+// buttons and encoders for the terminal commands "ai button" and "ai enc"
+#define SEQ_UI_BUTTON_VIRTUAL_PIN 0x10000
+extern const terminal_ai_name_t seq_ui_button_names[];
+extern const terminal_ai_name_t seq_ui_encoder_names[];
 extern s32 SEQ_UI_REMOTE_MIDI_Receive(mios32_midi_port_t port, mios32_midi_package_t midi_package);
 extern s32 SEQ_UI_REMOTE_MIDI_Keyboard(u8 key, u8 depressed);
 

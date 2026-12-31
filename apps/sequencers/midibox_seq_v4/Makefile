@@ -170,6 +170,7 @@ THUMB_SOURCE    = core/app.c \
 		core/seq_lcd_logo.c \
 		core/seq_ui_fx_loop.c \
 		core/seq_terminal.c \
+		core/seq_terminal_ai.c \
 		core/seq_statistics.c \
 		core/seq_led.c \
 		core/seq_blm8x8.c \

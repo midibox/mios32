@@ -10,6 +10,9 @@
   settings and effects of a track, the tempo and the global scale; changes can be undone (not on
   LPC17 and V4 Lite). Documentation with examples: doc/AI_COMPOSE.md
 
+- new terminal commands to control the MIDIbox in tests: `ai button` and `ai enc` press buttons and
+  turn encoders, `ai lcd` prints the content of the display, `ai stack` the memory use of the tasks
+
 - terminal: a command line longer than 99 characters is no longer executed truncated, it is
   rejected with an error message
 

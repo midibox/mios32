@@ -59,7 +59,7 @@ Add new entries at the end and keep the IDs.
   | Task | Configured | Calculated before | Calculated now | Highest measured value |
   |---|---|---|---|---|
   | `TASK_MIDI_Hooks` | 2100 | 2332 | 1960 | 1576 (song export) |
-  | `TASK_Hooks` | 2100 | 2184 | 1812 | buttons and encoders not used |
+  | `TASK_Hooks` | 2100 | 2184 | 1812 | 1380 (song export, started with `ai button`) |
   | `TASK_Period1mS` | 2100 | 2200 | 1828 | 560 (before the change: 932, same actions) |
   | `TASK_MIDI` | 2100 | 1852 | 1700 | 1128 |
   | `TASK_Period1mS_LowPrio` | 1400 | 1236 | 1236 | 1160 (before the change; now 1128) |
@@ -72,7 +72,7 @@ Add new entries at the end and keep the IDs.
     import, MIDI file export of all groups, MIDI file import and play, preset store and load,
     live recording.
   - Not covered (calculated only): a song export with pattern changes and such a mixer map,
-    a held live pattern during an export, OSC ports, BLM, real buttons and encoders, SD card
+    a held live pattern during an export, OSC ports, BLM, SD card
     errors.
 - **Rejected alternatives:** a static array (+664 bytes RAM); recording disabled during the
   export (the mixer map to a bus while recording is a valid use case, maintainer).
