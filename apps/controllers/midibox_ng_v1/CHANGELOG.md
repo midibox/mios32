@@ -24,6 +24,10 @@ Existing patches can be used without changes.
 - the menu disappeared from the display, or was only partly displayed, if a patch was loaded
   while the menu was open. Now it's displayed again after loading
 
+- MIOS Studio could report errors, or other software could receive wrong MIDI events, if a
+  command was sent from MIOS Studio while MIDIbox NG was sending many MIDI events at the same USB
+  or MIDI port. The answers to MIOS Studio aren't mixed with other MIDI events any more
+
 - labels of the .NGL file (e.g. "^my_label") could cause problems while another file was read:
   - the MIDIbox froze when a patch was loaded again, if its .NGC file contains an LCD line
     with such a label

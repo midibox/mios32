@@ -212,3 +212,32 @@ GitHub CI runs the `compile` and `virtual` levels.
      waits while packets are handled.
 - **Done when:** each application is checked, and a bundle of two messages which are
   both answered works on hardware.
+
+---
+
+## MIOS32-TODO-8: SysEx acknowledges mixed with MIDI events of other tasks
+
+- **Status:** fixed (2026-12-31) for MIDIbox NG, MIDIbox SEQ V4 and V4 Lite, tested
+  in the emulation and with MIDIbox NG on MBHP_CORE_LPC17.
+- **Affected:** applications which send MIDI events from several tasks.
+- **Background:** the answers of `mios32_midi.c` to SysEx commands (acknowledge of a
+  terminal command, `ping`, query) were sent without MIDIOUT mutex. An event of
+  another task at the same port could be sent between F0 and F7. Seen on a
+  MBHP_CORE_LPC17 (MIDIbox NG, USB, 109 terminal commands in 80 s while 400 OSC
+  messages per second were forwarded to USB): once.
+- **Change:** `MIOS32_MIDI_SYSEX_SendAck()` and `_SendAckStr()` use
+  `MIOS32_MIDI_MUTEX_TAKE/GIVE` (default: empty). The three applications map them to
+  their MIDIOUT mutex in `mios32_config.h`.
+- **Cost:** up to 32 bytes of flash, no RAM.
+- **Test:** `apps/controllers/midibox_ng_v1/ci/tests/virtual/sysex_ack.sh` (836 errors
+  with the old code, 0 with the new one).
+- **Result on hardware** (2026-12-31, MBHP_CORE_LPC17, MIDIbox NG, 5 minutes): 670
+  MIDI messages per second received via USB and 400 via OSC, 424 terminal commands:
+  no damaged message, no USB MIDI message and no sent OSC message lost, at most 1056
+  of 2048 bytes of stack used. 3.7 % of the received OSC messages were lost, about 10
+  per terminal command: the uIP task waits for MIDIOUT while the terminal answers,
+  and the network driver has only a few buffers (without commands: none lost).
+- **Open:** other applications with a MIDIOUT mutex (e.g. MIDIO128 V3) can define the
+  macros the same way when they are changed. The mutex must not be taken after LCD,
+  SDCARD or UIP: `MIOS32_MIDI_Receive_Handler()` has to be called without them (the
+  case in `programming_models/traditional`).

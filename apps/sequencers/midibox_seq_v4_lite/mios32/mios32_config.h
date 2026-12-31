@@ -180,6 +180,10 @@ extern void TASKS_MUTEX_MIDIIN_Give(void);
 #define UIP_TASK_MUTEX_MIDIIN_TAKE  { TASKS_MUTEX_MIDIIN_Take(); }
 #define UIP_TASK_MUTEX_MIDIIN_GIVE  { TASKS_MUTEX_MIDIIN_Give(); }
 
+// the same for the SysEx acknowledge messages of MIOS32 (mios32_midi.c)
+#define MIOS32_MIDI_MUTEX_TAKE      { TASKS_MUTEX_MIDIOUT_Take(); }
+#define MIOS32_MIDI_MUTEX_GIVE      { TASKS_MUTEX_MIDIOUT_Give(); }
+
 // Mutex for J16 access
 extern void TASKS_J16SemaphoreTake(void);
 extern void TASKS_J16SemaphoreGive(void);
