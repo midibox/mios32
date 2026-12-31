@@ -617,15 +617,12 @@ s32 SEQ_MIDI_IN_Receive(mios32_midi_port_t port, mios32_midi_package_t midi_pack
 
     switch( midi_package.event ) {
       case CC: 
-	MUTEX_MIDIIN_TAKE;
+	// without MIDIIN mutex, since MIDIOUT and SDCARD can be taken to change patterns, songs, etc.
 	SEQ_MIDI_IN_Receive_ExtCtrlCC(midi_package.cc_number, midi_package.value);
-	MUTEX_MIDIIN_GIVE;
 	break;
 
       case ProgramChange:
-	MUTEX_MIDIIN_TAKE;
 	SEQ_MIDI_IN_Receive_ExtCtrlPC(midi_package.program_change);
-	MUTEX_MIDIIN_GIVE;
 	break;
     }
   }
@@ -713,6 +710,8 @@ s32 SEQ_MIDI_IN_BusReceive(u8 bus, mios32_midi_package_t midi_package, u8 from_l
   // Access to MIDI IN functions controlled by Mutex, since this function is access
   // by different tasks (APP_NotifyReceivedEvent() for received MIDI events, and 
   // SEQ_CORE_* for loopbacks)
+  // The sequencer task takes MIDIOUT before MIDIIN: never take MIDIOUT while MIDIIN is taken!
+  u8 print_remote_state = 0;
   MUTEX_MIDIIN_TAKE;
 
   switch( midi_package.event ) {
@@ -731,15 +730,19 @@ s32 SEQ_MIDI_IN_BusReceive(u8 bus, mios32_midi_package_t midi_package, u8 from_l
       // MIDI Remote Function?
       if( seq_midi_in_remote.cc_or_key && seq_midi_in_remote.value && seq_midi_in_remote.value == midi_package.cc_number ) {
 	remote_active = midi_package.value >= 0x40;
-	MUTEX_MIDIOUT_TAKE;
-	DEBUG_MSG("[SEQ_MIDI_IN] MIDI remote access %sactivated", remote_active ? "" : "de");
-	MUTEX_MIDIOUT_GIVE;
+	print_remote_state = 1;
       }
     }
     break;
   }
 
   MUTEX_MIDIIN_GIVE;
+
+  if( print_remote_state ) {
+    MUTEX_MIDIOUT_TAKE;
+    DEBUG_MSG("[SEQ_MIDI_IN] MIDI remote access %sactivated", remote_active ? "" : "de");
+    MUTEX_MIDIOUT_GIVE;
+  }
 
   return status;
 }
@@ -991,6 +994,7 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlCC(u8 cc, u8 value)
       case SEQ_MIDI_IN_EXT_CTRL_PATTERN_G3:
       case SEQ_MIDI_IN_EXT_CTRL_PATTERN_G4: {
 	u8 group = i - SEQ_MIDI_IN_EXT_CTRL_PATTERN_G1;
+	MUTEX_MIDIOUT_TAKE; // before the critical section, because within the section we won't get it anymore -> hangup
 	portENTER_CRITICAL();
 	seq_pattern_t pattern = seq_pattern[group];
 	if( value < SEQ_FILE_B_NumPatterns(pattern.bank) ) {
@@ -1000,6 +1004,7 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlCC(u8 cc, u8 value)
 	  SEQ_PATTERN_Change(group, pattern, 0);
 	}
 	portEXIT_CRITICAL();
+	MUTEX_MIDIOUT_GIVE;
       } break;
 
       case SEQ_MIDI_IN_EXT_CTRL_SONG: {
@@ -1027,6 +1032,7 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlCC(u8 cc, u8 value)
       case SEQ_MIDI_IN_EXT_CTRL_BANK_G3:
       case SEQ_MIDI_IN_EXT_CTRL_BANK_G4: {
 	u8 group = i - SEQ_MIDI_IN_EXT_CTRL_BANK_G1;
+	MUTEX_MIDIOUT_TAKE; // before the critical section, because within the section we won't get it anymore -> hangup
 	portENTER_CRITICAL();
 	seq_pattern_t pattern = seq_pattern[group];
 	if( value < SEQ_FILE_B_NUM_BANKS ) {
@@ -1036,11 +1042,14 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlCC(u8 cc, u8 value)
 	  SEQ_PATTERN_Change(group, pattern, 0);
 	}
 	portEXIT_CRITICAL();
+	MUTEX_MIDIOUT_GIVE;
       } break;
 
       case SEQ_MIDI_IN_EXT_CTRL_ALL_NOTES_OFF: {
 	if( value == 0 ) {
+	  MUTEX_MIDIIN_TAKE;
 	  SEQ_MIDI_IN_ResetAllStacks();
+	  MUTEX_MIDIIN_GIVE;
 #if !defined(MIOS32_DONT_USE_AOUT)
 	  SEQ_CV_ResetAllChannels();
 #endif
@@ -1107,6 +1116,7 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlPC(u8 value)
     break; // do nothing...
 
   case SEQ_MIDI_IN_EXT_CTRL_PC_MODE_PATTERNS: {
+    MUTEX_MIDIOUT_TAKE; // before the critical section, because within the section we won't get it anymore -> hangup
     portENTER_CRITICAL();
     // switch all patterns (don't switch banks!)
     int group;
@@ -1120,6 +1130,7 @@ static s32 SEQ_MIDI_IN_Receive_ExtCtrlPC(u8 value)
       }
     }
     portEXIT_CRITICAL();
+    MUTEX_MIDIOUT_GIVE;
   } break;
     
   case SEQ_MIDI_IN_EXT_CTRL_PC_MODE_SONG:

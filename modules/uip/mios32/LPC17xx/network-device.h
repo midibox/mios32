@@ -18,6 +18,7 @@
 extern void network_device_init(void);
 extern void network_device_check(void);
 extern int network_device_available(void);
+extern int network_device_packet_waiting(void);
 extern int network_device_read(void);
 extern void network_device_send(void);
 extern unsigned char *network_device_mac_addr(void);

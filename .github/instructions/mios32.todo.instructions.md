@@ -207,9 +207,10 @@ GitHub CI runs the `compile` and `virtual` levels.
      The fix needs a copy of the received data: RAM, ask the maintainer.
   2. lock order: an application that takes MIDIOUT while it handles a received OSC
      message, and sends OSC messages from other tasks, can freeze like MIDIbox NG
-     (NG-TODO-10). MIDIO128 V3, LoopA, MB909 and MIDIbox SEQ V4 have to be checked;
-     `UIP_TASK_MIDIOUT_BEFORE_UIP 1` solves it, but delays the network, and MIDI OUT
-     waits while packets are handled.
+     (NG-TODO-10). MIDIO128 V3, LoopA and MB909 have to be checked (MIDIbox SEQ V4 was
+     affected, too: fixed, SEQ-TODO-4). `UIP_TASK_MIDIOUT_BEFORE_UIP 1` solves it, but delays
+     the network, and MIDI OUT waits while packets are handled. Such a freeze can be
+     reproduced in the emulation: `ci/tests/virtual/osc.sh` of MIDIbox SEQ V4.
 - **Done when:** each application is checked, and a bundle of two messages which are
   both answered works on hardware.
 

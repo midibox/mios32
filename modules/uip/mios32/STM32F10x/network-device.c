@@ -63,6 +63,12 @@ int network_device_available(void)
   return netdev_available;
 }
 
+// returns 0 if network_device_read() has nothing to do
+int network_device_packet_waiting(void)
+{
+  return MIOS32_ENC28J60_PackageWaiting() != 0; // also on errors: they are handled by network_device_read()
+}
+
 int network_device_read(void)
 {
   s32 status;

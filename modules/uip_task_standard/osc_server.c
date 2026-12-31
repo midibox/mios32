@@ -132,12 +132,7 @@ s32 OSC_SERVER_InitHandler(void)
       UIP_TASK_MUTEX_MIDIOUT_GIVE;
 #endif
     } else {
-#if DEBUG_VERBOSE_LEVEL >= 1
-      UIP_TASK_MUTEX_MIDIOUT_TAKE;
-      DEBUG_MSG("[OSC_SERVER] FAILED to create connection #%d (no free ports)\n", con);
-      UIP_TASK_MUTEX_MIDIOUT_GIVE;
-#endif
-      return -1;
+      return -1; // no free ports, the uIP task prints a message once it has released MUTEX_UIP
     }
   }
 

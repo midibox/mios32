@@ -82,7 +82,8 @@ extern "C" {
 // 1: the uIP task takes MIDIOUT before the UIP mutex when it receives packets.
 // Required if the application takes MIDIOUT while it handles a received OSC message
 // (e.g. to send MIDI events) and also sends OSC messages from other tasks.
-// Drawback: no packets are received as long as another task holds MIDIOUT.
+// Drawback: no packets are received as long as another task holds MIDIOUT, and MIDI OUT
+// has to wait while a received packet is handled.
 #ifndef UIP_TASK_MIDIOUT_BEFORE_UIP
 #define UIP_TASK_MIDIOUT_BEFORE_UIP 0
 #endif

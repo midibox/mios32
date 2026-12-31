@@ -75,6 +75,7 @@ xSemaphoreHandle xUIPSemaphore;
 #define PRINT_REQ_DHCP_INIT  (1 << 0)
 #define PRINT_REQ_DHCP_LEASE (1 << 1)
 #define PRINT_REQ_IP         (1 << 2)
+#define PRINT_REQ_OSC_FAILED (1 << 3)
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -204,13 +205,20 @@ static void UIP_TASK_Handler(void *pvParameters)
     // received OSC messages are handled by the application while MUTEX_UIP is taken.
     // If it sends MIDI there, MIDIOUT has to be taken before UIP like in all other tasks,
     // otherwise two tasks can wait for each other endlessly.
-    // Not required (and no packet will be read) as long as there is no network connection
-    u8 service_network = network_device_available();
-    if( service_network ) {
+    // Only done if a packet has been received: MIDIOUT shouldn't be blocked while this task
+    // waits for the ENC28J60, which can share the SPI port with the SD Card
+    u8 packet_waiting = 0;
+    if( network_device_available() ) {
+      MUTEX_UIP_TAKE;
+      packet_waiting = network_device_packet_waiting();
+      MUTEX_UIP_GIVE;
+    }
+
+    if( packet_waiting ) {
       UIP_TASK_MUTEX_MIDIOUT_TAKE;
     }
 #else
-    const u8 service_network = 1;
+    const u8 packet_waiting = 1; // checked by network_device_read()
 #endif
 
     // take over exclusive access to UIP functions
@@ -228,10 +236,11 @@ static void UIP_TASK_Handler(void *pvParameters)
     // handle requests from other tasks
     if( dhcp_init_req )
       UIP_TASK_DHCP_Init();
-    OSC_SERVER_InitHandler();
+    if( OSC_SERVER_InitHandler() < 0 )
+      print_req |= PRINT_REQ_OSC_FAILED;
 
-    if( service_network && network_device_available() ) {
-      uip_len = network_device_read();
+    if( network_device_available() ) {
+      uip_len = packet_waiting ? network_device_read() : 0;
 
       if( uip_len > 0 ) {
 	if(BUF->type == HTONS(UIP_ETHTYPE_IP) ) {
@@ -293,7 +302,7 @@ static void UIP_TASK_Handler(void *pvParameters)
     MUTEX_UIP_GIVE;
 
 #if UIP_TASK_MIDIOUT_BEFORE_UIP
-    if( service_network ) {
+    if( packet_waiting ) {
       UIP_TASK_MUTEX_MIDIOUT_GIVE;
     }
 #endif
@@ -383,6 +392,9 @@ static void UIP_TASK_PrintMessages(void)
       DEBUG_MSG("[UIP_TASK] DHCP Client requests the IP settings...\n");
 #endif
   }
+
+  if( req & PRINT_REQ_OSC_FAILED )
+    DEBUG_MSG("[OSC_SERVER] FAILED to create connection (no free ports)\n");
 
   if( req & PRINT_REQ_IP ) {
 #if DEBUG_VERBOSE_LEVEL >= 1

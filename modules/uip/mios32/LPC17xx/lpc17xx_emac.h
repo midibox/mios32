@@ -10,6 +10,7 @@ BOOL_32 EMAC_Init(uint8_t* mac_addr);
 BOOL_32 EMAC_Init2(uint8_t* mac_addr);
 BOOL_32 EMAC_Init3(uint8_t* mac_addr);
 BOOL_32 EMAC_CheckLink(void);
+extern BOOL_32 EMAC_PacketWaiting(void);
 UNS_32 EMAC_ReadPacket(void * pPacket);
 BOOL_32 EMAC_SendPacket(void *pPacket, UNS_32 size, void *pPacket2, UNS_32 size2);
 

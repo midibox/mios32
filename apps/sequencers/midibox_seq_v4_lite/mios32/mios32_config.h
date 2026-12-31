@@ -170,15 +170,14 @@ extern void APP_SendDebugMessage(char *format, ...);
 
 
 // map MIDI mutex to UIP task
-// located in tasks.c to access MIDI IN/OUT mutex from external
+// located in tasks.c to access MIDI OUT mutex from external
 extern void TASKS_MUTEX_MIDIOUT_Take(void);
 extern void TASKS_MUTEX_MIDIOUT_Give(void);
-extern void TASKS_MUTEX_MIDIIN_Take(void);
-extern void TASKS_MUTEX_MIDIIN_Give(void);
 #define UIP_TASK_MUTEX_MIDIOUT_TAKE { TASKS_MUTEX_MIDIOUT_Take(); }
 #define UIP_TASK_MUTEX_MIDIOUT_GIVE { TASKS_MUTEX_MIDIOUT_Give(); }
-#define UIP_TASK_MUTEX_MIDIIN_TAKE  { TASKS_MUTEX_MIDIIN_Take(); }
-#define UIP_TASK_MUTEX_MIDIIN_GIVE  { TASKS_MUTEX_MIDIIN_Give(); }
+// lock order MIDIOUT, UIP, MIDIIN: received OSC messages are forwarded to MIDI OUT, sequencer events to OSC.
+// (MIDIIN isn't taken by the uIP task, seq_midi_in.c takes it where required)
+#define UIP_TASK_MIDIOUT_BEFORE_UIP 1
 
 // the same for the SysEx acknowledge messages of MIOS32 (mios32_midi.c)
 #define MIOS32_MIDI_MUTEX_TAKE      { TASKS_MUTEX_MIDIOUT_Take(); }
