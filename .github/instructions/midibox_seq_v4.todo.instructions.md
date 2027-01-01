@@ -277,3 +277,45 @@ The bigger stacks proposed before (not required anymore):
   card: 1.9 s), because it stores the current session first.
   A pattern change via MIDI while the sequencer is **stopped** waits until the copy is
   finished, MIDI IN isn't handled meanwhile.
+
+---
+
+## SEQ-TODO-7: quick selection of the track length only offers "1"
+
+- **Status:** open
+- **Affected:** seen on a MBHP_CORE_STM32F4 with the session `DEF_V4L` (2026-12-31,
+  V4.099); other cores and sessions not checked
+- **Background:** on the track length page (MENU + GP6) all eight quick selections
+  (GP9..GP16) show `1` instead of the defaults 4, 8, 16, 24, 32, 64, 128, 256. Pressing
+  one sets the length of the track to 1 step. The loop lengths weren't checked.
+  The defaults (`ui_quicksel_length[]`, `seq_ui_trklen.c`) are overwritten by the line
+  `QuickSelLength` of the session's config file (`seq_file_c.c`). By code reading, saving
+  and loading match. So the file may already contain `1 1 1 1 1 1 1 1`; where the values
+  come from isn't known.
+- **Proposal:** find the cause first. If the values are only wrong in this old file, the
+  firmware needs no change.
+- **How to try:**
+  1. Read the lines `QuickSel*` of the config file of this session and of a new session.
+  2. Emulation: start without and with a session, save, restart; compare the page with
+     `ai button menu press`, `ai button gp6`, `ai button menu depress`, `ai lcd`.
+- **Done when:** the cause is known, and a new session shows the defaults also after
+  saving and a restart.
+
+---
+
+## SEQ-TODO-8: `ai lcd` doesn't show whether a drum trigger is set
+
+- **Status:** open
+- **Affected:** V4 and V4+ (V4 Lite has no display)
+- **Background:** in the normal edit view the triggers of a drum track are special
+  characters (charset `SEQ_LCD_CHARSET_DrumSymbolsBig`, codes 0..3: bit 0 gate, bit 1
+  accent). `SEQ_LCD_LineGet()` returns `~` for all codes below 0x20, so set and unset
+  steps look the same. Workaround: the "303" edit view (hold EDIT + GP4) shows the note of
+  each set step and `----` for the others.
+- **Proposal:** for this charset return a different character for each code, e.g. `.`
+  (off), `*` (gate), `o` (accent without gate) and `#` (gate and accent). Keep `~` for
+  the bars and other symbols.
+- **Cost:** a few bytes of flash, no RAM.
+- **How to try:** extend `ci/tests/virtual/ai_remote.sh`: drum track, set a step with
+  `ai button gp<n>`, compare `ai lcd` before and after.
+- **Done when:** the test passes, and `doc/AI_COMPOSE.md` explains the characters.
