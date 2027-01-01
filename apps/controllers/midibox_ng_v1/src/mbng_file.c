@@ -113,12 +113,12 @@ s32 MBNG_FILE_UnloadAllFiles(void)
 
 /////////////////////////////////////////////////////////////////////////////
 //! creates the default files if they don't exist on SD Card
+//! MIDIOUT, LCD and SDCARD have to be taken by the caller. No critical section: writing takes
+//! some time, received MIDI data would get lost
 /////////////////////////////////////////////////////////////////////////////
 s32 MBNG_FILE_CreateDefaultFiles(void)
 {
   s32 status;
-
-  portENTER_CRITICAL();
 
   // check if configuration file exists
   if( !MBNG_FILE_C_Valid() ) {
@@ -175,8 +175,6 @@ s32 MBNG_FILE_CreateDefaultFiles(void)
 
   // select the first bank
   MBNG_EVENT_SelectedBankSet(1);
-
-  portEXIT_CRITICAL();
 
   return 0; // no error
 }

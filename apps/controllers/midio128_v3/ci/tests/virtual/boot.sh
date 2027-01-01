@@ -7,6 +7,8 @@
 #  - the MIOS terminal answers: "help" (sent like MIOS Studio as debug SysEx to MIDI IN1);
 #    the precondition for an upload to a physical device by an AI assistant
 #  - "sdcard": the default file DEFAULT.MIO was created
+#  - the SD card is never accessed in a critical section, also not while the default files
+#    are created: with interrupts switched off, received MIDI data gets lost
 # Started by "make test-virtual", see $MIOS32_PATH/bin/ci_run_tests.sh
 source "$MIOS32_PATH/bin/renode_lib.sh"
 
@@ -14,6 +16,8 @@ core=MBHP_CORE_STM32F4
 [[ " $TEST_CORES " == *" $core "* ]] || { echo "$core isn't tested, skipped"; exit 77; }
 
 elf=$(renode_build $core) || exit 1
+arm-none-eabi-nm "$elf" > "$TEST_OUT/nm.txt"; : > "$TEST_OUT/sdcmd.txt"
+addr() { awk -v s="$1" '$3 == s { print "0x" $1; exit }' "$TEST_OUT/nm.txt"; } # <symbol>
 
 midi="$TEST_OUT/midi_out1.bin"
 lcd="$TEST_OUT/lcd.txt"
@@ -22,6 +26,8 @@ dout() { echo "echo \"$1\""; echo "sysbus.spi2.srio DoutPin $2"; }   # <label> <
 
 { renode_lcd_trace "$elf" "$lcd" || exit 1
   renode_j10_open
+  # critical sections of FreeRTOS (nesting counter) at each command of the SD card
+  echo "cpu AddHook $(addr MIOS32_SDCARD_SendSDCCmd) \"f = open('$TEST_OUT/sdcmd.txt', 'a'); f.write('%d' % machine.SystemBus.ReadDoubleWord($(addr uxCriticalNesting)) + chr(10)); f.close()\""
   echo "sysbus.usart2 CreateFileBackend @$midi true"
   run 5.5                                        # the SD card is checked after 1 s
   echo "sysbus.spi2.srio Press 0"; run 0.1
@@ -64,4 +70,7 @@ check "terminal: 'help' answers with 'Welcome to $msg!'" $(grep -qxF "Welcome to
 check "terminal: the help page lists the commands, from 'system' to 'help'" \
   $(grep -q '^  system: ' "$t" && grep -q '^  help: *this page$' "$t" && echo 1 || echo 0)
 check "SD card: default file DEFAULT.MIO created" $(grep -q ' DEFAULT\.MIO$' "$t" && echo 1 || echo 0)
+critical=$(grep -cvx 0 "$TEST_OUT/sdcmd.txt")
+check "SD card: never accessed with interrupts switched off ($(grep -c . "$TEST_OUT/sdcmd.txt") commands, $critical with interrupts off)" \
+  $(( critical == 0 && $(grep -c . "$TEST_OUT/sdcmd.txt") > 100 ))
 exit $fail

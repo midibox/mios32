@@ -32,8 +32,9 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
   `MID_FILE_Receive()`, which takes SDCARD. Not covered: SysEx messages in a .MID file are sent
   byte by byte (`SEQ_PlayEvent()`), events of other tasks can still be sent in between.
 - `SEQ_SongPos()` takes SDCARD and MIDIOUT instead of a critical section, because it reads the
-  .MID file and sends events. `MIDIO_FILE_CreateDefaultFiles()` still writes the SD card in a
-  critical section (only if `DEFAULT.MIO` is missing).
+  .MID file and sends events. Never access the SD card in a critical section (checked by
+  `virtual/boot` while `DEFAULT.MIO` is created; MBHP_CORE_STM32F4 didn't answer for 551 ms
+  before, max. 24 ms now).
 - J16 is taken by the drivers of the SD card and the ENC28J60 for a single transfer
   (`APP_MUTEX_J16_Take()` in `app.c`), not within an interrupt: on MBHP_CORE_STM32 and
   MBHP_CORE_LPC17 the USB mass storage driver accesses the SD card there. On MBHP_CORE_STM32

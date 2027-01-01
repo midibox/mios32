@@ -52,6 +52,10 @@ No tasks of its own, but five recursive mutexes (`tasks.h`):
   `_R_Read()`) is called with all three. Never call something that sends MIDI
   with only LCD or SDCARD taken. Tests: `virtual/locks`, `virtual/locks_lcd`,
   `virtual/locks_snapshot`, `virtual/notes`.
+- Never access the SD card in a critical section (checked by `virtual/boot` while the default
+  files are created): MIDI data gets lost, and the J16 mutex can't be taken there. MIDIOUT is
+  held meanwhile, so received MIDI events and SysEx commands wait 1.0 to 2.8 s, depending on
+  the SD card (measured on MBHP_CORE_STM32F4, with and without the critical section).
 - `SCS_Tick()` runs without mutex: menu functions (`scs_config.c`) take what
   they need; `modules/scs/scs_lcd.c` takes LCD through
   `APP_MUTEX_SCS_LCD_Take()`.
