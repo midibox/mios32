@@ -530,29 +530,29 @@ keep the IDs.
 
 ## NG-TODO-16: condition values above 4095 are cut
 
-- **Status:** open, found by reading the code (2027-01-01), not tried yet.
+- **Status:** open, found by reading the code (2027-01-01), not tried yet. Decided by the
+  maintainer (2027-01-01): values above 4095 are reported as an error. Don't propose 14bit
+  condition values again.
 - **Affected:** MIDIbox NG V1, all cores, `if_*` conditions of EVENTs with 14bit values
   (e.g. NRPN, PitchBend)
 - **Background:** the parser (`mbng_file_c.c`) accepts condition values from 0..16383, but
-  `mbng_event_cond_t` (`mbng_event.h`) only has 12 bits for the value (see the comment
-  there: "find way to define a 14bit value"). E.g. `if_equal=4096` is stored as 0, without
-  an error message.
-- **Proposal:** either
-  - A: reject values above 4095 with an error message and mention the limit in the user
-    manual: small change, but no function for 14bit values, or
-  - B: store the value in an own 16bit variable. The conditions in the event pool need one
-    or two more bytes each, and `mbng_event_item_t` (located on the stack) gets larger: check
-    the stacks, see NG-TODO-2 and NG-TODO-5.
-- **Cost:** A: some bytes of flash. B: not measured, see above.
-- **How to try:** `EVENT_RECEIVER` with `type=NRPN range=0:16383 if_equal=5000`, send the values
-  904 (5000 cut to 12 bits) and 5000.
-- **Done when:** A: an error message is displayed for 5000. B: the event is only processed
-  for 5000, also after the patch has been saved and loaded again.
+  `mbng_event_cond_t` (`mbng_event.h`) only has 12 bits for the value. E.g. `if_equal=4096`
+  is stored as 0, without an error message.
+- **Proposal:** reject values above 4095 with an error message, for both formats
+  (`if_equal=<value>` and `if_equal=<element>:<id>:<value>`): the checks compare with 16384,
+  and the messages display 16383. The user manual mentions the limit already.
+- **Drawback:** an EVENT with such a value isn't created anymore. Before, it was created
+  with a wrong condition.
+- **Cost:** none expected (only constants are changed), no RAM.
+- **How to try:** load a patch with `if_equal=4095`, `if_equal=4096`, `if_equal=BUTTON:1:4095`
+  and `if_equal=BUTTON:1:4096`.
+- **Done when:** an error message with the range 0..4095 is displayed for both lines with
+  4096, and the other two events work. Checked by a test in `ci/tests/virtual`.
 
 ## NG-TODO-17: DecSnapshot doesn't reach snapshot 0
 
-- **Status:** open, found by reading the code (2027-01-01), not tried yet. To be decided
-  by the maintainer: is this intended?
+- **Status:** open, found by reading the code (2027-01-01), not tried yet. Not
+  intended (maintainer, 2027-01-01), to be fixed.
 - **Affected:** MIDIbox NG V1, all cores
 - **Background:** the snapshots are numbered from 0..127. `DecSnapshot` (`mbng_event.c`) only
   decrements if the current number is greater than 1, so that it stops at snapshot 1.
