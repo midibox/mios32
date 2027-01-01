@@ -1,0 +1,8 @@
+  ok      no message is mixed with the data of another task: 0 errors
+  ok      patch dump: 24 complete blocks (expected: 24)
+  ok      ping: 26 answers (24, and 2 of the terminal)
+  ok      DIN pins: 48 events in the right order (expected: 48)
+  ok      matrix: 48 events in the right order (expected: 48)
+  ok      sequencer: 416 'all notes off' events (expected: at least 256)
+  ok      all 6 results available
+  ok      the terminal still answers ('help')

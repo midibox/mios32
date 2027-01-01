@@ -57,7 +57,9 @@ cmd rec "ai button soft1" 00.5; cmd x2 "ai button exit depress"
 for (( i=0; i<8; ++i )); do cmd r$i "ai button din$(( 16 + i ))"; done
 cmd x3 "ai button exit press"; cmd recstop "ai button soft1" 00.5; cmd x4 "ai button exit depress"
 cmd card "sdcard" 00.5; count=$(( count - 1 ))      # this reply doesn't end with "#end"
-cmd before "ai lcd"; cmd sh "ai button shift press"; cmd shl "ai lcd"; cmd shd "ai button shift depress"
+cmd x7 "ai button exit press"; cmd ff "ai button soft3"; cmd ff2 "ai button soft3"; cmd x8 "ai button exit depress"; cmd fwd "ai lcd"
+cmd x9 "ai button exit press"; cmd rw "ai button soft2"; cmd x10 "ai button exit depress"; cmd before "ai lcd"
+cmd sh "ai button shift press"; cmd shl "ai lcd"; cmd shd "ai button shift depress"
 cmd s4 "ai button soft4"; cmd menu "ai lcd"         # opens the menu: page selection
 cmd em "ai enc menu 1"; cmd menu2 "ai lcd"
 cmd s1 "ai button soft1"; cmd page "ai lcd"
@@ -86,14 +88,15 @@ n=$(grep -c '^#end' "$TEST_OUT/terminal.txt")
 check "each command is answered: $n of $count replies" $(( n == count ))
 check "rejected before the SD card is checked" $(has early '#end error busy')
 n=$(grep -c '^done=1 ai ' "$TEST_OUT/terminal.txt"); e=$(grep -c '^done=0' "$TEST_OUT/terminal.txt")
-check "all buttons and encoders are executed without timeout: $n (expected: 26)" $(( n == 26 && e == 0 ))
+check "all buttons and encoders are executed without timeout: $n (expected: 33)" $(( n == 33 && e == 0 ))
 
 # MIDI events at OUT1, without the SysEx messages of the terminal
 events=$(awk '$2 ~ /20$/ && $3 ~ /^[0-9a-f][0-9a-f][0-9a-f][0-9a-f][9b]/ { print substr($3, 5, 2) substr($3, 3, 2) substr($3, 1, 2) }' "$TEST_OUT/midi.txt")
 ev() { echo "$events" | grep -i "^$1" | tr '\n' ' '; }  # <status>
 check "din0, din9: note on and off: $(ev 90 | cut -c1-28)" $([[ "$(ev 90)" == "90307f 903000 90397f 903900 "* ]] && echo 1 || echo 0)
+# (fast forward sends further note offs: events of the song which are already scheduled)
 e=""; for (( i=0; i<8; ++i )); do e+=$(printf "90%02x7f 90%02x00 " $(( 64 + i )) $(( 64 + i ))); done
-check "din16..23 while recording: on and off of each: $(ev 90 | cut -c29-)" $([[ "$(ev 90 | cut -c29-)" == "$e" ]] && echo 1 || echo 0)
+check "din16..23 while recording: on and off of each: $(ev 90 | cut -c29-140)" $([[ "$(ev 90 | cut -c29-140)" == "$e" ]] && echo 1 || echo 0)
 check "pin 43 of matrix 2: note on and off: $(ev 93)" $([[ "$(ev 93)" == "935a7f 935a00 " ]] && echo 1 || echo 0)
 check "the recorded file REC1.MID is on the SD card" $(grep -q ' REC1\.MID$' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
 t=$(sort "$TEST_OUT/calls.txt" | uniq -c | awk '{ printf "%s %s: %d, ", $2, $3, $1 }')
@@ -107,6 +110,9 @@ for s in main bpm recpage shl menu menu2 page back; do
   # special characters: '~', '<' and '>', on the display '*'
   check "$s: same content as the display" $([[ -n "$a" && "$(echo "$a" | tr '<>~' '***')" == "$(echo "$b" | tr '<>~' '***')" ]] && echo 1 || echo 0)
 done
+pos() { text $1 | sed -n '1s/.* \([0-9]*\)\. *\([0-9]*\) *$/\1.\2/p'; } # <name>: song position
+check "fast forward (2 times) and rewind in the recorder page: $(pos fwd), $(pos before)" \
+  $(awk -v a=$(pos fwd) -v b=$(pos before) 'BEGIN { split(a, x, "."); split(b, y, "."); print (x[1] >= 2 && y[1] >= 1 && y[1] < x[1]) }')
 check "menu encoder in the main page: the tempo is displayed" $(has bpm 'Tempo: 125 BPM')
 check "exit, shift, soft4, encoder and soft1 change the page" \
   $(( $(for s in before recpage shl menu menu2 page; do text $s | tr '\n' '|'; echo; done | sort -u | wc -l) == 6 ))

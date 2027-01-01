@@ -26,6 +26,14 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
   (`UIP_TASK_MIDIOUT_BEFORE_UIP`, `UIP_TASK_MUTEX_RECEIVE_TAKE` in `mios32_config.h`),
   because a received event can be recorded (SDCARD) and forwarded (MIDIOUT).
 - The terminal takes SDCARD and MIDIOUT for each command line.
+- Every task takes MIDIOUT before it sends (since V3.022, test `virtual/midiout`): DIN, matrix and
+  pots for all ports of an event, `SEQ_PlayOffEvents()`, SysEx dumps and acknowledges
+  (`midio_sysex.c`, `MIOS32_MIDI_MUTEX_TAKE` for the ones of MIOS32). Release it before
+  `MID_FILE_Receive()`, which takes SDCARD. Not covered: SysEx messages in a .MID file are sent
+  byte by byte (`SEQ_PlayEvent()`), events of other tasks can still be sent in between.
+- `SEQ_SongPos()` takes SDCARD and MIDIOUT instead of a critical section, because it reads the
+  .MID file and sends events. `MIDIO_FILE_CreateDefaultFiles()` still writes the SD card in a
+  critical section (only if `DEFAULT.MIO` is missing).
 - J16 is taken by the drivers of the SD card and the ENC28J60 for a single transfer
   (`APP_MUTEX_J16_Take()` in `app.c`), not within an interrupt: on MBHP_CORE_STM32 and
   MBHP_CORE_LPC17 the USB mass storage driver accesses the SD card there. On MBHP_CORE_STM32

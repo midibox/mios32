@@ -23,6 +23,7 @@
 
 #include "midio_file.h"
 #include "midio_file_p.h"
+#include "tasks.h"
 
 /////////////////////////////////////////////////////////////////////////////
 // local definitions
@@ -177,7 +178,11 @@ s32 MIDIO_SYSEX_Send(mios32_midi_port_t port)
   sysex_buffer[sysex_buffer_ix++] = 0xf7;
 
   // finally send SysEx stream and return error status
-  return MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, sysex_buffer_ix);
+  MUTEX_MIDIOUT_TAKE;
+  s32 status = MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, sysex_buffer_ix);
+  MUTEX_MIDIOUT_GIVE;
+
+  return status;
 }
 
 
@@ -219,7 +224,11 @@ s32 MIDIO_SYSEX_SendBlock(mios32_midi_port_t port, u8 block)
   sysex_buffer[sysex_buffer_ix++] = 0xf7;
 
   // finally send SysEx stream and return error status
-  return MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, sysex_buffer_ix);
+  MUTEX_MIDIOUT_TAKE;
+  s32 status = MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, sysex_buffer_ix);
+  MUTEX_MIDIOUT_GIVE;
+
+  return status;
 }
 
 
@@ -244,7 +253,11 @@ s32 MIDIO_SYSEX_SendAck(mios32_midi_port_t port, u8 ack_code, u8 ack_arg)
   sysex_buffer[sysex_buffer_ix++] = 0xf7;
 
   // finally send SysEx stream and return error status
-  return MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, sysex_buffer_ix);
+  MUTEX_MIDIOUT_TAKE;
+  s32 status = MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, sysex_buffer_ix);
+  MUTEX_MIDIOUT_GIVE;
+
+  return status;
 }
 
 

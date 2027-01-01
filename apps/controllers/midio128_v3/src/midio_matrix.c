@@ -21,6 +21,7 @@
 #include "midio_patch.h"
 
 #include "mid_file.h"
+#include "tasks.h"
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -215,8 +216,10 @@ s32 MIDIO_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value)
   p.evnt2 = (depressed ? 0x00 : 0x7f);
 
   // send MIDI package over enabled ports
+  // (MIDIOUT: not within a SysEx message of another task)
   int i;
   u16 mask = 1;
+  MUTEX_MIDIOUT_TAKE;
   for(i=0; i<16; ++i, mask <<= 1) {
     if( m->enabled_ports & mask ) {
       // USB0/1/2/3, UART0/1/2/3, IIC0/1/2/3, OSC0/1/2/3
@@ -224,6 +227,7 @@ s32 MIDIO_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value)
       MIOS32_MIDI_SendPackage(port, p);
     }
   }
+  MUTEX_MIDIOUT_GIVE;
 
   // send MIDI message to MIDI file recorder
   MID_FILE_Receive(DEFAULT, p);

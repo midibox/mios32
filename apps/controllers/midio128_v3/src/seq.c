@@ -298,6 +298,10 @@ s32 SEQ_Handler(void)
 /////////////////////////////////////////////////////////////////////////////
 static s32 SEQ_PlayOffEvents(void)
 {
+  // not within a SysEx message of another task. The mutex also protects the queue, because
+  // this function is called from different tasks
+  MUTEX_MIDIOUT_TAKE;
+
   // play "off events"
   SEQ_MIDI_OUT_FlushQueue();
 
@@ -318,6 +322,8 @@ static s32 SEQ_PlayOffEvents(void)
       Hook_MIDI_SendPackage(DEFAULT, midi_package);
     }
   }
+
+  MUTEX_MIDIOUT_GIVE;
 
   return 0; // no error
 }
@@ -365,7 +371,10 @@ static s32 SEQ_SongPos(u16 new_song_pos)
 
   u32 new_tick = new_song_pos * (SEQ_BPM_PPQN_Get() / 4);
 
-  portENTER_CRITICAL();
+  // called by the sequencer and by the menu: no access to the song and to the queue of the
+  // MIDI events at the same time (the sequencer holds these mutexes, too)
+  MUTEX_SDCARD_TAKE;
+  MUTEX_MIDIOUT_TAKE;
 
   // set new tick value
   SEQ_BPM_TickSet(new_tick);
@@ -400,7 +409,8 @@ static s32 SEQ_SongPos(u16 new_song_pos)
   // restore pause mode
   SEQ_SetPauseMode(pause);
 
-  portEXIT_CRITICAL();
+  MUTEX_MIDIOUT_GIVE;
+  MUTEX_SDCARD_GIVE;
 
   return 0; // no error
 }

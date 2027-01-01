@@ -87,6 +87,10 @@ extern void APP_MUTEX_MIDIIN_Give(void);
 #define UIP_TASK_MUTEX_MIDIIN_TAKE  { APP_MUTEX_MIDIIN_Take(); }
 #define UIP_TASK_MUTEX_MIDIIN_GIVE  { APP_MUTEX_MIDIIN_Give(); }
 
+// the same for the SysEx acknowledge messages of MIOS32 (mios32_midi.c)
+#define MIOS32_MIDI_MUTEX_TAKE      { APP_MUTEX_MIDIOUT_Take(); }
+#define MIOS32_MIDI_MUTEX_GIVE      { APP_MUTEX_MIDIOUT_Give(); }
+
 // Order of the mutexes: SDCARD, MIDIOUT, UIP, MIDIIN (see tasks.h)
 // A received OSC message can be forwarded to MIDI OUT and can be recorded on SD Card, therefore
 // the uIP task has to take SDCARD and MIDIOUT before it handles a received packet
