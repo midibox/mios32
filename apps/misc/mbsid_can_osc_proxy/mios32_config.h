@@ -18,7 +18,6 @@
 #define DEBUG_MSG MIOS32_MIDI_SendDebugMessage
 
 // ENC28J60 settings
-#define MIOS32_ENC28J60_FULL_DUPLEX 1
 #define MIOS32_ENC28J60_MAX_FRAME_SIZE 420
 
 // a unique MAC address in your network (6 bytes are required)

@@ -343,8 +343,13 @@ GitHub CI runs the `compile` and `virtual` levels.
   A late collision didn't occur in these runs. The repetition was tested with a firmware
   which aborts every 10th packet: 320 of 3200 lost without, 0 with it. The MIDI clock of
   MIDIbox SEQ V4 isn't affected.
-- **Not changed:** some examples and tools set `MIOS32_ENC28J60_FULL_DUPLEX 1` in their own
-  `mios32_config.h` (`apps/examples/ethernet/*`, `apps/examples/dmx/test`,
-  `apps/misc/mbsid_can_osc_proxy`, `apps/benchmarks/midi_out`).
+- **Examples and tools:** `apps/examples/ethernet/osc`, `telnet`, `telnetd`,
+  `apps/misc/mbsid_can_osc_proxy` and `apps/benchmarks/midi_out` don't set
+  `MIOS32_ENC28J60_FULL_DUPLEX 1` in their `mios32_config.h` anymore. Tested with 3200 pings
+  (300 bytes, 400/s): 847 to 1793 lost before, 0 now (the proxy with another IP address).
+  Not changed, because they can't be tested: `apps/examples/dmx/test` (doesn't compile for
+  any core) and `apps/examples/ethernet/webserver` (doesn't compile either because of
+  `vTaskGetRunTimeStats()` in `httpd-cgi.c`; with a fix for this it hangs on a
+  MBHP_CORE_STM32F4 after the DHCP answer, cause not analyzed).
 - **Test:** the emulation has no ENC28J60. Count numbered messages in both directions at the
   same time; one direction alone doesn't show the problem.
