@@ -435,3 +435,131 @@ keep the IDs.
   (`xPortIsInsideInterrupt()`), where the USB mass storage driver accesses the SD card.
   Same code as in MIDIO128 V3. No RAM.
 - **Test:** `virtual/locks_msd`, the old firmware fails.
+
+## NG-TODO-12: ROUTER command doesn't accept "Off" and "All" as channel
+
+- **Status:** open, found by comparing the user manual with the code (2027-01-01), not
+  tried yet.
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** the user manual (`midibox_ng_manual_ngc.html`, ROUTER command) documents
+  `src_chn` and `dst_chn` with `0 or Off`, `1..16` and `17 or All`. `parseRouter()`
+  (`mbng_file_c.c`) only accepts numbers (`get_dec()`): with `Off` or `All` the line is
+  rejected with "ERROR: invalid source channel", and the router node isn't changed.
+  The terminal command `set router` accepts both names already (`midi_router.c`).
+  The documentation is kept (maintainer, 2027-01-01), the firmware has to be adapted.
+- **Proposal:**
+  - `parseRouter()`: check for `off` (-> 0) and `all` (-> 17) with `strcasecmp()` before
+    `get_dec()`, for both parameters. Numbers are still accepted, so that existing .NGC
+    files work like before.
+  - write the values as numbers like before when a patch is stored: such files can also be
+    loaded by older firmwares.
+  - correct the messages for `dst_port` and `dst_chn` on this occasion: they say "invalid
+    source port" and "invalid source channel".
+- **Cost:** some bytes of flash (not measured), no RAM.
+- **How to try:** load a patch with
+  `ROUTER n=1 src_port=USB1 src_chn=All dst_port=OUT1 dst_chn=All` and
+  `ROUTER n=2 src_port=USB1 src_chn=Off dst_port=OUT2 dst_chn=All`, enter `router` in the
+  MIOS Terminal and send notes to USB1.
+- **Done when:** `router` displays `all` and `off` for these nodes, the notes are only sent to
+  OUT1 with unchanged channel, numbers (0, 1..16, 17) still work, and invalid names are
+  still rejected with an error message. Checked by a test in `ci/tests/virtual`.
+
+## NG-TODO-13: quotes inside a string cut the string
+
+- **Status:** open, found by comparing the user manual with the code (2027-01-01), not
+  tried yet.
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** the user manual (`midibox_ng_manual_ngc.html`) allows single quotes inside
+  double quotes and vice versa, e.g. `label="This is a 'Test'!"`. `getQuotedString()`
+  (`mbng_file_c.c`) doesn't store which quote has opened the string, and stops at the next
+  quote of either type. According to the code the label would be `This is a `, and the rest
+  of the line would be parsed as the next parameter.
+  The documentation is kept (maintainer, 2027-01-01), the firmware has to be adapted.
+- **Proposal:** store the opening quote in `getQuotedString()`, and search only for the same
+  quote. Check if the .NGL and .NGR parsers have the same problem. Check also that a label
+  which contains a double quote is stored in single quotes when a patch is saved, otherwise
+  it can't be loaded again.
+- **Drawback:** a string which is opened with one type of quote and closed with the other is
+  accepted today, and wouldn't be anymore.
+- **Cost:** some bytes of flash (not measured), no RAM.
+- **How to try:** load a patch with `label="This is a 'Test'!"` and
+  `label='This is a "Test"!'`, move the elements and check the LCD. Save the patch, load it
+  again and compare.
+- **Done when:** both labels are displayed completely, also after save and load, and the
+  patches in `cfg` are loaded without new error messages. Checked by a test in
+  `ci/tests/virtual`.
+
+## NG-TODO-14: ain_sensor_mode=None is rejected
+
+- **Status:** open, found by comparing the user manual with the code (2027-01-01), not
+  tried yet.
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** the user manual documents `ain_sensor_mode=None` (default) and `NoteOnOff`.
+  `MBNG_EVENT_ItemAinSensorModeFromStrGet()` (`mbng_event.c`) returns
+  `MBNG_EVENT_AIN_SENSOR_MODE_NONE` for "None", but also for unknown names. The parser
+  (`mbng_file_c.c`) handles this value as an error, so that the EVENT line is rejected.
+  Saved patches aren't affected: the parameter is only written if it isn't `None`.
+- **Proposal:** keep the documentation, and accept "None": e.g. return a negative value for
+  unknown names, and only reject this one.
+- **Cost:** some bytes of flash (not measured), no RAM.
+- **How to try:** load a patch with an `EVENT_AIN` and an `EVENT_AINSER` with
+  `ain_sensor_mode=None`, enter `show id AIN:1` in the MIOS Terminal.
+- **Done when:** both events are created without an error message, and an unknown name is
+  still rejected. Checked by a test in `ci/tests/virtual`.
+
+## NG-TODO-15: Clock, Start, Stop and Cont events aren't sent
+
+- **Status:** open, found by reading the code (2027-01-01), not tried yet.
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** EVENTs with `type=Clock`, `Start`, `Stop` or `Cont` can be received, e.g. by
+  an `EVENT_RECEIVER` (`cfg/tests/seq1.ngc`). `MBNG_EVENT_ItemSend()` (`mbng_event.c`) also
+  contains the code to send them, but it's never reached: the condition before the
+  `switch` only allows types up to `MBNG_EVENT_TYPE_PITCHBEND` and `NOTE_ON_OFF`. All others
+  end with "unsupported".
+- **Proposal:** allow these four types in the condition. Check before that the package is
+  complete (`p.type` is taken from the first stream byte, the channel must not be written
+  into the status byte), and that no event is sent when a button is depressed.
+- **Risk:** patches which contain such an event will send it after the update. An event which
+  is received and sent at the same port could result in a feedback loop.
+- **Cost:** some bytes of flash (not measured), no RAM.
+- **How to try:** assign `type=Start` and `type=Stop` to two buttons, and press them while a
+  MIDI monitor is connected to the output.
+- **Done when:** 0xf8, 0xfa, 0xfb and 0xfc are sent once per button press as a single byte via
+  USB and MIDI OUT, and `cfg/tests/seq1.ngc` works like before. Checked by a test in
+  `ci/tests/virtual`. Mention in the user manual that these events can be sent.
+
+## NG-TODO-16: condition values above 4095 are cut
+
+- **Status:** open, found by reading the code (2027-01-01), not tried yet. Decided by the
+  maintainer (2027-01-01): values above 4095 are reported as an error. Don't propose 14bit
+  condition values again.
+- **Affected:** MIDIbox NG V1, all cores, `if_*` conditions of EVENTs with 14bit values
+  (e.g. NRPN, PitchBend)
+- **Background:** the parser (`mbng_file_c.c`) accepts condition values from 0..16383, but
+  `mbng_event_cond_t` (`mbng_event.h`) only has 12 bits for the value. E.g. `if_equal=4096`
+  is stored as 0, without an error message.
+- **Proposal:** reject values above 4095 with an error message, for both formats
+  (`if_equal=<value>` and `if_equal=<element>:<id>:<value>`): the checks compare with 16384,
+  and the messages display 16383. The user manual mentions the limit already.
+- **Drawback:** an EVENT with such a value isn't created anymore. Before, it was created
+  with a wrong condition.
+- **Cost:** none expected (only constants are changed), no RAM.
+- **How to try:** load a patch with `if_equal=4095`, `if_equal=4096`, `if_equal=BUTTON:1:4095`
+  and `if_equal=BUTTON:1:4096`.
+- **Done when:** an error message with the range 0..4095 is displayed for both lines with
+  4096, and the other two events work. Checked by a test in `ci/tests/virtual`.
+
+## NG-TODO-17: DecSnapshot doesn't reach snapshot 0
+
+- **Status:** open, found by reading the code (2027-01-01), not tried yet. Not
+  intended (maintainer, 2027-01-01), to be fixed.
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** the snapshots are numbered from 0..127. `DecSnapshot` (`mbng_event.c`) only
+  decrements if the current number is greater than 1, so that it stops at snapshot 1.
+  `SetSnapshot` and `CycleSnapshot` (after 127) select snapshot 0.
+- **Proposal:** compare with `snapshot > 0`.
+- **Risk:** who uses the buttons for the snapshots 1..127 only will get snapshot 0 in addition.
+- **Cost:** none.
+- **How to try:** assign `meta=DecSnapshot` to a button, select snapshot 2 and press the button
+  three times. The label `%S` displays the current number.
+- **Done when:** 1, 0, 0 is displayed.
