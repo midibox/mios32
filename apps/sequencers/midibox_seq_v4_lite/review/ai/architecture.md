@@ -4,7 +4,7 @@
 - **Front panel**: BLM_CHEAPO matrix at J15 (`modules/blm_cheapo`) or the SRIO matrix (`../midibox_seq_v4/core/seq_blm8x8.c`); LED mapping in `seq_led.c`.
 - **Tracks**: per sequence, tracks 1-3 hold notes (64 steps), track 4 pitch bend, tracks 5-8 CCs (256 steps); see `SEQ_TRG_Init()` and `CHANGELOG.md`.
 - **Storage**: SD card via `../midibox_seq_v4/core/seq_file*.c` (sessions, 64 patterns per sequence); USB mass storage via `modules/msd`.
-- **Remote control**: terminal (`seq_terminal.c`), BLM (`seq_blm.c`, `modules/blm_scalar_master`), OSC over Ethernet (`modules/uip_task_standard`).
+- **Remote control**: terminal (`seq_terminal.c`, `seq_terminal_ai.c`), BLM (`seq_blm.c`, `modules/blm_scalar_master`), OSC over Ethernet (`modules/uip_task_standard`).
 - **Configuration**: `mios32/mios32_config.h` (no LCD, 4 USB MIDI ports, up to 23 SRs, task stacks, heap).
 
 | Task | Priority | Job |

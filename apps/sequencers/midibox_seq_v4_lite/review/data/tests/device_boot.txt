@@ -1,9 +1,9 @@
-  ok      query: the core at 'MIDIbox SEQ V4+' answers (board: MBHP_CORE_STM32F4)
+  ok      query: the core at 'MIOS32' answers (board: MBHP_CORE_STM32F4)
 Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4L.092)
   ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
   ok      upload of project.hex (exit code 0)
   ok      query after the upload: the core runs 'MIDIbox SEQ V4L.092'
-Terminal output of 'help' (75 lines):
+Terminal output of 'help' (50 lines):
   | Welcome to MIDIbox SEQ V4L.092!
   | Following commands are available:
   |   system:         print system info
@@ -14,6 +14,7 @@ Terminal output of 'help' (75 lines):
   |   config:         print local session configuration
   |   tracks:         print overview of all tracks
   |   track <track>:  print info about a specific track
+  |   ai [help]:      commands for AI assistants and scripts (machine-readable)
   |   mixer:          print current mixer map
   |   song:           print current song info
   |   grooves:        print groove templates
@@ -53,32 +54,6 @@ Terminal output of 'help' (75 lines):
   |   dbg_record:     prints active notes which are recorded
   |   reset:          resets the MIDIbox SEQ (!)
   |   help:           this page
-  | Loading session 20260920
-  | [SEQ_FILE_GC] ERROR wrong CV channel 8 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 9 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 10 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 11 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 12 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 13 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 14 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 15 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 16 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 17 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 18 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 19 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 20 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 21 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 22 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 23 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 24 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 25 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 26 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 27 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 28 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 29 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 30 for parameter 'CV_PinMode'
-  | [SEQ_FILE_GC] ERROR wrong CV channel 31 for parameter 'CV_PinMode'
-  | Init DHCP
   ok      help: sent (exit code 0)
   ok      help: 'Welcome to MIDIbox SEQ V4L.092!'
-  ok      help: 47 commands listed, from 'system' to 'help'
+  ok      help: 48 commands listed, from 'system' to 'help'

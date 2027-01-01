@@ -1,38 +1,38 @@
 Region         used      total       free     use
-FLASH        312.2K    1024.0K     711.8K   30.5%
-RAM           59.6K     128.0K      68.4K   46.6%
+FLASH        333.8K    1024.0K     690.2K   32.6%
+RAM           64.6K     128.0K      63.4K   50.5%
 CCMRAM         0.0K      64.0K      64.0K    0.0%
 
 Sections:
-  FLASH          .text                        200880
+  FLASH          .text                        214732
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       52392
+  FLASH          .rodata                       60604
   FLASH_SECTOR0  .mios32_bsl                   16384
   FLASH_SECTOR1  .isr_vector                     392
-  RAM            .data                           888
-  RAM            .bss                          59912
+  RAM            .data                           912
+  RAM            .bss                          65000
   RAM            ._usrstack                      256
 
-FreeRTOS heap (ucHeap):         13312 bytes in RAM (contains the task stacks)
+FreeRTOS heap (ucHeap):         18432 bytes in RAM (contains the task stacks)
 Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
 
 Largest symbols in FLASH:
+      6836 T SEQ_TERMINAL_AI_Parse
       5888 t SEQ_FILE_T_Write_Hlp
       4732 t SEQ_FILE_C_Write_Hlp
       4696 T SEQ_FILE_C_Read
       4676 r seq_scale_table
       4670 T SEQ_FILE_HW_Read
-      4448 T SEQ_CORE_Tick
-      3380 T SEQ_TERMINAL_ParseLine
+      4508 T SEQ_CORE_Tick
+      3328 T SEQ_TERMINAL_ParseLine
       3020 T uip_process
       2656 T SEQ_LAYER_GetEvents
-      2488 t SEQ_BLM_ButtonCallback
+      2380 t SEQ_BLM_ButtonCallback
       2176 t SEQ_FILE_GC_Write_Hlp
-      1960 T SEQ_MIDI_IN_Receive
+      1916 T SEQ_MIDI_IN_Receive
       1904 T SEQ_UI_PAGES_GP_Button_Handler
       1872 T SEQ_BLM_LED_Update
-      1856 T SEQ_FILE_GC_Read
 
 Largest symbols in FLASH_SECTOR0:
      16384 R mios32_bsl_image
@@ -41,8 +41,8 @@ Largest symbols in FLASH_SECTOR1:
        392 R g_pfnVectors
 
 Largest symbols in RAM:
+     18432 B ucHeap
      16384 B seq_par_layer_value
-     13312 B ucHeap
       4096 B seq_trg_layer_value
       2708 B USB_OTG_dev
       2304 B seq_cc_trk

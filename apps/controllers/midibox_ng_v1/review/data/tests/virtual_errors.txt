@@ -1,0 +1,85 @@
+Terminal output:
+  | [MBNG_FILE_C] Event Pool Number of Items: 1
+  | [MBNG_FILE_C] Event Pool Allocation: 34 of 65536 bytes (0%)
+  | [MBNG_FILE_L] DEFAULT.NGL hasn't been changed; reading labels from existing DEFAULT.BIN file.
+  | [MBNG_FILE_L] 8 labels found in /DEFAULT.BIN file
+  | [MBNG_FILE_S] snapshot #0 not stored in /DEFAULT.NGS yet
+  | Patch 'DEFAULT' loaded from SD Card!
+  | [MBNG_FILE_R:7] ERROR: invalid value for 'CC' event in 'SEND' command!
+  | [MBNG_FILE_R:10] ERROR: invalid right side operand ' ' in 'set' command!
+  | [MBNG_FILE_R:10] ERROR: invalid value in 'set SENDER [5' command (expecting -16384..16383!
+  | [MBNG_FILE_R:13] ERROR: invalid (optional) value for meta type SetSnapshot
+  | [MBNG_FILE_R:16] ERROR: invalid value in 'DELAY_MS abc' command (expecting 0..65535)!
+  | [MBNG_FILE_R:19] ERROR: invalid length value in 'SEND_SEQ' command (expecting 0..65535)!
+  | [MBNG_FILE_R:22] ERROR: invalid RGB format in 'set_rgb SENDER' command!
+  | [MBNG_FILE_R:27] ERROR: invalid or unsupported condition '=' in 'if' command!
+  | [MBNG_FILE_R:41] ERROR: invalid right side operand ' ' in 'elseif' command!
+  | [MBNG_FILE_R:41] ERROR: invalid right value '[4' in 'elseif' command!
+  | [MBNG_FILE_R:52] ERROR: no program code allowed in the same line as ELSE!
+  | [MBNG_FILE_R:54] ERROR: no program code allowed in the same line as ENDIF!
+  | Executing DEFAULT.NGR with ^section==1 ^value==0
+  | Executing DEFAULT.NGR with ^section==2 ^value==0
+  | Executing DEFAULT.NGR with ^section==3 ^value==0
+  | Executing DEFAULT.NGR with ^section==4 ^value==0
+  | Executing DEFAULT.NGR with ^section==5 ^value==0
+  | DEFAULT.NGR with ^section==5 ^value==0 processed.
+  | [MBNG_FILE_C] Event Pool Number of Items: 1
+  | [MBNG_FILE_C] Event Pool Allocation: 34 of 65536 bytes (0%)
+  | Patch 'NOTOKEN' loaded from SD Card!
+  | [MBNG_FILE_R:27] ERROR: invalid or unsupported condition '=' in 'if' command!
+  | [MBNG_FILE_R:41] ERROR: invalid right side operand ' ' in 'elseif' command!
+  | [MBNG_FILE_R:41] ERROR: invalid right value '[4' in 'elseif' command!
+  | [MBNG_FILE_R:52] ERROR: no program code allowed in the same line as ELSE!
+  | [MBNG_FILE_R:54] ERROR: no program code allowed in the same line as ENDIF!
+  | Executing NOTOKEN.NGR with ^section==1 ^value==0
+  | [MBNG_FILE_R:7] ERROR: invalid value for 'CC' event in 'SEND' command!
+  | [MBNG_FILE_R:10] ERROR: invalid right side operand ' ' in 'set' command!
+  | [MBNG_FILE_R:10] ERROR: invalid value in 'set SENDER [5' command (expecting -16384..16383!
+  | [MBNG_FILE_R:13] ERROR: invalid (optional) value for meta type SetSnapshot
+  | [MBNG_FILE_R:16] ERROR: invalid value in 'DELAY_MS abc' command (expecting 0..65535)!
+  | [MBNG_FILE_R:19] ERROR: invalid length value in 'SEND_SEQ' command (expecting 0..65535)!
+  | [MBNG_FILE_R:22] ERROR: invalid RGB format in 'set_rgb SENDER' command!
+  | [MBNG_FILE_R:27] ERROR: invalid or unsupported condition '=' in 'if' command!
+  | [MBNG_FILE_R:41] ERROR: invalid right side operand ' ' in 'elseif' command!
+  | [MBNG_FILE_R:41] ERROR: invalid right value '[4' in 'elseif' command!
+  | [MBNG_FILE_R:52] ERROR: no program code allowed in the same line as ELSE!
+  | [MBNG_FILE_R:54] ERROR: no program code allowed in the same line as ENDIF!
+  | NOTOKEN.NGR with ^section==1 ^value==0 processed.
+  | Executing NOTOKEN.NGR with ^section==2 ^value==0
+  | [MBNG_FILE_R:27] ERROR: invalid or unsupported condition '=' in 'if' command!
+  | [MBNG_FILE_R:41] ERROR: invalid right side operand ' ' in 'elseif' command!
+  | [MBNG_FILE_R:41] ERROR: invalid right value '[4' in 'elseif' command!
+  | [MBNG_FILE_R:52] ERROR: no program code allowed in the same line as ELSE!
+  | [MBNG_FILE_R:54] ERROR: no program code allowed in the same line as ENDIF!
+  | NOTOKEN.NGR with ^section==2 ^value==0 processed.
+  | Executing NOTOKEN.NGR with ^section==3 ^value==0
+  | [MBNG_FILE_R:27] ERROR: invalid or unsupported condition '=' in 'if' command!
+  | [MBNG_FILE_R:52] ERROR: no program code allowed in the same line as ELSE!
+  | [MBNG_FILE_R:54] ERROR: no program code allowed in the same line as ENDIF!
+  | NOTOKEN.NGR with ^section==3 ^value==0 processed.
+  | Executing NOTOKEN.NGR with ^section==4 ^value==0
+  | [MBNG_FILE_R:27] ERROR: invalid or unsupported condition '=' in 'if' command!
+Sections and their CC events:
+  | 1 1:1 1:2 1:3 1:4 1:5 1:6 1:7 4:3 9:1
+  | 2 4:3 9:2
+  | 3 3:1 4:3 9:3
+  | 4 4:1 9:4
+  | 5 4:3 5:1 5:2 5:3 9:5
+  | 1 1:1 1:2 1:3 1:4 1:5 1:6 1:7 4:3 9:1
+  | 2 4:3 9:2
+  | 3 3:1 4:3 9:3
+  | 4 4:1 9:4
+  | 5 4:3 5:1 5:2 5:3 9:5
+  ok      section 1 with tokens (STM32F4): 1:1 1:2 1:3 1:4 1:5 1:6 1:7 4:3 9:1
+  ok      section 2 with tokens (STM32F4): 4:3 9:2
+  ok      section 3 with tokens (STM32F4): 3:1 4:3 9:3
+  ok      section 4 with tokens (STM32F4): 4:1 9:4
+  ok      section 5 with tokens (STM32F4): 4:3 5:1 5:2 5:3 9:5
+  ok      section 1 without tokens (like LPC17): 1:1 1:2 1:3 1:4 1:5 1:6 1:7 4:3 9:1
+  ok      section 2 without tokens (like LPC17): 4:3 9:2
+  ok      section 3 without tokens (like LPC17): 3:1 4:3 9:3
+  ok      section 4 without tokens (like LPC17): 4:1 9:4
+  ok      section 5 without tokens (like LPC17): 4:3 5:1 5:2 5:3 9:5
+  ok      all 10 wrong lines reported with their line number while loading (missing: none)
+  ok      no other lines reported while loading (reported: none)
+  ok      terminal: 'help' is answered afterwards

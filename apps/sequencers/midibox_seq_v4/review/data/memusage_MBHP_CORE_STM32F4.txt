@@ -1,17 +1,17 @@
 Region         used      total       free     use
-FLASH        491.5K    1024.0K     532.5K   48.0%
+FLASH        494.9K    1024.0K     529.1K   48.3%
 RAM           72.6K     128.0K      55.4K   56.7%
 CCMRAM         0.0K      64.0K      64.0K    0.0%
 
 Sections:
-  FLASH          .text                        350144
+  FLASH          .text                        351724
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       86544
+  FLASH          .rodata                       88532
   FLASH_SECTOR0  .mios32_bsl                   16384
   FLASH_SECTOR1  .isr_vector                     392
   RAM            .data                           976
-  RAM            .bss                          73136
+  RAM            .bss                          73144
   RAM            ._usrstack                      256
 
 FreeRTOS heap (ucHeap):         20480 bytes in RAM (contains the task stacks)
@@ -19,17 +19,17 @@ Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM 
 
 Largest symbols in FLASH:
       8120 T SEQ_FILE_HW_Read
-      6808 t TERMINAL_ParseAI.isra.0
+      6864 T SEQ_TERMINAL_AI_Parse
       5888 t SEQ_FILE_T_Write_Hlp
+      5128 T SEQ_UI_Button_Handler
       4808 t SEQ_FILE_C_Write_Hlp
       4784 T SEQ_FILE_C_Read
       4676 r seq_scale_table
-      4456 T SEQ_CORE_Tick
-      4364 T SEQ_UI_Button_Handler
+      4468 T SEQ_CORE_Tick
       3860 T SEQ_FILE_T_Read
       3748 T SEQ_LAYER_GetEventsPlus
       3532 t SEQ_FILE_GC_Write_Hlp
-      3500 T SEQ_TERMINAL_ParseLine
+      3408 T SEQ_TERMINAL_ParseLine
       3308 t SEQ_UI_EDIT_LCD_Handler.part.0
       3020 T uip_process
       2612 t LCD_Handler

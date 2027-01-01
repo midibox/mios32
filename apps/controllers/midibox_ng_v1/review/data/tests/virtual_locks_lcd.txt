@@ -1,6 +1,6 @@
 LCD at the end:
-  | Script finished 65 66 67 68 69 70 71 N  
+  | Script finished 65 66 67 68 69 70 71 Ncd
   |  72 73 74 75 76 77 78 79 80 81 82 83    
-  ok      'lcd' commands executed while the script updates the LCD (40)
+  ok      'lcd' commands executed while the script updates the LCD (38)
   ok      the script runs until its end ('Script finished' on the LCD)
   ok      terminal still alive: 'help' is answered

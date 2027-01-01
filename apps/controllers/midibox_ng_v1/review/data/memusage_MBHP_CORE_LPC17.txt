@@ -1,18 +1,18 @@
 Region         used      total       free     use
-FLASH        260.5K     512.0K     251.5K   50.9%
+FLASH        262.1K     512.0K     249.9K   51.2%
 RAM           31.9K      32.0K       0.1K   99.5%
-RAMAHB        30.9K      32.0K       1.1K   96.7%
+RAMAHB        31.1K      32.0K       0.9K   97.2%
 
 Sections:
   FLASH          .isr_vector                     204
-  FLASH          .text                        173848
+  FLASH          .text                        175464
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       76136
+  FLASH          .rodata                       76168
   RAM            .bss                          32360
   RAM            ._usrstack                      256
   RAMAHB         .data                           144
-  RAMAHB         .bss_ahb                      31528
+  RAMAHB         .bss_ahb                      31696
 
 FreeRTOS heap (ucHeap):         10240 bytes in RAM (contains the task stacks)
 Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
@@ -27,7 +27,7 @@ Largest symbols in FLASH:
       2376 T SCS_Tick
       1964 T KEYBOARD_Periodic_1mS
       1872 T KEYBOARD_TerminalParseLine
-      1864 T MBNG_LCD_PrintItemLabel
+      1872 T MBNG_LCD_PrintItemLabel
       1848 T md5_process_block
       1684 T MBNG_EVENT_ItemPrint
       1612 T MBNG_FILE_C_Parser
@@ -56,6 +56,7 @@ Largest symbols in RAMAHB:
       6440 b mbng_file_l_info
        256 b rx_buffer
        256 b tx_buffer
+       162 b fwd_list_static
         64 D midi_router_node
         16 d osc_remote_ip
          8 d LineCoding
@@ -66,4 +67,3 @@ Largest symbols in RAMAHB:
          4 d my_netmask
          4 d uxCriticalNesting
          2 d ain_deadband
-         1 d debug_port

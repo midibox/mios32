@@ -1,11 +1,11 @@
 # source files and lines per folder (application folder only)
-core                                     files=155 lines=74989
+core                                     files=157 lines=75743
 gnustep                                  files=3 lines=220
 ipad                                     files=2 lines=114
 ipad/Classes                             files=23 lines=704
 macos                                    files=2 lines=115
 macos/Classes                            files=22 lines=674
-mios32                                   files=2 lines=459
+mios32                                   files=2 lines=555
 
 # MIOS32 modules and other makefiles included by the Makefile
 $(MIOS32_PATH)/programming_models/traditional/programming_model.mk
@@ -27,9 +27,9 @@ $(MIOS32_PATH)/include/makefile/common.mk
 # source files of other folders (Makefile)
 
 # FreeRTOS tasks created by the application (file:line: call)
-./mios32/tasks.c:90: xTaskCreate(TASK_MIDI, "MIDI", (MIDI_TASK_STACK_SIZE)/4, NULL, PRIORITY_TASK_MIDI, NULL);
-./mios32/tasks.c:91: xTaskCreate(TASK_Period1mS, "Period1mS", (PERIOD1MS_TASK_STACK_SIZE)/4, NULL, PRIORITY_TASK_PERIOD1MS, NULL);
-./mios32/tasks.c:92: xTaskCreate(TASK_Period1mS_LowPrio, "Period1mS_LP", (PERIOD1MS_LOWPRIO_TASK_STACK_SIZE)/4, NULL, PRIORITY_TASK_PERIOD1MS_LOW_PRIO, NULL);
+./mios32/tasks.c:96: xTaskCreate(TASK_MIDI, "MIDI", (MIDI_TASK_STACK_SIZE)/4, NULL, PRIORITY_TASK_MIDI, NULL);
+./mios32/tasks.c:97: xTaskCreate(TASK_Period1mS, "Period1mS", (PERIOD1MS_TASK_STACK_SIZE)/4, NULL, PRIORITY_TASK_PERIOD1MS, NULL);
+./mios32/tasks.c:98: xTaskCreate(TASK_Period1mS_LowPrio, "Period1mS_LP", (PERIOD1MS_LOWPRIO_TASK_STACK_SIZE)/4, NULL, PRIORITY_TASK_PERIOD1MS_LOW_PRIO, NULL);
 
 # application hooks (APP_*) implemented in the application folder
 s32 APP_SYSEX_Parser
@@ -44,3 +44,4 @@ void APP_SEQ_BLM8X8_NotifyToggle
 void APP_SRIO_ServiceFinish
 void APP_SRIO_ServicePrepare
 void APP_SendDebugMessage
+void APP_Tick

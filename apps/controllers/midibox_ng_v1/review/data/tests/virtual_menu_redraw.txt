@@ -1,0 +1,16 @@
+main page:
+  | MIDIbox NG V1.038                       
+  | (C) 2026 T.Klose                        
+menu:
+  | Config: DEFAULT    *                    
+  | Var. .NGR Snap Rout                     
+menu after loading:
+  | Config: DEFAULT    *                    
+  | Var. .NGR Snap Rout                     
+main page again:
+  |                                         
+  |                                         
+  ok      the menu is displayed: 'Config: DEFAULT'
+  ok      loading the patch has cleared the LCD
+  ok      the menu is displayed completely after loading
+  ok      the main page doesn't show the menu any more

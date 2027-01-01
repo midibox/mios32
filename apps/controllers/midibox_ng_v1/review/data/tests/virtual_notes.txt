@@ -1,0 +1,6 @@
+180 notes sent back, 180 forwarded as CC; NGN1 loaded 5 times, NGN2 5 times
+  ok      each patch is loaded at least 4 times while the notes are received
+  ok      all 180 notes are sent back in the same order
+  ok      all 180 notes are forwarded by the EVENT_RECEIVER
+  ok      no error messages
+  ok      terminal still alive: 'help' is answered

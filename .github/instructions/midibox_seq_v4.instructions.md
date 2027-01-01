@@ -249,6 +249,6 @@ estimated value, 1150 since V4.099. Measure such functions with `ai stack`.
 - `APP_SendDebugMessage` (`app.c`): for format strings over 100 characters,
   an uninitialised buffer is sent; `vsprintf` has no length limit.
 - Synced pattern changes do SD reads in the highest-priority task with
-  interrupts masked, which can cause MIDI jitter on slow cards.
+  MIDIOUT locked (not in a critical section since V4.099), which can cause MIDI jitter on slow cards.
 - `SEQ_PATTERN_PeekPatternsOfGroup()` (new) has no callers yet. It does 8
   uncached SD seeks per call, so cache its bitmask if it's used per redraw.

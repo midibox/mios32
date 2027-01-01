@@ -6,25 +6,25 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midibox_ng_v1            MBHP_CORE_STM32F4   333.0K/1024.0K   691.0K   112.2K/128.0K    15.8K   12.0K/64.0K       0       0     60/60
-midibox_ng_v1            MBHP_CORE_LPC17      260.5K/512.0K   251.5K     31.9K/32.0K     0.1K   30.9K/32.0K       0       0     23/23
-midibox_ng_v1            MBHP_CORE_STM32      270.3K/512.0K   241.7K     62.3K/64.0K     1.7K             -       0       0     21/21
+midibox_ng_v1            MBHP_CORE_STM32F4   335.6K/1024.0K   688.4K   112.4K/128.0K    15.6K   12.0K/64.0K       0       0     60/60
+midibox_ng_v1            MBHP_CORE_LPC17      262.1K/512.0K   249.9K     31.9K/32.0K     0.1K   31.1K/32.0K       0       0     23/23
+midibox_ng_v1            MBHP_CORE_STM32      271.9K/512.0K   240.1K     62.4K/64.0K     1.6K             -       0       0     21/21
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
 Task stacks (static worst-case estimate of avstack.pl, +64 bytes for the context switch):
 Application              Core               Task                       est.   size   use  worst-case path
-midibox_ng_v1            MBHP_CORE_STM32F4  TASK_Hooks                 2584   2400  107%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MBNG_DIN_NotifyToggle>MBNG_EVENT_NotifySendValue>...  <-- WARNING
-midibox_ng_v1            MBHP_CORE_STM32F4  TASK_MIDI_Hooks            2728   2400  113%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>MBNG_MF_MIDI_NotifyPackage>...  <-- WARNING
-midibox_ng_v1            MBHP_CORE_STM32F4  UIP_TASK_Handler           1020   2400   42%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
-midibox_ng_v1            MBHP_CORE_STM32F4  prvIdleTask                2552   2400  106%  vApplicationIdleHook>APP_Background>MBNG_FILE_R_CheckRequest>MBNG_FILE_R_Read>...  <-- WARNING
-midibox_ng_v1            MBHP_CORE_LPC17    TASK_Hooks                 2172   2048  106%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MBNG_DIN_NotifyToggle>MBNG_EVENT_NotifySendValue>...  (accepted worst case)
-midibox_ng_v1            MBHP_CORE_LPC17    TASK_MIDI_Hooks            2316   2048  113%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>MBNG_MF_MIDI_NotifyPackage>...  (accepted worst case)
-midibox_ng_v1            MBHP_CORE_LPC17    UIP_TASK_Handler            968   2048   47%  network_device_check>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>MIOS32_MIDI_SendDebugStringBody>...
-midibox_ng_v1            MBHP_CORE_LPC17    prvIdleTask                2544   2048  124%  vApplicationIdleHook>APP_Background>MBNG_FILE_R_CheckRequest>MBNG_FILE_R_Read>...  (accepted worst case)
-midibox_ng_v1            MBHP_CORE_STM32    TASK_Hooks                 2172   2400   90%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MBNG_DIN_NotifyToggle>MBNG_EVENT_NotifySendValue>...  <-- WARNING
-midibox_ng_v1            MBHP_CORE_STM32    TASK_MIDI_Hooks            2308   2400   96%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>MBNG_MF_MIDI_NotifyPackage>...  <-- WARNING
-midibox_ng_v1            MBHP_CORE_STM32    UIP_TASK_Handler           1020   2400   42%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
-midibox_ng_v1            MBHP_CORE_STM32    prvIdleTask                2544   2400  106%  vApplicationIdleHook>APP_Background>MBNG_FILE_R_CheckRequest>MBNG_FILE_R_Read>...  (accepted worst case)
+midibox_ng_v1            MBHP_CORE_STM32F4  TASK_Hooks                 2792   2400  116%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MBNG_DIN_NotifyToggle>MBNG_EVENT_NotifySendValue>...  <-- WARNING
+midibox_ng_v1            MBHP_CORE_STM32F4  TASK_MIDI_Hooks            2936   2400  122%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>MBNG_MF_MIDI_NotifyPackage>...  <-- WARNING
+midibox_ng_v1            MBHP_CORE_STM32F4  UIP_TASK_Handler            992   2400   41%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
+midibox_ng_v1            MBHP_CORE_STM32F4  prvIdleTask                2620   2400  109%  vApplicationIdleHook>APP_Background>MBNG_FILE_R_CheckRequest>MBNG_FILE_R_Read>...  <-- WARNING
+midibox_ng_v1            MBHP_CORE_LPC17    TASK_Hooks                 2320   2048  113%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MBNG_DIN_NotifyToggle>MBNG_EVENT_NotifySendValue>...  (accepted worst case)
+midibox_ng_v1            MBHP_CORE_LPC17    TASK_MIDI_Hooks            2464   2048  120%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>MBNG_MF_MIDI_NotifyPackage>...  (accepted worst case)
+midibox_ng_v1            MBHP_CORE_LPC17    UIP_TASK_Handler            940   2048   45%  network_device_check>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>MIOS32_MIDI_SendDebugStringBody>...
+midibox_ng_v1            MBHP_CORE_LPC17    prvIdleTask                2708   2048  132%  vApplicationIdleHook>APP_Background>MBNG_FILE_R_CheckRequest>MBNG_FILE_R_Read>...  (accepted worst case)
+midibox_ng_v1            MBHP_CORE_STM32    TASK_Hooks                 2320   2400   96%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MBNG_DIN_NotifyToggle>MBNG_EVENT_NotifySendValue>...  <-- WARNING
+midibox_ng_v1            MBHP_CORE_STM32    TASK_MIDI_Hooks            2456   2400  102%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>MBNG_MF_MIDI_NotifyPackage>...  (accepted worst case)
+midibox_ng_v1            MBHP_CORE_STM32    UIP_TASK_Handler            992   2400   41%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
+midibox_ng_v1            MBHP_CORE_STM32    prvIdleTask                2708   2400  112%  vApplicationIdleHook>APP_Background>MBNG_FILE_R_CheckRequest>MBNG_FILE_R_Read>...  (accepted worst case)
 
 OK: no flash/RAM growth and no new compiler warnings compared to the baseline (missing baselines are reported as 'new')

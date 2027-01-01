@@ -1,0 +1,7 @@
+MIDI OUT1: fc b1 0b 64 0b 64 15 64 0c 64 0c 64 16 64 0d 64 0d 64 17 64 0e 64 0e 64 18 64 0f 64 0f 64 19 64 b2 1f 50 21 50 22 05 20 50 b3 29 20 2b 20 2a 60
+Stack of the MIDI task: 704 bytes used
+  ok      5 forwards through radio groups: order of the MIDI events, 6th forward ignored
+  ok      elements with the same hw_id: forwards of the first element before the second one
+  ok      stop_on_match: following element skipped if the condition matches
+  ok      terminal: 'help' is answered afterwards
+  ok      stack of the MIDI task: not more than 1000 bytes

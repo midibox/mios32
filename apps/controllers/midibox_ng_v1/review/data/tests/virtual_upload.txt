@@ -1,0 +1,14 @@
+Terminal output:
+  | ERROR: failed to load patch 'MISSING' on SD Card (status -5)!
+  | ERROR: failed to load patch 'MISSING' on SD Card (status -5)!
+  | [FILE] FAILURE: tried to open file '/FILE2.NGC' for writing, but previous file hasn't been closed!
+  | [MBNG_FILE_C] Failed to open/create config file, status: -12
+  | ERROR: failed to store patch 'FILE2' on SD Card (status -12)!
+  | Welcome to MIDIbox NG V1.038!
+  | Following commands are available:
+Answers to the file browser: W00000000 W00000020 W# R64 r00000000 3031323334353637383920666972737420626C6F636B206F662066696C652031 r00000020 30313233343536373839207365636F6E64206F6E65206F662066696C6520312E W00000000 W00000020 W- W- W00000000 W# R32 r00000000 3031323334353637383920666972737420626C6F636B206F662066696C652031
+  ok      file 1: upload finished
+  ok      file 1: on the SD card with the right content
+  ok      file 2: error reported for each block after the file was closed
+  ok      file 3: uploaded with the right content
+  ok      terminal: 'help' is answered afterwards
