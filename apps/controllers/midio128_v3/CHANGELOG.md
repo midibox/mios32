@@ -18,6 +18,13 @@
     moment when a song was started or stopped
   - the UDP monitor was enabled (`set udpmon`) while OSC messages were sent and received
 
+- patch dumps and answers to MIOS Studio could be damaged if a button, a scan matrix, a pot or the
+  MIDI file player sent an event to the same port at this moment. Events are now sent before or
+  after the SysEx message. While a longer terminal command is answered, they come a bit later
+
+- fast forward and rewind: received MIDI data could get lost, because MIDIO128 didn't react to
+  anything else while it was searching the new position in the .MID file
+
 - buttons at the DIN pins are debounced now: the parameter `DebounceCtr` of the .MIO file had no
   effect, so that a bouncing button could send several events. Default: 20 (milliseconds). If a
   button is pressed within this time after another one, its event is sent when the time is over,

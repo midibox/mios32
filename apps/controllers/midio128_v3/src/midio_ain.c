@@ -19,6 +19,7 @@
 
 #include "midio_ain.h"
 #include "midio_patch.h"
+#include "tasks.h"
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -113,8 +114,10 @@ static s32 MIDIO_AIN_SendMIDIEvent(midio_patch_ain_entry_t *ain_cfg, u8 value_7b
   p.evnt2 = value_7bit;
 
   // send MIDI package over enabled ports
+  // (MIDIOUT: not within a SysEx message of another task)
   int i;
   u16 mask = 1;
+  MUTEX_MIDIOUT_TAKE;
   for(i=0; i<16; ++i, mask <<= 1) {
     if( ain_cfg->enabled_ports & mask ) {
       // USB0/1/2/3, UART0/1/2/3, IIC0/1/2/3, OSC0/1/2/3
@@ -122,6 +125,7 @@ static s32 MIDIO_AIN_SendMIDIEvent(midio_patch_ain_entry_t *ain_cfg, u8 value_7b
       MIOS32_MIDI_SendPackage(port, p);
     }
   }
+  MUTEX_MIDIOUT_GIVE;
 
   return 0; // no error
 }

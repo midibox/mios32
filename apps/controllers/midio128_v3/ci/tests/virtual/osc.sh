@@ -205,8 +205,8 @@ echo "Locks taken while others were held (<held> <taken>: count):"
 sort "$TEST_OUT/locks.txt" | uniq -c | awk '{ print "  " $2 " " $3 ": " $1 }'
 has() { grep -qE "^($1)\$" "$TEST_OUT/locks.txt" && echo 1 || echo 0; } # <regular expression>
 recorded=$(grep -c . "$TEST_OUT/recorded.txt")
-check "the test covers SDCard -> MIDIOUT, SDCard -> UIP, MIDIOUT -> UIP and recorded OSC events ($recorded)" \
-  $(( $(has 'SDCard MIDIOUT') && $(has 'SDCard UIP') && $(has 'MIDIOUT UIP') && recorded > 0 ))
+check "the test covers SDCard -> MIDIOUT, SDCard+MIDIOUT -> UIP, MIDIOUT -> UIP and recorded OSC events ($recorded)" \
+  $(( $(has 'SDCard MIDIOUT') && $(has 'SDCard\+MIDIOUT UIP') && $(has 'MIDIOUT UIP') && recorded > 0 ))
 renode_terminal_out "$TEST_OUT/locks.midi.bin" > "$TEST_OUT/terminal_locks.txt"
 check "terminal still alive with UDP monitor" $(grep -q 'this page' "$TEST_OUT/terminal_locks.txt" && echo 1 || echo 0)
 check "SDCard is taken first" $(( ! $(has '.* SDCard') ))
