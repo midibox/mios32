@@ -6,9 +6,9 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midio128_v3              MBHP_CORE_STM32F4   217.7K/1024.0K   806.3K    47.7K/128.0K    80.3K    0.0K/64.0K       0       0     51/51
-midio128_v3              MBHP_CORE_LPC17      154.1K/512.0K   357.9K     24.0K/32.0K     8.0K   31.7K/32.0K       0       0     10/10
-midio128_v3              MBHP_CORE_STM32      161.6K/512.0K   350.4K     43.9K/64.0K    20.1K             -       0       0       8/8
+midio128_v3              MBHP_CORE_STM32F4   218.1K/1024.0K   805.9K    47.7K/128.0K    80.3K    0.0K/64.0K       0       0     51/51
+midio128_v3              MBHP_CORE_LPC17      154.5K/512.0K   357.5K     24.0K/32.0K     8.0K   31.7K/32.0K       0       0     10/10
+midio128_v3              MBHP_CORE_STM32      162.0K/512.0K   350.0K     43.9K/64.0K    20.1K             -       0       0       8/8
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 

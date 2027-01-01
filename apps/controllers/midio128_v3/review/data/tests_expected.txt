@@ -7,5 +7,6 @@ virtual/osc|OSC and MIDI at the same time: nothing lost, order of the locks, SD 
 virtual/matrix|two scan matrices played at the same time: nothing lost, no wrong events|
 virtual/debounce|bouncing buttons with and without DebounceCtr|
 virtual/recorder|buttons are recorded to a .MID file and played again; stack use of the tasks|
+virtual/midiout|SysEx answers and events of all tasks at the same port: nothing mixed, nothing lost|
 virtual/ai_remote|terminal commands ai button, enc, lcd, stack: same effect and same display as by hand|
 device/boot|upload to a core module, boot message, terminal help and sdcard|

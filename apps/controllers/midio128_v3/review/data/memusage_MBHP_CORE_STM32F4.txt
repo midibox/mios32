@@ -1,10 +1,10 @@
 Region         used      total       free     use
-FLASH        217.7K    1024.0K     806.3K   21.3%
+FLASH        218.1K    1024.0K     805.9K   21.3%
 RAM           47.7K     128.0K      80.3K   37.3%
 CCMRAM         0.0K      64.0K      64.0K    0.0%
 
 Sections:
-  FLASH          .text                        122056
+  FLASH          .text                        122456
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       30528

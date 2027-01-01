@@ -1,11 +1,11 @@
-  ok      each command is answered: 56 of 56 replies
+  ok      each command is answered: 64 of 64 replies
   ok      rejected before the SD card is checked
-  ok      all buttons and encoders are executed without timeout: 26 (expected: 26)
+  ok      all buttons and encoders are executed without timeout: 33 (expected: 33)
   ok      din0, din9: note on and off: 90307f 903000 90397f 903900 
   ok      din16..23 while recording: on and off of each: 90407f 904000 90417f 904100 90427f 904200 90437f 904300 90447f 904400 90457f 904500 90467f 904600 90477f 904700 
   ok      pin 43 of matrix 2: note on and off: 935a7f 935a00 
   ok      the recorded file REC1.MID is on the SD card
-  ok      executed in the same task as real buttons (1mS MIDIO_MATRIX_NotifyToggle: 2, 1mS_LP SCS_DIN_NotifyToggle: 18, Hooks MIDIO_DIN_NotifyToggle: 20, Hooks SCS_ENC_MENU_NotifyChange: 6, )
+  ok      executed in the same task as real buttons (1mS MIDIO_MATRIX_NotifyToggle: 2, 1mS_LP SCS_DIN_NotifyToggle: 28, Hooks MIDIO_DIN_NotifyToggle: 20, Hooks SCS_ENC_MENU_NotifyChange: 6, )
 main:
   | No .MID File    1. 1
   | PLAY   <    >   MENU
@@ -35,16 +35,17 @@ page:
   |   0   1.7  90   30  
   ok      page: same content as the display
 back:
-  | REC1.MID        1.15
+  | REC1.MID        2. 1
   | PLAY   <    >   MENU
   ok      back: same content as the display
+  ok      fast forward (2 times) and rewind in the recorder page: 3.1, 2.1
   ok      menu encoder in the main page: the tempo is displayed
   ok      exit, shift, soft4, encoder and soft1 change the page
   ok      exit: main page again
   task=MIDI_Hooks size=2048 used=952 free=1096
   task=Hooks size=1024 used=312 free=712
-  task=1mS size=1024 used=592 free=432
-  task=1mS_LP size=2048 used=592 free=1456
+  task=1mS size=1024 used=584 free=440
+  task=1mS_LP size=2048 used=632 free=1416
   task=1mS_SD size=2048 used=712 free=1336
   task=uIP size=2048 used=344 free=1704
   heap size=16384 free=1976 min_free=1976
