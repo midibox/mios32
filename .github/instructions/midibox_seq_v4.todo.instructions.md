@@ -300,8 +300,8 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-8: `ai lcd` doesn't show whether a drum trigger is set
 
-- **Status:** done (2027-01-01, V4.099), tested in the emulation (MBHP_CORE_STM32F4),
-  not on hardware
+- **Status:** done (2027-01-01, V4.099), tested in the emulation (all characters) and on a
+  MBHP_CORE_STM32F4 (`.`, `*` and `#`)
 - **Affected:** V4 and V4+ (V4 Lite has no display)
 - **Background:** in the normal edit view the triggers of a drum track are special
   characters (charset `SEQ_LCD_CHARSET_DrumSymbolsBig`). `SEQ_LCD_LineGet()` returned `~`
@@ -312,3 +312,37 @@ The bigger stacks proposed before (not required anymore):
   step selection with 128 and 256 steps (several steps in one character).
 - **Results:** `ci/tests/virtual/ai_remote.sh` checks all four characters. Flash +40..48
   bytes, no RAM.
+
+---
+
+## SEQ-TODO-9: a song export nearly fills the stack of TASK_Hooks (LPC17, STM32F103)
+
+- **Status:** rejected (2027-01-01, maintainer): no change necessary. Measured with V4.099, no
+  crash seen. Don't work on it; the values are kept for later changes of the export path
+- **Affected:** all builds without `MBSEQV4P` (`MIOS32_TASK_HOOKS_STACK_SIZE` 1000). Measured
+  on a MBHP_CORE_LPC17; the STM32F103 has the same stack size (not measured)
+- **Background:** the MIDI file export runs in the task of the button, normally `TASK_Hooks`.
+  Measured with `ai stack` after `ai button gp15` (disk page, MIDI file export), with a
+  temporary build: stack of `TASK_Hooks` 1800 bytes, taken from `TASK_Period1mS` (BLM only).
+
+  | Export on the LPC17 | Highest use of `TASK_Hooks` |
+  |---|---|
+  | song with pattern changes, mixer map to Bus4, echo, humanize, robotize, LFO | 952 |
+  | the same, overwrites a file; recording on; group; all groups | not higher (952) |
+
+  So 48 of 1000 bytes are left. The calculated worst case of `ci_memcheck.sh` is 2060 bytes
+  (see SEQ-TODO-1, some paths can't happen). Not covered: OSC ports, SD card errors, a real
+  button (`ai button` has nearly the same path), recorded events of a bus.
+  An overflow isn't detected and can destroy data on the SD card, because the export writes files.
+  The heap has no reserve either: 56 of 13312 bytes free once the MIDI out queue is allocated
+  (4 KB at once, no further allocations expected). About 0.4 KB RAM is free on the LPC17.
+- **Proposal** (no RAM, stack sizes unchanged): smaller stack frames in the export path. Put the
+  text buffers, which are only needed for a short time, into own functions (`noinline`):
+  `mid_file[]` in `DoMfExport()` (`seq_ui_disk.c`, frame 92 bytes), `str_buffer[]` and
+  `buffer[]` in `SEQ_MIDEXP_GenerateFile()` (`seq_midexp.c`, frame 100 bytes). Expected:
+  about 70 bytes less (estimated, not tried). Then check `SEQ_FILE_B_PatternRead()` (196 bytes).
+- **How to try:** compare the frames with `bin/avstack.pl`, the exported files in the
+  emulation before and after (identical), then repeat the measurement above on the LPC17.
+  Use a session of its own, and a temporary build with a bigger stack until the result is known.
+- **Done when:** the measured use is at most 900 of 1000 bytes, and the exported files are
+  identical.
