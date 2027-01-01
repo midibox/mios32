@@ -276,8 +276,8 @@ GitHub CI runs the `compile` and `virtual` levels.
 
 ## MIOS32-TODO-9: MIDIO128 V3: SD card and Ethernet module share a SPI port without lock
 
-- **Status:** done (2027-01-01, MIDIO128 V3.022), tested in the emulation. Not tested with a
-  MBHP_ETH module.
+- **Status:** done (2027-01-01, MIDIO128 V3.022), tested in the emulation and on a
+  MBHP_CORE_STM32F4 with MBHP_ETH module.
 - **Affected:** MIDIO128 V3 on MBHP_CORE_STM32F4 and MBHP_CORE_STM32 with MBHP_ETH module
   (ENC28J60). Not MBHP_CORE_LPC17 (own Ethernet controller). Other applications
   without these macros have to be checked.
@@ -287,6 +287,10 @@ GitHub CI runs the `compile` and `virtual` levels.
   time): 113 times while `sdcard` was executed.
 - **Solution:** mutex `xJ16Semaphore`, taken by both drivers (80 bytes of the FreeRTOS heap,
   which didn't have to grow), not within an interrupt. Checked by `virtual/osc`, run `j16`.
+- **Results on hardware** (2027-01-01, new firmware only): 400 received and 200 sent OSC
+  messages/s for 25 s while `sdcard`, `show file` and the file browser read the SD card: all
+  commands answered, 40 of 40 directory lists identical with the one without load, highest
+  stack use of the uIP task 544 of 2048 bytes. Lost messages: MIOS32-TODO-11.
 
 ## MIOS32-TODO-10: USB mass storage isn't finished if the disk is ejected on a Mac (LPC17)
 
@@ -305,3 +309,29 @@ GitHub CI runs the `compile` and `virtual` levels.
   2 seconds after ejecting (4 of 4), and macOS sends no write command anymore.
 - **Test without changing the SD card:** macOS writes hidden files to each disk it mounts.
   Block the mount with a mount approval callback of the DiskArbitration framework.
+
+---
+
+## MIOS32-TODO-11: ENC28J60: some OSC messages are lost if both sides send at the same time
+
+- **Status:** open (found 2027-01-01 on a MBHP_CORE_STM32F4 with MBHP_ETH module)
+- **Affected:** all applications with MBHP_ETH module (ENC28J60). Not MBHP_CORE_LPC17 (own
+  Ethernet controller: 0.03 % lost).
+- **Finding** (MIDIO128 V3.022, core connected directly to a Mac, 10 Mbit/s half duplex):
+
+  | OSC messages/s to the core | from the core | lost on the way to the Mac | to the core |
+  |---|---|---|---|
+  | 0 | 200 | 0 of 1600 | - |
+  | 200 | 0 | - | 0 of 1600 |
+  | 100 | 100 | 0.4 % | 0.8 % |
+  | 200 | 200 | 1.2 % | 0.2 % |
+  | 400 | 200 | 3.3 % | 0.8 % |
+
+  Same picture with MIDIbox NG (2.2 % and 0.1 %) and MIDIbox SEQ V4 (1.4 % and 0.4 %).
+  Access to the SD card has little influence.
+- **Probable cause (not verified):** collisions. The ENC28J60 works half duplex, and its
+  silicon errata describe transmissions which are aborted after a collision. The workaround
+  (check the transmit status, send the packet again) is missing in
+  `MIOS32_ENC28J60_PackageSend()` (`mios32/common/mios32_enc28j60.c`, "TODO --- add a lot of code
+  here"). Check the errata of Microchip before a change.
+- **Test:** the same measurement. The emulation has no ENC28J60.

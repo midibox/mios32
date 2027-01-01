@@ -190,8 +190,8 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-4: freeze when OSC messages are received and sent
 
-- **Status:** done (2026-12-31, V4.099), tested in the emulation and on a MBHP_CORE_LPC17
-  with Ethernet. Not tested with an ENC28J60.
+- **Status:** done (2026-12-31, V4.099), tested in the emulation, on a MBHP_CORE_LPC17
+  with Ethernet and on a MBHP_CORE_STM32F4 with MBHP_ETH module (ENC28J60).
 - **Affected:** MIDIbox SEQ V4 and V4+ with Ethernet; the second item without Ethernet, too.
 - **Background:** two tasks took two mutexes in opposite order and waited for each other
   endlessly (reproduced in the emulation: frozen after about 10 OSC messages):
@@ -212,6 +212,12 @@ The bigger stacks proposed before (not required anymore):
   - 300 OSC messages/s and 300 USB MIDI events/s to OSC2 for 40 s while playing: 11997 of
     12000 forwarded in each direction, longest gap between two MIDI clocks at USB 19 ms, all
     terminal commands answered, CPU load 28 %, no dropped packets
+- **Hardware** (MBHP_CORE_STM32F4 with MBHP_ETH, 2027-01-01): 300 OSC messages/s and 300 USB
+  MIDI events/s to OSC2 while playing, with pattern changes, `sdcard` and `system` for 32 s:
+  no freeze, all commands answered, delay of OSC to OSC 7.5 ms (max. 30 ms). Longest gap
+  between two MIDI clocks at USB (18 ms at 140 BPM): 19 ms with OSC only, 35-37 ms with pattern
+  changes, 51 ms with `sdcard`; the same without OSC, so the shared SPI port doesn't matter.
+  Lost messages: MIOS32-TODO-11.
 
 ---
 
