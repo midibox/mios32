@@ -393,3 +393,89 @@ The bigger stacks proposed before (not required anymore):
 - **Done when:** the `AUTOLOAD` message is displayed and the changes are active without a reset,
   files of another session aren't loaded, and `MBSEQ_HW.V4`, `MBSEQ_GC.V4` and `MBSEQ_BM.V4` in
   the root directory are still loaded.
+
+---
+
+## SEQ-TODO-11: CV note channels 10..15 use overlapping CV and gate pairs
+
+- **Status:** open, found by comparing the manual with the code (2027-01-01), not tried yet.
+- **Affected:** V4 and V4+; V4 Lite compiles the same `seq_cv.c`
+- **Background:** the comment in `SEQ_CV_SendPackage()` (`core/seq_cv.c`) and the user manual
+  describe pin pairs: channel 9..12 = CV OUT 1/2, 3/4, 5/6, 7/8 (note/velocity), channel 13..15 =
+  CV OUT 1/2, 3/4, 5/6 (velocity/note). Since commit `80e84180` ("Fix CV channel assignments to
+  match docs", 2020-06-21) the channel isn't multiplied by 2 anymore:
+
+  | Channel | Manual and comment | Code |
+  |---|---|---|
+  | 9 / 13 | 1/2 | 1/2 |
+  | 10 / 14 | 3/4 | 2/3 |
+  | 11 / 15 | 5/6 | 3/4 |
+  | 12 | 7/8 | 4/5 |
+
+  The gates have the same offset. Two tracks at neighbouring channels (e.g. 9 and 10) overwrite
+  each other.
+- **Proposal:** `((package.chn & 3) << 1)` again in the four lines of both branches. Keep the other
+  part of the commit (the velocity gate is cleared if the velocity isn't above 100). Correct the
+  comment of the gates at the top of the function.
+- **Drawback:** setups which have been wired for the current assignment have to be changed.
+- **Cost:** some bytes of flash (not measured), no RAM.
+- **How to try:** play notes at channel 9..15 of port CV1 and check the CV and gate outputs.
+- **Done when:** each channel uses the pair of the manual, channel 1..8 and 16 are unchanged.
+
+---
+
+## SEQ-TODO-12: the groove page shows the sync mode inverted
+
+- **Status:** open, found by comparing the manual with the code (2027-01-01), not tried yet.
+- **Affected:** V4 and V4+ (V4 Lite has no such page)
+- **Background:** the page shows `RefS` if `sync_to_track` is set, otherwise `Trk.`
+  (`LCD_Handler()` in `core/seq_ui_trkgrv.c`). `core/seq_core.c` does the opposite: with
+  `sync_to_track` the groove follows the step of the track (`t->step`), otherwise the global
+  reference step (`seq_core_state.ref_step`).
+- **Proposal:** swap the two strings in the page. Don't change `seq_core.c`: stored patterns
+  would sound different.
+- **Drawback:** the display changes for existing patterns, the sound doesn't.
+- **Cost:** none.
+- **How to try:** track with length 15 and a shuffle groove, compare both settings.
+- **Done when:** with `Trk.` the groove follows the steps of the track, with `RefS` the
+  reference step.
+
+---
+
+## SEQ-TODO-13: echo delay "Rnd2" can't be selected
+
+- **Status:** open, found by comparing the manual with the code (2027-01-01), not tried yet.
+- **Affected:** V4 and V4+ (V4 Lite has no such page)
+- **Background:** `delay_value_map[]` (`core/seq_core.c`) has 23 entries, the last one (22) is
+  `Rnd2`. The Echo page limits the value to 0..21 (`ITEM_DELAY` in `core/seq_ui_fx_echo.c`), so that
+  the list ends with `Rnd1`.
+- **Proposal:** upper limit 22, better derived from the number of entries.
+- **Drawback:** none known.
+- **Cost:** none.
+- **How to try:** turn the encoder of the delay up to the end.
+- **Done when:** `Rnd2` can be selected, and is still selected after the pattern has been stored and
+  loaded again.
+
+---
+
+## SEQ-TODO-14: two drum partitionings need more trigger memory than available
+
+- **Status:** open, found by comparing the manual with the code (2027-01-01), not tried yet.
+- **Affected:** V4 and V4+ (V4 Lite has no such page)
+- **Background:** `layer_config[]` (`core/seq_ui_trkevnt.c`) contains two drum configurations with
+  16 instruments which need 512 bytes for the triggers, `SEQ_TRG_MAX_BYTES` is 256:
+  - 4 parameter layers with 16 steps, 2 trigger layers with 128 steps: 16 * 2 * 128/8 = 512
+  - 4 parameter layers with 16 steps, 1 trigger layer with 256 steps: 16 * 1 * 256/8 = 512
+
+  `SEQ_TRG_TrackInit()` rejects them with -1, but `CopyPreset()` ignores the result. The parameter
+  layers are already changed then, while the trigger layers keep the partitioning and the content
+  of the previous configuration. The manual doesn't list these two configurations.
+- **Proposal:** remove both entries from `layer_config[]`. Alternative: replace them by
+  configurations which fit, e.g. 1 trigger layer with 128 steps (256 bytes).
+  In addition `CopyPreset()` could check the sizes before anything is changed.
+- **Drawback:** the configurations disappear from the menu. More trigger memory would need
+  additional RAM for each track and is no option for the STM32F1 and LPC17.
+- **Cost:** saves some bytes of flash.
+- **How to try:** select each drum configuration in the event page, initialize the track, and set
+  triggers for the first and the last instrument.
+- **Done when:** the selected partitioning is active for all offered configurations.
