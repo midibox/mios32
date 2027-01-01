@@ -1,7 +1,7 @@
   ok      hold: held key of matrix 2: 2 events (expected: 2)
   ok      hold: 8 keys of matrix 1: 16 events (expected: 16)
   ok      play: 32 key presses of matrix 2 while matrix 1 changes permanently: 64 events (expected: 64)
-  ok      play: keys of matrix 2 are reported after max. 10 ms (allowed: 20)
+  ok      play: keys of matrix 2 are reported after max. 9 ms (allowed: 20)
   ok      no contact is handled as normal button: 0 events
   ok      all 5 results available
   ok      the terminal still answers ('help')

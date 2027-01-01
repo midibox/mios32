@@ -4,7 +4,7 @@
 - **Outputs**: `mbng_dout.c`, `mbng_matrix.c` (LED matrices), `mbng_rgbled.c`, `mbng_cv.c`, `mbng_lcd.c`, `mbng_dio.c`.
 - **Hardware configuration**: `mbng_patch.c`, set by the configuration file.
 - **SD card files**: `mbng_file_c.c` (`.NGC` configuration), `mbng_file_l.c` (`.NGL` labels), `mbng_file_r.c` (`.NGR` run script), `mbng_file_s.c` (`.NGS` snapshots), `mbng_file_k.c` (`.NGK` keyboard calibration).
-- **User access**: MIOS terminal in `terminal.c`, menu at the J10 buttons in `scs_config.c` (`modules/scs`).
+- **User access**: MIOS terminal in `terminal.c`, remote control for tests in `terminal_ai.c` (`ai button`, `ai enc`, `ai lcd`, `ai stack`), menu at the J10 buttons in `scs_config.c` (`modules/scs`).
 - **MIOS32 modules**: MIDI router and monitor, OSC server and client (`modules/uip_task_standard`), `sequencer` (MIDI clock), `keyboard`, `ainser`, `aout`, `max72xx`, `ws2812`, `fatfs`.
 
 | Task | Priority | Job |

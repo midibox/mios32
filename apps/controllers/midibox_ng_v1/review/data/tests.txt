@@ -3,21 +3,22 @@
 # cores=MBHP_CORE_STM32F4 MBHP_CORE_LPC17 MBHP_CORE_STM32
 # level|test|result|note   (result: passed, failed, skipped, no-tests, not-run)
 compile|memcheck|passed|9s
-compile|static_check|passed|7s
-virtual|boot|passed|15s
+compile|static_check|passed|6s
+virtual|ai_remote|passed|18s
+virtual|boot|passed|14s
 virtual|errors|passed|18s
 virtual|files|passed|17s
-virtual|forward|passed|11s
-virtual|locks|passed|12s
-virtual|locks_lcd|passed|35s
-virtual|locks_msd|passed|16s
-virtual|locks_snapshot|passed|15s
-virtual|matrix|passed|48s
-virtual|menu_redraw|passed|23s
-virtual|notes|passed|27s
-virtual|patch|passed|15s
+virtual|forward|passed|12s
+virtual|locks|passed|10s
+virtual|locks_lcd|passed|34s
+virtual|locks_msd|passed|15s
+virtual|locks_snapshot|passed|14s
+virtual|matrix|passed|20s
+virtual|menu_redraw|passed|14s
+virtual|notes|passed|26s
+virtual|patch|passed|13s
 virtual|sections|passed|18s
-virtual|sysex_ack|passed|18s
-virtual|upload|passed|14s
+virtual|sysex_ack|passed|17s
+virtual|upload|passed|15s
 virtual|values|passed|23s
 device|boot|passed|26s

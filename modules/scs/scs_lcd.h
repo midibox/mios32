@@ -73,6 +73,7 @@ extern s32 SCS_LCD_Clear(void);
 extern s32 SCS_LCD_PrintChar(char c);
 extern s32 SCS_LCD_BufferSet(u16 x, u16 y, char *str);
 extern s32 SCS_LCD_CursorSet(u16 column, u16 line);
+extern s32 SCS_LCD_BufferGet(char *str, u8 line, u8 len);
 extern s32 SCS_LCD_Update(u8 force);
 extern s32 SCS_LCD_InitSpecialChars(scs_lcd_charset_t charset, u8 force);
 extern s32 SCS_LCD_SpecialCharsReInit(void);

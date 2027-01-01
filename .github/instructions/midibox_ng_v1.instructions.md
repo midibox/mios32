@@ -70,6 +70,32 @@ No tasks of its own, but five recursive mutexes (`tasks.h`):
   done by `MBNG_FILE_R_CheckRequest()` in the background task. On the other cores
   the script is read from the SD card in `APP_Background()`.
 
+## Terminal commands for remote control (`ai ...`, since V1.038)
+
+`src/terminal_ai.c`: `ai button/enc/lcd/stack`, same names, replies and protocol as in
+MIDIbox SEQ V4 (`core/seq_terminal_ai.c`; take over improvements in both). Use them in
+virtual and device tests. Test: `virtual/ai_remote`.
+
+- Names: `button<n>` (`hw_id` of `EVENT_BUTTON`), `matrix<m>_<pin>`, `enc<n>`; menu: `exit` (also
+  opens it), `soft<n>`, `shift`, encoder `menu`. They call the notify functions behind
+  the input drivers, so wiring, `ENC` and `DIN_MATRIX` definitions aren't tested.
+- Executed like real ones: in `TASK_Hooks` (`TERMINAL_AI_Tick()`), menu buttons in the idle
+  task (`TERMINAL_AI_BackgroundTick()`). The terminal waits max. 500 ms and releases
+  MIDIOUT meanwhile, otherwise a button which sends MIDI would block. Only in the MIOS
+  terminal, not via telnet, and not before the SD card has been checked (`hw_enabled`).
+- `ai lcd`: the main page is written directly to the display, so `mbng_lcd.c` keeps a copy
+  (`lcd_copy`, filled by `MBNG_LCD_PrintChar()`): 320 characters on the STM32F4, 80 on the
+  LPC17 (AHB RAM) and STM32F103. The menu is taken from `scs_lcd.c` (`SCS_LCD_BufferGet()`).
+  Characters printed with `MIOS32_LCD_*` directly aren't in the copy. GLCDs are handled as
+  6x8 characters.
+- Tested on MBHP_CORE_LPC17 (2027-01-01): buttons, menu, `ai lcd`, 400 requests in a row
+  without timeout; `TASK_Hooks` used 688 of 2048 bytes. Encoders with an event only in the
+  emulation.
+- Hints for tests: the ids are listed by `show pool`; a label with `lcd_pos` outside of the
+  connected display isn't visible in `ai lcd`. The terminal command `ngc <line>` removes all
+  other events and doesn't update the lookup table of the `hw_id`s: use a `.NGC` file
+  instead. `tools/mios32_terminal --verbose` shows only SysEx, no notes or CCs.
+
 ## Memory
 
 Exact values: `ci/memusage_baseline.txt`; check with `make test`.

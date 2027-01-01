@@ -37,6 +37,7 @@ repository root). The builds are done in a temporary folder;
 | virtual | `tests/virtual/menu_redraw.sh` | Opens the menu and loads a patch with the terminal command `load DEFAULT` (`config/locks/DEFAULT.NGC`): the LCD is cleared, the menu is displayed again completely (see NG-TODO-3) | parts of the menu are missing after loading, or the menu remains on the main page |
 | virtual | `tests/virtual/sysex_ack.sh` | A script sends SysEx messages again and again, while MIOS Studio's `ping` command is received: the acknowledges of MIOS32 and the messages of the script are sent one after another (see MIOS32-TODO-8) | a SysEx message is mixed with other data, no ping arrives while the script sends (then adapt the time in the test), or the firmware hangs |
 | virtual | `tests/virtual/matrix.sh` | Two 8x8 button matrices (`config/matrix/DEFAULT.NGC`): a button of matrix 2 is held while matrix 1 is played, then both are played at the same time | a button is lost, reported later than 20 ms, or handled as a normal button (before V1.038 the matrices behind a debounced one weren't scanned) |
+| virtual | `tests/virtual/ai_remote.sh` | The terminal commands `ai button`, `ai enc`, `ai lcd` and `ai stack` (`config/ai_remote/DEFAULT.NGC`): buttons, encoder, matrix, menu, wrong parameters | a command has another effect than the real button or encoder, runs in another task, times out, or `ai lcd` differs from the display |
 | device | `tests/device/boot.sh` | Uploads the firmware to a connected core module (set `MIOS32_TEST_DEVICE`, SD card in the slot; replaces the firmware on the device): boot message, terminal commands `help` and `sdcard`, and the core still answers afterwards | the core is another board, the upload fails, or a terminal command isn't answered |
 
 Not covered: AIN, AINSER, AOUT/CV, motorfaders, keyboards, button and LED
@@ -50,6 +51,7 @@ the LPC1769 and STM32F103.
 - `config/TEST.*`: the patch of `tests/virtual/patch.sh`
 - `config/forward/DEFAULT.NGC`: the configuration of `tests/virtual/forward.sh`
 - `config/matrix/DEFAULT.NGC`: the configuration of `tests/virtual/matrix.sh`
+- `config/ai_remote/DEFAULT.NGC`: the configuration of `tests/virtual/ai_remote.sh`
 - `config/files/`: the two patches of `tests/virtual/files.sh`
 - `config/errors/`: the patch of `tests/virtual/errors.sh`
 - `config/sections/`: the two patches of `tests/virtual/sections.sh`

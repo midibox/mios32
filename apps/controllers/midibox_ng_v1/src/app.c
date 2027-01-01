@@ -66,6 +66,7 @@
 #include <seq_midi_out.h>
 
 #include "terminal.h"
+#include "terminal_ai.h"
 
 #include "uip_task.h"
 #include "osc_client.h"
@@ -245,6 +246,9 @@ void APP_Background(void)
     // without LCD mutex, because menu functions can load patches and send MIDI events
     // (scs_lcd.c takes it for the display update, see APP_MUTEX_SCS_LCD_Take)
     SCS_Tick();
+
+    // remote control of the menu buttons (terminal command "ai button")
+    TERMINAL_AI_BackgroundTick();
 
     SCS_DisplayUpdateInMainPage((MBNG_EVENT_MidiLearnModeGet() || MBNG_EVENT_EventLearnIdGet()) ? 1 : 0);
 
@@ -446,6 +450,9 @@ void APP_Tick(void)
     // -> keyboard handler
     KEYBOARD_Periodic_1mS();
   }
+
+  // remote control of buttons and encoders (terminal commands "ai button" and "ai enc")
+  TERMINAL_AI_Tick();
 }
 
 

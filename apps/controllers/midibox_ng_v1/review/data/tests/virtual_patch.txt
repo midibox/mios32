@@ -76,6 +76,7 @@ Terminal output of 'load TEST':
   |   ngr <command>:                    directly executes a NGR command
   |   ngc <command>:                    directly executes a NGC command
   |   msd <on|off>:                     enables Mass Storage Device driver
+  |   ai help:                          commands for AI assistants, scripts and tests
   |   reset:                            resets the MIDIbox (!)
   |   help:                             this page
   |   exit:                             (telnet only) exits the terminal

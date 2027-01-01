@@ -92,6 +92,7 @@ THUMB_SOURCE    = src/app.c \
 		  src/mbng_file_r.c \
 		  src/mbng_file_k.c \
                   src/terminal.c \
+                  src/terminal_ai.c \
 		  src/scs_config.c
 
 

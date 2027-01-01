@@ -116,7 +116,8 @@ GitHub CI runs the `compile` and `virtual` levels.
      with `ai stack` (available since V4.099). Other applications should use
      the same command names and replies (`#end ok`, `#end error <reason>`);
      copy the reusable part of
-     `apps/sequencers/midibox_seq_v4/core/seq_terminal_ai.c`. For MIDIbox NG: SCS buttons, and elements by their id in the .NGC file.
+     `apps/sequencers/midibox_seq_v4/core/seq_terminal_ai.c`. MIDIbox NG has them
+     since V1.038 (`src/terminal_ai.c`).
   2. Device tests for other applications (copy `boot.sh`, adapt the
      expected terminal output).
   3. Linux (`MIOS_Studio` in PATH, `xvfb-run`) and Windows (Git Bash with a

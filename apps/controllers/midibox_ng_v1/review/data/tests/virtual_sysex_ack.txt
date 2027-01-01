@@ -1,4 +1,5 @@
-2131 complete SysEx messages of the script, 89 acknowledges (89 of them while the script sends), 0 errors
+2220 complete SysEx messages of the script, 83 acknowledges (82 of them while the script sends), 0 errors
   ok      pings arrive while the script sends SysEx messages
   ok      no SysEx message is mixed with other data
+  ok      the script has ended: 2220 of 2220 messages
   ok      terminal: 'help' is answered afterwards

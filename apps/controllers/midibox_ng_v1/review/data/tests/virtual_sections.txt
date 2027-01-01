@@ -36,7 +36,7 @@ CC events per step:
   | 32:1 33:1 34:1 100:1
 Used stack:
   | uIP 344
-  | Hooks 272
+  | Hooks 280
   | MIDI_Hooks 2160
   | IDLE 904
   ok      started sections are executed afterwards, with their values
@@ -51,6 +51,6 @@ Used stack:
   ok      terminal: 'help' is answered afterwards
   ok      4 tasks found
   ok      stack of uIP: 344 bytes used, not more than 2200
-  ok      stack of Hooks: 272 bytes used, not more than 2200
+  ok      stack of Hooks: 280 bytes used, not more than 2200
   ok      stack of MIDI_Hooks: 2160 bytes used, not more than 2200
   ok      stack of IDLE: 904 bytes used, not more than 2200

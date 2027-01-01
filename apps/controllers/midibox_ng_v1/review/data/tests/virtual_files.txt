@@ -43,7 +43,7 @@ LCD after 'load DEFAULT':
   | AAA                                     
   | BBB                                     
 MIDI OUT1: label=AAA label=BBB b1:1:1 b0:1:11 b0:1:11 b0:4:44 b0:4:44 label=BBB b0:5:55 b0:5:55 b0:1:0 b0:1:0 b0:4:0 b0:4:0 label=BBB b0:5:0 b0:5:0 b1:2:2 label=AAA b0:1:11 label=AAA label=BBB b0:4:44 label=BBB b0:5:55 b0:1:11 b0:4:44 label=BBB b0:5:55 b1:3:3 b1:4:4 b1:12:12 b2:12:127 b1:12:12
-Stack of the background task: 1600 bytes used
+Stack of the background task: 1592 bytes used
   ok      'load DEFAULT': both labels of the .BIN file are on the LCD
   ok      section 1: both labels are sent, then the next command is executed
   ok      section 2: the commands behind 'exec_meta SaveSnapshot' are executed

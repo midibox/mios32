@@ -53,6 +53,14 @@ u8 *glcd_font = NULL;
 
 static u8 first_msg;
 
+// copy of the characters on the main page, only used by the terminal command "ai lcd"
+#if defined(MIOS32_FAMILY_STM32F4xx)
+# define LCD_COPY_SIZE 320 // e.g. 4*80 characters
+#else
+# define LCD_COPY_SIZE 80  // e.g. 2*40 characters, larger displays are only partly stored
+#endif
+static char AHB_SECTION lcd_copy[LCD_COPY_SIZE]; // cleared by MBNG_LCD_Clear()
+
 
 // default special character set (vertical bars)
 static const u8 charset_vert_bars[8*8] = {
@@ -99,6 +107,23 @@ static const u8 hmeter_map[5*16] = {
   3, 3, 3, 3, 3, // (not used)
   3, 3, 3, 3, 3, // (not used)
 };
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! Help function: number of columns and lines which are stored in lcd_copy
+/////////////////////////////////////////////////////////////////////////////
+static void Hlp_CopySize(u32 *columns, u32 *lines)
+{
+  // not lcd_device_width: it depends on the selected GLCD font
+  u32 w = lcd_device_num_x * (MIOS32_LCD_TypeIsGLCD() ? (mios32_lcd_parameters.width / 6) : lcd_device_width);
+  u32 h = lcd_device_num_y * lcd_device_height;
+
+  // if the buffer is too small: at least 20 columns
+  u32 max_lines = LCD_COPY_SIZE / ((w < 20) ? (w ? w : 1) : 20);
+  *lines = (h < max_lines) ? h : max_lines;
+  u32 max_columns = *lines ? (LCD_COPY_SIZE / *lines) : 0;
+  *columns = (w < max_columns) ? w : max_columns;
+}
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -169,6 +194,7 @@ s32 MBNG_LCD_Clear(void)
   }
 
   MIOS32_LCD_DeviceSet(0);
+  memset(lcd_copy, ' ', LCD_COPY_SIZE);
 
   lcd_cursor_device = 0;
   lcd_cursor_x = 0;
@@ -291,10 +317,55 @@ s32 MBNG_LCD_PrintChar(char c)
   // print char
   MIOS32_LCD_PrintChar(c);
 
+  // copy for "ai lcd"
+  u32 columns, lines;
+  Hlp_CopySize(&columns, &lines);
+  if( lcd_cursor_x < columns && lcd_cursor_y < lines )
+    lcd_copy[lcd_cursor_y*columns + lcd_cursor_x] = c;
+
   // increment cursor
   ++lcd_cursor_x;
 
   return 0; // no error
+}
+
+/////////////////////////////////////////////////////////////////////////////
+//! Copies a line of the display (main page, and the menu if it is open) into the string, used by
+//! the terminal command "ai lcd". Special characters are replaced by '~'
+//! \param[in] line 0..n
+//! \param[out] str the string (max_len characters + terminator)
+//! \return the number of characters, -1 if the line doesn't exist or isn't stored
+/////////////////////////////////////////////////////////////////////////////
+s32 MBNG_LCD_LineGet(u8 line, char *str, u32 max_len)
+{
+  u32 x, stored_columns, lines;
+
+  Hlp_CopySize(&stored_columns, &lines);
+  if( line >= lines )
+    return -1;
+  u32 columns = (stored_columns > max_len) ? max_len : stored_columns;
+
+  for(x=0; x<columns; ++x) {
+    u8 c = lcd_copy[line*stored_columns + x];
+    str[x] = (c < 0x20 || c >= 0x7f) ? '~' : c;
+  }
+  str[columns] = 0;
+
+  // the menu (and the learn mode) is printed by modules/scs over the main page
+  if( SCS_MenuStateGet() != SCS_MENU_STATE_MAINPAGE || MBNG_EVENT_MidiLearnModeGet() || MBNG_EVENT_EventLearnIdGet() ) {
+    u32 device_width = MIOS32_LCD_TypeIsGLCD() ? (mios32_lcd_parameters.width / 6) : lcd_device_width;
+    u32 scs_x = (SCS_LCD_DeviceGet() % lcd_device_num_x) * device_width + SCS_LCD_OffsetXGet();
+    s32 scs_line = line - (SCS_LCD_DeviceGet() / lcd_device_num_x) * lcd_device_height - SCS_LCD_OffsetYGet();
+    u32 scs_columns = SCS_NumMenuItemsGet() * SCS_MENU_ITEM_WIDTH;
+
+    if( scs_line >= 0 && scs_x < columns ) {
+      if( scs_columns > (columns - scs_x) )
+	scs_columns = columns - scs_x;
+      SCS_LCD_BufferGet(&str[scs_x], scs_line, scs_columns);
+    }
+  }
+
+  return columns;
 }
 
 /////////////////////////////////////////////////////////////////////////////
