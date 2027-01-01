@@ -314,24 +314,33 @@ GitHub CI runs the `compile` and `virtual` levels.
 
 ## MIOS32-TODO-11: ENC28J60: some OSC messages are lost if both sides send at the same time
 
-- **Status:** open (found 2027-01-01 on a MBHP_CORE_STM32F4 with MBHP_ETH module)
+- **Status:** done (2027-01-01), tested on a MBHP_CORE_STM32F4 with MBHP_ETH module
 - **Affected:** all applications with MBHP_ETH module (ENC28J60). Not MBHP_CORE_LPC17 (own
-  Ethernet controller: 0.03 % lost).
-- **Finding** (MIDIO128 V3.022, core connected directly to a Mac, 10 Mbit/s half duplex):
+  Ethernet controller).
+- **Finding:** `MIOS32_ENC28J60_FULL_DUPLEX` was 1 by default. The chip doesn't support
+  auto-negotiation, so the other side (switch, router, computer) uses half duplex. Result:
+  each side alone lost nothing, but 1 to 3 % of the messages were lost if both were sending.
+  The chip reports no error in this case.
+- **Solution:**
+  - half duplex is the default (`include/mios32/mios32_enc28j60.h`)
+  - `MIOS32_ENC28J60_PackageSend()` waits for the end of the transmission (60 bytes: about
+    60 us) and sends the packet again after a late collision, max. 15 times (Microchip errata
+    DS80349C, #12, #13, #15: wrong collisions in half duplex mode, not repeated by the chip)
+- **Cost:** 120 bytes of flash, no RAM.
+- **Results on hardware** (chip revision B5, connected directly to a Mac):
 
-  | OSC messages/s to the core | from the core | lost on the way to the Mac | to the core |
+  | Firmware | Messages/s in + out | lost in | lost out |
   |---|---|---|---|
-  | 0 | 200 | 0 of 1600 | - |
-  | 200 | 0 | - | 0 of 1600 |
-  | 100 | 100 | 0.4 % | 0.8 % |
-  | 200 | 200 | 1.2 % | 0.2 % |
-  | 400 | 200 | 3.3 % | 0.8 % |
+  | MIDIO128, full duplex (before) | 400 + 400 | 7 of 4000 | 79 of 4000 |
+  | MIDIO128, half duplex | 400 + 400 | 0 of 4000 | 0 of 3200 |
+  | MIDIbox NG, under load (NG-TODO-10) | 450 + 300 | 0 of 3750 (forwarded twice) | 0 |
+  | MIDIbox SEQ V4, playing, pattern changes, `sdcard` | 300 + 300 | 0 of 7500 | 0 of 7500 |
 
-  Same picture with MIDIbox NG (2.2 % and 0.1 %) and MIDIbox SEQ V4 (1.4 % and 0.4 %).
-  Access to the SD card has little influence.
-- **Probable cause (not verified):** collisions. The ENC28J60 works half duplex, and its
-  silicon errata describe transmissions which are aborted after a collision. The workaround
-  (check the transmit status, send the packet again) is missing in
-  `MIOS32_ENC28J60_PackageSend()` (`mios32/common/mios32_enc28j60.c`, "TODO --- add a lot of code
-  here"). Check the errata of Microchip before a change.
-- **Test:** the same measurement. The emulation has no ENC28J60.
+  A late collision didn't occur in these runs. The repetition was tested with a firmware
+  which aborts every 10th packet: 320 of 3200 lost without, 0 with it. The MIDI clock of
+  MIDIbox SEQ V4 isn't affected.
+- **Not changed:** some examples and tools set `MIOS32_ENC28J60_FULL_DUPLEX 1` in their own
+  `mios32_config.h` (`apps/examples/ethernet/*`, `apps/examples/dmx/test`,
+  `apps/misc/mbsid_can_osc_proxy`, `apps/benchmarks/midi_out`).
+- **Test:** the emulation has no ENC28J60. Count numbered messages in both directions at the
+  same time; one direction alone doesn't show the problem.

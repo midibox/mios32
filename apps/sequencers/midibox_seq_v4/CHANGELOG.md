@@ -35,6 +35,9 @@
 - Ethernet/OSC: the MIDIbox could freeze if OSC messages were received while events were sent to an
   OSC port, and the received messages were forwarded to a MIDI port
 
+- MBHP_CORE_STM32F4 and MBHP_CORE_STM32 with Ethernet module (MBHP_ETH): some OSC messages got lost
+  (about 1 to 3 %) if the MIDIbox and the computer were sending at the same time
+
 - known limitation: the MIDI clock isn't sent to the OSC ports, although it can be enabled for them
   in the BPM page and with the terminal command `set mclk_out`
 

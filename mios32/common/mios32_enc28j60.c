@@ -79,6 +79,10 @@
 #define RXSTOP  ((TXSTART - 2) | 0x0001) // odd for errata workaround
 #define RXSIZE  (RXSTOP - RXSTART + 1)
 
+// transmission: max. number of retries after a late collision, max. number of status requests
+#define TX_MAX_RETRIES 15
+#define TX_TIMEOUT     1000
+
 
 /////////////////////////////////////////////////////////////////////////////
 // Local type definitions
@@ -574,22 +578,48 @@ s32 MIOS32_ENC28J60_PackageSend(u8 *buffer, u16 len, u8 *buffer2, u16 len2)
     status |= MIOS32_ENC28J60_MACPutArray(buffer2, len2);
   }
 
-  // Reset transmit logic if a TX Error has previously occured
-  // This is a silicon errata workaround
-  status |= MIOS32_ENC28J60_BFSReg(ECON1, ECON1_TXRST);
-  status |= MIOS32_ENC28J60_BFCReg(ECON1, ECON1_TXRST);
-  status |= MIOS32_ENC28J60_BFCReg(EIR, EIR_TXERIF | EIR_TXIF);
+  // Silicon errata (DS80349C) #12, #13 and #15: in half duplex mode link pulses of the other
+  // side can be taken for a late collision. The chip then aborts the transmission without
+  // trying it again -> the packet has to be sent again by the driver
+  int retry;
+  for(retry=0; retry<=TX_MAX_RETRIES; ++retry) {
+    // Reset transmit logic, otherwise it can stall after an abort
+    status |= MIOS32_ENC28J60_BFSReg(ECON1, ECON1_TXRST);
+    status |= MIOS32_ENC28J60_BFCReg(ECON1, ECON1_TXRST);
+    status |= MIOS32_ENC28J60_BFCReg(EIR, EIR_TXERIF | EIR_TXIF);
 
-  // Start the transmission
-  status |= MIOS32_ENC28J60_BFSReg(ECON1, ECON1_TXRTS);
+    // Start the transmission
+    status |= MIOS32_ENC28J60_BFSReg(ECON1, ECON1_TXRTS);
 
-  // This one is a bit pointless but we may add special rev code below!
-  if( status < 0 ) 
-    goto error;
-	
-  // Revision B5 and B7 silicon errata workaround
-  if( rev_id == 0x05 || rev_id == 0x06 ) {
-    // TODO --- add a lot of code here
+    if( status < 0 )
+      goto error;
+
+    // wait until the packet has been sent or aborted (60 bytes: ca. 60 uS, 1514 bytes: ca. 1.2 mS)
+    s32 eir = 0;
+    for(timeout_ctr=TX_TIMEOUT; timeout_ctr > 0; --timeout_ctr) {
+      if( (eir=MIOS32_ENC28J60_ReadETHReg(EIR)) < 0 ) {
+	status = eir;
+	goto error;
+      }
+      if( eir & (EIR_TXIF | EIR_TXERIF) )
+	break;
+    }
+
+    if( !(eir & EIR_TXERIF) )
+      break; // sent, or the medium is busy: the chip is still trying
+
+    // aborted: release the transmit logic and read the transmit status vector behind the packet
+    TXSTATUS tx_status;
+    status |= MIOS32_ENC28J60_BFCReg(ECON1, ECON1_TXRTS);
+    status |= MIOS32_ENC28J60_WriteReg(ERDPTL, (end_addr+1) & 0xff);
+    status |= MIOS32_ENC28J60_WriteReg(ERDPTH, ((end_addr+1) >> 8) & 0xff);
+    status |= MIOS32_ENC28J60_MACGetArray((u8 *)&tx_status, sizeof(tx_status));
+
+    if( status < 0 )
+      goto error;
+
+    if( !tx_status.bits.LateCollision )
+      break; // other error: the packet is lost
   }
 
 error:
