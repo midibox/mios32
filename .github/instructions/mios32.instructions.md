@@ -47,6 +47,9 @@ uploads, reviews, memory check, application setup) are skills in
   `make test-virtual` showed that it boots and answers terminal commands. A
   firmware that hangs during initialisation can only be updated again after
   opening the MIDIbox and pressing the bootloader button.
+- **Every firmware change gets a hardware test** on a connected core before it is merged
+  (rule of the maintainer): don't propose to skip it. Use test files with own names, so that
+  files of the user on the SD card aren't touched.
 - Upload, run device tests or write flash outside the application area
   (e.g. with the bootloader updater) only when the maintainer asked for it.
 - Details and procedure: skill `device-upload`. GitHub CI never runs device

@@ -25,6 +25,9 @@
 - fast forward and rewind: received MIDI data could get lost, because MIDIO128 didn't react to
   anything else while it was searching the new position in the .MID file
 
+- new or empty SD card: received MIDI data could get lost while the DEFAULT.MIO file was created,
+  because MIDIO128 didn't react to anything else at this moment
+
 - buttons at the DIN pins are debounced now: the parameter `DebounceCtr` of the .MIO file had no
   effect, so that a bouncing button could send several events. Default: 20 (milliseconds). If a
   button is pressed within this time after another one, its event is sent when the time is over,

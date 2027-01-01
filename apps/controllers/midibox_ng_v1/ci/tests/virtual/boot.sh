@@ -14,6 +14,8 @@
 #    note C#2 (0x25) switches LED 2
 # The LCD content is recorded from the calls of MIOS32_LCD_* (no LCD in the
 # emulation).
+#  - the SD card is never accessed in a critical section, also not while the default files
+#    are created: with interrupts switched off, received MIDI data gets lost
 # Started by "make test-virtual", see $MIOS32_PATH/bin/ci_run_tests.sh
 source "$MIOS32_PATH/bin/renode_lib.sh"
 
@@ -21,6 +23,8 @@ core=MBHP_CORE_STM32F4
 [[ " $TEST_CORES " == *" $core "* ]] || { echo "$core isn't tested, skipped"; exit 77; }
 
 elf=$(renode_build $core) || exit 1
+arm-none-eabi-nm "$elf" > "$TEST_OUT/nm.txt"; : > "$TEST_OUT/sdcmd.txt"
+addr() { awk -v s="$1" '$3 == s { print "0x" $1; exit }' "$TEST_OUT/nm.txt"; } # <symbol>
 midi="$TEST_OUT/midi_out1.bin"
 lcd="$TEST_OUT/lcd.txt"
 
@@ -28,6 +32,8 @@ lcd="$TEST_OUT/lcd.txt"
 # the emulation about 10 times slower. It's stopped, the LEDs aren't tested
 { renode_lcd_trace "$elf" "$lcd" || exit 1
   renode_j10_open
+  # critical sections of FreeRTOS (nesting counter) at each command of the SD card
+  echo "cpu AddHook $(addr MIOS32_SDCARD_SendSDCCmd) \"f = open('$TEST_OUT/sdcmd.txt', 'a'); f.write('%d' % machine.SystemBus.ReadDoubleWord($(addr uxCriticalNesting)) + chr(10)); f.close()\""
   cat <<CMDS
 sysbus.usart2 CreateFileBackend @$midi true
 emulation RunFor "00:00:00.5"
@@ -94,4 +100,7 @@ check "terminal: 'system' shows the event pool of the default configuration (${i
 missing=""
 for ext in NGC NGL NGS NGK; do grep -q " DEFAULT\.$ext\$" "$t" || missing="$missing DEFAULT.$ext"; done
 check "SD card: default files .NGC .NGL .NGS .NGK created (missing:${missing:- none})" $([[ -z "$missing" ]] && echo 1 || echo 0)
+critical=$(grep -cvx 0 "$TEST_OUT/sdcmd.txt")
+check "SD card: never accessed with interrupts switched off ($(grep -c . "$TEST_OUT/sdcmd.txt") commands, $critical with interrupts off)" \
+  $(( critical == 0 && $(grep -c . "$TEST_OUT/sdcmd.txt") > 100 ))
 exit $fail

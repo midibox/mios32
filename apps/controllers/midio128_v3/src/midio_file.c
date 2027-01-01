@@ -96,24 +96,26 @@ s32 MIDIO_FILE_UnloadAllFiles(void)
 
 /////////////////////////////////////////////////////////////////////////////
 // creates the default files if they don't exist on SD Card
+// SDCARD has to be taken by the caller. No critical section: writing takes some time, received
+// MIDI data would get lost
 /////////////////////////////////////////////////////////////////////////////
 s32 MIDIO_FILE_CreateDefaultFiles(void)
 {
   s32 status;
 
-  portENTER_CRITICAL();
-
   // check if patch file exists
   if( !MIDIO_FILE_P_Valid() ) {
     // create new one
+    MUTEX_MIDIOUT_TAKE;
     DEBUG_MSG("Creating initial DEFAULT.MIO file\n");
+    MUTEX_MIDIOUT_GIVE;
 
     if( (status=MIDIO_FILE_P_Write("DEFAULT")) < 0 ) {
+      MUTEX_MIDIOUT_TAKE;
       DEBUG_MSG("Failed to create file! (status: %d)\n", status);
+      MUTEX_MIDIOUT_GIVE;
     }
   }
-
-  portEXIT_CRITICAL();
 
   return 0; // no error
 }
