@@ -138,8 +138,8 @@ Existing patches can be used without changes.
 - MBHP_CORE_LPC17: a MIDI clock received at IN2, IN3 or IN4 was handled as if it had been
   received at IN1.
   If you use one of these inputs for the MIDI clock, please check that it is enabled as MIDI
-  clock input. All inputs are enabled, unless you changed this with "MidiClkInPorts" in the
-  .NGC file. For a quick test enter in the MIOS Terminal:
+  clock input. By default all inputs are disabled, they are enabled with "MidiClkInPorts" in
+  the .NGC file. For a quick test enter in the MIOS Terminal:
   set mclk_in IN2 on
 
 - Ethernet: network settings can be changed in the MIOS Terminal as often as desired. Before,
