@@ -24,7 +24,10 @@
 // the row latched at the end of the scan before, like on the hardware.
 //   sysbus.spi2.srio Matrix <rowsel SR> <DIN SR>   connect the matrix
 //                                         (SR numbers 1..n, as in MBSEQ_HW.V4L)
+//   sysbus.spi2.srio Matrix <rowsel SR> <DIN SR> <n>   connect a further matrix,
+//                                         n = 1..15 (n = 0: the first one)
 //   sysbus.spi2.srio MatrixPress <button>          button <row>*8+<column> pressed
+//                                         (+ n*64 for the matrix n)
 //   sysbus.spi2.srio MatrixRelease <button>        button released
 //
 // Transfer time: Renode's SPI and DMA need no time, but on the hardware a byte
@@ -83,18 +86,21 @@ namespace Antmicro.Renode.Peripherals.SPI
             }
             shifted[position] = data;
             var value = din[position];
-            if(matrixDinSr > 0 && position == matrixDinSr - 1)
+            for(var m = 0; m < NumMatrices; ++m)
             {
-                value &= MatrixColumns();
+                if(matrixDinSr[m] > 0 && position == matrixDinSr[m] - 1)
+                {
+                    value &= MatrixColumns(m);
+                }
             }
             ++position;
             return value;
         }
 
         // columns of the rows selected by the DOUT values of the last scan
-        private byte MatrixColumns()
+        private byte MatrixColumns(int m)
         {
-            var n = scanLength - matrixRowselSr;
+            var n = scanLength - matrixRowselSr[m];
             if(n < 0)
             {
                 return 0xff; // not scanned yet
@@ -105,26 +111,26 @@ namespace Antmicro.Renode.Peripherals.SPI
             {
                 if(((rowsel >> (row ^ 7)) & 1) == 0)
                 {
-                    columns &= matrix[row];
+                    columns &= matrix[m * 8 + row];
                 }
             }
             return columns;
         }
 
-        public void Matrix(int rowselSr, int dinSr)
+        public void Matrix(int rowselSr, int dinSr, int n = 0)
         {
-            matrixRowselSr = rowselSr;
-            matrixDinSr = dinSr;
+            matrixRowselSr[n] = rowselSr;
+            matrixDinSr[n] = dinSr;
         }
 
         public void MatrixPress(int button)
         {
-            matrix[(button >> 3) & 7] &= (byte)~(1 << (button & 7));
+            matrix[button >> 3] &= (byte)~(1 << (button & 7));
         }
 
         public void MatrixRelease(int button)
         {
-            matrix[(button >> 3) & 7] |= (byte)(1 << (button & 7));
+            matrix[button >> 3] |= (byte)(1 << (button & 7));
         }
 
         public void FinishTransmission()
@@ -222,13 +228,15 @@ namespace Antmicro.Renode.Peripherals.SPI
 
         public GPIO IRQ { get; }
 
+        private const int NumMatrices = 16;
+
         private readonly IMachine machine;
         private readonly byte[] din;
         private readonly byte[] dout;
         private readonly byte[] shifted;
-        private readonly byte[] matrix = new byte[8];
-        private int matrixRowselSr;
-        private int matrixDinSr;
+        private readonly byte[] matrix = new byte[NumMatrices * 8];
+        private readonly int[] matrixRowselSr = new int[NumMatrices];
+        private readonly int[] matrixDinSr = new int[NumMatrices];
         private int position;
         private int scanLength;
         private int scans;

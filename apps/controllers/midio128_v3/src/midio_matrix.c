@@ -126,7 +126,7 @@ s32 MIDIO_MATRIX_GetRow(void)
 
     // ignore as long as debounce counter running
     if( button_debounce_ctr[matrix] )
-      break;
+      continue;
 
     // add them to existing notifications
     button_row_changed[matrix][row] |= changed;

@@ -5,7 +5,7 @@ RAMAHB        31.7K      32.0K       0.3K   98.9%
 
 Sections:
   FLASH          .isr_vector                     204
-  FLASH          .text                        104400
+  FLASH          .text                        104384
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       28488

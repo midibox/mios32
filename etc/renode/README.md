@@ -30,7 +30,7 @@ same tests.
 | MIDI OUT2..4 (UART1..3) | `usart3`, `usart6`, `uart5` | `usart6` (OUT3) added, it's missing in Renode's model |
 | SD card at J16 | `MIOS32_SDCard.cs` | Renode's SD card in SPI mode, with the read timing of real cards; chip select RC1 (PB2) via `SPIMultiplexer` |
 | ENC28J60 at J16:RC2 | none | the firmware finds no Ethernet chip |
-| SRIO chain at J8/J9 | `MIOS32_SRIO.cs` | DIN (buttons) and DOUT (LEDs), 32 shift registers, latched by RC (PB12); optionally an 8x8 button matrix (row select at a DOUT SR, columns at a DIN SR, e.g. MIDIbox SEQ V4 Lite). A scan takes the time of the real SPI transfer (0.78 ms for 32 SRs): the model delays the DMA interrupt |
+| SRIO chain at J8/J9 | `MIOS32_SRIO.cs` | DIN (buttons) and DOUT (LEDs), 32 shift registers, latched by RC (PB12); optionally up to 16 8x8 button matrices (row select at a DOUT SR, columns at a DIN SR, e.g. MIDIbox SEQ V4 Lite). A scan takes the time of the real SPI transfer (0.78 ms for 32 SRs): the model delays the DMA interrupt |
 | USB | none | USB MIDI ports don't work; use MIDI IN1/OUT1 |
 | LCD | none | read the application's LCD buffer in RAM instead |
 

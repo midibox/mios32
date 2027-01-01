@@ -3,6 +3,7 @@
 # cores=MBHP_CORE_STM32F4 MBHP_CORE_LPC17 MBHP_CORE_STM32
 # level|test|result|note   (result: passed, failed, skipped, no-tests, not-run)
 compile|memcheck|passed|9s
-compile|static_check|passed|11s
-virtual|osc|passed|130s
+compile|static_check|passed|6s
+virtual|matrix|passed|15s
+virtual|osc|passed|109s
 device|-|no-tests|no tests for this level yet
