@@ -27,3 +27,4 @@ Terminal output (150 lines), excerpt:
   ok      terminal: the help page lists the commands, from 'system' to 'help'
   ok      terminal: 'system' shows the event pool of the default configuration (198 items)
   ok      SD card: default files .NGC .NGL .NGS .NGK created (missing: none)
+  ok      SD card: never accessed with interrupts switched off (301 commands, 0 with interrupts off)

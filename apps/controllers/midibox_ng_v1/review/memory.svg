@@ -23,14 +23,14 @@
 </style>
 <rect class="bg" width="100%" height="100%" rx="8"/>
 <text class="title" x="24" y="34">Memory consumption</text>
-<text class="sub" x="24" y="56">Measured on 2027-01-01 for commit 7e702d54, built with Arm GNU Toolchain 12.3.Rel1</text>
+<text class="sub" x="24" y="56">Measured on 2027-01-01 for commit d47e15d1, built with Arm GNU Toolchain 12.3.Rel1</text>
 <text class="core" x="24" y="100">STM32F407 (MBHP_CORE_STM32F4)</text>
 <text class="note" x="506" y="100">FreeRTOS heap (task stacks): 12 KB</text>
-<g><title>Flash MBHP_CORE_STM32F4: 339.3 of 1024 KB used (33 %), 684.7 KB free</title>
+<g><title>Flash MBHP_CORE_STM32F4: 339.4 of 1024 KB used (33 %), 684.6 KB free</title>
   <text class="label" x="24" y="127">Flash</text>
   <rect class="track" x="150" y="118" width="340" height="12" rx="6"/>
   <rect class="fill-ok" x="150" y="118" width="112.7" height="12" rx="6"/>
-  <text class="fig" x="506" y="127">339.3 / 1024 KB · 33 %</text>
+  <text class="fig" x="506" y="127">339.4 / 1024 KB · 33 %</text>
 </g>
 <g><title>RAM MBHP_CORE_STM32F4: 112.7 of 128 KB used (88 %), 15.3 KB free</title>
   <text class="label" x="24" y="157">RAM</text>
@@ -68,11 +68,11 @@
 </g>
 <text class="core" x="24" y="364">STM32F103 (MBHP_CORE_STM32)</text>
 <text class="note" x="506" y="364">FreeRTOS heap (task stacks): 12 KB</text>
-<g><title>Flash MBHP_CORE_STM32: 275.6 of 512 KB used (54 %), 236.4 KB free</title>
+<g><title>Flash MBHP_CORE_STM32: 275.7 of 512 KB used (54 %), 236.3 KB free</title>
   <text class="label" x="24" y="391">Flash</text>
   <rect class="track" x="150" y="382" width="340" height="12" rx="6"/>
-  <rect class="fill-ok" x="150" y="382" width="183.0" height="12" rx="6"/>
-  <text class="fig" x="506" y="391">275.6 / 512 KB · 54 %</text>
+  <rect class="fill-ok" x="150" y="382" width="183.1" height="12" rx="6"/>
+  <text class="fig" x="506" y="391">275.7 / 512 KB · 54 %</text>
 </g>
 <g><title>RAM MBHP_CORE_STM32: 62.5 of 64 KB used (98 %), 1.5 KB free</title>
   <text class="label" x="24" y="421">RAM</text>

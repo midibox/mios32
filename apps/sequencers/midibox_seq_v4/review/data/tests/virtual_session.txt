@@ -1,0 +1,15 @@
+  ok      start: 1:A2 and 2:A3 of MBSEQ_C.V4 are loaded
+  ok      playing: 1:A1 is requested, 1:A2 still played
+  ok      1:A1 is selected after the end of the pattern
+  ok      OUT1, track 1: 1:A2, from step 17 on 1:A1 (step:channel:note:velocity): 1:1:41:90 3:1:43:90 4:1:44:90 11:1:51:90 16:1:56:90 17:1:25:90 21:1:29:90 25:1:33:90 29:1:37:90
+  ok      OUT2, track 2: the same (step:channel:note:velocity): 1:2:41:91 3:2:43:91 4:2:44:91 11:2:51:91 16:2:56:91 17:2:25:91 21:2:29:91 25:2:33:91 29:2:37:91
+  ok      OUT1, track 5: 2:A3 all the time (step:channel:note:velocity): 2:5:74:90 7:5:79:90 15:5:87:90 18:5:74:90 23:5:79:90
+  ok      edit: port OUT1, channel 1, step 6 is set
+  ok      save page: 1:A4 is selected with the encoder
+  ok      1:A1 is selected again
+  ok      1:A1 isn't changed on the SD card (step:channel:note:velocity): 1:1:25:90 5:1:29:90 9:1:33:90 13:1:37:90
+  ok      session loaded again: 1:A2 and 2:A3 of MBSEQ_C.V4
+  ok      1:A4 contains the stored pattern
+  ok      1:A4 contains the additional step 6 (step:channel:note:velocity): 1:1:25:90 5:1:29:90 6:1:30:90 9:1:33:90 13:1:37:90
+  ok      each note of midi_out1 gets its note off (0 hanging)
+  ok      each note of midi_out2 gets its note off (0 hanging)
