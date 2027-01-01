@@ -1,0 +1,51 @@
+Region         used      total       free     use
+FLASH        287.9K     512.0K     224.1K   56.2%
+RAM           46.3K      64.0K      17.7K   72.4%
+
+Sections:
+  FLASH          .mios32_bsl                   16384
+  FLASH          .isr_vector                     484
+  FLASH          .text                        177712
+  FLASH          .eh_frame                        40
+  FLASH          .ARM.exidx                        8
+  FLASH          .rodata                       99640
+  RAM            .data                           512
+  RAM            .bss                          46680
+  RAM            ._usrstack                      256
+
+FreeRTOS heap (ucHeap):         13312 bytes in RAM (contains the task stacks)
+Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
+
+Largest symbols in FLASH:
+     28672 d _ZL13mbCvNrpnTable
+     25088 d _ZL13mbCvNrpnTable
+     16384 R mios32_bsl_image
+      6252 T uip_process
+      3820 T SCS_Tick
+      2856 T _Z17MBCV_FILE_HW_Readv
+      2832 T _Z16MBCV_FILE_P_ReadPc
+      2116 T MIDIMON_Print
+      2048 D capChargeCurve1
+      2048 D capChargeCurve2
+      1792 T MIDI_ROUTER_TerminalParseLine
+      1748 T FILE_BrowserHandler
+      1680 t UIP_TASK_Handler
+      1636 T f_mkfs
+      1632 T UIP_TERMINAL_ParseLine
+
+Largest symbols in RAM:
+     13312 B ucHeap
+     11352 B mbCvEnvironment
+      7168 b sysex_buffer
+      2048 b _ZL12patch_buffer
+      2048 b _ZL7enc_cfg
+      1520 B uip_buf
+       640 B uip_udp_conns
+       560 b fs
+       548 b file_read
+       548 b file_write
+       512 b Data_Buffer
+       512 b com_line_buffer
+       512 B enc_state
+       512 B mios32_srio_dout
+       356 b _ZL12sysex_buffer

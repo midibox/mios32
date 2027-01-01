@@ -1,0 +1,69 @@
+Region         used      total       free     use
+FLASH        279.3K     512.0K     232.7K   54.6%
+RAM           28.7K      32.0K       3.3K   89.6%
+RAMAHB        28.2K      32.0K       3.8K   88.0%
+
+Sections:
+  FLASH          .isr_vector                     204
+  FLASH          .text                        169640
+  FLASH          .eh_frame                        40
+  FLASH          .ARM.exidx                        8
+  FLASH          .rodata                       99496
+  RAM            .bss                          29112
+  RAM            ._usrstack                      256
+  RAMAHB         .data                           240
+  RAMAHB         .bss_ahb                      28600
+
+FreeRTOS heap (ucHeap):         13312 bytes in RAMAHB (contains the task stacks)
+Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
+
+Largest symbols in FLASH:
+     28672 d _ZL13mbCvNrpnTable
+     25088 d _ZL13mbCvNrpnTable
+     16384 R mios32_bsl_image
+      6252 T uip_process
+      3820 T SCS_Tick
+      2856 T _Z17MBCV_FILE_HW_Readv
+      2832 T _Z16MBCV_FILE_P_ReadPc
+      2116 T MIDIMON_Print
+      2048 D capChargeCurve1
+      2048 D capChargeCurve2
+      1792 T MIDI_ROUTER_TerminalParseLine
+      1748 T FILE_BrowserHandler
+      1696 t UIP_TASK_Handler
+      1636 T f_mkfs
+      1632 T UIP_TERMINAL_ParseLine
+
+Largest symbols in RAM:
+     11352 B mbCvEnvironment
+      7168 b sysex_buffer
+      1520 B uip_buf
+       640 B uip_udp_conns
+       560 b fs
+       548 b file_read
+       548 b file_write
+       512 b abBlockBuf
+       512 b com_line_buffer
+       512 B enc_state
+       512 B mios32_srio_dout
+       356 b _ZL12sysex_buffer
+       300 B uip_conns
+       256 B enc_config
+       256 b rx_buffer
+
+Largest symbols in RAMAHB:
+     13312 B ucHeap
+      6152 b rx_buf
+      4612 b tx_buf
+      2048 b _ZL12patch_buffer
+      2048 b _ZL7enc_cfg
+       128 b rx_buffer
+       128 b tx_buffer
+        68 b _ZL19dout_matrix_pattern
+        64 D midi_router_node
+        55 D mbcv_hwcfg_button
+        32 b rx_desc_ll
+        32 b rx_stat_ll
+        24 b tx_desc_ll
+        21 D mbcv_patch_name
+        16 d osc_remote_ip

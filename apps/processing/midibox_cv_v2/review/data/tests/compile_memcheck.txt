@@ -1,0 +1,39 @@
+Building midibox_cv_v2            for MBHP_CORE_STM32F4  ... ok
+Building midibox_cv_v2            for MBHP_CORE_LPC17    ... ok
+Building midibox_cv_v2            for MBHP_CORE_STM32    ... ok
+
+Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626
+
+Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
+--------------------------------------------------------------------------------------------------------------------------------------
+midibox_cv_v2            MBHP_CORE_STM32F4   353.4K/1024.0K   670.6K    51.6K/128.0K    76.4K    0.0K/64.0K       0       0   102/102
+midibox_cv_v2            MBHP_CORE_LPC17      279.3K/512.0K   232.7K     28.7K/32.0K     3.3K   28.2K/32.0K       0       0     71/71
+midibox_cv_v2            MBHP_CORE_STM32      287.9K/512.0K   224.1K     46.3K/64.0K    17.7K             -       0       0     71/71
+
+(warnings: compiler warnings now/baseline, '!' = more than in the baseline)
+
+Task stacks (static worst-case estimate of avstack.pl, +64 bytes for the context switch):
+Application              Core               Task                       est.   size   use  worst-case path
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_Hooks                 1348   1500   89%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>_Z19MBCV_BUTTON_Handlermh>SCS_DIN_NotifyToggle>...
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_MIDI_Hooks            1492   1500   99%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>_ZN15MbCvEnvironment11midiReceiveE18mios32_midi_port_t21mios32_midi_package_t>...  <-- WARNING
+midibox_cv_v2            MBHP_CORE_STM32F4  UIP_TASK_Handler           1224   1500   81%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_Period_1mS            1240   1500   82%  APP_TASK_Period_1mS>_ZN15MbCvEnvironment8tick_1mSEv>_ZN15MbCvEnvironment8bankLoadEhhb>MBCV_PATCH_Load>...
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_Period_1mS_LP         1572   1500  104%  APP_TASK_Period_1mS_LP>SCS_Tick>SCS_DIN_NotifyToggle>SCS_ENC_MENU_NotifyChange>...  <-- WARNING
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_Period_1mS_LP2         412   1500   27%  APP_TASK_Period_1mS_LP2>_ZN15MbCvEnvironment10tickScopesEv>_ZN9MbCvScope4tickEv>MIOS32_LCD_PrintFormattedString>...
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_Period_1mS_SD         1404   1500   93%  APP_TASK_Period_1mS_SD>_Z22MBCV_FILE_LoadAllFilesh>_Z16MBCV_FILE_P_LoadPc>_Z16MBCV_FILE_P_ReadPc>...  <-- WARNING
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_Hooks                 1348   1500   89%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>_Z19MBCV_BUTTON_Handlermh>SCS_DIN_NotifyToggle>...
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_MIDI_Hooks            1476   1500   98%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>_ZN15MbCvEnvironment11midiReceiveE18mios32_midi_port_t21mios32_midi_package_t>...  <-- WARNING
+midibox_cv_v2            MBHP_CORE_LPC17    UIP_TASK_Handler           1172   1500   78%  network_device_check>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>MIOS32_MIDI_SendPackage>...
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_Period_1mS            1240   1500   82%  APP_TASK_Period_1mS>_ZN15MbCvEnvironment8tick_1mSEv>_ZN15MbCvEnvironment8bankLoadEhhb>MBCV_PATCH_Load>...
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_Period_1mS_LP         1572   1500  104%  APP_TASK_Period_1mS_LP>SCS_Tick>SCS_DIN_NotifyToggle>SCS_ENC_MENU_NotifyChange>...  (accepted worst case)
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_Period_1mS_LP2         412   1500   27%  APP_TASK_Period_1mS_LP2>_ZN15MbCvEnvironment10tickScopesEv>_ZN9MbCvScope4tickEv>MIOS32_LCD_PrintFormattedString>...
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_Period_1mS_SD         1404   1500   93%  APP_TASK_Period_1mS_SD>_Z22MBCV_FILE_LoadAllFilesh>_Z16MBCV_FILE_P_LoadPc>_Z16MBCV_FILE_P_ReadPc>...  <-- WARNING
+midibox_cv_v2            MBHP_CORE_STM32    TASK_Hooks                 1348   1500   89%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>_Z19MBCV_BUTTON_Handlermh>SCS_DIN_NotifyToggle>...
+midibox_cv_v2            MBHP_CORE_STM32    TASK_MIDI_Hooks            1476   1500   98%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>_ZN15MbCvEnvironment11midiReceiveE18mios32_midi_port_t21mios32_midi_package_t>...  <-- WARNING
+midibox_cv_v2            MBHP_CORE_STM32    UIP_TASK_Handler           1224   1500   81%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
+midibox_cv_v2            MBHP_CORE_STM32    TASK_Period_1mS            1240   1500   82%  APP_TASK_Period_1mS>_ZN15MbCvEnvironment8tick_1mSEv>_ZN15MbCvEnvironment8bankLoadEhhb>MBCV_PATCH_Load>...
+midibox_cv_v2            MBHP_CORE_STM32    TASK_Period_1mS_LP         1572   1500  104%  APP_TASK_Period_1mS_LP>SCS_Tick>SCS_DIN_NotifyToggle>SCS_ENC_MENU_NotifyChange>...  (accepted worst case)
+midibox_cv_v2            MBHP_CORE_STM32    TASK_Period_1mS_LP2         412   1500   27%  APP_TASK_Period_1mS_LP2>_ZN15MbCvEnvironment10tickScopesEv>_ZN9MbCvScope4tickEv>MIOS32_LCD_PrintFormattedString>...
+midibox_cv_v2            MBHP_CORE_STM32    TASK_Period_1mS_SD         1404   1500   93%  APP_TASK_Period_1mS_SD>_Z22MBCV_FILE_LoadAllFilesh>_Z16MBCV_FILE_P_LoadPc>_Z16MBCV_FILE_P_ReadPc>...  <-- WARNING
+
+OK: no flash/RAM growth and no new compiler warnings compared to the baseline (missing baselines are reported as 'new')

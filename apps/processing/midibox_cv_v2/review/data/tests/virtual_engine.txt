@@ -1,0 +1,10 @@
+  ok      patch A002 is loaded and displayed: 'DEFAULT  A002  [CV1]'
+  ok      patch B002 is loaded and displayed: 'DEFAULT  B002  [CV1]'
+  ok      patch C002 is loaded and displayed: 'DEFAULT  C002  [CV1]'
+  ok      patch D002 is loaded and displayed: 'DEFAULT  D002  [CV1]'
+  ok      USB1 switched off, IN1 on: the note of IN1 is played
+  ok      USB1 switched on, IN1 off: the note of IN1 is ignored
+  ok      LRE1_ENC1 (encoder 4): speed of this encoder is changed (changed: 4)
+  ok      update rate 2500 Hz: clock output with 48.1 Hz (120 BPM: 48), pulse width 2.0 ms (2)
+  ok      update rate 500 Hz: clock output with 48.1 Hz (120 BPM: 48), pulse width 2.0 ms (2)
+  ok      update rate 4000 Hz: clock output with 48.2 Hz (120 BPM: 48), pulse width 2.0 ms (2)

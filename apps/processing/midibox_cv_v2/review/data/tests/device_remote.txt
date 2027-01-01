@@ -1,0 +1,20 @@
+  ok      the core runs 'MIDIboxCV V2.001'
+  ok      each of the 146 commands is answered with ok: 146
+  ok      94 buttons and encoders are executed without timeout
+  | task=MIDI_Hooks size=1500 used=932 free=568
+  | task=Hooks size=1500 used=492 free=1008
+  | task=1mS size=1500 used=116 free=1384
+  | task=1mS_LP size=1500 used=604 free=896
+  | task=1mS_LP2 size=1500 used=660 free=840
+  | task=1mS_SD size=1500 used=788 free=712
+  | task=uIP size=1500 used=412 free=1088
+  | heap size=13312 free=24 min_free=24
+  ok      free stack of each task at least 128 bytes, free heap
+  ok      SD card: same files before and after the test (265 entries)
+  ok      main page is displayed: |DEFAULT  A001  [CV1]|
+  ok      cv3: CV3 is selected
+  ok      soft3, soft2: next and previous patch
+  ok      soft1: stop and start
+  ok      shift: page for panic, encoder bank and mass storage
+  ok      soft4, encoder, soft1: menu, next page, page selected
+  ok      exit (2 times): main page again

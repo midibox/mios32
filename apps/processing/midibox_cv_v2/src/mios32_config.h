@@ -11,7 +11,7 @@
 #define _MIOS32_CONFIG_H
 
 // The boot message which is print during startup and returned on a SysEx query
-#define MIOS32_LCD_BOOT_MSG_LINE1 "MIDIboxCV V2.000"
+#define MIOS32_LCD_BOOT_MSG_LINE1 "MIDIboxCV V2.001"
 #define MIOS32_LCD_BOOT_MSG_LINE2 "(C) 2014 T.Klose"
 
 // define a unique VID/PID for this application
@@ -21,7 +21,15 @@
 #define MIOS32_USB_MIDI_NUM_PORTS 1
 
 
-#define DEBUG_MSG MIOS32_MIDI_SendDebugMessage
+// takes the MIDI OUT mutex, so that the message isn't mixed with MIDI events of other tasks (see app.cpp)
+#define DEBUG_MSG APP_SendDebugMessage
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern long APP_SendDebugMessage(const char *format, ...);
+#ifdef __cplusplus
+}
+#endif
 
 // reserved memory for FreeRTOS pvPortMalloc function
 #define MIOS32_MINIMAL_STACK_SIZE 1500
@@ -100,9 +108,46 @@
 #define AOUT_NUM_CALI_POINTS_Y_INTERVAL (12*0x200)
 #endif
 
-// Mutex assignments
-//#define ESP8266_MUTEX_MIDIOUT_TAKE { TASKS_MUTEX_MIDIOUT_Take(); }
-//#define ESP8266_MUTEX_MIDIOUT_GIVE { TASKS_MUTEX_MIDIOUT_Give(); }
+// Mutex assignments (functions located in tasks.c)
+// Order of the mutexes: LCD, SDCARD, MIDIOUT, UIP, MIDIIN, J16 (see tasks.h)
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern void APP_MUTEX_SDCARD_Take(void);
+extern void APP_MUTEX_SDCARD_Give(void);
+extern void APP_MUTEX_MIDIOUT_Take(void);
+extern void APP_MUTEX_MIDIOUT_Give(void);
+extern void APP_MUTEX_MIDIIN_Take(void);
+extern void APP_MUTEX_MIDIIN_Give(void);
+extern void APP_MUTEX_J16_Take(void);
+extern void APP_MUTEX_J16_Give(void);
+#ifdef __cplusplus
+}
+#endif
+
+#define ESP8266_MUTEX_MIDIOUT_TAKE  { APP_MUTEX_MIDIOUT_Take(); }
+#define ESP8266_MUTEX_MIDIOUT_GIVE  { APP_MUTEX_MIDIOUT_Give(); }
+#define UIP_TASK_MUTEX_MIDIOUT_TAKE { APP_MUTEX_MIDIOUT_Take(); }
+#define UIP_TASK_MUTEX_MIDIOUT_GIVE { APP_MUTEX_MIDIOUT_Give(); }
+#define UIP_TASK_MUTEX_MIDIIN_TAKE  { APP_MUTEX_MIDIIN_Take(); }
+#define UIP_TASK_MUTEX_MIDIIN_GIVE  { APP_MUTEX_MIDIIN_Give(); }
+
+// the same for the SysEx acknowledge messages of MIOS32 (mios32_midi.c)
+#define MIOS32_MIDI_MUTEX_TAKE      { APP_MUTEX_MIDIOUT_Take(); }
+#define MIOS32_MIDI_MUTEX_GIVE      { APP_MUTEX_MIDIOUT_Give(); }
+
+// A received OSC message can load or store a patch (SDCARD) and can be forwarded to MIDI OUT,
+// therefore the uIP task has to take both mutexes before it handles a received packet
+#define UIP_TASK_MIDIOUT_BEFORE_UIP 1
+#define UIP_TASK_MUTEX_RECEIVE_TAKE { APP_MUTEX_SDCARD_Take(); }
+#define UIP_TASK_MUTEX_RECEIVE_GIVE { APP_MUTEX_SDCARD_Give(); }
+
+// SD Card and ENC28J60 (MBHP_ETH) share the SPI port at J16: only one of them can be accessed
+// at the same time. This mutex is always taken last, and only for a single transfer
+#define MIOS32_SDCARD_MUTEX_TAKE    { APP_MUTEX_J16_Take(); }
+#define MIOS32_SDCARD_MUTEX_GIVE    { APP_MUTEX_J16_Give(); }
+#define MIOS32_ENC28J60_MUTEX_TAKE  { APP_MUTEX_J16_Take(); }
+#define MIOS32_ENC28J60_MUTEX_GIVE  { APP_MUTEX_J16_Give(); }
 
 // we only need 32 WS2812 LEDs (align this with 
 #define WS2812_NUM_LEDS 32

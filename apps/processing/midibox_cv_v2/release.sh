@@ -12,6 +12,12 @@ if [[ -e $RELEASE_DIR ]]; then
   exit 1
 fi
 
+# the package contains the committed review (skill app-setup, "Release order")
+if [[ -n "$(git status --porcelain -- review)" ]]; then
+  echo "ERROR: review/ has uncommitted changes: commit the review before the release!"
+  exit 1
+fi
+
 ###############################################################################
 echo "Creating $RELEASE_DIR"
 
@@ -29,6 +35,14 @@ for i in "${configs[@]}"; do
   make > $RELEASE_DIR/$MIOS32_BOARD/log.txt || exit 1
   cp project.hex $RELEASE_DIR/$MIOS32_BOARD
 done
+
+###############################################################################
+# review pages: copy the committed review (made before the release with
+# make gen_review, see skill app-setup "Release order"); open
+# review/index.html in a browser
+echo "Copying the review"
+cp -R review $RELEASE_DIR
+find $RELEASE_DIR/review -name .DS_Store -delete
 
 ###############################################################################
 make cleanall

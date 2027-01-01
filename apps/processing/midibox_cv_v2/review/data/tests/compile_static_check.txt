@@ -1,0 +1,10 @@
+Building midibox_cv_v2            for MBHP_CORE_STM32F4  ... ok (43 warnings)
+Building midibox_cv_v2            for MBHP_CORE_LPC17    ... ok (32 warnings)
+Building midibox_cv_v2            for MBHP_CORE_STM32    ... ok (32 warnings)
+
+Warnings in the make output, compared with ci/static_check_baseline.txt:
+  ok      MBHP_CORE_STM32F4: no new warnings (43, 14 of them in apps/processing/midibox_cv_v2)
+  ok      MBHP_CORE_LPC17: no new warnings (32, 20 of them in apps/processing/midibox_cv_v2)
+  ok      MBHP_CORE_STM32: no new warnings (32, 20 of them in apps/processing/midibox_cv_v2)
+
+OK: no new compiler warnings

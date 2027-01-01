@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDIbox CV V2 - Review</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0 auto; padding: 24px; max-width: 1000px; background: #f4f4f4; color: #191919; font-size: 15px; line-height: 1.5; }
+  h1 { font-size: 26px; } h2 { font-size: 20px; margin-top: 36px; } h3 { font-size: 16px; }
+  p.img img { display: block; max-width: 100%; height: auto; }
+  table { border-collapse: collapse; font-size: 13px; background: #ffffff; margin: 8px 0 16px 0; }
+  td, th { border: 1px solid #dddddd; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f0f0f0; }
+  td:first-child { white-space: nowrap; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; background: #e9e9e9; padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+  pre { background: #ffffff; border: 1px solid #dddddd; padding: 8px 10px; overflow-x: auto; }
+  pre code { background: none; padding: 0; white-space: pre; font-size: 12px; }
+  details { margin: 4px 0; } summary { cursor: pointer; }
+  a { color: #1a6fcf; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0f0f0f; color: #efefef; }
+    table { background: #191919; } th { background: #222222; }
+    td, th { border-color: #3a3a3a; }
+    code { background: #2a2a2a; }
+    pre { background: #191919; border-color: #3a3a3a; } pre code { background: none; }
+    a { color: #5aa2f0; }
+  }
+</style>
+</head>
+<body>
+<h1>MIDIbox CV V2 - Review</h1>
+<p>A MIDI to CV interface with a built-in sound engine: eight CV channels with gates, each with voice, arpeggiator, bassline sequencer, two LFOs and two envelopes, plus clock outputs, scopes, patch banks on an SD card, a control surface and OSC; it runs on the STM32F407, LPC1769 and STM32F103 core modules.</p>
+<p>Measured 2027-01-01, commit <code>bd41c6f5</code> + uncommitted changes (<code>make gen_review</code>) · AI part 2027-01-01, commit <code>bd41c6f5</code></p>
+<h2>Checklist</h2>
+<table>
+<tr><th>Result</th><th>Test</th><th>Checks</th><th>Note</th></tr>
+<tr><td>✅ passed</td><td><code>compile/memcheck</code></td><td>builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate</td><td>12s</td></tr>
+<tr><td>✅ passed</td><td><code>compile/static_check</code></td><td>each compiler warning of the make output against the baseline; new warnings fail</td><td>7s, 3 of 3 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/boot</code></td><td>boots and creates missing patch banks without stopping the sound engine; display, gate, terminal</td><td>160s, 11 of 11 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/engine</code></td><td>tempo and pulses of the clock output, patches of all banks, MIDI port switches, encoders, wrong configuration lines</td><td>119s, 10 of 10 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/midiout</code></td><td>parameter dump, encoders and terminal at the same port: nothing mixed, nothing lost</td><td>38s, 6 of 6 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/ai_remote</code></td><td>terminal commands ai button, enc, lcd, stack: same effect and same display as by hand</td><td>40s, 29 of 29 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>device/boot</code></td><td>upload to a core module, boot message, terminal help and sdcard</td><td>31s, 10 of 10 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>device/remote</code></td><td>operated with ai button, enc, lcd; free stacks and heap, SD card unchanged</td><td>17s, 12 of 12 checks ok</td></tr>
+</table>
+<p>8 expected · 8 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103</p>
+<details><summary>Output of <code>compile/memcheck</code>: passed</summary>
+<pre><code>Building midibox_cv_v2            for MBHP_CORE_STM32F4  ... ok
+Building midibox_cv_v2            for MBHP_CORE_LPC17    ... ok
+Building midibox_cv_v2            for MBHP_CORE_STM32    ... ok
+
+Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626
+
+Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
+--------------------------------------------------------------------------------------------------------------------------------------
+midibox_cv_v2            MBHP_CORE_STM32F4   353.4K/1024.0K   670.6K    51.6K/128.0K    76.4K    0.0K/64.0K       0       0   102/102
+midibox_cv_v2            MBHP_CORE_LPC17      279.3K/512.0K   232.7K     28.7K/32.0K     3.3K   28.2K/32.0K       0       0     71/71
+midibox_cv_v2            MBHP_CORE_STM32      287.9K/512.0K   224.1K     46.3K/64.0K    17.7K             -       0       0     71/71
+
+(warnings: compiler warnings now/baseline, '!' = more than in the baseline)
+
+Task stacks (static worst-case estimate of avstack.pl, +64 bytes for the context switch):
+Application              Core               Task                       est.   size   use  worst-case path
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_Hooks                 1348   1500   89%  MIOS32_DIN_Handler&gt;APP_DIN_NotifyToggle&gt;_Z19MBCV_BUTTON_Handlermh&gt;SCS_DIN_NotifyToggle&gt;...
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_MIDI_Hooks            1492   1500   99%  MIOS32_MIDI_Receive_Handler&gt;MIOS32_MIDI_ReceivePackage&gt;APP_MIDI_NotifyPackage&gt;_ZN15MbCvEnvironment11midiReceiveE18mios32_midi_port_t21mios32_midi_package_t&gt;...  &lt;-- WARNING
+midibox_cv_v2            MBHP_CORE_STM32F4  UIP_TASK_Handler           1224   1500   81%  network_device_read&gt;MIOS32_ENC28J60_PackageReceive&gt;MIOS32_MIDI_SendDebugMessage&gt;MIOS32_MIDI_SendDebugString&gt;...
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_Period_1mS            1240   1500   82%  APP_TASK_Period_1mS&gt;_ZN15MbCvEnvironment8tick_1mSEv&gt;_ZN15MbCvEnvironment8bankLoadEhhb&gt;MBCV_PATCH_Load&gt;...
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_Period_1mS_LP         1572   1500  104%  APP_TASK_Period_1mS_LP&gt;SCS_Tick&gt;SCS_DIN_NotifyToggle&gt;SCS_ENC_MENU_NotifyChange&gt;...  &lt;-- WARNING
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_Period_1mS_LP2         412   1500   27%  APP_TASK_Period_1mS_LP2&gt;_ZN15MbCvEnvironment10tickScopesEv&gt;_ZN9MbCvScope4tickEv&gt;MIOS32_LCD_PrintFormattedString&gt;...
+midibox_cv_v2            MBHP_CORE_STM32F4  TASK_Period_1mS_SD         1404   1500   93%  APP_TASK_Period_1mS_SD&gt;_Z22MBCV_FILE_LoadAllFilesh&gt;_Z16MBCV_FILE_P_LoadPc&gt;_Z16MBCV_FILE_P_ReadPc&gt;...  &lt;-- WARNING
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_Hooks                 1348   1500   89%  MIOS32_DIN_Handler&gt;APP_DIN_NotifyToggle&gt;_Z19MBCV_BUTTON_Handlermh&gt;SCS_DIN_NotifyToggle&gt;...
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_MIDI_Hooks            1476   1500   98%  MIOS32_MIDI_Receive_Handler&gt;MIOS32_MIDI_ReceivePackage&gt;APP_MIDI_NotifyPackage&gt;_ZN15MbCvEnvironment11midiReceiveE18mios32_midi_port_t21mios32_midi_package_t&gt;...  &lt;-- WARNING
+midibox_cv_v2            MBHP_CORE_LPC17    UIP_TASK_Handler           1172   1500   78%  network_device_check&gt;MIOS32_MIDI_SendDebugMessage&gt;MIOS32_MIDI_SendDebugString&gt;MIOS32_MIDI_SendPackage&gt;...
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_Period_1mS            1240   1500   82%  APP_TASK_Period_1mS&gt;_ZN15MbCvEnvironment8tick_1mSEv&gt;_ZN15MbCvEnvironment8bankLoadEhhb&gt;MBCV_PATCH_Load&gt;...
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_Period_1mS_LP         1572   1500  104%  APP_TASK_Period_1mS_LP&gt;SCS_Tick&gt;SCS_DIN_NotifyToggle&gt;SCS_ENC_MENU_NotifyChange&gt;...  (accepted worst case)
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_Period_1mS_LP2         412   1500   27%  APP_TASK_Period_1mS_LP2&gt;_ZN15MbCvEnvironment10tickScopesEv&gt;_ZN9MbCvScope4tickEv&gt;MIOS32_LCD_PrintFormattedString&gt;...
+midibox_cv_v2            MBHP_CORE_LPC17    TASK_Period_1mS_SD         1404   1500   93%  APP_TASK_Period_1mS_SD&gt;_Z22MBCV_FILE_LoadAllFilesh&gt;_Z16MBCV_FILE_P_LoadPc&gt;_Z16MBCV_FILE_P_ReadPc&gt;...  &lt;-- WARNING
+midibox_cv_v2            MBHP_CORE_STM32    TASK_Hooks                 1348   1500   89%  MIOS32_DIN_Handler&gt;APP_DIN_NotifyToggle&gt;_Z19MBCV_BUTTON_Handlermh&gt;SCS_DIN_NotifyToggle&gt;...
+midibox_cv_v2            MBHP_CORE_STM32    TASK_MIDI_Hooks            1476   1500   98%  MIOS32_MIDI_Receive_Handler&gt;MIOS32_MIDI_ReceivePackage&gt;APP_MIDI_NotifyPackage&gt;_ZN15MbCvEnvironment11midiReceiveE18mios32_midi_port_t21mios32_midi_package_t&gt;...  &lt;-- WARNING
+midibox_cv_v2            MBHP_CORE_STM32    UIP_TASK_Handler           1224   1500   81%  network_device_read&gt;MIOS32_ENC28J60_PackageReceive&gt;MIOS32_MIDI_SendDebugMessage&gt;MIOS32_MIDI_SendDebugString&gt;...
+midibox_cv_v2            MBHP_CORE_STM32    TASK_Period_1mS            1240   1500   82%  APP_TASK_Period_1mS&gt;_ZN15MbCvEnvironment8tick_1mSEv&gt;_ZN15MbCvEnvironment8bankLoadEhhb&gt;MBCV_PATCH_Load&gt;...
+midibox_cv_v2            MBHP_CORE_STM32    TASK_Period_1mS_LP         1572   1500  104%  APP_TASK_Period_1mS_LP&gt;SCS_Tick&gt;SCS_DIN_NotifyToggle&gt;SCS_ENC_MENU_NotifyChange&gt;...  (accepted worst case)
+midibox_cv_v2            MBHP_CORE_STM32    TASK_Period_1mS_LP2         412   1500   27%  APP_TASK_Period_1mS_LP2&gt;_ZN15MbCvEnvironment10tickScopesEv&gt;_ZN9MbCvScope4tickEv&gt;MIOS32_LCD_PrintFormattedString&gt;...
+midibox_cv_v2            MBHP_CORE_STM32    TASK_Period_1mS_SD         1404   1500   93%  APP_TASK_Period_1mS_SD&gt;_Z22MBCV_FILE_LoadAllFilesh&gt;_Z16MBCV_FILE_P_LoadPc&gt;_Z16MBCV_FILE_P_ReadPc&gt;...  &lt;-- WARNING
+
+OK: no flash/RAM growth and no new compiler warnings compared to the baseline (missing baselines are reported as 'new')</code></pre>
+</details>
+<details><summary>Output of <code>compile/static_check</code>: passed</summary>
+<pre><code>Building midibox_cv_v2            for MBHP_CORE_STM32F4  ... ok (43 warnings)
+Building midibox_cv_v2            for MBHP_CORE_LPC17    ... ok (32 warnings)
+Building midibox_cv_v2            for MBHP_CORE_STM32    ... ok (32 warnings)
+
+Warnings in the make output, compared with ci/static_check_baseline.txt:
+  ok      MBHP_CORE_STM32F4: no new warnings (43, 14 of them in apps/processing/midibox_cv_v2)
+  ok      MBHP_CORE_LPC17: no new warnings (32, 20 of them in apps/processing/midibox_cv_v2)
+  ok      MBHP_CORE_STM32: no new warnings (32, 20 of them in apps/processing/midibox_cv_v2)
+
+OK: no new compiler warnings</code></pre>
+</details>
+<details><summary>Output of <code>virtual/boot</code>: passed</summary>
+<pre><code>LCD, booting:
+  | MIDIboxCV V2.001                        
+  |                                         
+LCD, creating the files:
+  | Create Files        
+  | STOP   &lt;    &gt;   MENU
+LCD, main page:
+  | DEFAULT  A001  [CV1]
+  | STOP   &lt;    &gt;   MENU
+  ok      boot message 'MIDIboxCV V2.001'
+  ok      the menu encoder isn't moved by the start (next patch): 'SD Card?            '
+  ok      'Create Files' is displayed meanwhile
+  ok      main page: DEFAULT, patch A001, CV1
+bank 4: 128 patches written from 6416.976 to 7713.654 ms
+  ok      the sound engine never stops: max. 0.8 ms between two updates (normal: 0.4)
+  ok      SD card: never accessed in a critical section (5491 commands, 0 in a critical section)
+  ok      MIDI IN1: the received note switches the gate of CV1 on and off
+  ok      terminal: a command sent while the files are created is answered
+  ok      terminal: 'help' answers with 'Welcome to MIDIboxCV V2.001!'
+  ok      terminal: the help page lists the commands, from 'system' to 'help'
+  ok      SD card: DEFAULT.CV2 and MBCV_B4.V2 created</code></pre>
+</details>
+<details><summary>Output of <code>virtual/engine</code>: passed</summary>
+<pre><code>  ok      patch A002 is loaded and displayed: 'DEFAULT  A002  [CV1]'
+  ok      patch B002 is loaded and displayed: 'DEFAULT  B002  [CV1]'
+  ok      patch C002 is loaded and displayed: 'DEFAULT  C002  [CV1]'
+  ok      patch D002 is loaded and displayed: 'DEFAULT  D002  [CV1]'
+  ok      USB1 switched off, IN1 on: the note of IN1 is played
+  ok      USB1 switched on, IN1 off: the note of IN1 is ignored
+  ok      LRE1_ENC1 (encoder 4): speed of this encoder is changed (changed: 4)
+  ok      update rate 2500 Hz: clock output with 48.1 Hz (120 BPM: 48), pulse width 2.0 ms (2)
+  ok      update rate 500 Hz: clock output with 48.1 Hz (120 BPM: 48), pulse width 2.0 ms (2)
+  ok      update rate 4000 Hz: clock output with 48.2 Hz (120 BPM: 48), pulse width 2.0 ms (2)</code></pre>
+</details>
+<details><summary>Output of <code>virtual/midiout</code>: passed</summary>
+<pre><code>  ok      undisturbed: 538 parameters received
+  ok      no message is mixed with the data of another task: 0 errors
+  ok      with encoders and terminal: 538 of 538 parameters in the right order
+  ok      encoders: 97 changes sent (at least 10), 0 with a wrong number
+  ok      MIOS Studio: 2 of 2 pings answered, 'help' complete
+  ok      all 5 results available</code></pre>
+</details>
+<details><summary>Output of <code>virtual/ai_remote</code>: passed</summary>
+<pre><code>  ok      each command is answered: 61 of 61 replies
+  ok      rejected before MBCV_HW.CV2 is read
+  ok      all buttons and encoders are executed without timeout: 26 (expected: 26)
+main:
+  | DEFAULT  A001  [CV1]
+  | STOP   &lt;    &gt;   MENU
+  ok      main: same content as the display
+cv3:
+  | DEFAULT  A001  [CV3]
+  | STOP   &lt;    &gt;   MENU
+  ok      cv3: same content as the display
+enc:
+  | CV1 Voice           
+  | Transp. Semi.:   5  
+  ok      enc: same content as the display
+play:
+  | DEFAULT  A001  [CV1]
+  | PLAY   &lt;    &gt;   MENU
+  ok      play: same content as the display
+next:
+  | DEFAULT  A002  [CV1]
+  | STOP   &lt;    &gt;   MENU
+  ok      next: same content as the display
+prev:
+  | DEFAULT  A001  [CV1]
+  | STOP   &lt;    &gt;   MENU
+  ok      prev: same content as the display
+shift:
+  |       Enc Bank MSD  
+  | Panic Cfg   1  ---- 
+  ok      shift: same content as the display
+menu:
+  | DEFAULT  A001      &gt;
+  |  CV  ARP  LFO  ENV1 
+  ok      menu: same content as the display
+menu2:
+  | DEFAULT  A001      ~
+  | ARP  LFO  ENV1 ENV2 
+  ok      menu2: same content as the display
+page:
+  |  CV   On  Mode Sort&gt;
+  |   1   [ ]  Up   [x] 
+  ok      page: same content as the display
+back:
+  | DEFAULT  A001  [CV1]
+  | STOP   &lt;    &gt;   MENU
+  ok      back: same content as the display
+lfo:
+  |  CV  LFO  Ampl Rate&gt;
+  |   1    2   64  1.60 
+  ok      lfo: same content as the display
+env:
+  |  CV  Ampl Dely Atk.&gt;
+  |   1   64    0    0  
+  ok      env: same content as the display
+back2:
+  | DEFAULT  A001  [CV1]
+  | STOP   &lt;    &gt;   MENU
+  ok      back2: same content as the display
+  ok      cv3: CV3 is selected
+  ok      key5: gate of CV1 on as long as the key is pressed
+  ok      lre2: the changed parameter is displayed
+  ok      soft1 in the main page: clock stopped and started
+  ok      soft3 and menu encoder: next and previous patch
+  ok      shift, soft4, encoder and soft1 change the page, lfo2 and env1 select their page
+  ok      exit: main page again
+  ok      executed in the same task as real buttons (1mS_LP SCS_DIN_NotifyToggle: 20, Hooks APP_DIN_NotifyToggle: 4, Hooks APP_ENC_NotifyChange: 10)
+  SD Card Informations
+  ====================
+  --------------------
+  CID:
+  - ManufacturerID:
+  - OEM AppliID:
+  - ProdName: RENOD
+  - ProdRev: 0
+  - ProdSN: 0x00000000
+  - Reserved1: 129
+  - ManufactDate: 296
+  - msd_CRC: 0x00
+  - Reserved2: 1
+  --------------------
+  --------------------
+  - CSDStruct: 0
+  - SysSpecVersion: 0
+  - Reserved1: 0
+  - TAAC: 0
+  - NSAC: 0
+  - MaxBusClkFrec: 50
+  - CardComdClasses: 21
+  - RdBlockLen: 9
+  - PartBlockRead: 0
+  - WrBlockMisalign: 0
+  - RdBlockMisalign: 0
+  - DSRImpl: 0
+  - Reserved2: 0
+  - DeviceSize: 255
+  - MaxRdCurrentVDDMin: 0
+  - MaxRdCurrentVDDMax: 0
+  - MaxWrCurrentVDDMin: 0
+  - MaxWrCurrentVDDMax: 0
+  - DeviceSizeMul: 7
+  - EraseGrSize: 0
+  - EraseGrMul: 0
+  - WrProtectGrSize: 0
+  - WrProtectGrEnable: 0
+  - ManDeflECC: 0
+  - WrSpeedFact: 0
+  - MaxWrBlockLen: 9
+  - WriteBlockPaPartial: 0
+  - Reserved3: 0
+  - ContentProtectAppli: 0
+  - FileFormatGrouop: 0
+  - CopyFlag: 0
+  - PermWrProtect: 0
+  - TempWrProtect: 0
+  - FileFormat: 0
+  - ECC: 0
+  - msd_CRC: 0x00
+  - Reserved4: 1
+  --------------------
+  
+  Reading Root Directory
+  ======================
+  Retrieving SD Card informations - please wait!
+  SD Card: '': 58 of 66 MB free
+  [......a] 01/01/-20  00:00:00 AM     2100258 MBCV_B1.V2
+  [......a] 01/01/-20  00:00:00 AM     2100258 MBCV_B2.V2
+  [......a] 01/01/-20  00:00:00 AM     2100258 MBCV_B3.V2
+  [......a] 01/01/-20  00:00:00 AM     2100258 MBCV_B4.V2
+  [......a] 01/01/-20  00:00:00 AM     6206 MBCV_HW.CV2
+  [......a] 00/00/-20  00:00:00 AM     9110 DEFAULT.CV2
+  done.
+  task=MIDI_Hooks size=1500 used=940 free=560
+  task=Hooks size=1500 used=572 free=928
+  task=1mS size=1500 used=116 free=1384
+  task=1mS_LP size=1500 used=612 free=888
+  task=1mS_LP2 size=1500 used=644 free=856
+  task=1mS_SD size=1500 used=772 free=728
+  task=uIP size=1500 used=340 free=1160
+  heap size=13312 free=24 min_free=24
+  #end ok
+  ok      stack: 7 tasks with valid values and at least 128 bytes free, heap
+  ok      ai button and ai enc list the names
+  ok      wrong parameters are rejected: 16 of 16
+  ok      no output line is longer than 99 characters: 79</code></pre>
+</details>
+<details><summary>Output of <code>device/boot</code>: passed</summary>
+<pre><code>  ok      query: the core at 'MIOS32' answers (board: MBHP_CORE_STM32F4)
+Build for MBHP_CORE_STM32F4: &lt;test-output&gt;/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIboxCV V2.001)
+  ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
+  ok      upload of project.hex (exit code 0)
+  ok      query after the upload: the core runs 'MIDIboxCV V2.001'
+Terminal output of 'help' (39 lines):
+  | Welcome to MIDIboxCV V2.001!
+  | Following commands are available:
+  |   system:                           print system info
+  |   memory:                           print memory allocation info
+  |   sdcard:                           print SD Card info
+  |   sdcard_format:                    formats the SD Card (you will be asked for confirmation)
+  |   network:                          print network info
+  |   set dhcp &lt;on|off&gt;:                enables/disables DHCP
+  |   set ip &lt;address&gt;:                 changes IP address
+  |   set netmask &lt;mask&gt;:               changes netmask
+  |   set gateway &lt;address&gt;:            changes gateway address
+  |   set osc_remote &lt;con&gt; &lt;address&gt;:   changes OSC Remote Address
+  |   set osc_remote_port &lt;con&gt; &lt;port&gt;: changes OSC Remote Port (1024..65535)
+  |   set osc_local_port &lt;con&gt; &lt;port&gt;:  changes OSC Local Port (1024..65535)
+  |   set osc_mode &lt;con&gt; &lt;mode&gt;:        changes OSC Transfer Mode (0..4)
+  |   set udpmon &lt;0..4&gt;:                enables UDP monitor (verbose level: 0)
+  |   !&lt;...&gt;                            directly send string to ESP8266
+  |   esp8266 baudrate &lt;baudrate&gt;       changes the baudrate used by the MIOS32 core (current: 115200)
+  |   set midimon &lt;on|off&gt;:             enables/disables the MIDI monitor
+  |   set midimon_filter &lt;on|off&gt;:      enables/disables MIDI monitor filters
+  |   set midimon_tempo &lt;on|off&gt;:       enables/disables the tempo display
+  |   router:                           print MIDI router info
+  |   set router &lt;node&gt; &lt;in-port&gt; &lt;off|channel|all&gt; &lt;out-port&gt; &lt;off|channel|all&gt;: change router setting
+  |   set mclk_in  &lt;in-port&gt;  &lt;on|off&gt;: change MIDI IN Clock setting
+  |   set mclk_out &lt;out-port&gt; &lt;on|off&gt;: change MIDI OUT Clock setting
+  |   set dout &lt;pin&gt; &lt;0|1&gt;:             directly sets DOUT (all or 0..255) to given level (1 or 0)
+  |   set update_rate &lt;1..20&gt;:          sets update rate of sound engine (factor*500 Hz), current: 5
+  |   testaoutpin:    type this command to get further informations about this testmode.
+  |   caliaout:       type this command to get further informations about this testmode.
+  |   testlcdpin:     type this command to get further informations about this testmode.
+  |   save &lt;name&gt;:                      stores current config on SD Card
+  |   load &lt;name&gt;:                      restores config from SD Card
+  |   show:                             shows the current configuration file
+  |   nrpn:                             shows the current NRPN parameters
+  |   msd &lt;on|off&gt;:                     enables Mass Storage Device driver
+  |   ai:                               commands for AI assistants, scripts and tests
+  |   reset:                            resets the MIDIbox (!)
+  |   help:                             this page
+  |   exit:                             (telnet only) exits the terminal
+  ok      help: sent (exit code 0)
+  ok      help: 'Welcome to MIDIboxCV V2.001!'
+  ok      help: 36 commands listed, from 'system' to 'help'
+  ok      SD card is checked and missing files are created (4 s)
+Terminal output of 'sdcard' (card data only, without serial number):
+  | SD Card Informations
+  | ====================
+  | --------------------
+  | CID:
+  | - ManufacturerID:
+  | - OEM AppliID:
+  | - ProdName: SD04G
+  | - ProdRev: 48
+  | - Reserved1: 129
+  | - ManufactDate: 183
+  | - msd_CRC: 0x4a
+  | - Reserved2: 1
+  | --------------------
+  | --------------------
+  | - CSDStruct: 1
+  | - SysSpecVersion: 0
+  | - Reserved1: 0
+  | - TAAC: 14
+  | - NSAC: 0
+  | - MaxBusClkFrec: 50
+  | - CardComdClasses: 1461
+  | - RdBlockLen: 9
+  | - PartBlockRead: 0
+  | - WrBlockMisalign: 0
+  | - RdBlockMisalign: 0
+  | - DSRImpl: 0
+  | - Reserved2: 0
+  | - DeviceSize: 7535
+  | - MaxRdCurrentVDDMin: 0
+  | - MaxRdCurrentVDDMax: 0
+  | - MaxWrCurrentVDDMin: 0
+  | - MaxWrCurrentVDDMax: 0
+  | - DeviceSizeMul: 240
+  | - EraseGrSize: 31
+  | - EraseGrMul: 28
+  | - WrProtectGrSize: 0
+  | - WrProtectGrEnable: 0
+  | - ManDeflECC: 0
+  | - WrSpeedFact: 2
+  | - MaxWrBlockLen: 9
+  | - WriteBlockPaPartial: 0
+  | - Reserved3: 0
+  | - ContentProtectAppli: 0
+  | - FileFormatGrouop: 0
+  | - CopyFlag: 0
+  | - PermWrProtect: 0
+  | - TempWrProtect: 0
+  | - FileFormat: 0
+  | - ECC: 0
+  | - msd_CRC: 0x50
+  | - Reserved4: 1
+  | --------------------
+  | 
+  | ... root directory: 265 entries
+  ok      sdcard: card registers shown (CID and CSD)
+  ok      query: the core still answers after sdcard</code></pre>
+</details>
+<details><summary>Output of <code>device/remote</code>: passed</summary>
+<pre><code>  ok      the core runs 'MIDIboxCV V2.001'
+  ok      each of the 146 commands is answered with ok: 146
+  ok      94 buttons and encoders are executed without timeout
+  | task=MIDI_Hooks size=1500 used=932 free=568
+  | task=Hooks size=1500 used=492 free=1008
+  | task=1mS size=1500 used=116 free=1384
+  | task=1mS_LP size=1500 used=604 free=896
+  | task=1mS_LP2 size=1500 used=660 free=840
+  | task=1mS_SD size=1500 used=788 free=712
+  | task=uIP size=1500 used=412 free=1088
+  | heap size=13312 free=24 min_free=24
+  ok      free stack of each task at least 128 bytes, free heap
+  ok      SD card: same files before and after the test (265 entries)
+  ok      main page is displayed: |DEFAULT  A001  [CV1]|
+  ok      cv3: CV3 is selected
+  ok      soft3, soft2: next and previous patch
+  ok      soft1: stop and start
+  ok      shift: page for panic, encoder bank and mass storage
+  ok      soft4, encoder, soft1: menu, next page, page selected
+  ok      exit (2 times): main page again</code></pre>
+</details>
+<h2>Findings</h2>
+<ul>
+<li>⚠️ Stack estimate above the configured size (static worst case): STM32F407 1 of 7 tasks (up to 105 %); LPC1769 1 of 7 tasks (up to 105 %); STM32F103 1 of 7 tasks (up to 105 %). Details: <code>data/stack_&lt;core&gt;.txt</code>.</li>
+<li>ℹ️ Compiler warnings: STM32F407 102, LPC1769 71, STM32F103 71.</li>
+</ul>
+<p class="img"><img src="memory.svg" alt="Memory consumption"></p>
+<p>From the code review (AI, commit <code>bd41c6f5</code>):</p>
+<ul>
+<li>The sound engine runs in a timer interrupt (<code>CV_TIMER_SE_Update()</code> in <code>src/app.cpp</code>): functions that change notes or voices need a short critical section, but the SD card must never be accessed in one (<code>virtual/boot</code>). Values that depend on the update rate have to be calculated again when it changes (<code>virtual/engine</code>).</li>
+<li>Lock order of all tasks: LCD, SD card, MIDI OUT, uIP, MIDI IN, J16 (<code>src/tasks.h</code>). It differs from MIDIbox NG and SEQ V4; every task has to take MIDI OUT before it sends (<code>virtual/midiout</code>).</li>
+<li>The FreeRTOS heap is completely used by the seven task stacks and the mutexes: another task, mutex or a larger stack needs a larger heap. The measured stack use is far below the static estimates, which add up rare worst cases.</li>
+<li>Known limits: the SysEx patch dump isn't implemented (use the NRPN dump), the matrix row M16 can't be used while functions are unassigned in <code>MBCV_HW.CV2</code>, no USB mass storage on the STM32F407.</li>
+<li>The virtual tests (Renode, STM32F407 only) cover boot, clock, patches, ports, encoders, MIDI OUT and the remote control. Not covered: the voltages at the AOUT module, sound of arpeggiator, sequencer, LFOs and envelopes, scopes, RGB LEDs, Ethernet and OSC; the OSC locks are taken over from MIDIO128 V3, where they're tested.</li>
+</ul>
+<h2>Architecture overview</h2>
+<p class="img"><img src="ai/purpose.svg" alt="Purpose"></p>
+<p class="img"><img src="ai/architecture.svg" alt="Architecture"></p>
+<ul>
+<li><strong>Hooks and tasks</strong>: <code>src/app.cpp</code> connects the MIOS32 hooks to the modules and runs the timer interrupt of the sound engine; <code>src/tasks.c</code> creates four tasks and the mutexes, and runs the USB mass storage mode.</li>
+<li><strong>Sound engine</strong> (<code>src/components/</code>, C++): <code>MbCvEnvironment</code> holds eight <code>MbCv</code> channels, clock, scopes and the patch; a channel consists of <code>MbCvMidiVoice</code>, <code>MbCvVoice</code>, <code>MbCvArp</code>, <code>MbCvSeqBassline</code>, <code>MbCvLfo</code>, <code>MbCvEnv</code>, <code>MbCvEnvMulti</code> and a modulation matrix (<code>MbCvMod</code>).</li>
+<li><strong>Parameters</strong>: everything is accessed by NRPN numbers (<code>setNRPN()</code>, <code>getNRPN()</code> of <code>MbCvEnvironment</code>): patches, encoders, menu, MIDI, OSC and the Lemur template in <code>lemur/</code>.</li>
+<li><strong>Outputs</strong>: <code>mbcv_map.cpp</code> maps the channels to the AOUT module (<code>modules/aout</code>) and the gates and clocks to shift registers.</li>
+<li><strong>Control surface</strong>: <code>mbcv_button.cpp</code> (buttons, matrix, keyboard), <code>mbcv_lre.cpp</code> (32 encoders with LED rings, 8 banks), <code>mbcv_rgb.cpp</code> (WS2812 LEDs), menu in <code>scs_config.cpp</code> (<code>modules/scs</code>).</li>
+<li><strong>Files</strong>: <code>mbcv_file_b.cpp</code> (four patch banks), <code>mbcv_file_p.cpp</code> (global configuration), <code>mbcv_file_hw.cpp</code> (pins, <code>MBCV_HW.CV2</code>); examples in <code>hwcfg/</code>.</li>
+<li><strong>Remote access</strong>: MIOS terminal in <code>terminal.cpp</code>, commands <code>ai ...</code> for tests in <code>terminal_ai.cpp</code>, SysEx in <code>mbcv_sysex.cpp</code>, Ethernet and OSC with <code>modules/uip_task_standard</code>.</li>
+</ul>
+<table>
+<tr><th>Task</th><th>Priority</th><th>Job</th></tr>
+<tr><td>timer interrupt</td><td>above all tasks</td><td>sound engine, CV, gate and clock outputs</td></tr>
+<tr><td><code>TASK_Hooks</code></td><td>MIOS32</td><td>buttons, matrix, encoders</td></tr>
+<tr><td><code>TASK_MIDI_Hooks</code></td><td>MIOS32</td><td>MIDI IN, NRPN, SysEx, terminal, file browser</td></tr>
+<tr><td><code>TASK_Period_1mS</code></td><td>+3</td><td>synchronized patch changes</td></tr>
+<tr><td><code>TASK_Period_1mS_LP</code></td><td>+2</td><td>menu, display, LED rings, MIDI monitor</td></tr>
+<tr><td><code>TASK_Period_1mS_SD</code></td><td>+2</td><td>SD card check, missing files, USB mass storage</td></tr>
+<tr><td><code>TASK_Period_1mS_LP2</code></td><td>+1</td><td>scopes</td></tr>
+<tr><td>uIP task</td><td>+3</td><td>Ethernet, OSC</td></tr>
+</table>
+</body>
+</html>

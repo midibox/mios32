@@ -350,7 +350,7 @@ s32 MBCV_FILE_HW_Read(void)
 	  s32 lre = parameter[3] - '1'; // user counts from 1, we count from 0
 	  if( lre < 0 || lre >= MBCV_LRE_NUM ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-	    DEBUG_MSG("[MBCV_FILE_HW] ERROR in %s definition: invalid LRE ID '%s' (expecting LRE1_ or LRE2_)!", parameter);
+	    DEBUG_MSG("[MBCV_FILE_HW] ERROR in %s definition: invalid LRE ID (expecting LRE1_ or LRE2_)!", parameter);
 #endif
 	    continue;
 	  }
@@ -511,13 +511,18 @@ s32 MBCV_FILE_HW_Read(void)
 
 	    word = strtok_r(NULL, separators, &brkt);
 	    mbcv_rgb_mode_t mode = MBCV_RGB_MODE_DISABLED;
-	    if( strcmp(word, "DISABLED") == 0 ) {
+	    if( word == NULL ) {
+#if DEBUG_VERBOSE_LEVEL >= 1
+	      DEBUG_MSG("[MBCV_FILE_HW] ERROR in WS2812_LED%s definition: missing mode!", parameter);
+#endif
+	      continue;
+	    } else if( strcmp(word, "DISABLED") == 0 ) {
 	      mode = MBCV_RGB_MODE_DISABLED;
 	    } else if( strcmp(word, "CHANNEL_HUE") == 0 ) {
 	      mode = MBCV_RGB_MODE_CHANNEL_HUE;
 	    } else {
 #if DEBUG_VERBOSE_LEVEL >= 1
-	      DEBUG_MSG("[MBCV_FILE_HW] ERROR in WS2812%d_LED%s definition: invalid mode '%s'!", parameter, word);
+	      DEBUG_MSG("[MBCV_FILE_HW] ERROR in WS2812_LED%s definition: invalid mode '%s'!", parameter, word);
 #endif
 	      continue;
 	    }
@@ -687,13 +692,13 @@ s32 MBCV_FILE_HW_Read(void)
 	  char *word = strtok_r(NULL, separators, &brkt);
 	  int aout_type;
 	  for(aout_type=0; aout_type<AOUT_NUM_IF; ++aout_type) {
-	    if( strcasecmp(word, MBCV_MAP_IfNameGet((aout_if_t)aout_type)) == 0 )
+	    if( word != NULL && strcasecmp(word, MBCV_MAP_IfNameGet((aout_if_t)aout_type)) == 0 )
 	      break;
 	  }
 
 	  if( aout_type == AOUT_NUM_IF ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-	    DEBUG_MSG("[MBCV_FILE_HW] ERROR invalid AOUT interface name for parameter '%s': %s\n", parameter, word);
+	    DEBUG_MSG("[MBCV_FILE_HW] ERROR invalid AOUT interface name for parameter '%s': %s\n", parameter, word ? word : "missing");
 #endif
 	  } else {
 	    MBCV_MAP_IfSet((aout_if_t)aout_type);

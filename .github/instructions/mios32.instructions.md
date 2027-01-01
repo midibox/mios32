@@ -134,6 +134,13 @@ register scan; `APP_Background` runs in the idle loop.
 Feature switches in `mios32_config.h` (`MIOS32_DONT_USE_*`) remove drivers
 and save memory.
 
+## Wording for hardware
+
+Buttons, encoders and LEDs are connected to **DIN pins** and **DOUT pins**, named by shift
+register and pin like in the configuration files ("DIN pin SR 2, D0"). Don't call a pin "register".
+The name of a module doesn't tell how it is wired (a MBHP_DIO_MATRIX is also used for buttons at single
+DIN pins): ask the user, see skill `hw-troubleshooting`.
+
 ## Concurrency
 
 - Shared resources are protected by FreeRTOS recursive mutexes, usually
@@ -153,7 +160,7 @@ and save memory.
   `UIP_TASK_MIDIOUT_BEFORE_UIP 1` in its `mios32_config.h` (MIDIOUT is only taken if a
   packet has been received). If it takes another mutex there which is also held while
   other tasks send (MIDIO128 V3: SDCARD), map it to `UIP_TASK_MUTEX_RECEIVE_TAKE/GIVE`.
-  MIDIO128 V3 uses the order SDCARD, MIDIOUT. So don't send MIDI or print
+  MIDIO128 V3 and MIDIbox CV V2 use the order SDCARD, MIDIOUT. So don't send MIDI or print
   debug messages with `MUTEX_MIDIOUT` while holding only SDCARD or UIP. Known
   violations are listed in the TODO files and wishlists of the applications.
 - Never take a mutex inside `portENTER_CRITICAL()`: take it first, then enter

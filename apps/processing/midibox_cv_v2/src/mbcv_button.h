@@ -41,6 +41,17 @@
 // Global Types
 /////////////////////////////////////////////////////////////////////////////
 
+typedef enum {
+  MBCV_BUTTON_FUNCTION_CV,
+  MBCV_BUTTON_FUNCTION_ENCBANK,
+  MBCV_BUTTON_FUNCTION_CV_AND_ENCBANK,
+  MBCV_BUTTON_FUNCTION_LFO,
+  MBCV_BUTTON_FUNCTION_ENV,
+  MBCV_BUTTON_FUNCTION_SCOPE,
+  MBCV_BUTTON_FUNCTION_KEYBOARD,
+} mbcv_button_function_t;
+#define MBCV_BUTTON_FUNCTION_NUM 7
+
 
 /////////////////////////////////////////////////////////////////////////////
 // Prototypes
@@ -48,6 +59,7 @@
 
 extern s32 MBCV_BUTTON_Init(u32 mode);
 
+extern s32 MBCV_BUTTON_FunctionExec(mbcv_button_function_t function, u8 ix, u8 depressed);
 extern s32 MBCV_BUTTON_Handler(u32 pin, u8 depressed);
 
 extern s32 MBCV_BUTTON_MATRIX_PrepareCol(void);

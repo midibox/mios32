@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="476" viewBox="0 0 1000 476" role="img" aria-labelledby="t d">
+<title id="t">MIDIbox CV V2 - what it is</title>
+<desc id="d">Inputs, functions, outputs and connections of MIDIbox CV V2.</desc>
+<style>
+  svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bg { fill: #ffffff; }
+  .title { font-size: 20px; font-weight: 600; fill: #191919; }
+  .sub, .s { font-size: 12px; fill: #666666; }
+  .sub { font-size: 13px; }
+  .h { font-size: 15px; font-weight: 600; fill: #191919; }
+  .lt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .bt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .t { font-size: 12px; fill: #191919; }
+  .tt { font-size: 12px; font-weight: 600; fill: #191919; }
+  .sep { stroke: #e3e3e3; stroke-width: 1; }
+  .b1, .b2, .b3, .b4, .b5 { fill-opacity: 0.08; stroke-width: 1.5; }
+  .b1 { fill: #257de0; stroke: #257de0; }
+  .b2 { fill: #f47230; stroke: #f47230; }
+  .b3 { fill: #00b894; stroke: #00b894; }
+  .b4 { fill: #f2a600; stroke: #f2a600; }
+  .b5 { fill: #ee7fac; stroke: #ee7fac; }
+  .badge { fill: #191919; }
+  .bn { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  .arrow { stroke: #666666; stroke-width: 2; fill: none; }
+  .head { fill: #666666; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    .title, .h, .lt, .bt, .t, .tt { fill: #efefef; }
+    .sub, .s { fill: #9c9c9c; }
+    .sep { stroke: #3a3a3a; }
+    .b1 { fill: #338ced; stroke: #338ced; }
+    .b2 { fill: #e76624; stroke: #e76624; }
+    .b3 { fill: #00a888; stroke: #00a888; }
+    .b4 { fill: #d28e05; stroke: #d28e05; }
+    .b5 { fill: #e24d8b; stroke: #e24d8b; }
+    .badge { fill: #efefef; }
+    .bn { fill: #191919; }
+    .arrow { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="head" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+<text class="title" x="30" y="40">MIDIbox CV V2 - what it is</text>
+<text class="sub" x="30" y="64">MIDI, OSC and a control surface play eight CV channels for analog synthesizers and modular systems.</text>
+<text class="h" x="30" y="100">Inputs (blue)</text>
+<rect class="b1" x="30" y="114" width="250" height="74" rx="6"/>
+<text class="bt" x="42" y="135">MIDI</text>
+<text class="s" x="42" y="154">notes, controllers, NRPN and clock</text>
+<text class="s" x="42" y="171">via USB and MIDI IN; notes also via OSC</text>
+<rect class="b1" x="30" y="201" width="250" height="74" rx="6"/>
+<text class="bt" x="42" y="222">Control surface</text>
+<text class="s" x="42" y="241">buttons, button matrix, keyboard,</text>
+<text class="s" x="42" y="258">32 encoders with LED rings</text>
+<rect class="b1" x="30" y="288" width="250" height="57" rx="6"/>
+<text class="bt" x="42" y="309">Menu</text>
+<text class="s" x="42" y="328">2x20 LCD, encoder, buttons</text>
+<text class="h" x="320" y="100">MIDIbox CV V2 (orange)</text>
+<rect class="b2" x="320" y="114" width="360" height="74" rx="6"/>
+<text class="bt" x="332" y="135">Eight CV channels</text>
+<text class="s" x="332" y="154">mono, legato or poly voices, portamento, split zones</text>
+<text class="s" x="332" y="171">arpeggiator, bassline sequencer</text>
+<rect class="b2" x="320" y="201" width="360" height="74" rx="6"/>
+<text class="bt" x="332" y="222">Modulation</text>
+<text class="s" x="332" y="241">per channel: two LFOs, two envelopes,</text>
+<text class="s" x="332" y="258">modulation matrix</text>
+<rect class="b2" x="320" y="288" width="360" height="57" rx="6"/>
+<text class="bt" x="332" y="309">Clock</text>
+<text class="s" x="332" y="328">internal tempo or MIDI clock, clock dividers</text>
+<text class="h" x="720" y="100">Outputs (aqua)</text>
+<rect class="b3" x="720" y="114" width="250" height="74" rx="6"/>
+<text class="bt" x="732" y="135">CV</text>
+<text class="s" x="732" y="154">8 channels: MBHP_AOUT,</text>
+<text class="s" x="732" y="171">AOUT_LC or AOUT_NG module</text>
+<rect class="b3" x="720" y="201" width="250" height="74" rx="6"/>
+<text class="bt" x="732" y="222">Gates and clock</text>
+<text class="s" x="732" y="241">digital outputs: gate of each</text>
+<text class="s" x="732" y="258">channel, 7 clock outputs</text>
+<rect class="b3" x="720" y="288" width="250" height="57" rx="6"/>
+<text class="bt" x="732" y="309">Displays</text>
+<text class="s" x="732" y="328">4 scopes on small OLEDs, RGB LEDs</text>
+<line class="arrow" x1="284" y1="190" x2="316" y2="190" marker-end="url(#ah)"/>
+<line class="arrow" x1="684" y1="190" x2="716" y2="190" marker-end="url(#ah)"/>
+<rect class="b4" x="30" y="372" width="305" height="74" rx="6"/>
+<text class="bt" x="42" y="393">SD card (yellow)</text>
+<text class="s" x="42" y="412">4 banks with 128 patches</text>
+<text class="s" x="42" y="429">MBCV_HW.CV2: pins of the control surface</text>
+<rect class="b4" x="347" y="372" width="305" height="74" rx="6"/>
+<text class="bt" x="359" y="393">Connections (yellow)</text>
+<text class="s" x="359" y="412">Ethernet with OSC, Lemur template</text>
+<text class="s" x="359" y="429">MIOS Studio: terminal, file browser</text>
+<rect class="b5" x="664" y="372" width="306" height="74" rx="6"/>
+<text class="bt" x="676" y="393">Core modules (magenta)</text>
+<text class="s" x="676" y="412">MBHP_CORE_STM32F4, MBHP_CORE_LPC17,</text>
+<text class="s" x="676" y="429">MBHP_CORE_STM32</text>
+</svg>

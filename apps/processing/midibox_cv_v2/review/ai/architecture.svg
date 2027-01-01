@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1094" viewBox="0 0 1000 1094" role="img" aria-labelledby="t d">
+<title id="t">MIDIbox CV V2 - how it is built</title>
+<desc id="d">Layers of MIDIbox CV V2 from the hardware to the application, its tasks and the main event flows.</desc>
+<style>
+  svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bg { fill: #ffffff; }
+  .title { font-size: 20px; font-weight: 600; fill: #191919; }
+  .sub, .s { font-size: 12px; fill: #666666; }
+  .sub { font-size: 13px; }
+  .h { font-size: 15px; font-weight: 600; fill: #191919; }
+  .lt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .bt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .t { font-size: 12px; fill: #191919; }
+  .tt { font-size: 12px; font-weight: 600; fill: #191919; }
+  .sep { stroke: #e3e3e3; stroke-width: 1; }
+  .b1, .b2, .b3, .b4, .b5 { fill-opacity: 0.08; stroke-width: 1.5; }
+  .b1 { fill: #257de0; stroke: #257de0; }
+  .b2 { fill: #f47230; stroke: #f47230; }
+  .b3 { fill: #00b894; stroke: #00b894; }
+  .b4 { fill: #f2a600; stroke: #f2a600; }
+  .b5 { fill: #ee7fac; stroke: #ee7fac; }
+  .badge { fill: #191919; }
+  .bn { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  .arrow { stroke: #666666; stroke-width: 2; fill: none; }
+  .head { fill: #666666; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    .title, .h, .lt, .bt, .t, .tt { fill: #efefef; }
+    .sub, .s { fill: #9c9c9c; }
+    .sep { stroke: #3a3a3a; }
+    .b1 { fill: #338ced; stroke: #338ced; }
+    .b2 { fill: #e76624; stroke: #e76624; }
+    .b3 { fill: #00a888; stroke: #00a888; }
+    .b4 { fill: #d28e05; stroke: #d28e05; }
+    .b5 { fill: #e24d8b; stroke: #e24d8b; }
+    .badge { fill: #efefef; }
+    .bn { fill: #191919; }
+    .arrow { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="head" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+<text class="title" x="30" y="40">MIDIbox CV V2 - how it is built</text>
+<text class="sub" x="30" y="64">Layers from the hardware (bottom) to the application (top). Every parameter has a NRPN number.</text>
+<text class="lt" x="30" y="110">Application</text>
+<text class="s" x="30" y="128">src/</text>
+<text class="s" x="30" y="144">blue</text>
+<rect class="b1" x="150" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="162" y="115">Files</text>
+<text class="s" x="162" y="134">mbcv_file*.cpp</text>
+<text class="s" x="162" y="151">patches, configuration</text>
+<line class="arrow" x1="248" y1="171" x2="248" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<rect class="b1" x="358" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="370" y="115">Control surface</text>
+<text class="s" x="370" y="134">mbcv_button, mbcv_lre,</text>
+<text class="s" x="370" y="151">mbcv_rgb</text>
+<line class="arrow" x1="456" y1="171" x2="456" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<rect class="b1" x="566" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="578" y="115">Menu, terminal</text>
+<text class="s" x="578" y="134">scs_config.cpp</text>
+<text class="s" x="578" y="151">terminal*.cpp</text>
+<line class="arrow" x1="664" y1="171" x2="664" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<rect class="b1" x="774" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="786" y="115">MIDI, SysEx</text>
+<text class="s" x="786" y="134">midi_router</text>
+<text class="s" x="786" y="151">mbcv_sysex.cpp</text>
+<line class="arrow" x1="872" y1="171" x2="872" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<rect class="b1" x="150" y="200" width="820" height="57" rx="6"/>
+<text class="bt" x="162" y="221">Parameters: MbCvEnvironment::setNRPN(), getNRPN()</text>
+<text class="s" x="162" y="240">patch of eight channels and global settings</text>
+<line class="arrow" x1="560" y1="260" x2="560" y2="289" marker-end="url(#ah)"/>
+<text class="lt" x="30" y="308">Sound engine</text>
+<text class="s" x="30" y="326">src/components/</text>
+<text class="s" x="30" y="342">blue</text>
+<rect class="b1" x="150" y="292" width="196" height="74" rx="6"/>
+<text class="bt" x="162" y="313">Voices</text>
+<text class="s" x="162" y="332">MbCvMidiVoice, MbCvVoice</text>
+<text class="s" x="162" y="349">MbCvVoiceQueue</text>
+<rect class="b1" x="358" y="292" width="196" height="74" rx="6"/>
+<text class="bt" x="370" y="313">Arpeggiator, sequencer</text>
+<text class="s" x="370" y="332">MbCvArp</text>
+<text class="s" x="370" y="349">MbCvSeqBassline</text>
+<rect class="b1" x="566" y="292" width="196" height="74" rx="6"/>
+<text class="bt" x="578" y="313">Modulation</text>
+<text class="s" x="578" y="332">MbCvLfo, MbCvEnv,</text>
+<text class="s" x="578" y="349">MbCvEnvMulti, MbCvMod</text>
+<rect class="b1" x="774" y="292" width="196" height="74" rx="6"/>
+<text class="bt" x="786" y="313">Clock, scopes</text>
+<text class="s" x="786" y="332">MbCvClock</text>
+<text class="s" x="786" y="349">MbCvScope</text>
+<line class="arrow" x1="560" y1="369" x2="560" y2="395" marker-end="url(#ah)"/>
+<rect class="b1" x="150" y="398" width="820" height="57" rx="6"/>
+<text class="bt" x="162" y="419">Outputs: mbcv_map.cpp</text>
+<text class="s" x="162" y="438">CV values to the AOUT module, gates and clocks to shift registers</text>
+<text class="lt" x="30" y="495">Tasks</text>
+<text class="s" x="30" y="513">src/app.cpp, tasks.c</text>
+<text class="s" x="30" y="529">orange</text>
+<rect class="b2" x="150" y="479" width="196" height="74" rx="6"/>
+<text class="bt" x="162" y="500">Timer interrupt</text>
+<text class="s" x="162" y="519">sound engine and outputs,</text>
+<text class="s" x="162" y="536">500 Hz or a multiple of it</text>
+<rect class="b2" x="358" y="479" width="196" height="74" rx="6"/>
+<text class="bt" x="370" y="500">TASK_Hooks</text>
+<text class="s" x="370" y="519">buttons, matrix,</text>
+<text class="s" x="370" y="536">encoders</text>
+<rect class="b2" x="566" y="479" width="196" height="74" rx="6"/>
+<text class="bt" x="578" y="500">TASK_MIDI_Hooks</text>
+<text class="s" x="578" y="519">MIDI IN, NRPN, SysEx,</text>
+<text class="s" x="578" y="536">terminal, file browser</text>
+<rect class="b2" x="774" y="479" width="196" height="74" rx="6"/>
+<text class="bt" x="786" y="500">uIP task</text>
+<text class="s" x="786" y="519">priority +3:</text>
+<text class="s" x="786" y="536">Ethernet, OSC</text>
+<rect class="b2" x="150" y="563" width="196" height="74" rx="6"/>
+<text class="bt" x="162" y="584">TASK_Period_1mS</text>
+<text class="s" x="162" y="603">priority +3: synchronized</text>
+<text class="s" x="162" y="620">patch changes</text>
+<rect class="b2" x="358" y="563" width="196" height="74" rx="6"/>
+<text class="bt" x="370" y="584">TASK_Period_1mS_LP</text>
+<text class="s" x="370" y="603">priority +2: menu, LED</text>
+<text class="s" x="370" y="620">rings, MIDI monitor</text>
+<rect class="b2" x="566" y="563" width="196" height="74" rx="6"/>
+<text class="bt" x="578" y="584">TASK_Period_1mS_SD</text>
+<text class="s" x="578" y="603">priority +2: SD card check,</text>
+<text class="s" x="578" y="620">files, USB disk</text>
+<rect class="b2" x="774" y="563" width="196" height="74" rx="6"/>
+<text class="bt" x="786" y="584">TASK_Period_1mS_LP2</text>
+<text class="s" x="786" y="603">priority +1:</text>
+<text class="s" x="786" y="620">scopes</text>
+<text class="s" x="150" y="657">Lock order of all tasks: LCD, SDCARD, MIDIOUT, UIP, MIDIIN, J16 (src/tasks.h)</text>
+<text class="lt" x="30" y="693">MIOS32 modules</text>
+<text class="s" x="30" y="711">modules/</text>
+<text class="s" x="30" y="727">aqua</text>
+<rect class="b3" x="150" y="677" width="266" height="57" rx="6"/>
+<text class="bt" x="162" y="698">aout</text>
+<text class="s" x="162" y="717">CV interfaces</text>
+<rect class="b3" x="427" y="677" width="266" height="57" rx="6"/>
+<text class="bt" x="439" y="698">midi_router, midimon</text>
+<text class="s" x="439" y="717">MIDI tools</text>
+<rect class="b3" x="704" y="677" width="266" height="57" rx="6"/>
+<text class="bt" x="716" y="698">uip_task_standard</text>
+<text class="s" x="716" y="717">OSC, network</text>
+<rect class="b3" x="150" y="744" width="266" height="57" rx="6"/>
+<text class="bt" x="162" y="765">scs, app_lcd</text>
+<text class="s" x="162" y="784">menu, displays</text>
+<rect class="b3" x="427" y="744" width="266" height="57" rx="6"/>
+<text class="bt" x="439" y="765">fatfs, file, msd</text>
+<text class="s" x="439" y="784">SD card, USB disk</text>
+<rect class="b3" x="704" y="744" width="266" height="57" rx="6"/>
+<text class="bt" x="716" y="765">notestack, ws2812</text>
+<text class="s" x="716" y="784">held notes, RGB LEDs</text>
+<text class="lt" x="30" y="839">MIOS32 drivers</text>
+<text class="s" x="30" y="857">mios32/</text>
+<text class="s" x="30" y="873">yellow</text>
+<rect class="b4" x="150" y="823" width="820" height="57" rx="6"/>
+<text class="bt" x="162" y="844">Timer, SRIO, SPI, UART, USB, SD card, Ethernet, LCD</text>
+<text class="s" x="162" y="863">the shift registers are scanned by an own routine in app.cpp</text>
+<text class="lt" x="30" y="912">Hardware</text>
+<text class="s" x="30" y="930">magenta</text>
+<rect class="b5" x="150" y="896" width="820" height="57" rx="6"/>
+<text class="bt" x="162" y="917">Core module with AOUT module, DIN and DOUT shift registers, LCD, OLEDs, MIDI ports, SD card, Ethernet</text>
+<text class="s" x="162" y="936">STM32F407, LPC1769, STM32F103</text>
+<text class="h" x="30" y="986">Main event flows</text>
+<circle class="badge" cx="40" cy="1010" r="10"/><text class="bn" x="40" y="1014" text-anchor="middle">1</text><text class="t" x="60" y="1014">Notes: MIDI IN, OSC or keyboard buttons -&gt; MbCvMidiVoice -&gt; note stack -&gt; voice, arpeggiator or sequencer -&gt; CV and gate (timer interrupt)</text>
+<circle class="badge" cx="40" cy="1038" r="10"/><text class="bn" x="40" y="1042" text-anchor="middle">2</text><text class="t" x="60" y="1042">Parameters: encoder, menu or NRPN -&gt; setNRPN() -&gt; sound engine; changes of the encoders are also sent as NRPN</text>
+<circle class="badge" cx="40" cy="1066" r="10"/><text class="bn" x="40" y="1070" text-anchor="middle">3</text><text class="t" x="60" y="1070">Patches: menu, NRPN or OSC -&gt; SD card -&gt; patch of all channels, directly or synchronized to the clock</text>
+</svg>

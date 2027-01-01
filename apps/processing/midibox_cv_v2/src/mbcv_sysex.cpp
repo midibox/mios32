@@ -20,6 +20,7 @@
 #include "app.h"
 #include "mbcv_patch.h"
 #include "mbcv_sysex.h"
+#include "tasks.h"
 
 #include "mbcv_file.h"
 #include "mbcv_file_p.h"
@@ -185,7 +186,11 @@ s32 MBCV_SYSEX_Send(mios32_midi_port_t port, u8 patch)
   sysex_buffer[sysex_buffer_ix++] = 0xf7;
 
   // finally send SysEx stream and return error status
-  return MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, sysex_buffer_ix);
+  MUTEX_MIDIOUT_TAKE;
+  s32 status = MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, sysex_buffer_ix);
+  MUTEX_MIDIOUT_GIVE;
+
+  return status;
 }
 
 
@@ -213,7 +218,11 @@ s32 MBCV_SYSEX_SendAck(mios32_midi_port_t port, u8 ack_code, u8 ack_arg)
   sysex_buffer[sysex_buffer_ix++] = 0xf7;
 
   // finally send SysEx stream and return error status
-  return MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, sysex_buffer_ix);
+  MUTEX_MIDIOUT_TAKE;
+  s32 status = MIOS32_MIDI_SendSysEx(port, (u8 *)sysex_buffer, sysex_buffer_ix);
+  MUTEX_MIDIOUT_GIVE;
+
+  return status;
 }
 
 

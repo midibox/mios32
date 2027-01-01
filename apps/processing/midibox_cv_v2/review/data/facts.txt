@@ -1,0 +1,65 @@
+# source files and lines per folder (application folder only)
+src                                      files=35 lines=9830
+src/components                           files=39 lines=10210
+
+# MIOS32 modules and other makefiles included by the Makefile
+$(MIOS32_PATH)/programming_models/traditional/programming_model.mk
+$(MIOS32_PATH)/modules/app_lcd/$(LCD)/app_lcd.mk
+$(MIOS32_PATH)/modules/midi_router/midi_router.mk
+$(MIOS32_PATH)/modules/midimon/midimon.mk
+$(MIOS32_PATH)/modules/uip/uip.mk
+$(MIOS32_PATH)/modules/uip_task_standard/uip_task_standard.mk
+$(MIOS32_PATH)/modules/esp8266/esp8266.mk
+$(MIOS32_PATH)/modules/fatfs/fatfs.mk
+$(MIOS32_PATH)/modules/file/file.mk
+$(MIOS32_PATH)/modules/random/random.mk
+$(MIOS32_PATH)/modules/aout/aout.mk
+$(MIOS32_PATH)/modules/ws2812/ws2812.mk
+$(MIOS32_PATH)/modules/notestack/notestack.mk
+$(MIOS32_PATH)/modules/msd/msd.mk
+$(MIOS32_PATH)/modules/scs/scs.mk
+$(MIOS32_PATH)/include/makefile/common.mk
+
+# source files of other folders (Makefile)
+
+# FreeRTOS tasks created by the application (file:line: call)
+./src/tasks.c:100: xTaskCreate(TASK_Period_1mS, "1mS", configMINIMAL_STACK_SIZE, NULL, PRIORITY_TASK_PERIOD_1mS, NULL);
+./src/tasks.c:101: xTaskCreate(TASK_Period_1mS_LP, "1mS_LP", configMINIMAL_STACK_SIZE, NULL, PRIORITY_TASK_PERIOD_1mS_LP, NULL);
+./src/tasks.c:102: xTaskCreate(TASK_Period_1mS_LP2, "1mS_LP2", configMINIMAL_STACK_SIZE, NULL, PRIORITY_TASK_PERIOD_1mS_LP2, NULL);
+./src/tasks.c:103: xTaskCreate(TASK_Period_1mS_SD, "1mS_SD", configMINIMAL_STACK_SIZE, NULL, PRIORITY_TASK_PERIOD_1mS_SD, NULL);
+
+# application hooks (APP_*) implemented in the application folder
+extern "C" s32 APP_SYSEX_Parser
+extern "C" s32 APP_SendDebugMessage
+extern "C" void APP_AIN_NotifyChange
+extern "C" void APP_Background
+extern "C" void APP_DIN_NotifyToggle
+extern "C" void APP_ENC_NotifyChange
+extern "C" void APP_Init
+extern "C" void APP_MIDI_NotifyPackage
+extern "C" void APP_MIDI_Tick
+extern "C" void APP_SRIO_ServiceFinish
+extern "C" void APP_SRIO_ServicePrepare
+extern "C" void APP_Tick
+s32 APP_CvBipolarOutputDisplayGet
+s32 APP_CvBipolarOutputDisplaySet
+s32 APP_CvUpdateOverloadStatusGet
+s32 APP_CvUpdateRateFactorGet
+s32 APP_CvUpdateRateFactorSet
+s32 APP_SelectMainLCD
+s32 APP_SelectScopeLCDs
+s32 APP_StopwatchCapture
+s32 APP_StopwatchInit
+s32 APP_StopwatchReset
+void APP_MUTEX_J16_Give
+void APP_MUTEX_J16_Take
+void APP_MUTEX_MIDIIN_Give
+void APP_MUTEX_MIDIIN_Take
+void APP_MUTEX_MIDIOUT_Give
+void APP_MUTEX_MIDIOUT_Take
+void APP_MUTEX_SDCARD_Give
+void APP_MUTEX_SDCARD_Take
+void APP_TASK_Period_1mS
+void APP_TASK_Period_1mS_LP
+void APP_TASK_Period_1mS_LP2
+void APP_TASK_Period_1mS_SD

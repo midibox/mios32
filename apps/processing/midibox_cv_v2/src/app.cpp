@@ -16,6 +16,8 @@
 /////////////////////////////////////////////////////////////////////////////
 
 #include <mios32.h>
+#include <stdarg.h>
+#include <string.h>
 #include <aout.h>
 #include <glcd_font.h>
 #include "tasks.h"
@@ -35,6 +37,7 @@
 #include <app_lcd.h>
 
 #include "terminal.h"
+#include "terminal_ai.h"
 #include "mbcv_hwcfg.h"
 #include "mbcv_sysex.h"
 #include "mbcv_patch.h"
@@ -240,6 +243,9 @@ extern "C" void APP_Tick(void)
 
   // Button Matrix Handler
   MBCV_BUTTON_MATRIX_Handler();
+
+  // buttons and encoders which are operated from the terminal
+  TERMINAL_AI_Tick();
 }
 
 
@@ -271,7 +277,9 @@ extern "C" void APP_MIDI_NotifyPackage(mios32_midi_port_t port, mios32_midi_pack
   // SysEx messages have to be filtered for USB0 and UART0 to avoid data corruption
   // (the SysEx stream would interfere with monitor messages)
   u8 filter_sysex_message = (port == USB0) || (port == UART0);
+  MUTEX_MIDIOUT_TAKE;
   MIDIMON_Receive(port, midi_package, filter_sysex_message);
+  MUTEX_MIDIOUT_GIVE;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -430,6 +438,9 @@ void APP_TASK_Period_1mS_LP(void)
     MIOS32_LCD_Clear();
   }
 
+  // menu buttons which are operated from the terminal
+  TERMINAL_AI_MenuTick();
+
   // call SCS handler
   SCS_Tick();
 
@@ -541,6 +552,8 @@ void APP_TASK_Period_1mS_SD(void)
 	MBCV_FILE_StatusMsgSet("No FAT");
       } else {
 	// create the default files if they don't exist on SD Card
+	// (takes a while for 4 banks with 128 patches each)
+	MBCV_FILE_StatusMsgSet("Create Files");
 	MBCV_FILE_CreateDefaultFiles();
 
 	// disable status message and print patch
@@ -560,6 +573,34 @@ void APP_TASK_Period_1mS(void)
 {
   // e.g. for synched pattern changes
   mbCvEnvironment.tick_1mS();
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Used for all debug messages (DEBUG_MSG, see mios32_config.h)
+// same as MIOS32_MIDI_SendDebugMessage, but takes the MIDI OUT mutex
+/////////////////////////////////////////////////////////////////////////////
+extern "C" s32 APP_SendDebugMessage(const char *format, ...)
+{
+  char str[128];
+  va_list args;
+
+  // same limit as in MIOS32_MIDI_SendDebugMessage
+  if( strlen(format) > 100 )
+    return -1;
+
+  va_start(args, format);
+  vsprintf(str, format, args);
+  va_end(args);
+
+  for(char *c=str; *c; ++c)
+    *c &= 0x7f; // ensure that MIDI protocol won't be violated
+
+  APP_MUTEX_MIDIOUT_Take();
+  s32 status = MIOS32_MIDI_SendDebugString(str);
+  APP_MUTEX_MIDIOUT_Give();
+
+  return status;
 }
 
 

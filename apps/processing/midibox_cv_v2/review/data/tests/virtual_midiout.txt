@@ -1,0 +1,6 @@
+  ok      undisturbed: 538 parameters received
+  ok      no message is mixed with the data of another task: 0 errors
+  ok      with encoders and terminal: 538 of 538 parameters in the right order
+  ok      encoders: 97 changes sent (at least 10), 0 with a wrong number
+  ok      MIOS Studio: 2 of 2 pings answered, 'help' complete
+  ok      all 5 results available

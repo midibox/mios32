@@ -134,7 +134,8 @@ of the default pattern play 4 notes.
 - An application can be busy for some seconds after the boot and ignore
   buttons meanwhile, e.g. MIDIbox SEQ V4 Lite formats an empty SD card
   automatically. A test presses buttons only after such phases.
-- Apps with virtual tests: MIDIbox SEQ V4, MIDIbox SEQ V4 Lite, MIDIbox NG, tutorial 001,
+- Apps with virtual tests: MIDIbox SEQ V4, MIDIbox SEQ V4 Lite, MIDIbox NG, MIDIO128 V3,
+  MIDIbox CV V2, tutorial 001,
   the bootloader updater (`bootloader/updater`: check and update of the
   bootloader in the emulated flash). How it works, the
   models and how to write a test:
@@ -167,7 +168,7 @@ MIOS32_TEST_DEVICE="MIDIbox SEQ V4+" make upload   # a part of the MIDI port nam
 - Without `MIOS32_TEST_DEVICE` or MIOS Studio the device tests are skipped.
   They never run in GitHub CI, which has no device (`GITHUB_ACTIONS=true`
   skips them, and the workflow runs only the compile and virtual levels).
-- Apps with device tests: MIDIbox NG, MIDIbox SEQ V4 and MIDIbox SEQ V4 Lite (tested on
+- Apps with device tests: MIDIbox NG, MIDIO128 V3, MIDIbox CV V2, MIDIbox SEQ V4 and MIDIbox SEQ V4 Lite (tested on
   MBHP_CORE_STM32F4 with MacOS), the bootloader updater (it may write the
   bootloader of the device).
 

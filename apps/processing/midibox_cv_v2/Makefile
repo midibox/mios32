@@ -1,4 +1,53 @@
 # $Id$
+################################################################################
+# MIDIbox CV V2
+#
+# First select the core in bash (sets MIOS32_PATH, the core and the LCD), e.g.:
+#   source ../../../source_me_MBHP_CORE_STM32F4
+# The targets are defined in $(MIOS32_PATH)/include/makefile/common.mk:
+#
+#   make -j10           build project.hex for the selected core
+#                       (objects in project_build/, parallel builds are safe)
+#   make clean          remove project_build/
+#   make cleanall       remove project_build/ and project.hex
+#                       (needed when switching to another core)
+#
+#   make test           compile tests and static checks for the priority
+#                       cores MBHP_CORE_STM32F4 and MBHP_CORE_LPC17: flash/RAM,
+#                       compiler warnings, stack estimate
+#   make test-all       the same for all supported cores, incl. MBHP_CORE_STM32
+#   make test-virtual   tests with a virtual prototype (Renode): boot, sound
+#                       engine, patches, MIDI OUT, remote control
+#   make test-device    test with a physical device (set MIOS32_TEST_DEVICE):
+#                       upload, boot message, terminal, remote control
+#   make upload         the same, to bring a code change onto the device
+#                       The tests build in a temporary folder; project.hex
+#                       and project_build/ are not touched. See ci/README.md
+#
+#   make release VERSION=<version>
+#                       run release.sh: builds all cores and creates
+#                       release/midibox_cv_v2_<version> with the committed
+#                       review (order: skill app-setup, "Release order")
+#   make release RELEASE_DIR=<directory>
+#                       the same with any release folder
+#
+#   make review         show the review in review/ (purpose, memory and
+#                       architecture as infographics), no AI needed;
+#                       REVIEW_OPEN=0 prints the text only
+#   make gen_review     update the measured part of the review (builds all
+#                       cores, memory infographic and tables, runs all
+#                       tests), no AI, cheap
+#   make gen_review_all also let an AI agent rewrite the texts and
+#                       infographics in review/ai (costly, on demand;
+#                       agent: MIOS32_AI_CMD)
+#
+# Helpers for the last build (see $(MIOS32_PATH)/bin):
+#   perl $MIOS32_PATH/bin/memusage.pl --top 20 project_build/project.elf \
+#        project_build/project.bin $MIOS32_PATH/etc/ld/$MIOS32_FAMILY/$MIOS32_PROCESSOR.ld
+#                       flash/RAM per region and the largest symbols
+#   perl $MIOS32_PATH/bin/avstack.pl --path <task or function>
+#                       static stack analysis with the worst-case call path
+################################################################################
 
 ################################################################################
 # following setup taken from environment variables
@@ -32,6 +81,7 @@ THUMB_CPP_SOURCE  = src/app.cpp \
 	 	    src/mbcv_file_p.cpp \
 	 	    src/mbcv_sysex.cpp \
 	  	    src/terminal.cpp \
+	  	    src/terminal_ai.cpp \
 		    src/components/MbCvEnvironment.cpp \
 		    src/components/MbCv.cpp \
 		    src/components/MbCvPatch.cpp \

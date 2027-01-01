@@ -1,0 +1,106 @@
+  ok      query: the core at 'MIOS32' answers (board: MBHP_CORE_STM32F4)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIboxCV V2.001)
+  ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
+  ok      upload of project.hex (exit code 0)
+  ok      query after the upload: the core runs 'MIDIboxCV V2.001'
+Terminal output of 'help' (39 lines):
+  | Welcome to MIDIboxCV V2.001!
+  | Following commands are available:
+  |   system:                           print system info
+  |   memory:                           print memory allocation info
+  |   sdcard:                           print SD Card info
+  |   sdcard_format:                    formats the SD Card (you will be asked for confirmation)
+  |   network:                          print network info
+  |   set dhcp <on|off>:                enables/disables DHCP
+  |   set ip <address>:                 changes IP address
+  |   set netmask <mask>:               changes netmask
+  |   set gateway <address>:            changes gateway address
+  |   set osc_remote <con> <address>:   changes OSC Remote Address
+  |   set osc_remote_port <con> <port>: changes OSC Remote Port (1024..65535)
+  |   set osc_local_port <con> <port>:  changes OSC Local Port (1024..65535)
+  |   set osc_mode <con> <mode>:        changes OSC Transfer Mode (0..4)
+  |   set udpmon <0..4>:                enables UDP monitor (verbose level: 0)
+  |   !<...>                            directly send string to ESP8266
+  |   esp8266 baudrate <baudrate>       changes the baudrate used by the MIOS32 core (current: 115200)
+  |   set midimon <on|off>:             enables/disables the MIDI monitor
+  |   set midimon_filter <on|off>:      enables/disables MIDI monitor filters
+  |   set midimon_tempo <on|off>:       enables/disables the tempo display
+  |   router:                           print MIDI router info
+  |   set router <node> <in-port> <off|channel|all> <out-port> <off|channel|all>: change router setting
+  |   set mclk_in  <in-port>  <on|off>: change MIDI IN Clock setting
+  |   set mclk_out <out-port> <on|off>: change MIDI OUT Clock setting
+  |   set dout <pin> <0|1>:             directly sets DOUT (all or 0..255) to given level (1 or 0)
+  |   set update_rate <1..20>:          sets update rate of sound engine (factor*500 Hz), current: 5
+  |   testaoutpin:    type this command to get further informations about this testmode.
+  |   caliaout:       type this command to get further informations about this testmode.
+  |   testlcdpin:     type this command to get further informations about this testmode.
+  |   save <name>:                      stores current config on SD Card
+  |   load <name>:                      restores config from SD Card
+  |   show:                             shows the current configuration file
+  |   nrpn:                             shows the current NRPN parameters
+  |   msd <on|off>:                     enables Mass Storage Device driver
+  |   ai:                               commands for AI assistants, scripts and tests
+  |   reset:                            resets the MIDIbox (!)
+  |   help:                             this page
+  |   exit:                             (telnet only) exits the terminal
+  ok      help: sent (exit code 0)
+  ok      help: 'Welcome to MIDIboxCV V2.001!'
+  ok      help: 36 commands listed, from 'system' to 'help'
+  ok      SD card is checked and missing files are created (4 s)
+Terminal output of 'sdcard' (card data only, without serial number):
+  | SD Card Informations
+  | ====================
+  | --------------------
+  | CID:
+  | - ManufacturerID:
+  | - OEM AppliID:
+  | - ProdName: SD04G
+  | - ProdRev: 48
+  | - Reserved1: 129
+  | - ManufactDate: 183
+  | - msd_CRC: 0x4a
+  | - Reserved2: 1
+  | --------------------
+  | --------------------
+  | - CSDStruct: 1
+  | - SysSpecVersion: 0
+  | - Reserved1: 0
+  | - TAAC: 14
+  | - NSAC: 0
+  | - MaxBusClkFrec: 50
+  | - CardComdClasses: 1461
+  | - RdBlockLen: 9
+  | - PartBlockRead: 0
+  | - WrBlockMisalign: 0
+  | - RdBlockMisalign: 0
+  | - DSRImpl: 0
+  | - Reserved2: 0
+  | - DeviceSize: 7535
+  | - MaxRdCurrentVDDMin: 0
+  | - MaxRdCurrentVDDMax: 0
+  | - MaxWrCurrentVDDMin: 0
+  | - MaxWrCurrentVDDMax: 0
+  | - DeviceSizeMul: 240
+  | - EraseGrSize: 31
+  | - EraseGrMul: 28
+  | - WrProtectGrSize: 0
+  | - WrProtectGrEnable: 0
+  | - ManDeflECC: 0
+  | - WrSpeedFact: 2
+  | - MaxWrBlockLen: 9
+  | - WriteBlockPaPartial: 0
+  | - Reserved3: 0
+  | - ContentProtectAppli: 0
+  | - FileFormatGrouop: 0
+  | - CopyFlag: 0
+  | - PermWrProtect: 0
+  | - TempWrProtect: 0
+  | - FileFormat: 0
+  | - ECC: 0
+  | - msd_CRC: 0x50
+  | - Reserved4: 1
+  | --------------------
+  | 
+  | ... root directory: 265 entries
+  ok      sdcard: card registers shown (CID and CSD)
+  ok      query: the core still answers after sdcard

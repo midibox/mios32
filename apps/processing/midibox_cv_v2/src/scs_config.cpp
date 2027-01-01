@@ -1356,7 +1356,7 @@ static s32 encHook(s32 incrementer)
 
     u8 bank = value / 128;
     u8 patch = value % 128;
-    s32 status = env->bankLoad(bank, value);
+    s32 status = env->bankLoad(bank, patch);
 
     if( status < 0 ) {
       char buffer[100];

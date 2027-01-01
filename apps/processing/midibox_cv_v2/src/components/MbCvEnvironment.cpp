@@ -17,6 +17,8 @@
 #include <string.h>
 
 #include <mbcv_patch.h>
+#include <mbcv_file_b.h>
+#include <tasks.h>
 
 #include <osc_client.h>
 
@@ -25,7 +27,7 @@
 // Local variables
 /////////////////////////////////////////////////////////////////////////////
 
-#define CV_BANK_NUM 1  // currently only a single bank is available in ROM
+#define CV_BANK_NUM MBCV_FILE_B_NUM_BANKS // banks on SD Card
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -95,6 +97,7 @@ void MbCvEnvironment::updateSpeedFactorSet(u8 _updateSpeedFactor)
 {
     updateSpeedFactor = _updateSpeedFactor;
     mbCvClock.updateSpeedFactor = _updateSpeedFactor;
+    mbCvClock.bpmSet(mbCvClock.bpmGet()); // the clock counter depends on the update rate
 }
 
 
@@ -267,6 +270,8 @@ s32 MbCvEnvironment::bankLoad(u8 bank, u8 patch, bool forceImmediateChange)
     DEBUG_MSG("[CV_BANK_PatchRead] read patch %c%03d\n", 'A'+bank, patch+1);
 #endif
 
+    s32 status = 0;
+
     if( mbCvPatch.synchedChange && !forceImmediateChange ) {
         // request change
         MIOS32_IRQ_Disable();
@@ -280,7 +285,7 @@ s32 MbCvEnvironment::bankLoad(u8 bank, u8 patch, bool forceImmediateChange)
         mbCvPatch.patchNum = patch;
 
         // file operation
-        MBCV_PATCH_Load(bank, patch);
+        status = MBCV_PATCH_Load(bank, patch);
 
 #if 0
         // update patch structures
@@ -303,7 +308,7 @@ s32 MbCvEnvironment::bankLoad(u8 bank, u8 patch, bool forceImmediateChange)
         MIOS32_IRQ_Enable();
     }
 
-    return 0; // no error
+    return status;
 }
 
 
@@ -533,6 +538,9 @@ void MbCvEnvironment::midiSendGlobalNRPNDump(mios32_midi_port_t port)
 /////////////////////////////////////////////////////////////////////////////
 void MbCvEnvironment::midiSendNRPN(mios32_midi_port_t port, u16 nrpnNumber, u16 value)
 {
+    // the messages of a NRPN value must not be mixed with the ones of other tasks
+    MUTEX_MIDIOUT_TAKE;
+
     // set new active port
     activeNrpnReceivePort = port;
 
@@ -560,6 +568,8 @@ void MbCvEnvironment::midiSendNRPN(mios32_midi_port_t port, u16 nrpnNumber, u16 
         MIOS32_MIDI_SendCC(port, Chn1, 0x06, nrpnValueMsb);
         MIOS32_MIDI_SendCC(port, Chn1, 0x26, nrpnValueLsb);                    
     }
+
+    MUTEX_MIDIOUT_GIVE;
 }
 
 
