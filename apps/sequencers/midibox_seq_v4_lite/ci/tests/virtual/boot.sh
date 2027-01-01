@@ -8,6 +8,8 @@
 #    SEQ_TASK_Period1S() of ../midibox_seq_v4): the session DEF_V4L is created
 #    before the buttons are pressed (in Renode from 6.4 s to 9.4 s, the UI
 #    doesn't react meanwhile)
+#  - the session contains the quick selections (track length and loop) of
+#    MIDIbox SEQ V4, which can open the session as well (SEQ-TODO-7)
 #  - the default pattern is empty (V4 Lite tracks start in Combined mode
 #    without gates): GP1, GP5, GP9 and GP13 set the steps 1, 5, 9 and 13 of
 #    G1T1, the GP LEDs show them
@@ -57,6 +59,8 @@ echo "LEDS_READY"
 sysbus ReadBytes $leds 8
 $(renode_terminal_cmd help)
 emulation RunFor "00:00:07"
+$(renode_terminal_cmd "read /SESSIONS/DEF_V4L/MBSEQ_C.V4" | awk '/WriteChar/ && ++n == 8 { sub(/0x00/, "0x01") } { print }') # type 0x01: file browser of MIOS Studio
+emulation RunFor "00:00:03"
 $(for b in $gp; do printf 'sysbus.spi2.srio MatrixPress %d\nemulation RunFor "00:00:00.05"\nsysbus.spi2.srio MatrixRelease %d\nemulation RunFor "00:00:00.05"\n' $b $b; done)
 echo "LEDS_GP"
 sysbus ReadBytes $leds 8
@@ -108,13 +112,28 @@ sed -n '1,3p;$p' "$TEST_OUT/terminal.txt" | sed 's/^/  | /'
 check "terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4L'" $(grep -q '^Welcome to MIDIbox SEQ V4L' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
 check "terminal: the help page lists the commands, from 'system' to 'help'" \
   $(grep -q '^  system: ' "$TEST_OUT/terminal.txt" && grep -q '^  help: *this page' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
-# auto-format: the session is stored (virtual time in ms) before the GP presses at 11 s
+# auto-format: the session is stored (virtual time in ms) before the file is read at 11 s
 stored=$(awk 'NR == 1 { printf "%d", $1 }' "$session")
 check "SD card: initial session created by the auto-format before the buttons are pressed (after ${stored:-?} ms, expected < 11000)" \
   $(( ${stored:-99999} < 11000 ))
 
+# answers of the file browser (type 0x41): "r<address> <32 bytes as hex>"
+quicksel=$(python3 - "$midi" <<'P'
+import re, sys
+d = open(sys.argv[1], "rb").read()
+f = b"".join(bytes.fromhex(m.group(1).decode()) for m in
+             re.finditer(rb"\xf0\x00\x00\x7e\x32.\x0d\x41r[0-9A-F]{8} ([0-9A-F]+)", d, re.S))
+print("\n".join(l for l in f.decode("latin1").splitlines() if l.startswith("QuickSel")))
+P
+)
+echo "$quicksel" | sed 's/^/  | /'
+check "SD card: the session contains the quick selections of MIDIbox SEQ V4" \
+  $([[ "$quicksel" == "QuickSelLength 4 8 16 24 32 64 128 256
+QuickSelLoopLength 4 8 12 16 16 32 32 32
+QuickSelLoopLoop 1 5 9 13 1 1 17 25" ]] && echo 1 || echo 0)
+
 # MIDI OUT1 without the SysEx messages of the terminal
-bytes=$(od -An -v -tx1 "$midi" 2>/dev/null | xargs | perl -pe 's/\bf0 (?:(?!f7)[0-9a-f]{2} )*f7\b ?//g')
+bytes=$(od -An -v -tx1 "$midi" 2>/dev/null | tr -s ' \n' ' ' | sed 's/^ //' | perl -pe 's/\bf0 (?:(?!f7)[0-9a-f]{2} )*f7\b ?//g')
 first=${bytes%% *}
 clocks=$(echo "$bytes" | tr ' ' '\n' | grep -c '^f8$')
 check "PLAY: MIDI Start (FA) is the first byte at MIDI OUT1 (got: ${first:-nothing})" $(( $([[ "$first" == "fa" ]] && echo 1 || echo 0) ))
