@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="587" viewBox="0 0 1000 587" role="img" aria-labelledby="t d">
+<title id="t">MIDIO128 V3 - what it is</title>
+<desc id="d">Inputs, outputs, functions and connections of MIDIO128 V3.</desc>
+<style>
+  svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bg { fill: #ffffff; }
+  .title { font-size: 20px; font-weight: 600; fill: #191919; }
+  .sub, .s { font-size: 12px; fill: #666666; }
+  .sub { font-size: 13px; }
+  .h { font-size: 15px; font-weight: 600; fill: #191919; }
+  .lt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .bt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .t { font-size: 12px; fill: #191919; }
+  .tt { font-size: 12px; font-weight: 600; fill: #191919; }
+  .sep { stroke: #e3e3e3; stroke-width: 1; }
+  .b1, .b2, .b3, .b4, .b5 { fill-opacity: 0.08; stroke-width: 1.5; }
+  .b1 { fill: #257de0; stroke: #257de0; }
+  .b2 { fill: #f47230; stroke: #f47230; }
+  .b3 { fill: #00b894; stroke: #00b894; }
+  .b4 { fill: #f2a600; stroke: #f2a600; }
+  .b5 { fill: #ee7fac; stroke: #ee7fac; }
+  .badge { fill: #191919; }
+  .bn { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  .arrow { stroke: #666666; stroke-width: 2; fill: none; }
+  .head { fill: #666666; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    .title, .h, .lt, .bt, .t, .tt { fill: #efefef; }
+    .sub, .s { fill: #9c9c9c; }
+    .sep { stroke: #3a3a3a; }
+    .b1 { fill: #338ced; stroke: #338ced; }
+    .b2 { fill: #e76624; stroke: #e76624; }
+    .b3 { fill: #00a888; stroke: #00a888; }
+    .b4 { fill: #d28e05; stroke: #d28e05; }
+    .b5 { fill: #e24d8b; stroke: #e24d8b; }
+    .badge { fill: #efefef; }
+    .bn { fill: #191919; }
+    .arrow { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="head" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+<text class="title" x="30" y="40">MIDIO128 V3 - what it is</text>
+<text class="sub" x="30" y="64">Many contacts to MIDI, and MIDI to many switched outputs, configured with a patch file.</text>
+<text class="h" x="30" y="100">Inputs (blue)</text>
+<rect class="b1" x="30" y="114" width="250" height="68" rx="6"/>
+<text class="bt" x="42" y="135">Buttons and switches</text>
+<text class="s" x="42" y="154">up to 128 digital inputs (DIN):</text>
+<text class="s" x="42" y="171">buttons, pedals, organ stops</text>
+<rect class="b1" x="30" y="192" width="250" height="68" rx="6"/>
+<text class="bt" x="42" y="213">Scan matrices</text>
+<text class="s" x="42" y="232">up to 16 matrices of 8x8 contacts,</text>
+<text class="s" x="42" y="249">e.g. organ manuals</text>
+<rect class="b1" x="30" y="270" width="250" height="68" rx="6"/>
+<text class="bt" x="42" y="291">Pots and faders</text>
+<text class="s" x="42" y="310">up to 6 at the core module,</text>
+<text class="s" x="42" y="327">up to 128 at two AINSER64 modules</text>
+<rect class="b1" x="30" y="348" width="250" height="51" rx="6"/>
+<text class="bt" x="42" y="369">MIDI and OSC events</text>
+<text class="s" x="42" y="388">from a DAW, a keyboard, an app</text>
+<text class="h" x="720" y="100">Outputs (aqua)</text>
+<rect class="b3" x="720" y="114" width="250" height="68" rx="6"/>
+<text class="bt" x="732" y="135">Switched outputs</text>
+<text class="s" x="732" y="154">up to 128 digital outputs (DOUT):</text>
+<text class="s" x="732" y="171">LEDs, lamps, relays, organ pipes</text>
+<rect class="b3" x="720" y="192" width="250" height="51" rx="6"/>
+<text class="bt" x="732" y="213">MIDI events</text>
+<text class="s" x="732" y="232">to synths, sound modules, a DAW</text>
+<rect class="b3" x="720" y="253" width="250" height="51" rx="6"/>
+<text class="bt" x="732" y="274">OSC events</text>
+<text class="s" x="732" y="293">via Ethernet to apps and computers</text>
+<text class="h" x="320" y="100">MIDIO128 V3 (orange)</text>
+<rect class="b2" x="320" y="114" width="360" height="68" rx="6"/>
+<text class="bt" x="332" y="135">Input to MIDI</text>
+<text class="s" x="332" y="154">own On and Off event and ports for each input pin</text>
+<text class="s" x="332" y="171">modes: normal, on only, toggle</text>
+<rect class="b2" x="320" y="192" width="360" height="68" rx="6"/>
+<text class="bt" x="332" y="213">MIDI to output</text>
+<text class="s" x="332" y="232">own event and ports for each output pin</text>
+<text class="s" x="332" y="249">optional: outputs follow the input pins directly</text>
+<rect class="b2" x="320" y="270" width="360" height="68" rx="6"/>
+<text class="bt" x="332" y="291">MIDI file player and recorder</text>
+<text class="s" x="332" y="310">plays the songs of the SD card: all, single, loop</text>
+<text class="s" x="332" y="327">MIDI clock master or slave</text>
+<rect class="b2" x="320" y="348" width="360" height="51" rx="6"/>
+<text class="bt" x="332" y="369">MIDI tools</text>
+<text class="s" x="332" y="388">router with 16 nodes, MIDI monitor</text>
+<line class="arrow" x1="284" y1="210" x2="316" y2="210" marker-end="url(#ah)"/>
+<line class="arrow" x1="684" y1="210" x2="716" y2="210" marker-end="url(#ah)"/>
+<rect class="b4" x="30" y="417" width="305" height="85" rx="6"/>
+<text class="bt" x="42" y="438">SD card (yellow)</text>
+<text class="s" x="42" y="457">.MIO patch (text, CSV), .MID songs</text>
+<text class="s" x="42" y="474">file browser of MIOS Studio; USB disk</text>
+<text class="s" x="42" y="491">(LPC1769, STM32F103)</text>
+<rect class="b4" x="347" y="417" width="305" height="85" rx="6"/>
+<text class="bt" x="359" y="438">Connections (yellow)</text>
+<text class="s" x="359" y="457">4 USB MIDI ports</text>
+<text class="s" x="359" y="474">MIDI IN/OUT 1-4 (3 on the STM32F103)</text>
+<text class="s" x="359" y="491">4 OSC ports (Ethernet)</text>
+<rect class="b4" x="664" y="417" width="305" height="85" rx="6"/>
+<text class="bt" x="676" y="438">Operation (yellow)</text>
+<text class="s" x="676" y="457">menu: 2x20 LCD, 6 buttons, encoder</text>
+<text class="s" x="676" y="474">MIOS terminal, patch dumps via SysEx</text>
+<text class="s" x="676" y="491">works without LCD</text>
+<rect class="b5" x="30" y="512" width="940" height="51" rx="6"/>
+<text class="bt" x="42" y="533">Core modules (magenta)</text>
+<text class="s" x="42" y="552">MBHP_CORE_STM32F4 (STM32F407), MBHP_CORE_LPC17 (LPC1769), MBHP_CORE_STM32 (STM32F103), with shift registers on DINX4 and DOUTX4 modules</text>
+</svg>

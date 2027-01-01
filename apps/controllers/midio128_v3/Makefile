@@ -23,9 +23,20 @@
 #
 #   make release VERSION=<version>
 #                       run release.sh: builds all cores and creates
-#                       release/midio128_v3_<version>
+#                       release/midio128_v3_<version> with the committed
+#                       review (order: skill app-setup, "Release order")
 #   make release RELEASE_DIR=<directory>
 #                       the same with any release folder
+#
+#   make review         show the review in review/ (purpose, memory and
+#                       architecture as infographics), no AI needed;
+#                       REVIEW_OPEN=0 prints the text only
+#   make gen_review     update the measured part of the review (builds all
+#                       cores, memory infographic and tables, runs all
+#                       tests), no AI, cheap
+#   make gen_review_all also let an AI agent rewrite the texts and
+#                       infographics in review/ai (costly, on demand;
+#                       agent: MIOS32_AI_CMD)
 #
 # Helpers for the last build (see $(MIOS32_PATH)/bin):
 #   perl $MIOS32_PATH/bin/memusage.pl --top 20 project_build/project.elf \

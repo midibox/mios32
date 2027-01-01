@@ -2746,36 +2746,6 @@ Am besten innerhalb von OPTIONS
 
 ---
 
-OSC: avoid a possible deadlock between incoming and outgoing OSC messages
-(modules/uip_task_standard)
-
-Found by code review, not observed yet. It could happen if OSC notes are received while the
-sequencer plays a track which is assigned to an OSC port. Two tasks take the same mutexes in the
-opposite order:
-
-- the network task holds `MUTEX_UIP` while it forwards a received MIDI event, e.g. to the MIDI router,
-  which takes `MUTEX_MIDIOUT`
-- the sequencer task holds `MUTEX_MIDIOUT` while `OSC_SERVER_SendPacket()` takes `MUTEX_UIP`
-
-The UDP monitor (`set udpmon`) is affected as well, because it prints messages while `MUTEX_UIP` is
-held. Possible solution: the network task forwards received events and prints messages after it has
-released `MUTEX_UIP`, as already done for the DHCP messages.
-
----
-
-SD Card: avoid a possible deadlock between the MIDI file export and the file browser of MIOS Studio
-
-Found by code review, not observed yet. It could happen if MIOS Studio accesses files on the SD Card
-while a MIDI file is exported. Two tasks take the same mutexes in the opposite order:
-
-- `SEQ_MIDEXP_GenerateFile()` (core/seq_midexp.c) takes `MUTEX_SDCARD`, then `MUTEX_MIDIOUT`
-- `TERMINAL_ParseFilebrowser()` (core/seq_terminal.c) takes `MUTEX_MIDIOUT`, then `MUTEX_SDCARD`
-
-Possible solution: the export takes `MUTEX_MIDIOUT` first. Before this, check that it's never called
-while `MUTEX_SDCARD` is already held, and that no other function uses the opposite order.
-
----
-
 ## Wishlist for MIDIbox SEQ V4 Plus
 
 V4 Plus will require a STM32F4 core which offers much more memory.

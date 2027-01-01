@@ -53,4 +53,11 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
 
 ## Tests
 
-See `ci/README.md`. No device test and no review yet.
+See `ci/README.md`. No boot test and no device test yet. Review: `review/`.
+
+## Findings from reading the code (not fixed, not tested)
+
+- `MIDIO_MATRIX_GetRow()` (`src/midio_matrix.c`) uses `break` instead of `continue` while a
+  matrix is debounced: the matrices behind it aren't scanned meanwhile, and pin changes of
+  their DIN registers reach `MIDIO_DIN_NotifyToggle()`.
+- `DebounceCtr` of the .MIO file is stored, but not used (matrices: fixed 10 scans).
