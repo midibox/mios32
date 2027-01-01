@@ -1,0 +1,24 @@
+# Configuration of ci/tests/virtual/matrix.sh: two 8x8 button matrices
+RESET_HW
+LCD "%C@(1:1:1)MATRIX TEST"
+DIN_MATRIX n=1 rows=8 inverted_sel=0 sr_dout_sel1=1 sr_din1=1
+DIN_MATRIX n=2 rows=8 inverted_sel=0 sr_dout_sel1=2 sr_din1=2
+EVENT_BUTTON_MATRIX id=1 type=NoteOn chn=3 key=48
+EVENT_BUTTON_MATRIX id=2 type=NoteOn chn=4 key=48
+# normal buttons at the DIN pins of both matrices: must never send an event
+EVENT_BUTTON id=1 type=NoteOn chn=1 key=36
+EVENT_BUTTON id=2 type=NoteOn chn=1 key=37
+EVENT_BUTTON id=3 type=NoteOn chn=1 key=38
+EVENT_BUTTON id=4 type=NoteOn chn=1 key=39
+EVENT_BUTTON id=5 type=NoteOn chn=1 key=40
+EVENT_BUTTON id=6 type=NoteOn chn=1 key=41
+EVENT_BUTTON id=7 type=NoteOn chn=1 key=42
+EVENT_BUTTON id=8 type=NoteOn chn=1 key=43
+EVENT_BUTTON id=9 type=NoteOn chn=1 key=44
+EVENT_BUTTON id=10 type=NoteOn chn=1 key=45
+EVENT_BUTTON id=11 type=NoteOn chn=1 key=46
+EVENT_BUTTON id=12 type=NoteOn chn=1 key=47
+EVENT_BUTTON id=13 type=NoteOn chn=1 key=48
+EVENT_BUTTON id=14 type=NoteOn chn=1 key=49
+EVENT_BUTTON id=15 type=NoteOn chn=1 key=50
+EVENT_BUTTON id=16 type=NoteOn chn=1 key=51

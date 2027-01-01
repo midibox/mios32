@@ -774,8 +774,9 @@ s32 MBNG_MATRIX_GetRow(void)
       u16 changed = sr_value ^ button_row[matrix][row];
 
       // ignore as long as debounce counter running
+      // (but continue with the other matrices: their DIN changes have to be cleared in each scan)
       if( button_debounce_ctr[matrix] )
-	break;
+	continue;
 
       // add them to existing notifications
       button_row_changed[matrix][row] |= (changed << 0);

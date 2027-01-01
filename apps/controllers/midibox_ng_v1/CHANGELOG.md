@@ -45,6 +45,11 @@ Existing patches can be used without changes.
   - MBHP_CORE_LPC17 and MBHP_CORE_STM32: a .NGR script which triggers such an element was
     executed again and again
 
+- patches with more than one button matrix (DIN_MATRIX): if buttons of several matrices were
+  played at the same time, buttons of the second and the following matrices could be ignored,
+  and events of other buttons (EVENT_BUTTON) could be sent by mistake. Patches with a single
+  matrix are not affected
+
 - .NGR scripts on MBHP_CORE_LPC17 and MBHP_CORE_STM32: the LOAD command had no effect. Now the
   patch is loaded like on MBHP_CORE_STM32F4. Snapshots can be loaded and saved with exec_meta
 

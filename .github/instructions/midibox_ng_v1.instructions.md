@@ -93,6 +93,11 @@ settings: "MIOS32"). For stress tests with MIOS Studio: wait after `load`, the
 missing until then), and don't send `sdcard` faster than its directory listing
 is printed. `load` of a patch with `.NGL` file can write its `.BIN` file.
 
+Button matrices: `MBNG_MATRIX_GetRow()` has to read all matrices in every scan, also
+while one of them is debounced (`continue`, not `break`). Otherwise the DIN changes of
+the following ones aren't cleared and reach the normal button handler. Test:
+`virtual/matrix`.
+
 Input debugging on hardware: with `set debug on` and a patch without `ENC` and
 matrix definitions each DIN pin change prints `MBNG_DIN_NotifyToggle(<pin>, ..)`
 (pin 1 = D0 of the first DIN register). Test setup of the maintainer: DIO_MATRIX
