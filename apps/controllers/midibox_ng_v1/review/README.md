@@ -8,26 +8,26 @@ Measured 2027-01-01, commit `d595eefa` (`make gen_review`) · AI part 2027-01-01
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
-| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 14s |
-| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline | 11s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | boots with an empty SD card: default files, terminal, button, LED, MIDI IN and OUT | 19s, 10 of 10 checks ok |
+| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 9s |
+| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline | 7s, 3 of 3 checks ok |
+| ✅ passed | `virtual/boot` | boots with an empty SD card: default files, terminal, button, LED, MIDI IN and OUT | 16s, 10 of 10 checks ok |
 | ✅ passed | `virtual/patch` | loads a patch with labels and script: encoder, buttons, LEDs, LCD, script | 13s, 12 of 12 checks ok |
-| ✅ passed | `virtual/locks` | terminal command while the SD card is loaded: no deadlock (NG-TODO-1) | 14s, 4 of 4 checks ok |
-| ✅ passed | `virtual/notes` | notes received while patches are loaded by a script: no deadlock, nothing lost (NG-TODO-1) | 31s, 5 of 5 checks ok |
-| ✅ passed | `virtual/locks_lcd` | terminal command while a script updates the LCD: no deadlock (NG-TODO-3) | 39s, 3 of 3 checks ok |
-| ✅ passed | `virtual/locks_snapshot` | terminal command while the menu stores a snapshot: waits for the SD card (NG-TODO-4) | 17s, 4 of 4 checks ok |
-| ✅ passed | `virtual/locks_msd` | USB mass storage is enabled during an access to the SD card: no deadlock (NG-TODO-11) | 16s, 3 of 3 checks ok |
-| ✅ passed | `virtual/menu_redraw` | a patch is loaded while the menu is open: the menu is still displayed (NG-TODO-3) | 26s, 4 of 4 checks ok |
-| ✅ passed | `virtual/sysex_ack` | SysEx acknowledges of MIOS32 aren't mixed with the MIDI events of a script (MIOS32-TODO-8) | 19s, 3 of 3 checks ok |
-| ✅ passed | `virtual/forward` | nested forwards through radio groups: order of the MIDI events, stack use (NG-TODO-5) | 14s, 5 of 5 checks ok |
+| ✅ passed | `virtual/locks` | terminal command while the SD card is loaded: no deadlock (NG-TODO-1) | 12s, 4 of 4 checks ok |
+| ✅ passed | `virtual/notes` | notes received while patches are loaded by a script: no deadlock, nothing lost (NG-TODO-1) | 27s, 5 of 5 checks ok |
+| ✅ passed | `virtual/locks_lcd` | terminal command while a script updates the LCD: no deadlock (NG-TODO-3) | 35s, 3 of 3 checks ok |
+| ✅ passed | `virtual/locks_snapshot` | terminal command while the menu stores a snapshot: waits for the SD card (NG-TODO-4) | 40s, 4 of 4 checks ok |
+| ✅ passed | `virtual/locks_msd` | USB mass storage is enabled during an access to the SD card: no deadlock (NG-TODO-11) | 25s, 3 of 3 checks ok |
+| ✅ passed | `virtual/menu_redraw` | a patch is loaded while the menu is open: the menu is still displayed (NG-TODO-3) | 18s, 4 of 4 checks ok |
+| ✅ passed | `virtual/sysex_ack` | SysEx acknowledges of MIOS32 aren't mixed with the MIDI events of a script (MIOS32-TODO-8) | 17s, 3 of 3 checks ok |
+| ✅ passed | `virtual/forward` | nested forwards through radio groups: order of the MIDI events, stack use (NG-TODO-5) | 12s, 5 of 5 checks ok |
 | ✅ passed | `virtual/files` | labels, snapshots and LOAD while a file is read (NG-TODO-7, 8) | 17s, 12 of 12 checks ok |
-| ✅ passed | `virtual/upload` | file upload of MIOS Studio, also if other files are opened meanwhile (MIOS32-TODO-5) | 17s, 5 of 5 checks ok |
-| ✅ passed | `virtual/sections` | script sections which start other sections, LOAD: order, endless scripts, stack use (NG-TODO-2) | 18s, 15 of 15 checks ok |
-| ✅ passed | `virtual/values` | values in scripts: SysEx variables, PitchBend, NRPN, large and invalid values (NG-TODO-9) | 26s, 15 of 15 checks ok |
+| ✅ passed | `virtual/upload` | file upload of MIOS Studio, also if other files are opened meanwhile (MIOS32-TODO-5) | 16s, 5 of 5 checks ok |
+| ✅ passed | `virtual/sections` | script sections which start other sections, LOAD: order, endless scripts, stack use (NG-TODO-2) | 19s, 15 of 15 checks ok |
+| ✅ passed | `virtual/values` | values in scripts: SysEx variables, PitchBend, NRPN, large and invalid values (NG-TODO-9) | 23s, 15 of 15 checks ok |
 | ✅ passed | `virtual/errors` | script with wrong lines: they are reported and skipped, all others are executed (NG-TODO-6) | 18s, 13 of 13 checks ok |
-| ⏭️ skipped | `device/boot` | upload to a MIDIbox, boot message, terminal help and sdcard | MIOS32_TEST_DEVICE not set: no device connected |
+| ✅ passed | `device/boot` | upload to a MIDIbox, boot message, terminal help and sdcard | 26s, 9 of 9 checks ok |
 
-18 expected · 17 passed · 0 failed · 1 not run · cores: STM32F407, LPC1769, STM32F103
+18 expected · 18 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
 <details><summary>Output of <code>compile/memcheck</code>: passed</summary>
 
@@ -648,17 +648,152 @@ Sections and their CC events:
 
 </details>
 
-<details><summary>Output of <code>device/boot</code>: skipped</summary>
+<details><summary>Output of <code>device/boot</code>: passed</summary>
 
 ```text
-MIOS32_TEST_DEVICE isn't set (part of the MIDI port name of the device), skipped
+  ok      query: the core at 'MIDIbox NG Anschluss 1' answers (board: MBHP_CORE_LPC17)
+Build for MBHP_CORE_LPC17: <test-output>/device/boot/MBHP_CORE_LPC17/project.hex (MIDIbox NG V1.038)
+  ok      board check: project.hex was built for MBHP_CORE_LPC17, the device is a MBHP_CORE_LPC17
+  ok      upload of project.hex (exit code 0)
+  ok      query after the upload: the core runs 'MIDIbox NG V1.038'
+Terminal output of 'help' (71 lines):
+  | Welcome to MIDIbox NG V1.038!
+  | Following commands are available:
+  |   system:                           print system info
+  |   memory:                           print memory allocation info
+  |   sdcard:                           print SD Card info
+  |   sdcard_format:                    formats the SD Card (you will be asked for confirmation)
+  |   network:                          print network info
+  |   set dhcp <on|off>:                enables/disables DHCP
+  |   set ip <address>:                 changes IP address
+  |   set netmask <mask>:               changes netmask
+  |   set gateway <address>:            changes gateway address
+  |   set osc_remote <con> <address>:   changes OSC Remote Address
+  |   set osc_remote_port <con> <port>: changes OSC Remote Port (1024..65535)
+  |   set osc_local_port <con> <port>:  changes OSC Local Port (1024..65535)
+  |   set osc_mode <con> <mode>:        changes OSC Transfer Mode (0..4)
+  |   set udpmon <0..4>:                enables UDP monitor (verbose level: 0)
+  |   keyboard <1|2> (or kb <1|2>):     print current configuration of given keyboard number
+  |   set kb <1|2> debug <on|off>:      enables/disables debug mode (not stored in EEPROM)
+  |   set kb <1|2> note_offset <0-127>: selects the note offset (transpose)
+  |   set kb <1|2> rows <0-16>:         how many rows should be scanned? (0=off)
+  |   set kb <1|2> velocity <on|off>:   keyboard supports break and make contacts
+  |   set kb <1|2> release_velocity <on|off>: keyboard supports NoteOff velocity
+  |   set kb <1|2> optimized <on|off>:        make contacts only scanned if break contacts activated
+  |   set kb <1|2> dout_sr1 <0-32>:            selects first DOUT shift register (0=off)
+  |   set kb <1|2> dout_sr2 <0-32>:            selects second DOUT shift register (0=off)
+  |   set kb <1|2> din_sr1 <0-32>:             selects first DIN shift register (0=off)
+  |   set kb <1|2> din_sr2 <0-32>:             selects second DIN shift register (0=off)
+  |   set kb <1|2> din_key_offset <0-127>:    selects the key offset between DIN1 and DIN2
+  |   set kb <1|2> din_inverted <on|off>:     DINs inverted?
+  |   set kb <1|2> break_inverted <on|off>:   Only break contacts inverted?
+  |   set kb <1|2> make_debounced <on|off>:   Make contacts will be debounced
+  |   set kb <1|2> break_is_make <on|off>:    Break contact will act like Make and trigger a note
+  |   set kb <1|2> delay_fastest <0-65535>:   fastest delay for velocity calculation
+  |   set kb <1|2> delay_fastest_black_keys <0-65535>: optional fastest delay for black keys
+  |   set kb <1|2> delay_fastest_release <0-65535>: opt. fastest release delay for velocity calculation
+  |   set kb <1|2> delay_fastest_release_black_keys <0-65535>: opt.fastest release delay for black keys
+  |   set kb <1|2> delay_slowest <0-65535>:   slowest delay for velocity calculation
+  |   set kb <1|2> delay_slowest_release <0-65535>: slowest release delay for velocity calculation
+  |   set midimon <on|off>:             enables/disables the MIDI monitor
+  |   set midimon_filter <on|off>:      enables/disables MIDI monitor filters
+  |   set midimon_tempo <on|off>:       enables/disables the tempo display
+  |   router:                           print MIDI router info
+  |   set router <node> <in-port> <off|channel|all> <out-port> <off|channel|all>: change router setting
+  |   set mclk_in  <in-port>  <on|off>: change MIDI IN Clock setting
+  |   set mclk_out <out-port> <on|off>: change MIDI OUT Clock setting
+  |   testaoutpin:    type this command to get further informations about this testmode.
+  |   caliaout:       type this command to get further informations about this testmode.
+  |   testlcdpin:     type this command to get further informations about this testmode.
+  |   set dout <pin> <0|1>:             directly sets DOUT (all or 0..255) to given level (1 or 0)
+  |   show douts:                       prints the current DOUT patterns
+  |   set debug <on|off>:               enables debug messages (current: on)
+  |   set autoload <on|off>:            enables autoload after filebrowser upload (current: on)
+  |   save <name>:                      stores current config on SD Card
+  |   load <name>:                      restores config from SD Card
+  |   save_ngk <name>:                  only store keyboard calibration data
+  |   show file:                        shows the current configuration file
+  |   show pool:                        shows the items of the event pool
+  |   show poolbin:                     shows the event pool in binary format
+  |   show id <element>:<id>            shows informations about the given element id (e.g. BUTTON:1)
+  |   show hw_id <element>:<hw_id>      shows informations about the given element hw_id (e.g. BUTTON:1)
+  |   show ngr_tokens:                  shows .NGR token information
+  |   lcd <string>:                     directly prints a string on LCD (can be formatted!)
+  |   run [<section>] [<value>]:        executes the .NGR script with the optional section and value
+  |   ngr_value:                        value used for 'run' (without parameter) and 'ngr' (is: 0)
+  |   ngr_section:                      section used for 'run' (without parameter) and 'ngr' (is: 0)
+  |   ngr <command>:                    directly executes a NGR command
+  |   ngc <command>:                    directly executes a NGC command
+  |   msd <on|off>:                     enables Mass Storage Device driver
+  |   reset:                            resets the MIDIbox (!)
+  |   help:                             this page
+  |   exit:                             (telnet only) exits the terminal
+  ok      help: sent (exit code 0)
+  ok      help: 'Welcome to MIDIbox NG V1.038!'
+  ok      help: 69 commands listed, from 'system' to 'help'
+Terminal output of 'sdcard' (card data only, without serial number):
+  | SD Card Informations
+  | ====================
+  | --------------------
+  | CID:
+  | - ManufacturerID:
+  | - OEM AppliID:
+  | - ProdName: SMI  
+  | - ProdRev: 0
+  | - Reserved1: 1
+  | - ManufactDate: 182
+  | - msd_CRC: 0x04
+  | - Reserved2: 1
+  | --------------------
+  | --------------------
+  | - CSDStruct: 0
+  | - SysSpecVersion: 0
+  | - Reserved1: 0
+  | - TAAC: 47
+  | - NSAC: 0
+  | - MaxBusClkFrec: 50
+  | - CardComdClasses: 1461
+  | - RdBlockLen: 10
+  | - PartBlockRead: 1
+  | - WrBlockMisalign: 0
+  | - RdBlockMisalign: 0
+  | - DSRImpl: 0
+  | - Reserved2: 0
+  | - DeviceSize: 3827
+  | - MaxRdCurrentVDDMin: 5
+  | - MaxRdCurrentVDDMax: 5
+  | - MaxWrCurrentVDDMin: 5
+  | - MaxWrCurrentVDDMax: 5
+  | - DeviceSizeMul: 7
+  | - EraseGrSize: 31
+  | - EraseGrMul: 29
+  | - WrProtectGrSize: 31
+  | - WrProtectGrEnable: 0
+  | - ManDeflECC: 0
+  | - WrSpeedFact: 5
+  | - MaxWrBlockLen: 10
+  | - WriteBlockPaPartial: 0
+  | - Reserved3: 0
+  | - ContentProtectAppli: 0
+  | - FileFormatGrouop: 0
+  | - CopyFlag: 0
+  | - PermWrProtect: 0
+  | - TempWrProtect: 0
+  | - FileFormat: 0
+  | - ECC: 0
+  | - msd_CRC: 0x41
+  | - Reserved4: 1
+  | --------------------
+  | 
+  | ... root directory: 12 entries
+  ok      sdcard: card registers shown (CID and CSD)
+  ok      query: the core still answers after sdcard
 ```
 
 </details>
 
 ## Findings
 
-- ⬜ 1 of 18 tests didn't run: `device/boot`.
 - ⚠️ Memory nearly full (≥ 90 %): LPC1769: RAM 100 % (0.1 KB free), RAMAHB 97 % (0.9 KB free); STM32F103: RAM 98 % (1.6 KB free).
 - ⚠️ Stack estimate above the configured size (static worst case): STM32F407 3 of 4 tasks (up to 122 %); LPC1769 3 of 4 tasks (up to 132 %); STM32F103 2 of 4 tasks (up to 113 %). Details: `data/stack_<core>.txt`.
 - ℹ️ Compiler warnings: STM32F407 60, LPC1769 23, STM32F103 21.
