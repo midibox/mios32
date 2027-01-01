@@ -41,6 +41,16 @@
 #   device_define <core> <define>
 #       prints the value of a define of mios32/mios32_config.h for <core>,
 #       e.g. MIOS32_LCD_BOOT_MSG_LINE1 (the first line of the query answer)
+#   device_ai_cmd <name> <command>, device_ai_wait <seconds>
+#       collects terminal commands "ai ..." (remote control of buttons and
+#       encoders, content of the display), they are executed by device_ai_run
+#   device_ai_run <min. free stack>
+#       waits until the application is ready, then executes the commands and the
+#       common checks: each command is answered without timeout, free stack of all
+#       tasks and free heap, same files on the SD card before and after. Needs
+#       check() of the test. Names of files aren't printed: the review is public
+#   device_ai_has <name> <regular expression>, device_ai_lcd <name>
+#       the reply of a command matches (1/0); lines of the display
 #   device_terminal <log>
 #       prints the lines the core sent to the MIOS terminal, without the time
 #       stamp ("[12345.678] ")
@@ -183,4 +193,46 @@ device_upload() {
   local rc=$?
   cat "$log.upload" >> "$log"
   return $rc
+}
+
+device_ai_args=(); device_ai_count=0
+device_ai_cmd() { # <name> <command>
+  eval "device_ai_n_$1=$(( ++device_ai_count ))"
+  device_ai_args+=("--terminal=$2")
+}
+device_ai_wait() { device_ai_args+=("--wait=$1"); }
+
+device_ai_reply() { # <name>: the lines of the reply, up to "#end"
+  local n="device_ai_n_$1"
+  awk -v n="${!n}" 'BEGIN { r = 1 } r == n; /^#end/ { ++r }' "$TEST_OUT/ai.txt"
+}
+device_ai_has() { [[ "$(device_ai_reply "$1")" =~ $2 ]] && echo 1 || echo 0; }
+device_ai_lcd() { device_ai_reply "$1" | sed -n 's/^lcd[0-9]*=//p'; }
+
+# root directory of the first (1) or second (2) "sdcard" command
+device_ai_dir() { awk -v n="$1" '/^Reading Root Directory/ { ++d } d == n && /^\[[^]]*\] [0-9][0-9]\//' "$TEST_OUT/ai_all.txt"; }
+
+device_ai_run() { # <min. free stack>
+  local i n ok
+  for i in 1 2 3 4 5 6 7 8; do     # e.g. busy while the SD card is checked after the start
+    device_studio "$TEST_OUT/ai_ready.log" "--terminal=ai lcd" --wait=1
+    device_terminal "$TEST_OUT/ai_ready.log" | grep -qx '#end ok' && break
+  done
+  device_ai_cmd stack "ai stack"
+  device_studio "$TEST_OUT/ai.log" --terminal=sdcard --wait=3 "${device_ai_args[@]}" --terminal=sdcard --wait=4
+  device_terminal "$TEST_OUT/ai.log" > "$TEST_OUT/ai_all.txt"
+  # without the output of sdcard and messages of the core which aren't a reply
+  grep -E '^(lcd|done=|task=|heap |#end|[a-z_0-9]+=)' "$TEST_OUT/ai_all.txt" > "$TEST_OUT/ai.txt"
+
+  n=$(grep -c '^#end ok' "$TEST_OUT/ai.txt")
+  check "each of the $device_ai_count commands is answered with ok: $n" $(( n == device_ai_count ))
+  n=$(grep -c '^done=0' "$TEST_OUT/ai.txt")
+  check "$(grep -c '^done=1' "$TEST_OUT/ai.txt") buttons and encoders are executed without timeout" \
+    $(( n == 0 && $(grep -c '^done=1' "$TEST_OUT/ai.txt") > 0 ))
+  device_ai_reply stack | grep -v '^#end' | sed 's/^/  | /'
+  ok=$(device_ai_reply stack | awk -F'[ =]' -v min="$1" '/^task=/ { ++n; if( $8 < min ) ++e } /^heap .*min_free=[1-9]/ { ++h } END { print (n >= 4 && !e && h == 1) }')
+  check "free stack of each task at least $1 bytes, free heap" "$ok"
+  n=$(device_ai_dir 1 | wc -l | xargs)
+  check "SD card: same files before and after the test ($n entries)" \
+    $([[ "$n" -gt 0 && "$(device_ai_dir 1)" == "$(device_ai_dir 2)" ]] && echo 1 || echo 0)
 }

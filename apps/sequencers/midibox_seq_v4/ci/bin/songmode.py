@@ -111,6 +111,14 @@ def mixer_file():
 
 
 def sdcard(path, complete=False):
+    files = [("MBSEQ_B%d" % (g + 1), bank_file(g)) for g in range(4)] + [("MBSEQ_S", song_file())]
+    if complete:
+        files += [("MBSEQ_M", mixer_file()), ("MBSEQ_G", b"# no grooves\n")]
+    session_image(path, files)
+
+
+def session_image(path, files, root_files=()):
+    """image with the session DEFAULT (files) and root_files: (name without .V4, content)"""
     mkfat16(path, 64)
     with open(path, "r+b") as f:
         spc, reserved, fats, root_entries = struct.unpack_from("<BHBH", f.read(512), 13)
@@ -133,17 +141,16 @@ def sdcard(path, complete=False):
         def entry(name, ext, attr, cluster, length):
             return struct.pack("<8s3sB8xHHHHI", name.ljust(8).encode(), ext.ljust(3).encode(), attr, 0, 0, 0x21, cluster, length)
 
-        files = [("MBSEQ_B%d" % (g + 1), bank_file(g)) for g in range(4)] + [("MBSEQ_S", song_file())]
-        if complete:
-            files += [("MBSEQ_M", mixer_file()), ("MBSEQ_G", b"# no grooves\n")]
-        entries = b"".join(entry(name, "V4", 0x20, store(content), len(content)) for name, content in files)
+        v4_files = lambda l: b"".join(entry(name, "V4", 0x20, store(content), len(content)) for name, content in l)
+        root_entries_v4 = v4_files(root_files)
+        entries = v4_files(files)
         # the clusters of both directories are known in advance
         session = len(fat)
         dots = lambda own, parent: entry(".", "", 0x10, own, 0) + entry("..", "", 0x10, parent, 0)
         store(dots(session, session + 1) + entries)
         store(dots(session + 1, 0) + entry("DEFAULT", "", 0x10, session, 0))
         f.seek(root)
-        f.write(entry("SESSIONS", "", 0x10, session + 1, 0))
+        f.write(entry("SESSIONS", "", 0x10, session + 1, 0) + root_entries_v4)
         for i in range(fats):
             f.seek((reserved + i * fat_sectors) * 512)
             f.write(struct.pack("<%dH" % len(fat), *fat))

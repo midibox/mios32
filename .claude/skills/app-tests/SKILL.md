@@ -40,6 +40,11 @@ Run or write the tests of a MIOS32 application.
   - Files on the emulated SD card: `bin/mkfatimg.py <image> <MB> <file>...`
   - LCD of an application without own LCD buffer: `renode_lcd_trace`,
     `renode_lcd_text`; applications with a menu at J10: `renode_j10_open`
+  - Front panel of MIDIbox SEQ V4 (buttons, encoders, LEDs by name):
+    `apps/sequencers/midibox_seq_v4/ci/bin/hwcfg_lib.sh`; session with
+    patterns on the SD card: `ci/bin/session.py`
+  - Time of events at a MIDI OUT: count the MIDI clocks in between (6 per
+    16th step), as `session.py notes` does
   - Two tasks blocking each other: let both actions overlap, and check in the
     test that they did, otherwise it passes without testing anything. Then
     check that the new test fails with the old code. Examples:
@@ -48,8 +53,12 @@ Run or write the tests of a MIOS32 application.
     timing of real SD cards
 - Device tests: `bin/device_lib.sh` (`device_check`, `device_studio`,
   `device_board`, `device_build`, `device_upload`, `device_terminal`); they
-  exit 77 without `MIOS32_TEST_DEVICE` and in GitHub CI. One script
-  (`boot.sh`) with all checks after the upload, see skill `device-upload`.
+  exit 77 without `MIOS32_TEST_DEVICE` and in GitHub CI. `boot.sh` uploads the
+  firmware and checks that it runs, see skill `device-upload`. `remote.sh` (runs
+  after it) operates applications with `ai` terminal commands: `device_ai_cmd`,
+  `device_ai_run`, `device_ai_has`, `device_ai_lcd`. It doesn't upload, checks
+  first that the core runs this application, and must not change files on the
+  SD card or print their names (the review is public).
 - Add new tests to `ci/README.md`, to `CI_EXPECTED_TESTS` in `ci/ci.cfg` if
   the app has its own list, and run `make gen_review` afterwards so the
   review shows the results (skill `gen-review`).
