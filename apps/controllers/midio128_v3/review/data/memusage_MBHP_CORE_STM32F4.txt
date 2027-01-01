@@ -1,0 +1,58 @@
+Region         used      total       free     use
+FLASH        214.1K    1024.0K     809.9K   20.9%
+RAM           47.7K     128.0K      80.3K   37.2%
+CCMRAM         0.0K      64.0K      64.0K    0.0%
+
+Sections:
+  FLASH          .text                        120016
+  FLASH          .eh_frame                        40
+  FLASH          .ARM.exidx                        8
+  FLASH          .rodata                       28872
+  FLASH_SECTOR0  .mios32_bsl                   16384
+  FLASH_SECTOR1  .isr_vector                     392
+  RAM            .data                          4728
+  RAM            .bss                          43840
+  RAM            ._usrstack                      256
+
+FreeRTOS heap (ucHeap):         16384 bytes in RAM (contains the task stacks)
+Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
+
+Largest symbols in FLASH:
+      5188 t MIDIO_FILE_P_Write_Hlp
+      3236 T MIDIO_FILE_P_Read
+      3020 T uip_process
+      2376 T SCS_Tick
+      1484 t USB_OTG_USBH_handle_hc_n_In_ISR
+      1444 T FILE_BrowserHandler
+      1444 T MIDIMON_Print
+      1432 T f_mkfs
+      1394 t USB_OTG_USBH_handle_hc_n_Out_ISR
+      1372 T UIP_TERMINAL_ParseLine
+      1136 T USBD_OTG_ISR_Handler
+      1104 T SCS_DIN_NotifyToggle
+      1060 T MIDI_ROUTER_TerminalParseLine
+      1044 T TERMINAL_ParseLine
+      1004 T OSC_CLIENT_SendMIDIEvent
+
+Largest symbols in FLASH_SECTOR0:
+     16384 R mios32_bsl_image
+
+Largest symbols in FLASH_SECTOR1:
+       392 R g_pfnVectors
+
+Largest symbols in RAM:
+     16384 B ucHeap
+     12288 b sysex_buffer
+      2708 B USB_OTG_dev
+      2176 D midio_patch_matrix
+      1636 b sysex_buffer
+      1520 B uip_buf
+      1280 D midio_patch_din
+       768 b midi_tracks
+       640 B uip_udp_conns
+       560 b fs
+       548 b file_read
+       548 b file_write
+       512 B USBH_CfgDesc
+       512 B enc_state
+       512 D midio_patch_ainser

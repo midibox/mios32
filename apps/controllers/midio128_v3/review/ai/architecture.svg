@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="993" viewBox="0 0 1000 993" role="img" aria-labelledby="t d">
+<title id="t">MIDIO128 V3 - how it is built</title>
+<desc id="d">Layers of MIDIO128 V3 from the hardware to the application, its FreeRTOS tasks and the main event flows.</desc>
+<style>
+  svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bg { fill: #ffffff; }
+  .title { font-size: 20px; font-weight: 600; fill: #191919; }
+  .sub, .s { font-size: 12px; fill: #666666; }
+  .sub { font-size: 13px; }
+  .h { font-size: 15px; font-weight: 600; fill: #191919; }
+  .lt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .bt { font-size: 13px; font-weight: 600; fill: #191919; }
+  .t { font-size: 12px; fill: #191919; }
+  .tt { font-size: 12px; font-weight: 600; fill: #191919; }
+  .sep { stroke: #e3e3e3; stroke-width: 1; }
+  .b1, .b2, .b3, .b4, .b5 { fill-opacity: 0.08; stroke-width: 1.5; }
+  .b1 { fill: #257de0; stroke: #257de0; }
+  .b2 { fill: #f47230; stroke: #f47230; }
+  .b3 { fill: #00b894; stroke: #00b894; }
+  .b4 { fill: #f2a600; stroke: #f2a600; }
+  .b5 { fill: #ee7fac; stroke: #ee7fac; }
+  .badge { fill: #191919; }
+  .bn { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  .arrow { stroke: #666666; stroke-width: 2; fill: none; }
+  .head { fill: #666666; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    .title, .h, .lt, .bt, .t, .tt { fill: #efefef; }
+    .sub, .s { fill: #9c9c9c; }
+    .sep { stroke: #3a3a3a; }
+    .b1 { fill: #338ced; stroke: #338ced; }
+    .b2 { fill: #e76624; stroke: #e76624; }
+    .b3 { fill: #00a888; stroke: #00a888; }
+    .b4 { fill: #d28e05; stroke: #d28e05; }
+    .b5 { fill: #e24d8b; stroke: #e24d8b; }
+    .badge { fill: #efefef; }
+    .bn { fill: #191919; }
+    .arrow { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="head" d="M0,0 L10,5 L0,10 z"/>
+  </marker>
+</defs>
+<rect class="bg" width="100%" height="100%" rx="8"/>
+<text class="title" x="30" y="40">MIDIO128 V3 - how it is built</text>
+<text class="sub" x="30" y="64">Layers from the hardware (bottom) to the application (top). The patch decides which event belongs to which pin.</text>
+<text class="lt" x="30" y="110">Application</text>
+<text class="s" x="30" y="128">src/</text>
+<text class="s" x="30" y="144">blue</text>
+<rect class="b1" x="150" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="162" y="115">Patch files</text>
+<text class="s" x="162" y="134">midio_file.c</text>
+<text class="s" x="162" y="151">midio_file_p.c (.MIO)</text>
+<rect class="b1" x="358" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="370" y="115">SysEx</text>
+<text class="s" x="370" y="134">midio_sysex.c</text>
+<text class="s" x="370" y="151">patch dumps</text>
+<rect class="b1" x="566" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="578" y="115">Menu, terminal</text>
+<text class="s" x="578" y="134">scs_config.c</text>
+<text class="s" x="578" y="151">terminal.c</text>
+<rect class="b1" x="774" y="94" width="196" height="74" rx="6"/>
+<text class="bt" x="786" y="115">MIDI files</text>
+<text class="s" x="786" y="134">seq.c (player)</text>
+<text class="s" x="786" y="151">mid_file.c (recorder)</text>
+
+<rect class="b1" x="150" y="200" width="612" height="56" rx="6"/>
+<text class="bt" x="162" y="221">Patch: midio_patch.c</text>
+<text class="s" x="162" y="240">events, ports and modes of all pins and matrices, router, MIDI file and network settings</text>
+<line class="arrow" x1="248" y1="172" x2="248" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<line class="arrow" x1="456" y1="172" x2="456" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<line class="arrow" x1="664" y1="172" x2="664" y2="197" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<rect class="b1" x="150" y="292" width="196" height="57" rx="6"/>
+<text class="bt" x="162" y="313">Buttons</text>
+<text class="s" x="162" y="332">midio_din.c</text>
+<rect class="b1" x="358" y="292" width="196" height="57" rx="6"/>
+<text class="bt" x="370" y="313">Scan matrices</text>
+<text class="s" x="370" y="332">midio_matrix.c</text>
+<rect class="b1" x="566" y="292" width="196" height="57" rx="6"/>
+<text class="bt" x="578" y="313">Pots</text>
+<text class="s" x="578" y="332">midio_ain.c</text>
+<rect class="b1" x="774" y="292" width="196" height="57" rx="6"/>
+<text class="bt" x="786" y="313">Switched outputs</text>
+<text class="s" x="786" y="332">midio_dout.c</text>
+<line class="arrow" x1="248" y1="260" x2="248" y2="289" marker-end="url(#ah)"/>
+<line class="arrow" x1="456" y1="260" x2="456" y2="289" marker-end="url(#ah)"/>
+<line class="arrow" x1="664" y1="260" x2="664" y2="289" marker-end="url(#ah)"/>
+<path class="arrow" d="M766,228 L872,228 L872,289" marker-end="url(#ah)"/>
+<text class="lt" x="30" y="393">FreeRTOS tasks</text>
+<text class="s" x="30" y="411">src/app.c</text>
+<text class="s" x="30" y="427">orange</text>
+<rect class="b2" x="150" y="377" width="265" height="74" rx="6"/>
+<text class="bt" x="162" y="398">TASK_Hooks</text>
+<text class="s" x="162" y="417">buttons, menu encoder,</text>
+<text class="s" x="162" y="434">pots at the core module</text>
+<rect class="b2" x="427" y="377" width="265" height="74" rx="6"/>
+<text class="bt" x="439" y="398">TASK_MIDI_Hooks</text>
+<text class="s" x="439" y="417">MIDI IN, SysEx, terminal,</text>
+<text class="s" x="439" y="434">file browser</text>
+<rect class="b2" x="704" y="377" width="265" height="74" rx="6"/>
+<text class="bt" x="716" y="398">uIP task</text>
+<text class="s" x="716" y="417">priority +3:</text>
+<text class="s" x="716" y="434">Ethernet, OSC</text>
+<rect class="b2" x="150" y="461" width="265" height="74" rx="6"/>
+<text class="bt" x="162" y="482">TASK_Period_1mS</text>
+<text class="s" x="162" y="501">priority +3: MIDI file player,</text>
+<text class="s" x="162" y="518">MIDI OUT, matrices, AINSER64</text>
+<rect class="b2" x="427" y="461" width="265" height="74" rx="6"/>
+<text class="bt" x="439" y="482">TASK_Period_1mS_LP</text>
+<text class="s" x="439" y="501">priority +2:</text>
+<text class="s" x="439" y="518">menu, MIDI monitor</text>
+<rect class="b2" x="704" y="461" width="265" height="74" rx="6"/>
+<text class="bt" x="716" y="482">TASK_Period_1mS_SD</text>
+<text class="s" x="716" y="501">priority +2: SD card check,</text>
+<text class="s" x="716" y="518">patch loading, USB disk</text>
+<text class="s" x="150" y="555">Lock order of all tasks: SDCARD, MIDIOUT, UIP, MIDIIN, J16 (src/tasks.h)</text>
+<text class="lt" x="30" y="591">MIOS32 modules</text>
+<text class="s" x="30" y="609">modules/</text>
+<text class="s" x="30" y="625">aqua</text>
+<rect class="b3" x="150" y="575" width="156" height="57" rx="6"/>
+<text class="bt" x="162" y="596">midi_router</text>
+<text class="s" x="162" y="615">16 nodes</text>
+<rect class="b3" x="316" y="575" width="156" height="57" rx="6"/>
+<text class="bt" x="328" y="596">midimon</text>
+<text class="s" x="328" y="615">MIDI monitor</text>
+<rect class="b3" x="482" y="575" width="156" height="57" rx="6"/>
+<text class="bt" x="494" y="596">uip_task_standard</text>
+<text class="s" x="494" y="615">OSC, network</text>
+<rect class="b3" x="648" y="575" width="156" height="57" rx="6"/>
+<text class="bt" x="660" y="596">sequencer</text>
+<text class="s" x="660" y="615">clock, event queue</text>
+<rect class="b3" x="814" y="575" width="156" height="57" rx="6"/>
+<text class="bt" x="826" y="596">midifile</text>
+<text class="s" x="826" y="615">.MID parser</text>
+<rect class="b3" x="150" y="642" width="156" height="57" rx="6"/>
+<text class="bt" x="162" y="663">fatfs, file</text>
+<text class="s" x="162" y="682">SD card</text>
+<rect class="b3" x="316" y="642" width="156" height="57" rx="6"/>
+<text class="bt" x="328" y="663">msd</text>
+<text class="s" x="328" y="682">USB mass storage</text>
+<rect class="b3" x="482" y="642" width="156" height="57" rx="6"/>
+<text class="bt" x="494" y="663">ainser</text>
+<text class="s" x="494" y="682">AINSER64 modules</text>
+<rect class="b3" x="648" y="642" width="156" height="57" rx="6"/>
+<text class="bt" x="660" y="663">scs</text>
+<text class="s" x="660" y="682">menu</text>
+<rect class="b3" x="814" y="642" width="156" height="57" rx="6"/>
+<text class="bt" x="826" y="663">app_lcd</text>
+<text class="s" x="826" y="682">LCD drivers</text>
+<text class="lt" x="30" y="737">MIOS32 drivers</text>
+<text class="s" x="30" y="755">mios32/</text>
+<text class="s" x="30" y="771">yellow</text>
+<rect class="b4" x="150" y="721" width="820" height="56" rx="6"/>
+<text class="bt" x="162" y="742">SRIO, ADC, SPI, UART, USB, SD card, Ethernet, LCD</text>
+<text class="s" x="162" y="761">the matrices are scanned in step with the shift registers: one column per scan (APP_SRIO_ServicePrepare/Finish)</text>
+<text class="lt" x="30" y="809">Hardware</text>
+<text class="s" x="30" y="827">magenta</text>
+<text class="s" x="30" y="843"></text>
+<rect class="b5" x="150" y="793" width="820" height="56" rx="6"/>
+<text class="bt" x="162" y="814">Core module with DIN and DOUT shift registers, AINSER64 modules, LCD, MIDI ports, SD card, Ethernet</text>
+<text class="s" x="162" y="833">STM32F407, LPC1769, STM32F103</text>
+<text class="h" x="30" y="883">Main event flows</text>
+<circle class="badge" cx="40" cy="907" r="10"/><text class="bn" x="40" y="911" text-anchor="middle">1</text>
+<text class="t" x="60" y="911">Input: buttons, matrices and pots -&gt; event of the patch -&gt; MIDI, USB and OSC ports of the pin; buttons and matrices also -&gt; recorder</text>
+<circle class="badge" cx="40" cy="935" r="10"/><text class="bn" x="40" y="939" text-anchor="middle">2</text>
+<text class="t" x="60" y="939">MIDI IN and OSC: APP_MIDI_NotifyPackage -&gt; switched outputs, MIDI router, MIDI file recorder, MIDI monitor</text>
+<circle class="badge" cx="40" cy="963" r="10"/><text class="bn" x="40" y="967" text-anchor="middle">3</text>
+<text class="t" x="60" y="967">MIDI file: SEQ_Handler each millisecond -&gt; event queue -&gt; MIDI ports and switched outputs</text>
+</svg>

@@ -1,0 +1,46 @@
+# source files and lines per folder (application folder only)
+src                                      files=28 lines=8961
+
+# MIOS32 modules and other makefiles included by the Makefile
+$(MIOS32_PATH)/programming_models/traditional/programming_model.mk
+$(MIOS32_PATH)/modules/app_lcd/$(LCD)/app_lcd.mk
+$(MIOS32_PATH)/modules/midi_router/midi_router.mk
+$(MIOS32_PATH)/modules/midimon/midimon.mk
+$(MIOS32_PATH)/modules/uip/uip.mk
+$(MIOS32_PATH)/modules/uip_task_standard/uip_task_standard.mk
+$(MIOS32_PATH)/modules/ainser/ainser.mk
+$(MIOS32_PATH)/modules/fatfs/fatfs.mk
+$(MIOS32_PATH)/modules/file/file.mk
+$(MIOS32_PATH)/modules/sequencer/sequencer.mk
+$(MIOS32_PATH)/modules/midifile/midifile.mk
+$(MIOS32_PATH)/modules/msd/msd.mk
+$(MIOS32_PATH)/modules/scs/scs.mk
+$(MIOS32_PATH)/include/makefile/common.mk
+
+# source files of other folders (Makefile)
+
+# FreeRTOS tasks created by the application (file:line: call)
+./src/app.c:203: xTaskCreate(TASK_Period_1mS, "1mS", configMINIMAL_STACK_SIZE, NULL, PRIORITY_TASK_PERIOD_1mS, NULL);
+./src/app.c:204: xTaskCreate(TASK_Period_1mS_LP, "1mS_LP", 2*configMINIMAL_STACK_SIZE, NULL, PRIORITY_TASK_PERIOD_1mS_LP, NULL);
+./src/app.c:205: xTaskCreate(TASK_Period_1mS_SD, "1mS_SD", 2*configMINIMAL_STACK_SIZE, NULL, PRIORITY_TASK_PERIOD_1mS_SD, NULL);
+
+# application hooks (APP_*) implemented in the application folder
+s32 APP_SYSEX_Parser
+void APP_AIN_NotifyChange
+void APP_Background
+void APP_DIN_NotifyToggle
+void APP_ENC_NotifyChange
+void APP_Init
+void APP_MIDI_NotifyPackage
+void APP_MIDI_Tick
+void APP_MUTEX_J16_Give
+void APP_MUTEX_J16_Take
+void APP_MUTEX_MIDIIN_Give
+void APP_MUTEX_MIDIIN_Take
+void APP_MUTEX_MIDIOUT_Give
+void APP_MUTEX_MIDIOUT_Take
+void APP_MUTEX_SDCARD_Give
+void APP_MUTEX_SDCARD_Take
+void APP_SRIO_ServiceFinish
+void APP_SRIO_ServicePrepare
+void APP_Tick

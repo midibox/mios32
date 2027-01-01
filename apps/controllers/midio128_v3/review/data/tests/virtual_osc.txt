@@ -1,0 +1,18 @@
+  ok      400 OSC messages received: 400, forwarded to OUT1: 400
+  ok      200 CCs received at IN2, forwarded to OSC1: 200
+  ok      terminal still alive: 'help' is answered
+Locks taken while others were held (<held> <taken>: count):
+  MIDIOUT UIP: 39
+  SDCard MIDIOUT: 1131
+  SDCard UIP: 160
+  SDCard+MIDIOUT UIP: 1102
+  SDCard+MIDIOUT+UIP MIDIIN: 250
+  ok      the test covers SDCard -> MIDIOUT, SDCard -> UIP, MIDIOUT -> UIP and recorded OSC events (36)
+  ok      terminal still alive with UDP monitor
+  ok      SDCard is taken first
+  ok      MIDIOUT isn't taken after UIP or MIDIIN
+  ok      UIP isn't taken after MIDIIN
+  ok      4 SysEx strings in a bundle (UDP monitor off), answers: DPDP
+  ok      4 SysEx strings in a bundle (UDP monitor on), answers: DPDP
+  ok      J16: 132 SD card commands, Ethernet chip accessed 2614 times, during a command of the SD card: 0
+  ok      J16: SD card is read, terminal still alive

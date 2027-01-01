@@ -1,0 +1,10 @@
+Building midio128_v3              for MBHP_CORE_STM32F4  ... ok (28 warnings)
+Building midio128_v3              for MBHP_CORE_LPC17    ... ok (7 warnings)
+Building midio128_v3              for MBHP_CORE_STM32    ... ok (5 warnings)
+
+Warnings in the make output, compared with ci/static_check_baseline.txt:
+  ok      MBHP_CORE_STM32F4: no new warnings (28, 1 of them in apps/controllers/midio128_v3)
+  ok      MBHP_CORE_LPC17: no new warnings (7, 1 of them in apps/controllers/midio128_v3)
+  ok      MBHP_CORE_STM32: no new warnings (5, 1 of them in apps/controllers/midio128_v3)
+
+OK: no new compiler warnings
