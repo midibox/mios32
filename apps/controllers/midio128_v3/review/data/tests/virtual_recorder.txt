@@ -7,7 +7,7 @@ Stacks (task, used bytes, size):
   | Hooks 400 1024
   | MIDI_Hooks 952 2048
   | 1mS 512 1024
-  | 1mS_LP 704 2048
+  | 1mS_LP 712 2048
   | 1mS_SD 712 2048
   | uIP 344 2048
   ok      stack of the task Hooks: 400 of 1024 bytes used, at least 128 free

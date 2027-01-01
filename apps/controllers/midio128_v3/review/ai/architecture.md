@@ -3,7 +3,7 @@
 - **Inputs**: `midio_din.c` (buttons: normal, on only, toggle), `midio_matrix.c` (up to 16 matrices of 8x8 contacts), `midio_ain.c` (pots at the core module and at AINSER64 modules).
 - **Outputs**: `midio_dout.c` switches the output pins with received MIDI events, and optionally with the input pins.
 - **MIDI files**: `seq.c` (player, tempo, song selection) and `mid_file.c` (access to the `.MID` files, recorder) on top of `modules/midifile` and `modules/sequencer`.
-- **User access**: menu with LCD, 6 buttons and encoder in `scs_config.c` (`modules/scs`), MIOS terminal in `terminal.c`, patch dumps via SysEx in `midio_sysex.c` (`doc/midio128_sysex_implementation.txt`).
+- **User access**: menu with LCD, 6 buttons and encoder in `scs_config.c` (`modules/scs`), MIOS terminal in `terminal.c`, remote control for tests (commands `ai ...`) in `terminal_ai.c`, patch dumps via SysEx in `midio_sysex.c` (`doc/midio128_sysex_implementation.txt`).
 - **MIOS32 modules**: `midi_router` (16 nodes), `midimon` (MIDI monitor), `uip_task_standard` (Ethernet, OSC), `ainser`, `fatfs`, `file`, `msd` (USB mass storage), `app_lcd`.
 
 | Task | Priority | Job |

@@ -23,19 +23,19 @@
 </style>
 <rect class="bg" width="100%" height="100%" rx="8"/>
 <text class="title" x="24" y="34">Memory consumption</text>
-<text class="sub" x="24" y="56">Measured on 2027-01-01 for commit 27cd1a46, built with Arm GNU Toolchain 12.3.Rel1</text>
+<text class="sub" x="24" y="56">Measured on 2027-01-01 for commit 077004f4, built with Arm GNU Toolchain 12.3.Rel1</text>
 <text class="core" x="24" y="100">STM32F407 (MBHP_CORE_STM32F4)</text>
 <text class="note" x="506" y="100">FreeRTOS heap (task stacks): 16 KB</text>
-<g><title>Flash MBHP_CORE_STM32F4: 214.2 of 1024 KB used (21 %), 809.8 KB free</title>
+<g><title>Flash MBHP_CORE_STM32F4: 217.7 of 1024 KB used (21 %), 806.3 KB free</title>
   <text class="label" x="24" y="127">Flash</text>
   <rect class="track" x="150" y="118" width="340" height="12" rx="6"/>
-  <rect class="fill-ok" x="150" y="118" width="71.1" height="12" rx="6"/>
-  <text class="fig" x="506" y="127">214.2 / 1024 KB · 21 %</text>
+  <rect class="fill-ok" x="150" y="118" width="72.3" height="12" rx="6"/>
+  <text class="fig" x="506" y="127">217.7 / 1024 KB · 21 %</text>
 </g>
 <g><title>RAM MBHP_CORE_STM32F4: 47.7 of 128 KB used (37 %), 80.3 KB free</title>
   <text class="label" x="24" y="157">RAM</text>
   <rect class="track" x="150" y="148" width="340" height="12" rx="6"/>
-  <rect class="fill-ok" x="150" y="148" width="126.6" height="12" rx="6"/>
+  <rect class="fill-ok" x="150" y="148" width="126.7" height="12" rx="6"/>
   <text class="fig" x="506" y="157">47.7 / 128 KB · 37 %</text>
 </g>
 <g><title>CCMRAM MBHP_CORE_STM32F4: 0 of 64 KB used (0 %), 64 KB free</title>
@@ -45,16 +45,16 @@
 </g>
 <text class="core" x="24" y="232">LPC1769 (MBHP_CORE_LPC17)</text>
 <text class="note" x="506" y="232">FreeRTOS heap (task stacks): 16 KB</text>
-<g><title>Flash MBHP_CORE_LPC17: 150.7 of 512 KB used (29 %), 361.3 KB free</title>
+<g><title>Flash MBHP_CORE_LPC17: 154.1 of 512 KB used (30 %), 357.9 KB free</title>
   <text class="label" x="24" y="259">Flash</text>
   <rect class="track" x="150" y="250" width="340" height="12" rx="6"/>
-  <rect class="fill-ok" x="150" y="250" width="100.1" height="12" rx="6"/>
-  <text class="fig" x="506" y="259">150.7 / 512 KB · 29 %</text>
+  <rect class="fill-ok" x="150" y="250" width="102.3" height="12" rx="6"/>
+  <text class="fig" x="506" y="259">154.1 / 512 KB · 30 %</text>
 </g>
 <g><title>RAM MBHP_CORE_LPC17: 24.0 of 32 KB used (75 %), 8.0 KB free</title>
   <text class="label" x="24" y="289">RAM</text>
   <rect class="track" x="150" y="280" width="340" height="12" rx="6"/>
-  <rect class="fill-ok" x="150" y="280" width="254.6" height="12" rx="6"/>
+  <rect class="fill-ok" x="150" y="280" width="254.7" height="12" rx="6"/>
   <text class="fig" x="506" y="289">24.0 / 32 KB · 75 %</text>
 </g>
 <g><title>RAMAHB MBHP_CORE_LPC17: 31.7 of 32 KB used (99 %), 0.3 KB free</title>
@@ -66,11 +66,11 @@
 </g>
 <text class="core" x="24" y="364">STM32F103 (MBHP_CORE_STM32)</text>
 <text class="note" x="506" y="364">FreeRTOS heap (task stacks): 16 KB</text>
-<g><title>Flash MBHP_CORE_STM32: 158.2 of 512 KB used (31 %), 353.8 KB free</title>
+<g><title>Flash MBHP_CORE_STM32: 161.6 of 512 KB used (32 %), 350.4 KB free</title>
   <text class="label" x="24" y="391">Flash</text>
   <rect class="track" x="150" y="382" width="340" height="12" rx="6"/>
-  <rect class="fill-ok" x="150" y="382" width="105.0" height="12" rx="6"/>
-  <text class="fig" x="506" y="391">158.2 / 512 KB · 31 %</text>
+  <rect class="fill-ok" x="150" y="382" width="107.3" height="12" rx="6"/>
+  <text class="fig" x="506" y="391">161.6 / 512 KB · 32 %</text>
 </g>
 <g><title>RAM MBHP_CORE_STM32: 43.9 of 64 KB used (69 %), 20.1 KB free</title>
   <text class="label" x="24" y="421">RAM</text>

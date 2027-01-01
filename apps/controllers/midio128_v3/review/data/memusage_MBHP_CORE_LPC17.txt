@@ -1,15 +1,15 @@
 Region         used      total       free     use
-FLASH        150.7K     512.0K     361.3K   29.4%
+FLASH        154.1K     512.0K     357.9K   30.1%
 RAM           24.0K      32.0K       8.0K   74.9%
 RAMAHB        31.7K      32.0K       0.3K   98.9%
 
 Sections:
   FLASH          .isr_vector                     204
-  FLASH          .text                        104464
+  FLASH          .text                        106328
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       28552
-  RAM            .bss                          24280
+  FLASH          .rodata                       30144
+  RAM            .bss                          24288
   RAM            ._usrstack                      256
   RAMAHB         .data                          4656
   RAMAHB         .bss_ahb                      27760
@@ -28,8 +28,8 @@ Largest symbols in FLASH:
       1432 T f_mkfs
       1372 T UIP_TERMINAL_ParseLine
       1104 T SCS_DIN_NotifyToggle
+      1076 T TERMINAL_ParseLine
       1060 T MIDI_ROUTER_TerminalParseLine
-      1044 T TERMINAL_ParseLine
       1008 T OSC_CLIENT_SendMIDIEvent
        976 t displayHook
        956 T APP_LCD_TerminalParseLine

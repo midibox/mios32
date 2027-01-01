@@ -2,7 +2,7 @@
 
 A MIDI interface of the MIDIbox platform for organs and other instruments with many contacts: up to 128 digital inputs send MIDI events, up to 128 digital outputs are switched by MIDI events, plus scan matrices, pots, a MIDI file player and recorder, a MIDI router and OSC; it is configured with patch files on an SD card and runs on the STM32F407, LPC1769 and STM32F103 core modules.
 
-Measured 2027-01-01, commit `27cd1a46` (`make gen_review`) · AI part 2027-01-01, commit `27cd1a46`
+Measured 2027-01-01, commit `077004f4` (`make gen_review`) · AI part 2027-01-01, commit `077004f4`
 
 ## Checklist
 
@@ -10,14 +10,15 @@ Measured 2027-01-01, commit `27cd1a46` (`make gen_review`) · AI part 2027-01-01
 |---|---|---|---|
 | ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 7s |
 | ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 5s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | boots with an empty SD card: boot message, default file, terminal, button, DOUT, MIDI IN and OUT | 14s, 8 of 8 checks ok |
-| ✅ passed | `virtual/osc` | OSC and MIDI at the same time: nothing lost, order of the locks, SD card and Ethernet at J16 | 103s, 12 of 12 checks ok |
-| ✅ passed | `virtual/matrix` | two scan matrices played at the same time: nothing lost, no wrong events | 15s, 7 of 7 checks ok |
+| ✅ passed | `virtual/boot` | boots with an empty SD card: boot message, default file, terminal, button, DOUT, MIDI IN and OUT | 13s, 8 of 8 checks ok |
+| ✅ passed | `virtual/osc` | OSC and MIDI at the same time: nothing lost, order of the locks, SD card and Ethernet at J16 | 102s, 12 of 12 checks ok |
+| ✅ passed | `virtual/matrix` | two scan matrices played at the same time: nothing lost, no wrong events | 17s, 7 of 7 checks ok |
 | ✅ passed | `virtual/debounce` | bouncing buttons with and without DebounceCtr | 11s, 4 of 4 checks ok |
-| ✅ passed | `virtual/recorder` | buttons are recorded to a .MID file and played again; stack use of the tasks | 42s, 6 of 6 checks ok |
-| ✅ passed | `device/boot` | upload to a core module, boot message, terminal help and sdcard | 24s, 9 of 9 checks ok |
+| ✅ passed | `virtual/recorder` | buttons are recorded to a .MID file and played again; stack use of the tasks | 48s, 6 of 6 checks ok |
+| ✅ passed | `virtual/ai_remote` | terminal commands ai button, enc, lcd, stack: same effect and same display as by hand | 29s, 23 of 23 checks ok |
+| ✅ passed | `device/boot` | upload to a core module, boot message, terminal help and sdcard | 25s, 9 of 9 checks ok |
 
-8 expected · 8 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
+9 expected · 9 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
 <details><summary>Output of <code>compile/memcheck</code>: passed</summary>
 
@@ -30,32 +31,32 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midio128_v3              MBHP_CORE_STM32F4   214.2K/1024.0K   809.8K    47.7K/128.0K    80.3K    0.0K/64.0K       0       0     51/51
-midio128_v3              MBHP_CORE_LPC17      150.7K/512.0K   361.3K     24.0K/32.0K     8.0K   31.7K/32.0K       0       0     10/10
-midio128_v3              MBHP_CORE_STM32      158.2K/512.0K   353.8K     43.9K/64.0K    20.1K             -       0       0       8/8
+midio128_v3              MBHP_CORE_STM32F4   217.7K/1024.0K   806.3K    47.7K/128.0K    80.3K    0.0K/64.0K       0       0     51/51
+midio128_v3              MBHP_CORE_LPC17      154.1K/512.0K   357.9K     24.0K/32.0K     8.0K   31.7K/32.0K       0       0     10/10
+midio128_v3              MBHP_CORE_STM32      161.6K/512.0K   350.4K     43.9K/64.0K    20.1K             -       0       0       8/8
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
 Task stacks (static worst-case estimate of avstack.pl, +64 bytes for the context switch):
 Application              Core               Task                       est.   size   use  worst-case path
-midio128_v3              MBHP_CORE_STM32F4  TASK_Hooks                 1304   1024  127%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MIDIO_DIN_NotifyToggle>MID_FILE_Receive>...  <-- WARNING
-midio128_v3              MBHP_CORE_STM32F4  TASK_MIDI_Hooks            1644   2048   80%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_SYSEX_Parser>MIDIO_SYSEX_Parser>...
-midio128_v3              MBHP_CORE_STM32F4  UIP_TASK_Handler           1016   2048   49%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
-midio128_v3              MBHP_CORE_STM32F4  TASK_Period_1mS            1448   1024  141%  SEQ_Handler>MID_FILE_SetRecordMode>SEQ_PlayFile>MID_FILE_open>...  <-- WARNING
+midio128_v3              MBHP_CORE_STM32F4  TASK_Hooks                 1320   1024  128%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MIDIO_DIN_NotifyToggle>MID_FILE_Receive>...  <-- WARNING
+midio128_v3              MBHP_CORE_STM32F4  TASK_MIDI_Hooks            1660   2048   81%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_SYSEX_Parser>MIDIO_SYSEX_Parser>...
+midio128_v3              MBHP_CORE_STM32F4  UIP_TASK_Handler           1032   2048   50%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
+midio128_v3              MBHP_CORE_STM32F4  TASK_Period_1mS            1464   1024  142%  SEQ_Handler>MID_FILE_SetRecordMode>SEQ_PlayFile>MID_FILE_open>...  <-- WARNING
 midio128_v3              MBHP_CORE_STM32F4  TASK_Period_1mS_LP          636   2048   31%  SCS_Tick>SCS_LCD_PrintFormattedString>vsprintf>print>...
-midio128_v3              MBHP_CORE_STM32F4  TASK_Period_1mS_SD         1580   2048   77%  MIDIO_FILE_LoadAllFiles>MIDIO_FILE_P_Load>MIDIO_FILE_P_Read>FILE_ReadOpen>...
+midio128_v3              MBHP_CORE_STM32F4  TASK_Period_1mS_SD         1596   2048   77%  MIDIO_FILE_LoadAllFiles>MIDIO_FILE_P_Load>MIDIO_FILE_P_Read>FILE_ReadOpen>...
 midio128_v3              MBHP_CORE_LPC17    TASK_Hooks                 1272   1024  124%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MIDIO_DIN_NotifyToggle>MID_FILE_Receive>...  (accepted worst case)
 midio128_v3              MBHP_CORE_LPC17    TASK_MIDI_Hooks            1612   2048   78%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_SYSEX_Parser>MIDIO_SYSEX_Parser>...
 midio128_v3              MBHP_CORE_LPC17    UIP_TASK_Handler            940   2048   45%  network_device_check>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>MIOS32_MIDI_SendDebugStringBody>...
 midio128_v3              MBHP_CORE_LPC17    TASK_Period_1mS            1416   1024  138%  SEQ_Handler>MID_FILE_SetRecordMode>SEQ_PlayFile>MID_FILE_open>...  (accepted worst case)
 midio128_v3              MBHP_CORE_LPC17    TASK_Period_1mS_LP          636   2048   31%  SCS_Tick>SCS_LCD_PrintFormattedString>vsprintf>print>...
 midio128_v3              MBHP_CORE_LPC17    TASK_Period_1mS_SD         1548   2048   75%  MIDIO_FILE_LoadAllFiles>MIDIO_FILE_P_Load>MIDIO_FILE_P_Read>FILE_ReadOpen>...
-midio128_v3              MBHP_CORE_STM32    TASK_Hooks                 1300   1024  126%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MIDIO_DIN_NotifyToggle>MID_FILE_Receive>...  (accepted worst case)
-midio128_v3              MBHP_CORE_STM32    TASK_MIDI_Hooks            1632   2048   79%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_SYSEX_Parser>MIDIO_SYSEX_Parser>...
-midio128_v3              MBHP_CORE_STM32    UIP_TASK_Handler           1012   2048   49%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
-midio128_v3              MBHP_CORE_STM32    TASK_Period_1mS            1444   1024  141%  SEQ_Handler>MID_FILE_SetRecordMode>SEQ_PlayFile>MID_FILE_open>...  (accepted worst case)
+midio128_v3              MBHP_CORE_STM32    TASK_Hooks                 1316   1024  128%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>MIDIO_DIN_NotifyToggle>MID_FILE_Receive>...  (accepted worst case)
+midio128_v3              MBHP_CORE_STM32    TASK_MIDI_Hooks            1648   2048   80%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_SYSEX_Parser>MIDIO_SYSEX_Parser>...
+midio128_v3              MBHP_CORE_STM32    UIP_TASK_Handler           1028   2048   50%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
+midio128_v3              MBHP_CORE_STM32    TASK_Period_1mS            1460   1024  142%  SEQ_Handler>MID_FILE_SetRecordMode>SEQ_PlayFile>MID_FILE_open>...  (accepted worst case)
 midio128_v3              MBHP_CORE_STM32    TASK_Period_1mS_LP          636   2048   31%  SCS_Tick>SCS_LCD_PrintFormattedString>vsprintf>print>...
-midio128_v3              MBHP_CORE_STM32    TASK_Period_1mS_SD         1576   2048   76%  MIDIO_FILE_LoadAllFiles>MIDIO_FILE_P_Load>MIDIO_FILE_P_Read>FILE_ReadOpen>...
+midio128_v3              MBHP_CORE_STM32    TASK_Period_1mS_SD         1592   2048   77%  MIDIO_FILE_LoadAllFiles>MIDIO_FILE_P_Load>MIDIO_FILE_P_Read>FILE_ReadOpen>...
 
 OK: no flash/RAM growth and no new compiler warnings compared to the baseline (missing baselines are reported as 'new')
 ```
@@ -108,12 +109,12 @@ MIDI OUT1: b0 7b 00 79 00 b1 7b 00 79 00 b2 7b 00 79 00 b3 7b 00 79 00 b4 7b 00 
   ok      200 CCs received at IN2, forwarded to OSC1: 200
   ok      terminal still alive: 'help' is answered
 Locks taken while others were held (<held> <taken>: count):
-  MIDIOUT UIP: 38
+  MIDIOUT UIP: 31
   SDCard MIDIOUT: 1130
-  SDCard UIP: 160
+  SDCard UIP: 161
   SDCard+MIDIOUT UIP: 1102
   SDCard+MIDIOUT+UIP MIDIIN: 250
-  ok      the test covers SDCard -> MIDIOUT, SDCard -> UIP, MIDIOUT -> UIP and recorded OSC events (33)
+  ok      the test covers SDCard -> MIDIOUT, SDCard -> UIP, MIDIOUT -> UIP and recorded OSC events (38)
   ok      terminal still alive with UDP monitor
   ok      SDCard is taken first
   ok      MIDIOUT isn't taken after UIP or MIDIIN
@@ -163,11 +164,73 @@ Stacks (task, used bytes, size):
   | Hooks 400 1024
   | MIDI_Hooks 952 2048
   | 1mS 512 1024
-  | 1mS_LP 704 2048
+  | 1mS_LP 712 2048
   | 1mS_SD 712 2048
   | uIP 344 2048
   ok      stack of the task Hooks: 400 of 1024 bytes used, at least 128 free
   ok      stack of the task 1mS: 512 of 1024 bytes used, at least 128 free
+```
+
+</details>
+
+<details><summary>Output of <code>virtual/ai_remote</code>: passed</summary>
+
+```text
+  ok      each command is answered: 56 of 56 replies
+  ok      rejected before the SD card is checked
+  ok      all buttons and encoders are executed without timeout: 26 (expected: 26)
+  ok      din0, din9: note on and off: 90307f 903000 90397f 903900 
+  ok      din16..23 while recording: on and off of each: 90407f 904000 90417f 904100 90427f 904200 90437f 904300 90447f 904400 90457f 904500 90467f 904600 90477f 904700 
+  ok      pin 43 of matrix 2: note on and off: 935a7f 935a00 
+  ok      the recorded file REC1.MID is on the SD card
+  ok      executed in the same task as real buttons (1mS MIDIO_MATRIX_NotifyToggle: 2, 1mS_LP SCS_DIN_NotifyToggle: 18, Hooks MIDIO_DIN_NotifyToggle: 20, Hooks SCS_ENC_MENU_NotifyChange: 6, )
+main:
+  | No .MID File    1. 1
+  | PLAY   <    >   MENU
+  ok      main: same content as the display
+bpm:
+  | No .MID File    1. 1
+  |    Tempo: 125 BPM   
+  ok      bpm: same content as the display
+recpage:
+  | No .MID File     BPM
+  | REC   FRew FFwd  125
+  ok      recpage: same content as the display
+shl:
+  | MIDI BPM  DOUT MSD  
+  | PLAY Auto Off  ---- 
+  ok      shl: same content as the display
+menu:
+  | Patch: DEFAULT     >
+  | DIN  DOUT M8x8 AIN  
+  ok      menu: same content as the display
+menu2:
+  | Patch: DEFAULT     ~
+  | DOUT M8x8 AIN  AINS 
+  ok      menu2: same content as the display
+page:
+  | Pin# DOUT Evn0 Evn1>
+  |   0   1.7  90   30  
+  ok      page: same content as the display
+back:
+  | REC1.MID        1.15
+  | PLAY   <    >   MENU
+  ok      back: same content as the display
+  ok      menu encoder in the main page: the tempo is displayed
+  ok      exit, shift, soft4, encoder and soft1 change the page
+  ok      exit: main page again
+  task=MIDI_Hooks size=2048 used=952 free=1096
+  task=Hooks size=1024 used=312 free=712
+  task=1mS size=1024 used=592 free=432
+  task=1mS_LP size=2048 used=592 free=1456
+  task=1mS_SD size=2048 used=712 free=1336
+  task=uIP size=2048 used=344 free=1704
+  heap size=16384 free=1976 min_free=1976
+  #end ok
+  ok      stack: 6 tasks with valid values, heap
+  ok      ai button and ai enc list the names
+  ok      wrong parameters are rejected: 16 of 16
+  ok      no output line is longer than 99 characters: 79
 ```
 
 </details>
@@ -180,7 +243,7 @@ Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project
   ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
   ok      upload of project.hex (exit code 0)
   ok      query after the upload: the core runs 'MIDIO 128 V3.022'
-Terminal output of 'help' (32 lines):
+Terminal output of 'help' (33 lines):
   | Welcome to MIDIO 128 V3.022!
   | Following commands are available:
   |   system:                           print system info
@@ -210,12 +273,13 @@ Terminal output of 'help' (32 lines):
   |   load <name>:                      restores config from SD Card
   |   show file:                        shows the current configuration file
   |   msd <on|off>:                     enables Mass Storage Device driver
+  |   ai help:                          commands for AI assistants, scripts and tests
   |   reset:                            resets the MIDIbox (!)
   |   help:                             this page
   |   exit:                             (telnet only) exits the terminal
   ok      help: sent (exit code 0)
   ok      help: 'Welcome to MIDIO 128 V3.022!'
-  ok      help: 30 commands listed, from 'system' to 'help'
+  ok      help: 31 commands listed, from 'system' to 'help'
 Terminal output of 'sdcard' (card data only, without serial number):
   | SD Card Informations
   | ====================
@@ -280,17 +344,17 @@ Terminal output of 'sdcard' (card data only, without serial number):
 ## Findings
 
 - ⚠️ Memory nearly full (≥ 90 %): LPC1769: RAMAHB 99 % (0.3 KB free).
-- ⚠️ Stack estimate above the configured size (static worst case): STM32F407 2 of 6 tasks (up to 141 %); LPC1769 2 of 6 tasks (up to 138 %); STM32F103 2 of 6 tasks (up to 141 %). Details: `data/stack_<core>.txt`.
+- ⚠️ Stack estimate above the configured size (static worst case): STM32F407 2 of 6 tasks (up to 143 %); LPC1769 2 of 6 tasks (up to 138 %); STM32F103 2 of 6 tasks (up to 143 %). Details: `data/stack_<core>.txt`.
 - ℹ️ Compiler warnings: STM32F407 51, LPC1769 10, STM32F103 8.
 
 ![Memory consumption](memory.svg)
 
-From the code review (AI, commit `27cd1a46`):
+From the code review (AI, commit `077004f4`):
 
 - Mutex order is critical and differs from MIDIbox NG and SEQ V4: SD card, MIDI OUT, uIP, MIDI IN, J16 (`src/tasks.h`). The sequencer holds the SD card while it sends events, so the order can't be taken over from the other applications; checked by `virtual/osc`.
 - Two static stack estimates exceed the configured size on all cores, both around the MIDI file recorder: `TASK_Period_1mS` (song change after recording) and `TASK_Hooks` (button pressed while recording). Measured in `virtual/recorder`, both use about half of their stack; errors of the SD card while recording aren't covered.
 - Buttons are debounced with `DebounceCtr` of the patch file (all DIN pins together, `virtual/debounce`); the scan matrices always use a fixed value (`src/midio_matrix.c`).
-- The virtual tests (Renode, STM32F407 only) cover boot, buttons, debouncing, two scan matrices, MIDI file recorder and player, OSC, locks and the access to J16. Pots, most menu pages, patch files and SysEx dumps are checked by hand.
+- The virtual tests (Renode, STM32F407 only) cover boot, buttons, debouncing, two scan matrices, MIDI file recorder and player, OSC, locks and the access to J16. Pots, most menu pages (they can be operated and read with the terminal commands `ai button`, `ai enc` and `ai lcd`), patch files and SysEx dumps are checked by hand.
 - USB mass storage is only available on the LPC1769 and STM32F103. Accepted limitation: on the STM32F103 with Ethernet module, both chips at J16 can still be accessed at the same time while the SD card is mounted via USB.
 
 ## Architecture overview
@@ -304,7 +368,7 @@ From the code review (AI, commit `27cd1a46`):
 - **Inputs**: `midio_din.c` (buttons: normal, on only, toggle), `midio_matrix.c` (up to 16 matrices of 8x8 contacts), `midio_ain.c` (pots at the core module and at AINSER64 modules).
 - **Outputs**: `midio_dout.c` switches the output pins with received MIDI events, and optionally with the input pins.
 - **MIDI files**: `seq.c` (player, tempo, song selection) and `mid_file.c` (access to the `.MID` files, recorder) on top of `modules/midifile` and `modules/sequencer`.
-- **User access**: menu with LCD, 6 buttons and encoder in `scs_config.c` (`modules/scs`), MIOS terminal in `terminal.c`, patch dumps via SysEx in `midio_sysex.c` (`doc/midio128_sysex_implementation.txt`).
+- **User access**: menu with LCD, 6 buttons and encoder in `scs_config.c` (`modules/scs`), MIOS terminal in `terminal.c`, remote control for tests (commands `ai ...`) in `terminal_ai.c`, patch dumps via SysEx in `midio_sysex.c` (`doc/midio128_sysex_implementation.txt`).
 - **MIOS32 modules**: `midi_router` (16 nodes), `midimon` (MIDI monitor), `uip_task_standard` (Ethernet, OSC), `ainser`, `fatfs`, `file`, `msd` (USB mass storage), `app_lcd`.
 
 | Task | Priority | Job |

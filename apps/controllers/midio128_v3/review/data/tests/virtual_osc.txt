@@ -2,12 +2,12 @@
   ok      200 CCs received at IN2, forwarded to OSC1: 200
   ok      terminal still alive: 'help' is answered
 Locks taken while others were held (<held> <taken>: count):
-  MIDIOUT UIP: 38
+  MIDIOUT UIP: 31
   SDCard MIDIOUT: 1130
-  SDCard UIP: 160
+  SDCard UIP: 161
   SDCard+MIDIOUT UIP: 1102
   SDCard+MIDIOUT+UIP MIDIIN: 250
-  ok      the test covers SDCard -> MIDIOUT, SDCard -> UIP, MIDIOUT -> UIP and recorded OSC events (33)
+  ok      the test covers SDCard -> MIDIOUT, SDCard -> UIP, MIDIOUT -> UIP and recorded OSC events (38)
   ok      terminal still alive with UDP monitor
   ok      SDCard is taken first
   ok      MIDIOUT isn't taken after UIP or MIDIIN
