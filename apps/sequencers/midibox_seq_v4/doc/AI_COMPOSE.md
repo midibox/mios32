@@ -786,7 +786,7 @@ encoders. An assistant that composes doesn't need them.
 | `ai button <name> [press\|depress]` | presses a button; without `press` or `depress` it is pressed and released. The names are those of `BUTTON_<name>` in the `MBSEQ_HW.V4` file (upper or lower case), e.g. `edit`, `gp1`, `track2`, `par_layer_a`, `menu`. The button doesn't have to be assigned in the file |
 | `ai enc` | lists the encoder names |
 | `ai enc datawheel\|gp1..16\|bpm <-64..64>` | turns an encoder by this number of steps (V4 Lite: only `bpm`) |
-| `ai lcd` | the two lines of the display, `lcd1=\|...\|` and `lcd2=\|...\|`, special characters as `~` (not on V4 Lite) |
+| `ai lcd` | the two lines of the display, `lcd1=\|...\|` and `lcd2=\|...\|`, drum triggers as `.` (off), `*` (on), `#` (on with accent) or `o` (accent only), other special characters as `~` (not on V4 Lite) |
 | `ai stack` | size, highest use and free bytes of each task stack since the start, and the free heap |
 
 Buttons can overwrite patterns or delete sessions, e.g. SAVE, CLEAR or the
@@ -794,9 +794,10 @@ Disk page. `ai undo` can't restore this.
 
 `ai button` and `ai enc` answer `done=1` and the command when the function is
 finished, e.g. `done=1 ai button exit press`. If it takes longer than 0.5 seconds
-(e.g. a MIDI file export), they answer `done=0` and the command, and the next `ai button` or `ai enc` is rejected with `#end error busy` until
-the function is finished. During a backup or while files are created, buttons
-are rejected with `#end error busy`, too.
+(e.g. a MIDI file export), they answer `done=0` and the command, and the next
+`ai button` or `ai enc` is rejected with `#end error busy` until the function is
+finished. During a backup or while files are created, buttons are rejected with
+`#end error busy`, too.
 During a MIDI file export the MIDI output is reserved for the export: all
 answers are sent when it is finished. Use a longer timeout, e.g.
 `mios32_terminal --send --end --timeout 60000 "ai button gp15"`.
