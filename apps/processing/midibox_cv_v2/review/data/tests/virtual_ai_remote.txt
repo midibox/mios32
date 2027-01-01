@@ -1,0 +1,145 @@
+  ok      each command is answered: 61 of 61 replies
+  ok      rejected before MBCV_HW.CV2 is read
+  ok      all buttons and encoders are executed without timeout: 26 (expected: 26)
+main:
+  | DEFAULT  A001  [CV1]
+  | STOP   <    >   MENU
+  ok      main: same content as the display
+cv3:
+  | DEFAULT  A001  [CV3]
+  | STOP   <    >   MENU
+  ok      cv3: same content as the display
+enc:
+  | CV1 Voice           
+  | Transp. Semi.:   5  
+  ok      enc: same content as the display
+play:
+  | DEFAULT  A001  [CV1]
+  | PLAY   <    >   MENU
+  ok      play: same content as the display
+next:
+  | DEFAULT  A002  [CV1]
+  | STOP   <    >   MENU
+  ok      next: same content as the display
+prev:
+  | DEFAULT  A001  [CV1]
+  | STOP   <    >   MENU
+  ok      prev: same content as the display
+shift:
+  |       Enc Bank MSD  
+  | Panic Cfg   1  ---- 
+  ok      shift: same content as the display
+menu:
+  | DEFAULT  A001      >
+  |  CV  ARP  LFO  ENV1 
+  ok      menu: same content as the display
+menu2:
+  | DEFAULT  A001      ~
+  | ARP  LFO  ENV1 ENV2 
+  ok      menu2: same content as the display
+page:
+  |  CV   On  Mode Sort>
+  |   1   [ ]  Up   [x] 
+  ok      page: same content as the display
+back:
+  | DEFAULT  A001  [CV1]
+  | STOP   <    >   MENU
+  ok      back: same content as the display
+lfo:
+  |  CV  LFO  Ampl Rate>
+  |   1    2   64  1.60 
+  ok      lfo: same content as the display
+env:
+  |  CV  Ampl Dely Atk.>
+  |   1   64    0    0  
+  ok      env: same content as the display
+back2:
+  | DEFAULT  A001  [CV1]
+  | STOP   <    >   MENU
+  ok      back2: same content as the display
+  ok      cv3: CV3 is selected
+  ok      key5: gate of CV1 on as long as the key is pressed
+  ok      lre2: the changed parameter is displayed
+  ok      soft1 in the main page: clock stopped and started
+  ok      soft3 and menu encoder: next and previous patch
+  ok      shift, soft4, encoder and soft1 change the page, lfo2 and env1 select their page
+  ok      exit: main page again
+  ok      executed in the same task as real buttons (1mS_LP SCS_DIN_NotifyToggle: 20, Hooks APP_DIN_NotifyToggle: 4, Hooks APP_ENC_NotifyChange: 10)
+  SD Card Informations
+  ====================
+  --------------------
+  CID:
+  - ManufacturerID:
+  - OEM AppliID:
+  - ProdName: RENOD
+  - ProdRev: 0
+  - ProdSN: 0x00000000
+  - Reserved1: 129
+  - ManufactDate: 296
+  - msd_CRC: 0x00
+  - Reserved2: 1
+  --------------------
+  --------------------
+  - CSDStruct: 0
+  - SysSpecVersion: 0
+  - Reserved1: 0
+  - TAAC: 0
+  - NSAC: 0
+  - MaxBusClkFrec: 50
+  - CardComdClasses: 21
+  - RdBlockLen: 9
+  - PartBlockRead: 0
+  - WrBlockMisalign: 0
+  - RdBlockMisalign: 0
+  - DSRImpl: 0
+  - Reserved2: 0
+  - DeviceSize: 255
+  - MaxRdCurrentVDDMin: 0
+  - MaxRdCurrentVDDMax: 0
+  - MaxWrCurrentVDDMin: 0
+  - MaxWrCurrentVDDMax: 0
+  - DeviceSizeMul: 7
+  - EraseGrSize: 0
+  - EraseGrMul: 0
+  - WrProtectGrSize: 0
+  - WrProtectGrEnable: 0
+  - ManDeflECC: 0
+  - WrSpeedFact: 0
+  - MaxWrBlockLen: 9
+  - WriteBlockPaPartial: 0
+  - Reserved3: 0
+  - ContentProtectAppli: 0
+  - FileFormatGrouop: 0
+  - CopyFlag: 0
+  - PermWrProtect: 0
+  - TempWrProtect: 0
+  - FileFormat: 0
+  - ECC: 0
+  - msd_CRC: 0x00
+  - Reserved4: 1
+  --------------------
+  
+  Reading Root Directory
+  ======================
+  Retrieving SD Card informations - please wait!
+  SD Card: '': 58 of 66 MB free
+  [......a] 01/01/-20  00:00:00 AM     2100258 MBCV_B1.V2
+  [......a] 01/01/-20  00:00:00 AM     2100258 MBCV_B2.V2
+  [......a] 01/01/-20  00:00:00 AM     2100258 MBCV_B3.V2
+  [......a] 01/01/-20  00:00:00 AM     2100258 MBCV_B4.V2
+  [......a] 01/01/-20  00:00:00 AM     6206 MBCV_HW.CV2
+  [......a] 00/00/-20  00:00:00 AM     9110 DEFAULT.CV2
+  done.
+  task=MIDI_Hooks size=1500 used=940 free=560
+  task=Hooks size=1500 used=572 free=928
+  task=1mS size=1500 used=116 free=1384
+  task=1mS_LP size=1500 used=612 free=888
+  task=1mS_LP2 size=1500 used=644 free=856
+  task=1mS_SD size=1500 used=772 free=728
+  task=uIP size=1500 used=340 free=1160
+  heap size=13312 free=24 min_free=24
+  #end ok
+  ok      stack: 7 tasks with valid values and at least 128 bytes free, heap
+  ok      ai button and ai enc list the names
+  ok      wrong parameters are rejected: 16 of 16
+  ok      no output line is longer than 99 characters: 79

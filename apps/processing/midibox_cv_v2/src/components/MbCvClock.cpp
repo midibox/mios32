@@ -150,7 +150,8 @@ void MbCvClock::tick(void)
         u8 *externalClockDividerPtr = externalClockDivider.first();
         for(int clk=0; clk < externalClockDivider.size; ++clk, ++externalClockDividerPtr) {
             if( (clkTickCtr % *externalClockDividerPtr) == 0 ) {
-                externalClockPulseWidthCounter[clk] = externalClockPulseWidth[clk] * (updateSpeedFactor / 2);
+                // mS -> ticks (updateSpeedFactor * 500 Hz), +1 since the output is cleared with the last one
+                externalClockPulseWidthCounter[clk] = (externalClockPulseWidth[clk] * updateSpeedFactor + 1) / 2 + 1;
             }
         }
     }

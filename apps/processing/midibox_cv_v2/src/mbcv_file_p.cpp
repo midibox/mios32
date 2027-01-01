@@ -202,7 +202,8 @@ static u32 get_ip(char *brkt)
 	ip[i] = value;
       else
 	return 0;
-    }
+    } else
+      return 0; // incomplete
   }
 
   if( i == 4 )
@@ -322,14 +323,14 @@ s32 MBCV_FILE_P_Read(char *filename)
           } else if( strcmp(parameter, "CV_Cali") == 0 ) {
             s32 cv;
             char *word = remove_quotes(strtok_r(NULL, separators, &brkt));
-            if( (cv=get_dec(word)) < 0 || cv > AOUT_NUM_CHANNELS ) {
+            if( (cv=get_dec(word)) < 0 || cv >= AOUT_NUM_CHANNELS ) {
               DEBUG_MSG("[MBCV_FILE_P] ERROR wrong CV channel %u for parameter '%s'\n", cv, parameter);
             } else {
               int i;
               u16 *cali_point = AOUT_CaliPointsPtrGet(cv);
               for(i=0; i<AOUT_NUM_CALI_POINTS_X; ++i, ++cali_point) {
                 char *word = strtok_r(NULL, separators, &brkt);
-                u16 cali_value = 0;
+                s32 cali_value = 0;
                 if( word == NULL || (cali_value=get_dec(word)) < 0 ) {
                   DEBUG_MSG("[MBCV_FILE_P] ERROR invalid or missing calibration value(s) for CV channel %u for parameter '%s'\n", cv, parameter);
                   break;
@@ -529,7 +530,7 @@ s32 MBCV_FILE_P_Read(char *filename)
 	  } else if( strcasecmp(parameter, "ETH_Dhcp") == 0 ) {
 	    UIP_TASK_DHCP_EnableSet((value >= 1) ? 1 : 0);
 	  } else if( strcasecmp(parameter, "OSC_RemoteIp") == 0 ) {
-	    if( value > OSC_SERVER_NUM_CONNECTIONS ) {
+	    if( value >= OSC_SERVER_NUM_CONNECTIONS ) {
 	      DEBUG_MSG("[MBCV_FILE_P] ERROR invalid connection number for parameter '%s'\n", parameter);
 	    } else {
 	      u8 con = value;
@@ -543,7 +544,7 @@ s32 MBCV_FILE_P_Read(char *filename)
 	      }
 	    }
 	  } else if( strcasecmp(parameter, "OSC_RemotePort") == 0 ) {
-	    if( value > OSC_SERVER_NUM_CONNECTIONS ) {
+	    if( value >= OSC_SERVER_NUM_CONNECTIONS ) {
 	      DEBUG_MSG("[MBCV_FILE_P] ERROR invalid connection number for parameter '%s'\n", parameter);
 	    } else {
 	      u8 con = value;
@@ -555,7 +556,7 @@ s32 MBCV_FILE_P_Read(char *filename)
 	      }
 	    }
 	  } else if( strcasecmp(parameter, "OSC_LocalPort") == 0 ) {
-	    if( value > OSC_SERVER_NUM_CONNECTIONS ) {
+	    if( value >= OSC_SERVER_NUM_CONNECTIONS ) {
 	      DEBUG_MSG("[MBCV_FILE_P] ERROR invalid connection number for parameter '%s'\n", parameter);
 	    } else {
 	      u8 con = value;
@@ -567,7 +568,7 @@ s32 MBCV_FILE_P_Read(char *filename)
 	      }
 	    }
 	  } else if( strcasecmp(parameter, "OSC_TransferMode") == 0 ) {
-	    if( value > OSC_SERVER_NUM_CONNECTIONS ) {
+	    if( value >= OSC_SERVER_NUM_CONNECTIONS ) {
 	      DEBUG_MSG("[MBCV_FILE_P] ERROR invalid connection number for parameter '%s'\n", parameter);
 	    } else {
 	      u8 con = value;

@@ -30,6 +30,7 @@
 
 #include "tasks.h"
 #include "terminal.h"
+#include "terminal_ai.h"
 #include "mbcv_patch.h"
 #include "uip_terminal.h"
 #include "mbcv_hwcfg.h"
@@ -90,7 +91,20 @@ s32 TERMINAL_Init(u32 mode)
   // invalidate autoload file
   autoload_cv2_file[0] = 0;
 
+  // commands for remote control
+  TERMINAL_AI_Init(0);
+
   return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// returns the line buffer (STRING_MAX bytes): can be used by a command for its output once
+// all parameters are parsed, this saves stack
+/////////////////////////////////////////////////////////////////////////////
+char *TERMINAL_LineBufferGet(void)
+{
+  return line_buffer;
 }
 
 
@@ -142,9 +156,11 @@ s32 TERMINAL_Parse(mios32_midi_port_t port, char byte)
   if( byte == '\r' ) {
     // ignore
   } else if( byte == '\n' ) {
+    MUTEX_SDCARD_TAKE; // several commands access the SD Card: has to be taken before MIDIOUT
     MUTEX_MIDIOUT_TAKE;
-    TERMINAL_ParseLine(line_buffer, MIOS32_MIDI_SendDebugMessage);
+    TERMINAL_ParseLine(line_buffer, (void *)MIOS32_MIDI_SendDebugMessage);
     MUTEX_MIDIOUT_GIVE;
+    MUTEX_SDCARD_GIVE;
     line_ix = 0;
     line_buffer[line_ix] = 0;
   } else if( line_ix < (STRING_MAX-1) ) {
@@ -170,11 +186,11 @@ s32 TERMINAL_ParseFilebrowser(mios32_midi_port_t port, char byte)
     // for the auto-load function
     FILE_BrowserUploadCallback_Init(TERMINAL_BrowserUploadCallback);
 
-    MUTEX_MIDIOUT_TAKE;
     MUTEX_SDCARD_TAKE;
+    MUTEX_MIDIOUT_TAKE;
     FILE_BrowserHandler(port, line_buffer);
-    MUTEX_SDCARD_GIVE;
     MUTEX_MIDIOUT_GIVE;
+    MUTEX_SDCARD_GIVE;
     line_ix = 0;
     line_buffer[line_ix] = 0;
   } else if( line_ix < (STRING_MAX-1) ) {
@@ -283,9 +299,12 @@ s32 TERMINAL_ParseLine(char *input, void *_output_function)
       out("  show:                             shows the current configuration file");
       out("  nrpn:                             shows the current NRPN parameters");
       out("  msd <on|off>:                     enables Mass Storage Device driver");
+      out("  ai:                               commands for AI assistants, scripts and tests");
       out("  reset:                            resets the MIDIbox (!)\n");
       out("  help:                             this page");
       out("  exit:                             (telnet only) exits the terminal");
+    } else if( strcmp(parameter, "ai") == 0 ) {
+      TERMINAL_AI_Parse(_output_function, &brkt);
     } else if( strcmp(parameter, "system") == 0 ) {
       TERMINAL_PrintSystem(_output_function);
     } else if( strcmp(parameter, "memory") == 0 ) {
@@ -334,7 +353,7 @@ s32 TERMINAL_ParseLine(char *input, void *_output_function)
 	  if( !TASK_MSD_EnableGet() ) {
 	    out("Mass Storage Device Mode already deactivated!\n");
 	  } else {
-	    out("Mass Storage Device Mode deactivated - USB MIDI will be available again.n");
+	    out("Mass Storage Device Mode deactivated - USB MIDI will be available again.\n");
 	    TASK_MSD_EnableSet(0);
 	  }
 	} else

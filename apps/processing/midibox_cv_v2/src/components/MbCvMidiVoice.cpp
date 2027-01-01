@@ -60,9 +60,13 @@ void MbCvMidiVoice::init(void)
 /////////////////////////////////////////////////////////////////////////////
 bool MbCvMidiVoice::isAssignedPort(mios32_midi_port_t port)
 {
-    u8 subportMask = (1 << (port&3));
-    u8 portClass = ((port-0x10) & 0xc)>>2;
-    u8 portMask = subportMask << (4*portClass);
+    // 4 ports of each class: USB (0x1x), UART (0x2x), IIC (0x3x), OSC (0x4x), see also setPortEnabled()
+    if( port < USB0 || port > OSC3 || (port & 0x0c) )
+        return false;
+
+    u16 subportMask = (1 << (port&3));
+    u8 portClass = (port >> 4) - 1;
+    u16 portMask = subportMask << (4*portClass);
 
     return (midivoiceEnabledPorts & portMask);
 }

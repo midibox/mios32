@@ -29,7 +29,7 @@ GitHub CI runs the `compile` and `virtual` levels.
 ## MIOS32-TODO-1: static checks in the compile level
 
 - **Status:** in use for MIDIbox SEQ V4 and V4 Lite since 2026-12-19, for
-  MIDIbox NG since 2026-12-29, for MIDIO128 V3 since 2027-01-01. Open: the other
+  MIDIbox NG since 2026-12-29, for MIDIO128 V3 and MIDIbox CV V2 since 2027-01-01. Open: the other
   applications.
 - **Affected:** all applications with `ci/tests/compile`
 - **Done:** `bin/ci_static_check.sh` (behind
@@ -68,6 +68,8 @@ GitHub CI runs the `compile` and `virtual` levels.
   `apps/controllers/midibox_ng_v1/ci/tests/virtual/boot.sh`, `patch.sh`,
   `locks.sh`, `locks_lcd.sh` and `locks_snapshot.sh` (default files, terminal, a patch with labels and script: encoder,
   buttons, LEDs, LCD; terminal commands while files are loaded or the LCD is updated),
+  `apps/controllers/midio128_v3/ci/tests/virtual` and `apps/processing/midibox_cv_v2/ci/tests/virtual`
+  (see their `ci/README.md`),
   `bootloader/updater/ci/tests/virtual/boot.sh` (bootloader check; update of
   a damaged bootloader with Renode's flash controller; `store`). The terminal check (since
   2026-12-19, `renode_terminal_cmd`/`renode_terminal_out`) is the
@@ -114,7 +116,7 @@ GitHub CI runs the `compile` and `virtual` levels.
   never run in GitHub CI: the workflow runs only `compile` and `virtual`,
   and `device_check` skips them if `GITHUB_ACTIONS=true`.
 - **Extensions (open):**
-  1. Done for MIDIbox SEQ V4, MIDIbox NG and MIDIO128 (2027-01-01):
+  1. Done for MIDIbox SEQ V4, MIDIbox NG, MIDIO128 and MIDIbox CV V2 (2027-01-01):
      `ci/tests/device/remote.sh` operates the device with the terminal commands
      `ai button`, `ai enc`, `ai lcd` and checks the stacks and the free heap
      with `ai stack` (`device_ai_*` of `bin/device_lib.sh`). Other applications

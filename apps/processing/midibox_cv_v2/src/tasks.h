@@ -33,6 +33,11 @@
 extern "C" {
 #endif
 
+// Order of the mutexes: LCD, SDCARD, MIDIOUT, UIP (modules/uip_task_standard), MIDIIN, J16
+// A task which needs more than one has to take them in this order, otherwise two tasks can wait
+// for each other endlessly. E.g. the menu loads a patch while it holds LCD, and the SD card task
+// sends messages while it holds SDCARD
+
 // this mutex should be used by all tasks which are accessing the SD Card
 #ifdef MIOS32_FAMILY_EMULATION
   extern void TASKS_SDCardSemaphoreTake(void);
@@ -43,6 +48,16 @@ extern "C" {
   extern xSemaphoreHandle xSDCardSemaphore;
 # define MUTEX_SDCARD_TAKE { while( xSemaphoreTakeRecursive(xSDCardSemaphore, (portTickType)1) != pdTRUE ); }
 # define MUTEX_SDCARD_GIVE { xSemaphoreGiveRecursive(xSDCardSemaphore); }
+#endif
+
+// this mutex is taken by the drivers of the SD Card and the ENC28J60 (see mios32_config.h)
+#ifdef MIOS32_FAMILY_EMULATION
+# define MUTEX_J16_TAKE { }
+# define MUTEX_J16_GIVE { }
+#else
+  extern xSemaphoreHandle xJ16Semaphore;
+# define MUTEX_J16_TAKE { while( xSemaphoreTakeRecursive(xJ16Semaphore, (portTickType)1) != pdTRUE ); }
+# define MUTEX_J16_GIVE { xSemaphoreGiveRecursive(xJ16Semaphore); }
 #endif
 
 // MIDI IN handler

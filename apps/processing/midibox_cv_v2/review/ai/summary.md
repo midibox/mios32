@@ -1,0 +1,1 @@
+A MIDI to CV interface with a built-in sound engine: eight CV channels with gates, each with voice, arpeggiator, bassline sequencer, two LFOs and two envelopes, plus clock outputs, scopes, patch banks on an SD card, a control surface and OSC; it runs on the STM32F407, LPC1769 and STM32F103 core modules.

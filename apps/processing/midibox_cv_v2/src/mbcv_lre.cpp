@@ -22,6 +22,7 @@
 #include <MbCvEnvironment.h>
 
 #include "mbcv_lre.h"
+#include "mbcv_enc.h"
 #include "mbcv_rgb.h"
 #include "mbcv_hwcfg.h"
 #include "scs_config.h"
@@ -473,17 +474,24 @@ static s32 MBCV_LRE_UpdateLedRing(u32 enc)
     MBCV_LRE_UpdateLedRingPattern(enc, 0x0000);
   } else {
     int range = (e->min <= e->max) ? (e->max - e->min + 1) : (e->min - e->max + 1);
-    int pos = (16 * value) / range;
+    int rel_value = value - ((e->min <= e->max) ? e->min : e->max);
+    int pos = (16 * rel_value) / range;
 
     // middle pos
 #if MBCV_LRE_NUM_DOUT_PATTERN_POS != 17
 # error "The LEDring driver requires 17 ledring positions"
 #endif
-    if( value == (range / 2) ) {
+    if( rel_value == (range / 2) ) {
       pos = 8;
     } else if( pos >= 8 ) {
       ++pos;
     }
+
+    // the current value can be outside the range of the encoder
+    if( pos < 0 )
+      pos = 0;
+    else if( pos >= MBCV_LRE_NUM_DOUT_PATTERN_POS )
+      pos = MBCV_LRE_NUM_DOUT_PATTERN_POS - 1;
 
     // transfer to DOUT
     MBCV_LRE_UpdateLedRingPattern(enc, dout_matrix_pattern[e->pattern][pos]);
@@ -643,10 +651,10 @@ mbcv_lre_enc_cfg_t MBCV_LRE_EncCfgGet(u32 enc, u32 bank)
 /////////////////////////////////////////////////////////////////////////////
 s32 MBCV_LRE_AutoSpeed(u32 enc, u32 range)
 {
-  int enc_ix = enc + 1; // app.cpp decrements -1 from encoder due to SCS
+  int enc_ix = enc + 1 + MBCV_ENC_NUM; // the first encoders are allocated by SCS and MBCV_ENC (see app.cpp)
 
   mios32_enc_config_t enc_config;
-  enc_config = MIOS32_ENC_ConfigGet(enc_ix); // add +1 since the first encoder is allocated by SCS
+  enc_config = MIOS32_ENC_ConfigGet(enc_ix);
 
   mios32_enc_speed_t cfg_speed = NORMAL;
   int                cfg_speed_par = 0;
@@ -680,7 +688,7 @@ s32 MBCV_LRE_AutoSpeed(u32 enc, u32 range)
   if( enc_config.cfg.speed != cfg_speed || enc_config.cfg.speed_par != cfg_speed_par ) {
     enc_config.cfg.speed = cfg_speed;
     enc_config.cfg.speed_par = cfg_speed_par;
-    MIOS32_ENC_ConfigSet(enc_ix, enc_config); // add +1 since the first encoder is allocated by SCS
+    MIOS32_ENC_ConfigSet(enc_ix, enc_config);
   }
 
   return 0; // no error

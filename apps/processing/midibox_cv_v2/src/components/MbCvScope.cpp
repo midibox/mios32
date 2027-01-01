@@ -303,7 +303,7 @@ u8 MbCvScope::getTrigger(void)
 /////////////////////////////////////////////////////////////////////////////
 void MbCvScope::setSource(u8 _source)
 {
-    if( source < MBCV_SCOPE_NUM_SOURCES ) {
+    if( _source < MBCV_SCOPE_NUM_SOURCES ) {
         clear();
         source = _source;
     }

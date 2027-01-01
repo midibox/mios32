@@ -97,6 +97,10 @@ mbcv_hwcfg_button_t mbcv_hwcfg_button = {
     SR_CFG(0, 0),
     SR_CFG(0, 0),
     SR_CFG(0, 0),
+    SR_CFG(0, 0),
+    SR_CFG(0, 0),
+    SR_CFG(0, 0),
+    SR_CFG(0, 0),
    },
 };
 

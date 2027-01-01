@@ -1,0 +1,3 @@
+title=MIDIbox CV V2
+generated=2027-01-01
+commit=bd41c6f5

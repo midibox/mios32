@@ -103,12 +103,13 @@ s32 MBCV_FILE_UnloadAllFiles(void)
 
 /////////////////////////////////////////////////////////////////////////////
 // creates the default files if they don't exist on SD Card
+// MUTEX_SDCARD must be taken once by the caller: it's released after each patch, so that
+// other tasks don't have to wait until all files are created.
+// Don't use a critical section here: no task would be executed until all files are written
 /////////////////////////////////////////////////////////////////////////////
 s32 MBCV_FILE_CreateDefaultFiles(void)
 {
   s32 status;
-
-  portENTER_CRITICAL();
 
   // check if patch file exists
   if( !MBCV_FILE_P_Valid() ) {
@@ -135,7 +136,12 @@ s32 MBCV_FILE_CreateDefaultFiles(void)
 	  DEBUG_MSG("Creating MBCV_B%d.V2 patch %c%03d\n", bank+1, 'A'+bank, patch);
 	  if( (status=MBCV_FILE_B_PatchWrite(bank, patch, 0)) < 0 ) {
 	    DEBUG_MSG("Failed to create patch! (status: %d)\n", status);
+	    break; // e.g. SD Card full or removed
 	  }
+
+	  MUTEX_SDCARD_GIVE;
+	  vTaskDelay(1 / portTICK_RATE_MS);
+	  MUTEX_SDCARD_TAKE;
 	}
       }
       DEBUG_MSG("done!\n");
@@ -143,8 +149,6 @@ s32 MBCV_FILE_CreateDefaultFiles(void)
   }
 
   MBCV_FILE_B_LoadAllBanks();
-
-  portEXIT_CRITICAL();
 
   return 0; // no error
 }

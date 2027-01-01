@@ -137,15 +137,40 @@ static s32 MBCV_BUTTON_KeyboardKey(u8 depressed, u8 key)
   u8 velocity = 100; // make it configurable?
 
 
+  // must be atomic: the notes are also handled by the sound engine, which runs in a timer interrupt
+  MIOS32_IRQ_Disable();
   if( depressed ) {
     env->mbCv[selectedCv].noteOff(note, false);
   } else {
     env->mbCv[selectedCv].noteOn(note, velocity, false);
   }
-
-  DEBUG_MSG("Key %d %d\n", key, depressed);
+  MIOS32_IRQ_Enable();
 
   return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Executes a button function independent from the assigned pin (used by terminal_ai.cpp)
+/////////////////////////////////////////////////////////////////////////////
+s32 MBCV_BUTTON_FunctionExec(mbcv_button_function_t function, u8 ix, u8 depressed)
+{
+  // same as in MBCV_BUTTON_Handler
+  SCS_DisplayUpdateRequest();
+  if( !depressed )
+    SCS_MsgStop();
+
+  switch( function ) {
+  case MBCV_BUTTON_FUNCTION_CV:             return MBCV_BUTTON_Cv(depressed, ix);
+  case MBCV_BUTTON_FUNCTION_ENCBANK:        return MBCV_BUTTON_EncBank(depressed, ix);
+  case MBCV_BUTTON_FUNCTION_CV_AND_ENCBANK: return MBCV_BUTTON_CvAndEncBank(depressed, ix);
+  case MBCV_BUTTON_FUNCTION_LFO:            return MBCV_BUTTON_Lfo(depressed, ix);
+  case MBCV_BUTTON_FUNCTION_ENV:            return MBCV_BUTTON_Env(depressed, ix);
+  case MBCV_BUTTON_FUNCTION_SCOPE:          return MBCV_BUTTON_Scope(depressed, ix);
+  case MBCV_BUTTON_FUNCTION_KEYBOARD:       return MBCV_BUTTON_KeyboardKey(depressed, ix);
+  }
+
+  return -1; // unknown function
 }
 
 

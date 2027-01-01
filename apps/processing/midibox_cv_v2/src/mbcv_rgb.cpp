@@ -80,7 +80,9 @@ s32 MBCV_RGB_UpdateLed(u32 led)
       value = 0.0;
     } else {
       float max = (e->min <= e->max) ? (e->max - e->min) : (e->min - e->max);
-      value = (float)value16 / max;
+      value = (max > 0.0) ? ((float)value16 / max) : 0.0;
+      if( value > 1.0 )
+	value = 1.0; // value is outside the range of the encoder
     }
   }
 

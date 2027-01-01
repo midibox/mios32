@@ -42,6 +42,9 @@ xSemaphoreHandle xMIDIOUTSemaphore;
 // Mutex for LCD access
 xSemaphoreHandle xLCDSemaphore;
 
+// Mutex for the SPI port at J16 (SD Card and ENC28J60)
+xSemaphoreHandle xJ16Semaphore;
+
 
 /////////////////////////////////////////////////////////////////////////////
 // Local types
@@ -91,6 +94,7 @@ s32 TASKS_Init(u32 mode)
   xMIDIINSemaphore = xSemaphoreCreateRecursiveMutex();
   xMIDIOUTSemaphore = xSemaphoreCreateRecursiveMutex();
   xLCDSemaphore = xSemaphoreCreateRecursiveMutex();
+  xJ16Semaphore = xSemaphoreCreateRecursiveMutex();
 
   // start tasks
   xTaskCreate(TASK_Period_1mS, "1mS", configMINIMAL_STACK_SIZE, NULL, PRIORITY_TASK_PERIOD_1mS, NULL);
@@ -155,12 +159,10 @@ static void TASK_Period_1mS_SD(void *pvParameters)
 	lun_available = 0;
 
 	// enable MSD USB driver
-	//MUTEX_J16_TAKE;
 	if( MSD_Init(0) >= 0 )
 	  msd_state = MSD_READY;
 	else
 	  msd_state = MSD_SHUTDOWN;
-	//MUTEX_J16_GIVE;
 	break;
 	
       case MSD_READY:
@@ -212,6 +214,23 @@ static void TASK_Period_1mS_LP2(void *pvParameters)
     APP_TASK_Period_1mS_LP2();
   }
 }
+
+
+/////////////////////////////////////////////////////////////////////////////
+// functions to access the mutexes from the modules, see also mios32_config.h
+// They do nothing before the mutexes are created, and within an interrupt (a mutex can't be
+// taken there): the USB mass storage driver of some cores accesses the SD Card from an interrupt
+/////////////////////////////////////////////////////////////////////////////
+#define MUTEX_AVAILABLE(semaphore) ((semaphore) != NULL && !xPortIsInsideInterrupt())
+
+void APP_MUTEX_SDCARD_Take(void)  { if( MUTEX_AVAILABLE(xSDCardSemaphore) ) MUTEX_SDCARD_TAKE; }
+void APP_MUTEX_SDCARD_Give(void)  { if( MUTEX_AVAILABLE(xSDCardSemaphore) ) MUTEX_SDCARD_GIVE; }
+void APP_MUTEX_MIDIOUT_Take(void) { if( MUTEX_AVAILABLE(xMIDIOUTSemaphore) ) MUTEX_MIDIOUT_TAKE; }
+void APP_MUTEX_MIDIOUT_Give(void) { if( MUTEX_AVAILABLE(xMIDIOUTSemaphore) ) MUTEX_MIDIOUT_GIVE; }
+void APP_MUTEX_MIDIIN_Take(void)  { if( MUTEX_AVAILABLE(xMIDIINSemaphore) ) MUTEX_MIDIIN_TAKE; }
+void APP_MUTEX_MIDIIN_Give(void)  { if( MUTEX_AVAILABLE(xMIDIINSemaphore) ) MUTEX_MIDIIN_GIVE; }
+void APP_MUTEX_J16_Take(void)     { if( MUTEX_AVAILABLE(xJ16Semaphore) ) MUTEX_J16_TAKE; }
+void APP_MUTEX_J16_Give(void)     { if( MUTEX_AVAILABLE(xJ16Semaphore) ) MUTEX_J16_GIVE; }
 
 
 /////////////////////////////////////////////////////////////////////////////
