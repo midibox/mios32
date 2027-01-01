@@ -63,8 +63,14 @@
 // enable two AINSER modules
 #define AINSER_NUM_MODULES 2
 
-// reserved memory for FreeRTOS pvPortMalloc function
-#define MIOS32_HEAP_SIZE 14*1024
+// reserved memory for FreeRTOS pvPortMalloc function (stacks of the tasks, MIDI scheduler)
+#define MIOS32_HEAP_SIZE 16*1024
+
+// stack sizes (bytes) of the tasks which need more than MIOS32_MINIMAL_STACK_SIZE (1024)
+// MIDI task: terminal and SysEx commands
+#define MIOS32_TASK_MIDI_HOOKS_STACK_SIZE 2048
+// uIP task: answers received OSC messages, and prints them if the UDP monitor is enabled
+#define UIP_TASK_STACK_SIZE 2048
 
 
 // combine MIDI router with SEQ module

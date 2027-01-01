@@ -9,6 +9,10 @@
     moment when a song was started or stopped
   - the UDP monitor was enabled (`set udpmon`) while OSC messages were sent and received
 
+- the parts of the firmware which handle MIOS Terminal commands, SysEx and OSC now have more
+  memory reserve. Before, the MIDIbox crashed if it answered an OSC message while the UDP monitor
+  was enabled with `set udpmon 2`
+
 - OSC: if a received packet contains several messages, or SysEx, and the first part is answered via
   OSC, the remaining parts are no longer lost
 

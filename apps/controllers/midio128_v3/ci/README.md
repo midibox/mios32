@@ -13,7 +13,7 @@ make test-virtual  # virtual prototype: the firmware in the Renode emulator
 |---|---|---|---|
 | compile | `tests/compile/memcheck.sh` | Builds the application per core and compares flash, RAM and the number of compiler warnings with `memusage_baseline.txt` | a build fails, flash or RAM grew, or there are new compiler warnings |
 | compile | `tests/compile/static_check.sh` | Builds the application per core and compares each compiler warning (file, `-W` option and message) with `static_check_baseline.txt` | a build fails, or a warning isn't in the baseline |
-| virtual | `tests/virtual/osc.sh` | Three runs in Renode (MBHP_CORE_STM32F4) with patched network driver functions. 1: OSC messages are forwarded to MIDI OUT1 and MIDI IN1 to OSC at the same time. 2: the order in which the tasks take the locks SDCARD, MIDIOUT, UIP, MIDIIN, also with the sequencer, the recorder, the terminal command `sdcard` and the UDP monitor. 3: four SysEx strings in a single OSC packet are all answered, also after a long answer | a message is lost, the terminal doesn't answer (freeze), or a lock is taken in the wrong order |
+| virtual | `tests/virtual/osc.sh` | Three runs in Renode (MBHP_CORE_STM32F4) with patched network driver functions. 1: OSC messages are forwarded to MIDI OUT1 and MIDI IN2 to OSC at the same time. 2: the order in which the tasks take the locks SDCARD, MIDIOUT, UIP, MIDIIN, also with the sequencer, the recorder, the terminal command `sdcard` and the UDP monitor. 3: four SysEx strings in a single OSC packet are all answered, also after a long answer and with UDP monitor (stack of the uIP task) | a message is lost, the terminal doesn't answer (freeze), or a lock is taken in the wrong order |
 
 There is no test with a physical device yet.
 
