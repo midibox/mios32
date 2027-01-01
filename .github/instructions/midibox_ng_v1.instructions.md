@@ -131,7 +131,7 @@ the following ones aren't cleared and reach the normal button handler. Test:
 Input debugging on hardware: with `set debug on` and a patch without `ENC` and
 matrix definitions each DIN pin change prints `MBNG_DIN_NotifyToggle(<pin>, ..)`
 (pin 1 = D0 of the first DIN register). Test setup of the maintainer: DIO_MATRIX
-(2 DIN, 2 DOUT registers) first, then the LRE8x2, so all register numbers of
+(2 DIN, 2 DOUT shift registers; the buttons are connected to single DIN pins, no matrix) first, then the LRE8x2, so all register numbers of
 `cfg/templates/lre8x2.ngc` have to be increased by 2.
 
 ## Known findings (captured, not fixed; decide with the maintainer)

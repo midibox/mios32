@@ -11,7 +11,17 @@ MIOS Studio is enough for most steps, the MIOS32 repository isn't required.
 
 Every MIDIbox is built differently. Never assume modules, their order, pin
 numbers or a port name from an example, a template or another user: ask or
-measure.
+measure. This includes the wiring: the name of a module doesn't tell how it is
+used. Example: a MBHP_DIO_MATRIX module provides DIN and DOUT pins. They can scan a
+button or LED matrix, but also be used for buttons and LEDs which are connected to
+single pins. Then the DIN and DOUT pins are independent of each other.
+
+## Wording
+
+Talk about **DIN pins** and **DOUT pins**, and name them like the configuration files:
+number of the shift register (SR) in the chain, then the pin, e.g. "DIN pin SR 2, D0".
+Don't call a pin "register": SR is the chip which provides 8 pins. Use "matrix",
+"row", "column" and "select line" only if the user has confirmed that a matrix is scanned.
 
 ## Rules
 
@@ -40,9 +50,11 @@ Ask only for what is missing in the request:
 1. Core module and application with version (`--query` shows both)
 2. Which modules are connected, to which connectors, and for DIN/DOUT modules
    **in which order** they are chained, seen from the core
-3. LCD type, SD card, power supply (USB only, or external)
-4. What exactly happens, what is expected, and what does work
-5. Did it work before? What was changed since then (wiring, configuration,
+3. How the buttons and LEDs are connected: each one to its own DIN/DOUT pin, or as a
+   scanned matrix (rows and columns)? Don't conclude this from the name of the module
+4. LCD type, SD card, power supply (USB only, or external)
+5. What exactly happens, what is expected, and what does work
+6. Did it work before? What was changed since then (wiring, configuration,
    firmware)?
 
 ## 2. Does the core answer?
@@ -89,6 +101,19 @@ output:  MIDI/function -> configuration -> shift register pin -> module/wiring -
 The stage in the middle, the pin, is the best start: it tells whether to search
 in the hardware or in the configuration.
 
+If a part has never worked with this application, first read the configuration file
+**from the SD card** (File Browser of MIOS Studio) and not the template in the
+repository: it can belong to another MIDIbox. Check the entries of this part: 0 means
+"not used". Inputs and outputs of the same module have separate entries, so encoders
+can work while their LED rings are switched off.
+
+| Application | File for the pins |
+|---|---|
+| MIDIbox NG | the loaded `.NGC` file |
+| MIDIbox SEQ V4 | `MBSEQ_HW.V4`, read after the start only |
+| MIDIbox CV V2 | `MBCV_HW.CV2`, read after the start only; e.g. `LRE1_LEDRING_..._DOUT_SR1..2` (LED rings), `LRE1_ENC<n>` (encoders) |
+| MIDIO128 | the loaded `.MIO` file |
+
 ### Inputs (buttons, encoders)
 
 1. Switch on the debug output of the pins. Look into `help`, for example:
@@ -106,7 +131,7 @@ in the hardware or in the configuration.
 4. Convert them. Shift registers count from 1, their pins from D0 to D7:
    - n starts at 1: register = (n - 1) / 8 + 1 (rounded down), pin = (n - 1) modulo 8
    - n starts at 0: register = n / 8 + 1 (rounded down), pin = n modulo 8
-5. Write a table control -> register/pin and compare it with the configuration.
+5. Write a table control -> DIN pin (SR, D0..D7) and compare it with the configuration.
 
 | Observation | Meaning |
 |---|---|
@@ -137,7 +162,7 @@ all `sr_dout_...` values that aren't 0 increase by 2.
 ### Outputs (LEDs, LED rings, relays)
 
 1. Ask first, then set a single output without the configuration, e.g.
-   MIDIbox NG and MIDIO128: `set dout <pin> 1`, afterwards `set dout <pin> 0`.
+   MIDIbox NG, MIDIO128 and MIDIbox CV V2: `set dout <pin> 1`, afterwards `set dout <pin> 0`.
    Pins count from 0, and D7 is the first pin of a register:
    pin = (register - 1) * 8 + (7 - D). The answer shows register and pin.
 2. LED reacts: the hardware works, check the configuration (order, see above).
@@ -239,12 +264,12 @@ With the repository (for developers):
 In a few lines:
 
 - the cause, or the stage where the signal gets lost, and how it was proven
-- the table control -> register/pin, if it was measured
+- the table control -> DIN/DOUT pin (SR, D0..D7), if it was measured
 - the fix: wiring (the user), configuration (exact lines) or firmware
 - what isn't explained or wasn't tested
 - debug output switched off again (`set debug off`, `set din_testmode off`),
   original configuration loaded, test files that remain on the SD card
 
-Offer to write down the setup of the user (modules, order, registers) next to
+Offer to write down the setup of the user (modules, order, wiring, pins) next to
 their own configuration files. It doesn't belong into this skill: keep it free
 of the hardware of a single user.
