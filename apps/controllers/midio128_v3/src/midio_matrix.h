@@ -32,6 +32,7 @@ extern s32 MIDIO_MATRIX_Init(u32 mode);
 extern s32 MIDIO_MATRIX_PrepareCol(void);
 extern s32 MIDIO_MATRIX_GetRow(void);
 extern s32 MIDIO_MATRIX_ButtonHandler(void);
+extern s32 MIDIO_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value);
 
 /////////////////////////////////////////////////////////////////////////////
 // Exported variables

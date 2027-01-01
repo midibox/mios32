@@ -1,17 +1,17 @@
 Region         used      total       free     use
-FLASH        214.2K    1024.0K     809.8K   20.9%
-RAM           47.7K     128.0K      80.3K   37.2%
+FLASH        217.7K    1024.0K     806.3K   21.3%
+RAM           47.7K     128.0K      80.3K   37.3%
 CCMRAM         0.0K      64.0K      64.0K    0.0%
 
 Sections:
-  FLASH          .text                        120072
+  FLASH          .text                        122056
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       28936
+  FLASH          .rodata                       30528
   FLASH_SECTOR0  .mios32_bsl                   16384
   FLASH_SECTOR1  .isr_vector                     392
   RAM            .data                          4728
-  RAM            .bss                          43840
+  RAM            .bss                          43848
   RAM            ._usrstack                      256
 
 FreeRTOS heap (ucHeap):         16384 bytes in RAM (contains the task stacks)
@@ -30,8 +30,8 @@ Largest symbols in FLASH:
       1372 T UIP_TERMINAL_ParseLine
       1136 T USBD_OTG_ISR_Handler
       1104 T SCS_DIN_NotifyToggle
+      1076 T TERMINAL_ParseLine
       1060 T MIDI_ROUTER_TerminalParseLine
-      1044 T TERMINAL_ParseLine
       1004 T OSC_CLIENT_SendMIDIEvent
 
 Largest symbols in FLASH_SECTOR0:

@@ -27,6 +27,7 @@
 
 #include "app.h"
 #include "terminal.h"
+#include "terminal_ai.h"
 #include "midio_patch.h"
 #include "uip_terminal.h"
 #include "tasks.h"
@@ -76,7 +77,19 @@ s32 TERMINAL_Init(u32 mode)
   line_buffer[0] = 0;
   line_ix = 0;
 
+  TERMINAL_AI_Init(0);
+
   return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// returns the buffer of the command line (STRING_MAX bytes, at least 100), to save memory it
+// is also used for the output of the "ai" commands
+/////////////////////////////////////////////////////////////////////////////
+char *TERMINAL_LineBufferGet(void)
+{
+  return line_buffer;
 }
 
 
@@ -220,9 +233,12 @@ s32 TERMINAL_ParseLine(char *input, void *_output_function)
       out("  load <name>:                      restores config from SD Card");
       out("  show file:                        shows the current configuration file");
       out("  msd <on|off>:                     enables Mass Storage Device driver");
+      out("  ai help:                          commands for AI assistants, scripts and tests");
       out("  reset:                            resets the MIDIbox (!)\n");
       out("  help:                             this page");
       out("  exit:                             (telnet only) exits the terminal");
+    } else if( strcmp(parameter, "ai") == 0 ) {
+      TERMINAL_AI_Parse(_output_function, &brkt);
     } else if( strcmp(parameter, "system") == 0 ) {
       TERMINAL_PrintSystem(_output_function);
     } else if( strcmp(parameter, "memory") == 0 ) {

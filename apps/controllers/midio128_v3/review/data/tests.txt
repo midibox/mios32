@@ -4,9 +4,10 @@
 # level|test|result|note   (result: passed, failed, skipped, no-tests, not-run)
 compile|memcheck|passed|7s
 compile|static_check|passed|5s
-virtual|boot|passed|14s
+virtual|ai_remote|passed|29s
+virtual|boot|passed|13s
 virtual|debounce|passed|11s
-virtual|matrix|passed|15s
-virtual|osc|passed|103s
-virtual|recorder|passed|42s
-device|boot|passed|24s
+virtual|matrix|passed|17s
+virtual|osc|passed|102s
+virtual|recorder|passed|48s
+device|boot|passed|25s

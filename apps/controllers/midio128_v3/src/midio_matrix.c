@@ -43,12 +43,6 @@ static u8 debounce_reload;
 
 
 /////////////////////////////////////////////////////////////////////////////
-// Local prototypes
-/////////////////////////////////////////////////////////////////////////////
-static s32 MIDIO_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value);
-
-
-/////////////////////////////////////////////////////////////////////////////
 // This function initializes the matrix handler
 /////////////////////////////////////////////////////////////////////////////
 s32 MIDIO_MATRIX_Init(u32 mode)
@@ -182,7 +176,7 @@ s32 MIDIO_MATRIX_ButtonHandler(void)
 // a button has been toggled
 // pin_value is 1 when button released, and 0 when button pressed
 /////////////////////////////////////////////////////////////////////////////
-static s32 MIDIO_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value)
+s32 MIDIO_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value)
 {
   //MIOS32_MIDI_SendDebugMessage("matrix=%d pin=%d pin_value=%d\n", matrix, pin, pin_value);
 

@@ -3,7 +3,7 @@ Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project
   ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
   ok      upload of project.hex (exit code 0)
   ok      query after the upload: the core runs 'MIDIO 128 V3.022'
-Terminal output of 'help' (32 lines):
+Terminal output of 'help' (33 lines):
   | Welcome to MIDIO 128 V3.022!
   | Following commands are available:
   |   system:                           print system info
@@ -33,12 +33,13 @@ Terminal output of 'help' (32 lines):
   |   load <name>:                      restores config from SD Card
   |   show file:                        shows the current configuration file
   |   msd <on|off>:                     enables Mass Storage Device driver
+  |   ai help:                          commands for AI assistants, scripts and tests
   |   reset:                            resets the MIDIbox (!)
   |   help:                             this page
   |   exit:                             (telnet only) exits the terminal
   ok      help: sent (exit code 0)
   ok      help: 'Welcome to MIDIO 128 V3.022!'
-  ok      help: 30 commands listed, from 'system' to 'help'
+  ok      help: 31 commands listed, from 'system' to 'help'
 Terminal output of 'sdcard' (card data only, without serial number):
   | SD Card Informations
   | ====================

@@ -46,6 +46,7 @@
 #include "mid_file.h"
 
 #include "terminal.h"
+#include "terminal_ai.h"
 
 #include "uip_task.h"
 #include "osc_client.h"
@@ -227,6 +228,9 @@ void APP_Tick(void)
   // PWM modulate the status LED (this is a sign of life)
   u32 timestamp = MIOS32_TIMESTAMP_Get();
   MIOS32_BOARD_LED_Set(1, (timestamp % 20) <= ((timestamp / 100) % 10));
+
+  // remote control of DIN pins and the menu encoder (terminal commands "ai button" and "ai enc")
+  TERMINAL_AI_Tick();
 }
 
 
@@ -383,6 +387,9 @@ static void TASK_Period_1mS_LP(void *pvParameters)
     // call SCS handler
     SCS_Tick();
 
+    // remote control of the menu buttons (terminal command "ai button")
+    TERMINAL_AI_MenuTick();
+
     // MIDI In/Out monitor
     MIDI_PORT_Period1mS();
   }
@@ -528,6 +535,9 @@ static void TASK_Period_1mS(void *pvParameters)
 
     // Scan Matrix button handler
     MIDIO_MATRIX_ButtonHandler();
+
+    // remote control of matrix buttons (terminal command "ai button")
+    TERMINAL_AI_MatrixTick();
 
     // scan AINSER pins
     AINSER_Handler(APP_AINSER_NotifyChange);

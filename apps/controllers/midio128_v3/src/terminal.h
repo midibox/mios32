@@ -30,6 +30,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 extern s32 TERMINAL_Init(u32 mode);
+extern char *TERMINAL_LineBufferGet(void);
 extern s32 TERMINAL_Parse(mios32_midi_port_t port, char byte);
 extern s32 TERMINAL_ParseLine(char *input, void *_output_function);
 extern s32 TERMINAL_PrintSystem(void *_output_function);

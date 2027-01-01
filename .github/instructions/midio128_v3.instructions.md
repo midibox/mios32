@@ -55,6 +55,32 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
 See `ci/README.md`. Device test passed on MBHP_CORE_STM32F4
 (2027-01-01), not run on MBHP_CORE_LPC17 yet. Review: `review/`.
 
+## Terminal commands for remote control (`ai ...`, since V3.022)
+
+`src/terminal_ai.c`: `ai button/enc/lcd/stack`, same replies and protocol as in MIDIbox NG
+(`src/terminal_ai.c`) and MIDIbox SEQ V4 (take over improvements in all of them). Use them in
+virtual and device tests. Test: `virtual/ai_remote`.
+
+- Names: `din<n>` (from 0, `Pin#` of the DIN page in the menu; `DIN;2.D3` of the .MIO file is
+  `din11`), `matrix<m>_<n>` (from 1); menu: `exit`, `soft1..4`, `shift`, encoder `menu`. They call
+  the notify functions behind the input drivers: wiring, debouncing and the shift
+  registers of a matrix aren't tested.
+- `shift` shows its page and `exit` the recorder page only while it's pressed: use `press`,
+  then `depress`. Recording: `ai button exit press`, `ai button soft1`, `ai button exit depress`.
+- Executed like real ones: DIN and encoder in `TASK_Hooks` (`TERMINAL_AI_Tick()`), matrix in
+  `TASK_Period_1mS` (`TERMINAL_AI_MatrixTick()`), menu in `TASK_Period_1mS_LP`
+  (`TERMINAL_AI_MenuTick()`). The terminal waits max. 500 ms and releases MIDIOUT and
+  SDCARD meanwhile, otherwise an event which is sent or recorded would block. Only in the
+  MIOS terminal, not via telnet, and not before the SD card has been checked (`hw_enabled`).
+- `done=0`: the function takes longer than 500 ms, but is still executed; the next command is
+  rejected as busy until it's finished (wait, then repeat it). Seen at the start of a recording
+  with 58 `REC*.MID` files on the card (`FILE_FileExists()` for each of them).
+- Tested on MBHP_CORE_STM32F4 (2027-01-01): buttons, matrix, menu, recording; 360 requests in
+  a row while a song was played, without timeout. Lowest free stack: `TASK_Hooks` 464,
+  `TASK_Period_1mS` 456 of 1024 bytes.
+- `ai lcd` takes the content from `scs_lcd.c` (`SCS_LCD_BufferGet()`), which also displays the
+  main page.
+
 ## Scan matrices
 
 `MIDIO_MATRIX_GetRow()` has to read all matrices in each scan, also while one of them is
