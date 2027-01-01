@@ -19,6 +19,7 @@ MIOS32_TEST_DEVICE=MIDIO128 make test-device   # uploads the firmware to a core 
 | virtual | `tests/virtual/matrix.sh` | Two 8x8 scan matrices: keys of matrix 2 are held or played while matrix 1 is played and debounced; the MIDI events at OUT1 | an event is lost, doubled or later than 20 ms, or a contact is handled as normal button |
 | virtual | `tests/virtual/debounce.sh` | Bouncing buttons with the default `DebounceCtr` (20) and with `DebounceCtr;0` in `DEFAULT.MIO` | a bouncing button sends more than one Note On and Off, a second button is lost or reported too late, or the value of the file is ignored (before V3.022) |
 | virtual | `tests/virtual/recorder.sh` | 480 events of buttons are recorded to a .MID file (started in the menu, stopped with MIDI Stop) and played again with MIDI clock; stack use of all tasks | an event is lost or changed, the next song isn't started, or a task has less than 128 bytes stack left |
+| virtual | `tests/virtual/ai_remote.sh` | The terminal commands `ai button`, `ai enc`, `ai lcd` and `ai stack`: DIN pins, a matrix button, menu buttons and encoder, recording, wrong parameters | a command has another effect than the real button or encoder, runs in another task, times out, or `ai lcd` differs from the display |
 | device | `tests/device/boot.sh` | Uploads the firmware to a core module (board check, the SD card isn't written by the test): boot message, `help`, `sdcard` | the upload fails, or the core doesn't answer |
 
 Update the baselines only for an intended change, with

@@ -2,6 +2,15 @@
 
 ## MIDIO128 V3.022
 
+- new commands in the MIOS Terminal to operate MIDIO128 from the computer, e.g. to test a
+  configuration before all buttons are connected. Enter "ai help" for an overview:
+  - "ai button din0" has the same effect as pressing the button at the first DIN pin (Pin# 0 in the
+    menu). Add "press" or "depress" to hold or release it. Buttons of a scan matrix: e.g.
+    "ai button matrix1_5" for the fifth key of matrix 1
+  - "ai button exit", "ai button soft1" to "soft4" and "ai button shift" are the menu buttons,
+    "ai enc menu 1" turns the menu encoder
+  - "ai lcd" shows the content of the display
+
 - the MIDIbox could freeze, so that it had to be switched off and on again. This could happen if:
   - OSC messages were received via Ethernet and forwarded to a MIDI port or recorded, while other
     events were sent to an OSC port
