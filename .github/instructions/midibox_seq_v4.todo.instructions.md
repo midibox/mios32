@@ -305,17 +305,15 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-8: `ai lcd` doesn't show whether a drum trigger is set
 
-- **Status:** open
+- **Status:** done (2027-01-01, V4.099), tested in the emulation (MBHP_CORE_STM32F4),
+  not on hardware
 - **Affected:** V4 and V4+ (V4 Lite has no display)
 - **Background:** in the normal edit view the triggers of a drum track are special
-  characters (charset `SEQ_LCD_CHARSET_DrumSymbolsBig`, codes 0..3: bit 0 gate, bit 1
-  accent). `SEQ_LCD_LineGet()` returns `~` for all codes below 0x20, so set and unset
-  steps look the same. Workaround: the "303" edit view (hold EDIT + GP4) shows the note of
-  each set step and `----` for the others.
-- **Proposal:** for this charset return a different character for each code, e.g. `.`
-  (off), `*` (gate), `o` (accent without gate) and `#` (gate and accent). Keep `~` for
-  the bars and other symbols.
-- **Cost:** a few bytes of flash, no RAM.
-- **How to try:** extend `ci/tests/virtual/ai_remote.sh`: drum track, set a step with
-  `ai button gp<n>`, compare `ai lcd` before and after.
-- **Done when:** the test passes, and `doc/AI_COMPOSE.md` explains the characters.
+  characters (charset `SEQ_LCD_CHARSET_DrumSymbolsBig`). `SEQ_LCD_LineGet()` returned `~`
+  for all of them, so set and unset steps looked the same.
+- **Change:** for this charset `SEQ_LCD_LineGet()` returns `.` (off), `*` (gate), `o`
+  (accent without gate) and `#` (gate and accent). Also used by the step selection with 64
+  steps. Other special characters are still `~`, also the medium and small symbols of the
+  step selection with 128 and 256 steps (several steps in one character).
+- **Results:** `ci/tests/virtual/ai_remote.sh` checks all four characters. Flash +40..48
+  bytes, no RAM.

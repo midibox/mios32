@@ -9,6 +9,7 @@
 #  - press and depress: MENU is held while GP2 is pressed
 #  - all button names of the MBSEQ_HW.V4 files in hwcfg/ are known
 #  - wrong parameters are rejected
+#  - the display shows which drum triggers are set
 # Started by "make test-virtual", see $MIOS32_PATH/bin/ci_run_tests.sh
 source "$MIOS32_PATH/bin/renode_lib.sh"
 
@@ -47,6 +48,11 @@ errors=10
 names=$(cat "$APP_DIR"/hwcfg/*/MBSEQ_HW.V4 | tr -d '\r' | awk '$1 ~ /^BUTTON_/ && $1 !~ /^BUTTON_BEH_/ { print tolower(substr($1, 8)) }' | sort -u)
 for n in $names; do cmd "ai button $n ?"; done  # known name, but wrong parameter: not executed
 cmd "ai button" 00.3
+# drum track (16 instruments, gate and accent), INIT is held for 2 seconds and sets step 1, 5, 9 and 13
+cmd "ai button menu press"; cmd "ai button gp2"; cmd "ai button menu depress"
+cmd "ai enc gp2 -64"; cmd "ai enc gp2 9"; cmd "ai button gp16 press" 02.20; cmd "ai button gp16 depress" 01.20
+cmd "ai button edit"; cmd "ai button gp1"; cmd "ai button gp3"; cmd "ai lcd" 00.3
+cmd "ai button trg_layer_b"; cmd "ai button gp3"; cmd "ai button gp1"; cmd "ai lcd" 00.3
 renode_run "$elf" "$TEST_OUT/commands.txt" "$TEST_OUT/renode.log" || exit 1
 
 fail=0
@@ -76,11 +82,15 @@ reply 19 | sed 's/^/  /'
 check "stack: 6 tasks with valid values, heap" $(reply 19 | awk -F'[ =]' '/^task=/ && $6 > 50 && $6 <= $4 && $6 + $8 == $4 { ++n } /^heap .*min_free=[1-9]/ { ++h } END { print (n == 6 && h == 1) }')
 calls=$(sort "$TEST_OUT/calls.txt" | awk '{ ++n[$1] } END { for( t in n ) printf "%s:%d ", t, n[t] }')
 check "buttons are executed in TASK_Hooks, pressed and depressed ($calls)" \
-  $(awk '$1 != "Hooks" { ++e } { ++v[$3] } END { print (!e && v[0] == 7 && v[1] == 7) }' "$TEST_OUT/calls.txt")
+  $(awk '$1 != "Hooks" { ++e } { ++v[$3] } END { print (!e && v[0] == 16 && v[1] == 16) }' "$TEST_OUT/calls.txt")
 e=0; for (( i=20; i<20+errors; ++i )); do [[ $(has $i '^#end error') == 1 ]] && e=$(( e + 1 )); done
 check "wrong parameters are rejected: $e of $errors" $(( e == errors ))
 unknown=""; i=$(( 20 + errors ))
 for b in $names; do [[ $(has $i 'expected press or depress') == 1 ]] || unknown="$unknown$b "; i=$(( i + 1 )); done
 check "$(echo $names | wc -w | xargs) button names of hwcfg/*/MBSEQ_HW.V4 are known${unknown:+, except: $unknown}" $([[ -n "$names" && -z "$unknown" ]] && echo 1 || echo 0)
 check "ai button lists the names" $([[ $(has $i 'gp1\.\.16') == 1 && $(has $i 'pattern_rmx') == 1 ]] && echo 1 || echo 0)
+drums() { reply $1 | sed -n 's/^lcd2=|//p' | awk '{ s = ""; for( k=0; k<16; ++k ) s = s substr($0, 5*k + 3, 1); print s }'; } # <n>: symbols of the steps
+g=$(drums $(( i + 11 ))); a=$(drums $(( i + 15 )))
+check "drum triggers: step 1 off, step 3 on ($g)" $([[ "$g" == "..*.*...*...*..." ]] && echo 1 || echo 0)
+check "drum triggers: accent for step 1 and 3 ($a)" $([[ "$a" == "o.#.*...*...*..." ]] && echo 1 || echo 0)
 exit $fail

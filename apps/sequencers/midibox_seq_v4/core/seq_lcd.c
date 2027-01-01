@@ -298,13 +298,15 @@ s32 SEQ_LCD_Update(u8 force)
 
 
 // copies a line of the display into the string (SEQ_LCD_LINE_LENGTH characters + terminator)
-// special characters are replaced by '~', the arrows by '>' and '<'
+// special characters are replaced by '~', the arrows by '>' and '<', the (big) symbols
+// for triggers by '.' (off), '*' (gate), 'o' (accent without gate) and '#' (gate and accent)
 // returns 1 if the display shows this content, 0 if characters haven't been transfered yet,
 // -1 if the line doesn't exist
 s32 SEQ_LCD_LineGet(u8 line, char *str)
 {
   int x;
   u8 updated = 0x80;
+  u8 drum_symbols = seq_lcd_current_charset == SEQ_LCD_CHARSET_DrumSymbolsBig;
 
   if( line >= LCD_MAX_LINES )
     return -1;
@@ -313,7 +315,10 @@ s32 SEQ_LCD_LineGet(u8 line, char *str)
     u8 c = lcd_buffer[line][x];
     updated &= c;
     c &= 0x7f;
-    *str++ = (c < 0x20) ? '~' : (c == 0x7e) ? '>' : (c == 0x7f) ? '<' : c;
+    if( drum_symbols && c < 4 )
+      *str++ = ".*o#"[c];
+    else
+      *str++ = (c < 0x20) ? '~' : (c == 0x7e) ? '>' : (c == 0x7f) ? '<' : c;
   }
   *str = 0;
 
