@@ -488,3 +488,78 @@ keep the IDs.
 - **Done when:** both labels are displayed completely, also after save and load, and the
   patches in `cfg` are loaded without new error messages. Checked by a test in
   `ci/tests/virtual`.
+
+## NG-TODO-14: ain_sensor_mode=None is rejected
+
+- **Status:** open, found by comparing the user manual with the code (2027-01-01), not
+  tried yet.
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** the user manual documents `ain_sensor_mode=None` (default) and `NoteOnOff`.
+  `MBNG_EVENT_ItemAinSensorModeFromStrGet()` (`mbng_event.c`) returns
+  `MBNG_EVENT_AIN_SENSOR_MODE_NONE` for "None", but also for unknown names. The parser
+  (`mbng_file_c.c`) handles this value as an error, so that the EVENT line is rejected.
+  Saved patches aren't affected: the parameter is only written if it isn't `None`.
+- **Proposal:** keep the documentation, and accept "None": e.g. return a negative value for
+  unknown names, and only reject this one.
+- **Cost:** some bytes of flash (not measured), no RAM.
+- **How to try:** load a patch with an `EVENT_AIN` and an `EVENT_AINSER` with
+  `ain_sensor_mode=None`, enter `show id AIN:1` in the MIOS Terminal.
+- **Done when:** both events are created without an error message, and an unknown name is
+  still rejected. Checked by a test in `ci/tests/virtual`.
+
+## NG-TODO-15: Clock, Start, Stop and Cont events aren't sent
+
+- **Status:** open, found by reading the code (2027-01-01), not tried yet.
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** EVENTs with `type=Clock`, `Start`, `Stop` or `Cont` can be received, e.g. by
+  an `EVENT_RECEIVER` (`cfg/tests/seq1.ngc`). `MBNG_EVENT_ItemSend()` (`mbng_event.c`) also
+  contains the code to send them, but it's never reached: the condition before the
+  `switch` only allows types up to `MBNG_EVENT_TYPE_PITCHBEND` and `NOTE_ON_OFF`. All others
+  end with "unsupported".
+- **Proposal:** allow these four types in the condition. Check before that the package is
+  complete (`p.type` is taken from the first stream byte, the channel must not be written
+  into the status byte), and that no event is sent when a button is depressed.
+- **Risk:** patches which contain such an event will send it after the update. An event which
+  is received and sent at the same port could result in a feedback loop.
+- **Cost:** some bytes of flash (not measured), no RAM.
+- **How to try:** assign `type=Start` and `type=Stop` to two buttons, and press them while a
+  MIDI monitor is connected to the output.
+- **Done when:** 0xf8, 0xfa, 0xfb and 0xfc are sent once per button press as a single byte via
+  USB and MIDI OUT, and `cfg/tests/seq1.ngc` works like before. Checked by a test in
+  `ci/tests/virtual`. Mention in the user manual that these events can be sent.
+
+## NG-TODO-16: condition values above 4095 are cut
+
+- **Status:** open, found by reading the code (2027-01-01), not tried yet.
+- **Affected:** MIDIbox NG V1, all cores, `if_*` conditions of EVENTs with 14bit values
+  (e.g. NRPN, PitchBend)
+- **Background:** the parser (`mbng_file_c.c`) accepts condition values from 0..16383, but
+  `mbng_event_cond_t` (`mbng_event.h`) only has 12 bits for the value (see the comment
+  there: "find way to define a 14bit value"). E.g. `if_equal=4096` is stored as 0, without
+  an error message.
+- **Proposal:** either
+  - A: reject values above 4095 with an error message and mention the limit in the user
+    manual: small change, but no function for 14bit values, or
+  - B: store the value in an own 16bit variable. The conditions in the event pool need one
+    or two more bytes each, and `mbng_event_item_t` (located on the stack) gets larger: check
+    the stacks, see NG-TODO-2 and NG-TODO-5.
+- **Cost:** A: some bytes of flash. B: not measured, see above.
+- **How to try:** `EVENT_RECEIVER` with `type=NRPN range=0:16383 if_equal=5000`, send the values
+  904 (5000 cut to 12 bits) and 5000.
+- **Done when:** A: an error message is displayed for 5000. B: the event is only processed
+  for 5000, also after the patch has been saved and loaded again.
+
+## NG-TODO-17: DecSnapshot doesn't reach snapshot 0
+
+- **Status:** open, found by reading the code (2027-01-01), not tried yet. To be decided
+  by the maintainer: is this intended?
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** the snapshots are numbered from 0..127. `DecSnapshot` (`mbng_event.c`) only
+  decrements if the current number is greater than 1, so that it stops at snapshot 1.
+  `SetSnapshot` and `CycleSnapshot` (after 127) select snapshot 0.
+- **Proposal:** compare with `snapshot > 0`.
+- **Risk:** who uses the buttons for the snapshots 1..127 only will get snapshot 0 in addition.
+- **Cost:** none.
+- **How to try:** assign `meta=DecSnapshot` to a button, select snapshot 2 and press the button
+  three times. The label `%S` displays the current number.
+- **Done when:** 1, 0, 0 is displayed.
