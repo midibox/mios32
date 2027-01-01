@@ -16,7 +16,7 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
 | `TASK_Period_1mS` | sequencer (MIDI file player/recorder), scheduled MIDI events, matrix, AINSER |
 | `TASK_Period_1mS_LP` | menu (SCS), MIDI monitor |
 | `TASK_Period_1mS_SD` | SD card check each second, mass storage |
-| uIP task | Ethernet, OSC (stack 1024 bytes, 176 free on MBHP_CORE_LPC17 while SysEx is answered) |
+| uIP task | Ethernet, OSC (stack 2048 bytes) |
 
 - Lock order of all tasks: SDCARD, MIDIOUT, UIP, MIDIIN (`src/tasks.h`). This differs
   from MIDIbox NG and SEQ V4, where MIDIOUT comes before SDCARD. Reason: the sequencer
@@ -29,16 +29,22 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
 - All note off events at song start and stop take about 50 ms (MIDI OUT with 31250
   baud); SDCARD is held meanwhile, so received OSC messages wait, too.
 
-- Stack overflow (open): with UDP monitor level 2 (`set udpmon 2`) the uIP task crashes
-  if it answers a received OSC packet via OSC (emulation, also before V3.022).
-  Forwarding between MIDI and OSC works with the monitor.
-- Lowest free stack measured on MBHP_CORE_LPC17 (2027-01-01, OSC and USB MIDI load,
-  `sdcard`, `help`): `TASK_MIDI_Hooks` 88 of 1024 bytes, uIP task 176 of 1024.
+- `TASK_MIDI_Hooks` and the uIP task have 2048 bytes stack since V3.022 (before: 1024).
+  Don't reduce them:
+  - uIP task: needs 1152 bytes if it answers a received OSC packet via OSC while the UDP
+    monitor is enabled (`set udpmon 2`); it crashed with 1024 (test `virtual/osc`). The
+    static estimate (984) is too low, it doesn't see calls via function pointers.
+  - `TASK_MIDI_Hooks`: only 88 of 1024 bytes were free on MBHP_CORE_LPC17 (2027-01-01, OSC
+    and USB MIDI load, `sdcard`, `help`), static estimate 1612 (SysEx patch store).
+  - Lowest free stack in the emulation: uIP task 896, `TASK_MIDI_Hooks` 1096 bytes.
+- `MIOS32_HEAP_SIZE` (16 KB) contains the stacks and the scheduled MIDI events: 2056 bytes
+  were free in the emulation while OSC events were recorded. On MBHP_CORE_LPC17 the heap is
+  in RAMAHB, where only 352 bytes are left.
 - Static stack estimates above the configured size (open, no crash seen on hardware):
-  `TASK_MIDI_Hooks` 1612 of 1024 bytes (SysEx patch store), `TASK_Period_1mS` 1416 of 1024
-  (song change after recording), `TASK_Hooks` 1272 of 1024 (DIN event while recording).
-  Larger stacks need RAM: ask the maintainer. MBHP_CORE_STM32F4 has 82 KB free,
-  MBHP_CORE_LPC17 8 KB.
+  `TASK_Period_1mS` 1416 of 1024 bytes (song change after recording), `TASK_Hooks` 1272 of
+  1024 (DIN event while recording). Larger stacks need RAM: ask the maintainer.
+  MBHP_CORE_STM32F4 has 80 KB free; on MBHP_CORE_LPC17 (8 KB) the heap would have to move
+  out of RAMAHB or other data there has to be reduced.
 
 ## Tests
 

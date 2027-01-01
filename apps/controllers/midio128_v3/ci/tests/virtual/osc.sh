@@ -3,14 +3,14 @@
 # doesn't freeze while it receives and sends OSC messages, and that no part of a
 # received OSC packet gets lost (MIOS32-TODO-7). Three runs:
 #  - load: OSC messages are forwarded to MIDI OUT1, and at the same time events of
-#    MIDI IN1 to OSC1: all are forwarded, and the terminal still answers
+#    MIDI IN2 to OSC1: all are forwarded, and the terminal still answers
 #  - locks: no lock (mutex) is taken in a wrong order. Two tasks which take them in
 #    different orders can wait for each other endlessly. This check doesn't depend
 #    on the timing. Order: SDCard, MIDIOUT, UIP, MIDIIN (src/tasks.h). Also with UDP
 #    monitor, which prints each packet
 #  - bundle: four SysEx strings (read patch block, ping, read patch block, ping) in a
 #    single OSC packet are all answered: the long answer of the first one doesn't
-#    overwrite the following strings
+#    overwrite the following strings. Also with UDP monitor, which needs more stack
 # There is no Ethernet chip in the emulation, therefore the functions of the
 # network driver (network-device.c) are patched in the flash:
 #  - network_device_read() returns an OSC packet each time it is called while the
@@ -59,7 +59,8 @@ hook() { echo "cpu AddHook $(addr "$1") \"$2\""; } # <function> <python>
 run() { echo "emulation RunFor \"00:00:0$1\""; } # <seconds>
 # F7: the end of the previous command can get lost in the emulation, see etc/renode/README.md
 cmd() { echo "sysbus.usart2 WriteChar 0xf7"; renode_terminal_cmd "$1"; run 0.3; }
-midi() { printf 'sysbus.usart2 WriteChar %s\n' "$@"; run 0.0041; }
+midi() { printf 'sysbus.usart2 WriteChar %s\n' "$@"; run 0.0041; }   # MIDI IN1
+midi2() { printf 'sysbus.usart3 WriteChar %s\n' "$@"; run 0.0041; }  # MIDI IN2
 now="machine.LocalTimeSource.ElapsedVirtualTime.TotalMilliseconds"
 
 # begin <name>: boots and configures the application
@@ -110,8 +111,11 @@ record_locks() {
 osc=$(packet midi); bundle=$(packet bundle)
 {
   begin load
+  # not IN1: in the emulation received bytes can get lost while the OUT of the same port
+  # sends, see etc/renode/README.md
+  cmd "set router 1 IN2 all OSC1 all"
   receive load "$osc" 400
-  for (( i=0; i<200; ++i )); do midi 0xb0 0x07 $(( i % 128 )); done
+  for (( i=0; i<200; ++i )); do midi2 0xb0 0x07 $(( i % 128 )); done
   run 0.5
   cmd "help"
   run 0.5
@@ -141,7 +145,14 @@ osc=$(packet midi); bundle=$(packet bundle)
   begin bundle
   receive bundle "$bundle" 1
   run 0.2
+  cmd "set udpmon 2"
+  echo "cpu RemoveHooksAt $(addr network_device_read)"
+  echo "cpu RemoveHooksAt $(addr network_device_send)"
+  receive bundle2 "$bundle" 1
+  run 0.5
 } > "$TEST_OUT/bundle.cmd" || exit 1
+
+: > "$TEST_OUT/bundle2.received.txt"
 
 pids=""
 for t in load locks bundle; do
@@ -159,7 +170,7 @@ received=$(wc -l < "$TEST_OUT/load.received.txt")
 forwarded=$(LC_ALL=C perl -0777 -ne '$n = () = /\x01\x55/g; print $n' "$TEST_OUT/load.midi.bin")  # without status byte: running status
 sent=$(grep -c "00b007" "$TEST_OUT/load.sent.txt")
 check "400 OSC messages received: $(( received )), forwarded to OUT1: $forwarded" $(( received == 400 && forwarded == received ))
-check "200 CCs received at IN1, forwarded to OSC1: $sent" $(( sent == 200 ))
+check "200 CCs received at IN2, forwarded to OSC1: $sent" $(( sent == 200 ))
 check "terminal still alive: 'help' is answered" $(grep -q 'this page' "$TEST_OUT/terminal.txt" && echo 1 || echo 0)
 
 echo "Locks taken while others were held (<held> <taken>: count):"
@@ -175,6 +186,8 @@ check "MIDIOUT isn't taken after UIP or MIDIIN" $(( ! $(has '.*(UIP|MIDIIN).* MI
 check "UIP isn't taken after MIDIIN" $(( ! $(has '.*MIDIIN.* UIP') ))
 
 # the order of the answers: D = patch block (sent in several packets), P = ping
-n=$(grep -oE "f000007e44(0400|0f00f7)" "$TEST_OUT/bundle.sent.txt" | sed 's/.*0400/D/; s/.*0f00f7/P/' | tr -d '\n')
-check "4 SysEx strings in a bundle, answers: ${n:-none}" $([[ "$n" == DPDP ]] && echo 1 || echo 0)
+for t in bundle:off bundle2:on; do
+  n=$(grep -oE "f000007e44(0400|0f00f7)" "$TEST_OUT/${t%:*}.sent.txt" | sed 's/.*0400/D/; s/.*0f00f7/P/' | tr -d '\n')
+  check "4 SysEx strings in a bundle (UDP monitor ${t#*:}), answers: ${n:-none}" $([[ "$n" == DPDP ]] && echo 1 || echo 0)
+done
 exit $fail
