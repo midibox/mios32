@@ -1,7 +1,7 @@
 #!/bin/bash
 # Checks on the virtual prototype (Renode, MBHP_CORE_STM32F4) that MIDIO128 V3
 # doesn't freeze while it receives and sends OSC messages, and that no part of a
-# received OSC packet gets lost (MIOS32-TODO-7). Three runs:
+# received OSC packet gets lost (MIOS32-TODO-7). Four runs:
 #  - load: OSC messages are forwarded to MIDI OUT1, and at the same time events of
 #    MIDI IN2 to OSC1: all are forwarded, and the terminal still answers
 #  - locks: no lock (mutex) is taken in a wrong order. Two tasks which take them in
@@ -11,8 +11,11 @@
 #  - bundle: four SysEx strings (read patch block, ping, read patch block, ping) in a
 #    single OSC packet are all answered: the long answer of the first one doesn't
 #    overwrite the following strings. Also with UDP monitor, which needs more stack
+#  - j16: SD card and Ethernet chip share the SPI port at J16. The Ethernet chip is never
+#    accessed during a command of the SD card (MIOS32-TODO-9), while the uIP task asks for packets each ms with the original
+#    driver, and the terminal command "sdcard" reads the SD card
 # There is no Ethernet chip in the emulation, therefore the functions of the
-# network driver (network-device.c) are patched in the flash:
+# network driver (network-device.c) are patched in the flash (not in the run j16):
 #  - network_device_read() returns an OSC packet each time it is called while the
 #    test runs (the uIP task calls it each ms), after 0.05..0.45 ms: about the time
 #    to read it from the ENC28J60
@@ -108,6 +111,7 @@ record_locks() {
   hook xQueueTakeMutexRecursive "b = machine.SystemBus; r = self.GetRegisterUnsafe(0).RawValue; task = b.ReadDoubleWord($(addr pxCurrentTCB)); m = [(n, b.ReadDoubleWord(a)) for n, a in [$names]] if b.ReadDoubleWord(r + 4) != task else []; w = [n for n, h in m if h == r]; o = [n for n, h in m if h and b.ReadDoubleWord(h + 4) == task] if w else []; f = open('$TEST_OUT/locks.txt', 'a') if o else None; f.write('+'.join(o) + ' ' + w[0] + chr(10)) if f else None; f.close() if f else None"
 }
 
+delay=0x080f0000; sd_busy=0x10000000   # unused flash and CCM RAM
 osc=$(packet midi); bundle=$(packet bundle)
 {
   begin load
@@ -150,12 +154,36 @@ osc=$(packet midi); bundle=$(packet bundle)
   echo "cpu RemoveHooksAt $(addr network_device_send)"
   receive bundle2 "$bundle" 1
   run 0.5
-} > "$TEST_OUT/bundle.cmd" || exit 1
+} > "$TEST_OUT/bundle.cmd" &&
+{
+  begin j16
+  patch network_device_available 0x2001 0x4770
+  # no packet is waiting: the end of network_device_packet_waiting(), behind the original call
+  # of MIOS32_ENC28J60_PackageWaiting(), returns 0 (without chip it's undefined)
+  echo "sysbus WriteDoubleWord $(addr network_device_packet_waiting 6) 0xbd082000"   # movs r0, #0; pop {r3, pc}
+  # the emulated SD card answers at once, a real one needs some time: each SD command starts with
+  # a delay of about 1 ms (code in the unused part of the flash, r3 tells that it's done)
+  i=0
+  for op in 0xf241 0x7370 0x3b01 0xd1fd 0xf645 0x235a 0xf8df 0xf000; do  # movw r3, #6000; loop: subs r3, #1;
+    printf 'sysbus WriteWord 0x%08x %s\n' $(( delay + i )) $op            # bne loop; movw r3, #0x5a5a; ldr pc, =<function>
+    i=$(( i + 2 ))
+  done
+  echo "sysbus WriteDoubleWord $(printf '0x%08x' $(( delay + 16 ))) $(addr MIOS32_SDCARD_SendSDCCmd 1)"
+  : > "$TEST_OUT/j16.txt"
+  log="f = open('$TEST_OUT/j16.txt', 'a'); f.write"
+  # $sd_busy is 1 during this delay
+  hook MIOS32_SDCARD_SendSDCCmd "from Antmicro.Renode.Peripherals.CPU import RegisterValue as R; d = self.GetRegisterUnsafe(3).RawValue != 0x5a5a; machine.SystemBus.WriteByte($sd_busy, 1 if d else 0); self.PC = R.Create($delay, 32) if d else self.PC; $log('SD' + chr(10) if d else ''); f.close()"
+  hook MIOS32_ENC28J60_ReadETHReg "$log('ETH' + ('+SD' if machine.SystemBus.ReadByte($sd_busy) else '') + chr(10)); f.close()"
+  cmd "sdcard"
+  run 0.3
+  echo "cpu RemoveHooksAt $(addr MIOS32_ENC28J60_ReadETHReg)"   # slow
+  cmd "help"
+} > "$TEST_OUT/j16.cmd" || exit 1
 
 : > "$TEST_OUT/bundle2.received.txt"
 
 pids=""
-for t in load locks bundle; do
+for t in load locks bundle j16; do
   renode_run "$elf" "$TEST_OUT/$t.cmd" "$TEST_OUT/renode_$t.log" & pids="$pids $!"
 done
 ok=1; for p in $pids; do wait $p || ok=0; done
@@ -190,4 +218,10 @@ for t in bundle:off bundle2:on; do
   n=$(grep -oE "f000007e44(0400|0f00f7)" "$TEST_OUT/${t%:*}.sent.txt" | sed 's/.*0400/D/; s/.*0f00f7/P/' | tr -d '\n')
   check "4 SysEx strings in a bundle (UDP monitor ${t#*:}), answers: ${n:-none}" $([[ "$n" == DPDP ]] && echo 1 || echo 0)
 done
+
+n() { grep -cx "$1" "$TEST_OUT/j16.txt"; } # <line>
+check "J16: $(n SD) SD card commands, Ethernet chip accessed $(n ETH) times, during a command of the SD card: $(n ETH+SD)" \
+  $(( $(n SD) > 20 && $(n ETH) > 100 && $(n ETH+SD) == 0 ))
+renode_terminal_out "$TEST_OUT/j16.midi.bin" > "$TEST_OUT/terminal_j16.txt"
+check "J16: SD card is read, terminal still alive" $(grep -q 'DEFAULT.MIO' "$TEST_OUT/terminal_j16.txt" && grep -q 'this page' "$TEST_OUT/terminal_j16.txt" && echo 1 || echo 0)
 exit $fail

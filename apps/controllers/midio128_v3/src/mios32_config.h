@@ -96,4 +96,13 @@ extern void APP_MUTEX_SDCARD_Give(void);
 #define UIP_TASK_MUTEX_RECEIVE_TAKE { APP_MUTEX_SDCARD_Take(); }
 #define UIP_TASK_MUTEX_RECEIVE_GIVE { APP_MUTEX_SDCARD_Give(); }
 
+// SD Card and ENC28J60 (MBHP_ETH) share the SPI port at J16: only one of them can be accessed
+// at the same time. This mutex is always taken last, and only for a single transfer
+extern void APP_MUTEX_J16_Take(void);
+extern void APP_MUTEX_J16_Give(void);
+#define MIOS32_SDCARD_MUTEX_TAKE   { APP_MUTEX_J16_Take(); }
+#define MIOS32_SDCARD_MUTEX_GIVE   { APP_MUTEX_J16_Give(); }
+#define MIOS32_ENC28J60_MUTEX_TAKE { APP_MUTEX_J16_Take(); }
+#define MIOS32_ENC28J60_MUTEX_GIVE { APP_MUTEX_J16_Give(); }
+
 #endif /* _MIOS32_CONFIG_H */
