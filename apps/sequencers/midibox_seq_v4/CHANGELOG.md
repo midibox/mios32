@@ -13,6 +13,12 @@
 - new terminal commands to control the MIDIbox in tests: `ai button` and `ai enc` press buttons and
   turn encoders, `ai lcd` prints the content of the display, `ai stack` the memory use of the tasks
 
+- MBSEQ V4 Lite: sessions are created with the right quick selections for the track length. Before,
+  all eight quick selections were "1" if such a session was opened with MIDIbox SEQ V4. To correct
+  an existing session, enter these values in its MBSEQ_C.V4 file:
+  `QuickSelLength 4 8 16 24 32 64 128 256`, `QuickSelLoopLength 4 8 12 16 16 32 32 32`,
+  `QuickSelLoopLoop 1 5 9 13 1 1 17 25`
+
 - terminal: a command line longer than 99 characters is no longer executed truncated, it is
   rejected with an error message
 

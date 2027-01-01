@@ -282,24 +282,19 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-7: quick selection of the track length only offers "1"
 
-- **Status:** open
-- **Affected:** seen on a MBHP_CORE_STM32F4 with the session `DEF_V4L` (2026-12-31,
-  V4.099); other cores and sessions not checked
-- **Background:** on the track length page (MENU + GP6) all eight quick selections
-  (GP9..GP16) show `1` instead of the defaults 4, 8, 16, 24, 32, 64, 128, 256. Pressing
-  one sets the length of the track to 1 step. The loop lengths weren't checked.
-  The defaults (`ui_quicksel_length[]`, `seq_ui_trklen.c`) are overwritten by the line
-  `QuickSelLength` of the session's config file (`seq_file_c.c`). By code reading, saving
-  and loading match. So the file may already contain `1 1 1 1 1 1 1 1`; where the values
-  come from isn't known.
-- **Proposal:** find the cause first. If the values are only wrong in this old file, the
-  firmware needs no change.
-- **How to try:**
-  1. Read the lines `QuickSel*` of the config file of this session and of a new session.
-  2. Emulation: start without and with a session, save, restart; compare the page with
-     `ai button menu press`, `ai button gp6`, `ai button menu depress`, `ai lcd`.
-- **Done when:** the cause is known, and a new session shows the defaults also after
-  saving and a restart.
+- **Status:** done (2027-01-01, V4.099), tested in the emulation (MBHP_CORE_STM32F4)
+- **Affected:** sessions created by V4 Lite and opened with V4 or V4+
+- **Background:** on the track length page (MENU + GP6) all eight quick selections were `1`
+  in the session `DEF_V4L`. Cause: V4 Lite has no such page and didn't initialize
+  `ui_quicksel_*[]` (`seq_ui.c`), but `SEQ_FILE_C_Write()` stores them in `MBSEQ_C.V4` of
+  each session: `QuickSelLength 1 1 1 1 1 1 1 1`, the same for `QuickSelLoopLength` and
+  `QuickSelLoopLoop`.
+- **Change:** V4 Lite has the same default values as V4 (`seq_ui_trklen.c`); keep both equal.
+- **Results:** `midibox_seq_v4_lite/ci/tests/virtual/boot.sh` reads the file of the new
+  session; the check fails with the old source. Flash +24 bytes, no RAM.
+- **Remaining:** existing sessions keep the values `1` (also after a save). Correct the lines
+  in `MBSEQ_C.V4` manually, see CHANGELOG. They aren't repaired while loading
+  (decision of the maintainer, 2027-01-01).
 
 ---
 

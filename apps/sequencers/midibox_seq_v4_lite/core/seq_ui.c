@@ -73,9 +73,11 @@ u8 seq_ui_backup_req;
 u8 seq_ui_format_req;
 u8 seq_ui_saveall_req;
 
-u8 ui_quicksel_length[UI_QUICKSEL_NUM_PRESETS];
-u8 ui_quicksel_loop_length[UI_QUICKSEL_NUM_PRESETS];
-u8 ui_quicksel_loop_loop[UI_QUICKSEL_NUM_PRESETS];
+// not used by V4 Lite, but stored in MBSEQ_C.V4 of each session. Same default values as in
+// ../midibox_seq_v4/core/seq_ui_trklen.c, since MIDIbox SEQ V4 can open the session as well
+u8 ui_quicksel_length[UI_QUICKSEL_NUM_PRESETS]      = { 3, 7, 15, 23, 31, 63, 127, 255 };
+u8 ui_quicksel_loop_loop[UI_QUICKSEL_NUM_PRESETS]   = {  0,  4,  8, 12,  0,  0, 16, 24 };
+u8 ui_quicksel_loop_length[UI_QUICKSEL_NUM_PRESETS] = {  3,  7, 11, 15, 15, 31, 31, 31 };
 
 seq_ui_bookmark_t seq_ui_bookmarks[SEQ_UI_BOOKMARKS_NUM];
 
