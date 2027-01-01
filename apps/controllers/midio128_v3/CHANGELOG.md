@@ -13,6 +13,10 @@
   memory reserve. Before, the MIDIbox crashed if it answered an OSC message while the UDP monitor
   was enabled with `set udpmon 2`
 
+- MBHP_CORE_STM32F4 and MBHP_CORE_STM32 with Ethernet module (MBHP_ETH): SD card and Ethernet module
+  are connected to the same port (J16) and could be accessed at the same time. This could lead to
+  read or write errors on the SD card, or to lost network packets
+
 - OSC: if a received packet contains several messages, or SysEx, and the first part is answered via
   OSC, the remaining parts are no longer lost
 

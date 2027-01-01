@@ -18,7 +18,7 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
 | `TASK_Period_1mS_SD` | SD card check each second, mass storage |
 | uIP task | Ethernet, OSC (stack 2048 bytes) |
 
-- Lock order of all tasks: SDCARD, MIDIOUT, UIP, MIDIIN (`src/tasks.h`). This differs
+- Lock order of all tasks: SDCARD, MIDIOUT, UIP, MIDIIN, J16 (`src/tasks.h`). This differs
   from MIDIbox NG and SEQ V4, where MIDIOUT comes before SDCARD. Reason: the sequencer
   sends start/stop, note off and OSC events while it holds SDCARD, and the MIDI router
   (MIDIOUT) shouldn't wait for the SD card.
@@ -26,6 +26,11 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
   (`UIP_TASK_MIDIOUT_BEFORE_UIP`, `UIP_TASK_MUTEX_RECEIVE_TAKE` in `mios32_config.h`),
   because a received event can be recorded (SDCARD) and forwarded (MIDIOUT).
 - The terminal takes SDCARD and MIDIOUT for each command line.
+- J16 is taken by the drivers of the SD card and the ENC28J60 for a single transfer
+  (`APP_MUTEX_J16_Take()` in `app.c`), not within an interrupt: on MBHP_CORE_STM32 and
+  MBHP_CORE_LPC17 the USB mass storage driver accesses the SD card there. On MBHP_CORE_STM32
+  with MBHP_ETH both chips can therefore still be accessed at the same time while the SD
+  card is mounted via USB (MBHP_CORE_STM32F4 has no USB mass storage).
 - All note off events at song start and stop take about 50 ms (MIDI OUT with 31250
   baud); SDCARD is held meanwhile, so received OSC messages wait, too.
 
@@ -37,11 +42,11 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
   - `TASK_MIDI_Hooks`: only 88 of 1024 bytes were free on MBHP_CORE_LPC17 (2027-01-01, OSC
     and USB MIDI load, `sdcard`, `help`), static estimate 1612 (SysEx patch store).
   - Lowest free stack in the emulation: uIP task 896, `TASK_MIDI_Hooks` 1096 bytes.
-- `MIOS32_HEAP_SIZE` (16 KB) contains the stacks and the scheduled MIDI events: 2056 bytes
+- `MIOS32_HEAP_SIZE` (16 KB) contains the stacks and the scheduled MIDI events: 1976 bytes
   were free in the emulation while OSC events were recorded. On MBHP_CORE_LPC17 the heap is
   in RAMAHB, where only 352 bytes are left.
 - Static stack estimates above the configured size (open, no crash seen on hardware):
-  `TASK_Period_1mS` 1416 of 1024 bytes (song change after recording), `TASK_Hooks` 1272 of
+  `TASK_Period_1mS` 1448 of 1024 bytes (song change after recording), `TASK_Hooks` 1304 of
   1024 (DIN event while recording). Larger stacks need RAM: ask the maintainer.
   MBHP_CORE_STM32F4 has 80 KB free; on MBHP_CORE_LPC17 (8 KB) the heap would have to move
   out of RAMAHB or other data there has to be reduced.

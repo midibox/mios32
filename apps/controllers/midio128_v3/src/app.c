@@ -108,6 +108,9 @@ xSemaphoreHandle xSDCardSemaphore;
 xSemaphoreHandle xMIDIINSemaphore;
 xSemaphoreHandle xMIDIOUTSemaphore;
 
+// Mutex for J16 access (SD Card/Ethernet)
+xSemaphoreHandle xJ16Semaphore;
+
 
 static volatile msd_state_t msd_state;
 
@@ -147,6 +150,7 @@ void APP_Init(void)
   xSDCardSemaphore = xSemaphoreCreateRecursiveMutex();
   xMIDIINSemaphore = xSemaphoreCreateRecursiveMutex();
   xMIDIOUTSemaphore = xSemaphoreCreateRecursiveMutex();
+  xJ16Semaphore = xSemaphoreCreateRecursiveMutex();
 
   // install SysEx callback
   MIOS32_MIDI_SysExCallback_Init(APP_SYSEX_Parser);
@@ -607,3 +611,17 @@ void APP_MUTEX_MIDIOUT_Take(void) { MUTEX_MIDIOUT_TAKE; }
 void APP_MUTEX_MIDIOUT_Give(void) { MUTEX_MIDIOUT_GIVE; }
 void APP_MUTEX_MIDIIN_Take(void) { MUTEX_MIDIIN_TAKE; }
 void APP_MUTEX_MIDIIN_Give(void) { MUTEX_MIDIIN_GIVE; }
+
+// called by the drivers of the SD Card and the ENC28J60. The USB mass storage driver accesses
+// the SD Card from an interrupt, where a mutex can't be taken
+void APP_MUTEX_J16_Take(void)
+{
+  if( xJ16Semaphore != NULL && !xPortIsInsideInterrupt() )
+    MUTEX_J16_TAKE;
+}
+
+void APP_MUTEX_J16_Give(void)
+{
+  if( xJ16Semaphore != NULL && !xPortIsInsideInterrupt() )
+    MUTEX_J16_GIVE;
+}

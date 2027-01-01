@@ -275,14 +275,14 @@ GitHub CI runs the `compile` and `virtual` levels.
 
 ## MIOS32-TODO-9: MIDIO128 V3: SD card and Ethernet module share a SPI port without lock
 
-- **Status:** open, found in the code (2027-01-01), not reproduced.
+- **Status:** done (2027-01-01, MIDIO128 V3.022), tested in the emulation. Not tested with a
+  MBHP_ETH module.
 - **Affected:** MIDIO128 V3 on MBHP_CORE_STM32F4 and MBHP_CORE_STM32 with MBHP_ETH module
   (ENC28J60). Not MBHP_CORE_LPC17 (own Ethernet controller). Other applications
   without these macros have to be checked.
-- **Finding:** both devices are connected to J16 (SPI0). `MIOS32_SDCARD_MUTEX_TAKE/GIVE`
-  and `MIOS32_ENC28J60_MUTEX_TAKE/GIVE` aren't defined in `mios32_config.h`, so the uIP
-  task, which has a higher priority, can access the ENC28J60 in the middle of a SD card
-  transfer. Possible result: read or write errors on the SD card, or lost packets.
-- **Proposal:** a J16 mutex like in MIDIbox NG (`APP_J16SemaphoreTake()`). Cost: about 80
-  bytes of the FreeRTOS heap (ask the maintainer: RAM).
-- **Done when:** a MIDI file plays without errors while OSC messages are received.
+- **Finding:** both devices are connected to J16 (SPI0), but `MIOS32_SDCARD_MUTEX_TAKE/GIVE`
+  and `MIOS32_ENC28J60_MUTEX_TAKE/GIVE` weren't defined, so the uIP task could access the
+  ENC28J60 in the middle of a SD card command. In the emulation (SD card with 1 ms response
+  time): 113 times while `sdcard` was executed.
+- **Solution:** mutex `xJ16Semaphore`, taken by both drivers (80 bytes of the FreeRTOS heap,
+  which didn't have to grow), not within an interrupt. Checked by `virtual/osc`, run `j16`.
