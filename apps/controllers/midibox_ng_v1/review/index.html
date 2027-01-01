@@ -30,30 +30,31 @@
 <body>
 <h1>MIDIbox NG - Review</h1>
 <p>A MIDI controller of the MIDIbox platform that is configured with text files on an SD card instead of programming: buttons, encoders, pots, faders, keyboards, LEDs, displays and CV outputs are linked with MIDI and OSC events; it runs on the STM32F407, LPC1769 and STM32F103 core modules.</p>
-<p>Measured 2027-01-01, commit <code>d595eefa</code> (<code>make gen_review</code>) · AI part 2027-01-01, commit <code>d595eefa</code></p>
+<p>Measured 2027-01-01, commit <code>bff5c64b</code> (<code>make gen_review</code>) · AI part 2027-01-01, commit <code>bff5c64b</code></p>
 <h2>Checklist</h2>
 <table>
 <tr><th>Result</th><th>Test</th><th>Checks</th><th>Note</th></tr>
 <tr><td>✅ passed</td><td><code>compile/memcheck</code></td><td>builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate</td><td>9s</td></tr>
 <tr><td>✅ passed</td><td><code>compile/static_check</code></td><td>each compiler warning of the make output against the baseline</td><td>7s, 3 of 3 checks ok</td></tr>
-<tr><td>✅ passed</td><td><code>virtual/boot</code></td><td>boots with an empty SD card: default files, terminal, button, LED, MIDI IN and OUT</td><td>16s, 10 of 10 checks ok</td></tr>
-<tr><td>✅ passed</td><td><code>virtual/patch</code></td><td>loads a patch with labels and script: encoder, buttons, LEDs, LCD, script</td><td>13s, 12 of 12 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/boot</code></td><td>boots with an empty SD card: default files, terminal, button, LED, MIDI IN and OUT</td><td>15s, 10 of 10 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/patch</code></td><td>loads a patch with labels and script: encoder, buttons, LEDs, LCD, script</td><td>15s, 12 of 12 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>virtual/locks</code></td><td>terminal command while the SD card is loaded: no deadlock (NG-TODO-1)</td><td>12s, 4 of 4 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>virtual/notes</code></td><td>notes received while patches are loaded by a script: no deadlock, nothing lost (NG-TODO-1)</td><td>27s, 5 of 5 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>virtual/locks_lcd</code></td><td>terminal command while a script updates the LCD: no deadlock (NG-TODO-3)</td><td>35s, 3 of 3 checks ok</td></tr>
-<tr><td>✅ passed</td><td><code>virtual/locks_snapshot</code></td><td>terminal command while the menu stores a snapshot: waits for the SD card (NG-TODO-4)</td><td>40s, 4 of 4 checks ok</td></tr>
-<tr><td>✅ passed</td><td><code>virtual/locks_msd</code></td><td>USB mass storage is enabled during an access to the SD card: no deadlock (NG-TODO-11)</td><td>25s, 3 of 3 checks ok</td></tr>
-<tr><td>✅ passed</td><td><code>virtual/menu_redraw</code></td><td>a patch is loaded while the menu is open: the menu is still displayed (NG-TODO-3)</td><td>18s, 4 of 4 checks ok</td></tr>
-<tr><td>✅ passed</td><td><code>virtual/sysex_ack</code></td><td>SysEx acknowledges of MIOS32 aren't mixed with the MIDI events of a script (MIOS32-TODO-8)</td><td>17s, 3 of 3 checks ok</td></tr>
-<tr><td>✅ passed</td><td><code>virtual/forward</code></td><td>nested forwards through radio groups: order of the MIDI events, stack use (NG-TODO-5)</td><td>12s, 5 of 5 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/locks_snapshot</code></td><td>terminal command while the menu stores a snapshot: waits for the SD card (NG-TODO-4)</td><td>15s, 4 of 4 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/locks_msd</code></td><td>USB mass storage is enabled during an access to the SD card: no deadlock (NG-TODO-11)</td><td>16s, 3 of 3 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/menu_redraw</code></td><td>a patch is loaded while the menu is open: the menu is still displayed (NG-TODO-3)</td><td>23s, 4 of 4 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/sysex_ack</code></td><td>SysEx acknowledges of MIOS32 aren't mixed with the MIDI events of a script (MIOS32-TODO-8)</td><td>18s, 3 of 3 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/forward</code></td><td>nested forwards through radio groups: order of the MIDI events, stack use (NG-TODO-5)</td><td>11s, 5 of 5 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>virtual/files</code></td><td>labels, snapshots and LOAD while a file is read (NG-TODO-7, 8)</td><td>17s, 12 of 12 checks ok</td></tr>
-<tr><td>✅ passed</td><td><code>virtual/upload</code></td><td>file upload of MIOS Studio, also if other files are opened meanwhile (MIOS32-TODO-5)</td><td>16s, 5 of 5 checks ok</td></tr>
-<tr><td>✅ passed</td><td><code>virtual/sections</code></td><td>script sections which start other sections, LOAD: order, endless scripts, stack use (NG-TODO-2)</td><td>19s, 15 of 15 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/upload</code></td><td>file upload of MIOS Studio, also if other files are opened meanwhile (MIOS32-TODO-5)</td><td>14s, 5 of 5 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/sections</code></td><td>script sections which start other sections, LOAD: order, endless scripts, stack use (NG-TODO-2)</td><td>18s, 15 of 15 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>virtual/values</code></td><td>values in scripts: SysEx variables, PitchBend, NRPN, large and invalid values (NG-TODO-9)</td><td>23s, 15 of 15 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>virtual/errors</code></td><td>script with wrong lines: they are reported and skipped, all others are executed (NG-TODO-6)</td><td>18s, 13 of 13 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/matrix</code></td><td>two button matrices played at the same time: nothing lost, no wrong events</td><td>48s, 7 of 7 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>device/boot</code></td><td>upload to a MIDIbox, boot message, terminal help and sdcard</td><td>26s, 9 of 9 checks ok</td></tr>
 </table>
-<p>18 expected · 18 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103</p>
+<p>19 expected · 19 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103</p>
 <details><summary>Output of <code>compile/memcheck</code>: passed</summary>
 <pre><code>Building midibox_ng_v1            for MBHP_CORE_STM32F4  ... ok
 Building midibox_ng_v1            for MBHP_CORE_LPC17    ... ok
@@ -63,7 +64,7 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midibox_ng_v1            MBHP_CORE_STM32F4   335.6K/1024.0K   688.4K   112.4K/128.0K    15.6K   12.0K/64.0K       0       0     60/60
+midibox_ng_v1            MBHP_CORE_STM32F4   335.6K/1024.0K   688.4K   112.4K/128.0K    15.6K   12.0K/64.0K     -16       0     60/60
 midibox_ng_v1            MBHP_CORE_LPC17      262.1K/512.0K   249.9K     31.9K/32.0K     0.1K   31.1K/32.0K       0       0     23/23
 midibox_ng_v1            MBHP_CORE_STM32      271.9K/512.0K   240.1K     62.4K/64.0K     1.6K             -       0       0     21/21
 
@@ -588,6 +589,15 @@ Sections and their CC events:
   ok      no other lines reported while loading (reported: none)
   ok      terminal: 'help' is answered afterwards</code></pre>
 </details>
+<details><summary>Output of <code>virtual/matrix</code>: passed</summary>
+<pre><code>  ok      hold: held key of matrix 2: 2 events (expected: 2)
+  ok      hold: 8 keys of matrix 1: 16 events (expected: 16)
+  ok      play: 32 key presses of matrix 2 while matrix 1 changes permanently: 64 events (expected: 64)
+  ok      play: keys of matrix 2 are reported after max. 10 ms (allowed: 20)
+  ok      no contact is handled as normal button: 0 events
+  ok      all 5 results available
+  ok      the terminal still answers ('help')</code></pre>
+</details>
 <details><summary>Output of <code>device/boot</code>: passed</summary>
 <pre><code>  ok      query: the core at 'MIDIbox NG Anschluss 1' answers (board: MBHP_CORE_LPC17)
 Build for MBHP_CORE_LPC17: &lt;test-output&gt;/device/boot/MBHP_CORE_LPC17/project.hex (MIDIbox NG V1.038)
@@ -734,12 +744,12 @@ Terminal output of 'sdcard' (card data only, without serial number):
 <li>ℹ️ Compiler warnings: STM32F407 60, LPC1769 23, STM32F103 21.</li>
 </ul>
 <p class="img"><img src="memory.svg" alt="Memory consumption"></p>
-<p>From the code review (AI, commit <code>d595eefa</code>):</p>
+<p>From the code review (AI, commit <code>bff5c64b</code>):</p>
 <ul>
 <li>RAM is the limit on the smaller cores: the LPC1769 has practically nothing left in both RAM areas and the STM32F103 very little, so a new static buffer must be paid for elsewhere; the STM32F407 still has most of its CCM RAM free (no DMA access).</li>
 <li>Task stacks: scripts don't nest any more, and forwarding chains need less stack (NG-TODO-2, NG-TODO-5); the most demanding tested patches stay below the limit (<code>virtual/sections</code>, <code>virtual/forward</code>, and on hardware). Accepted limitation: OSC together with long chains of forwards, scripts and labels can still overflow a stack.</li>
 <li>Mutex order is critical: MIDI OUT, LCD, SD card, and the one of the network task (uIP) only after MIDI OUT. All known deadlocks are fixed (NG-TODO-1, NG-TODO-3, NG-TODO-4, NG-TODO-10, NG-TODO-11); <code>virtual/locks*</code> and <code>virtual/notes</code> check them, except for OSC, which was tested on an LPC1769 only.</li>
-<li>The virtual tests (Renode, STM32F407 only) cover boot, files and uploads, terminal, button, encoder, LEDs, LCD, labels, scripts, forwards and MIDI IN/OUT; analog inputs, CV, motorfaders, keyboards, matrices, RGB LEDs, OSC and the other two cores are checked by hand; the device test checks only upload, <code>help</code> and <code>sdcard</code>.</li>
+<li>The virtual tests (Renode, STM32F407 only) cover boot, files and uploads, terminal, button, button matrices, encoder, LEDs, LCD, labels, scripts, forwards and MIDI IN/OUT; analog inputs, CV, motorfaders, keyboards, LED matrices, RGB LEDs, OSC and the other two cores are checked by hand; the device test checks only upload, <code>help</code> and <code>sdcard</code>.</li>
 <li>Scripts are executed differently: the STM32F407 loads them into memory, the smaller cores (and <code>TokenizedNgr 0</code>) read them from the SD card while they run; there, only the last section requested by a script is executed (<code>src/mbng_file_r.c</code>).</li>
 <li><code>src/mbng_event.c</code> builds some strings with <code>sprintf</code> from a buffer into itself (compiler warning <code>-Wrestrict</code>, only the output of <code>show pool</code>): works with the current library, but isn't valid C.</li>
 </ul>
