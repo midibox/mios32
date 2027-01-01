@@ -383,9 +383,9 @@ The bigger stacks proposed before (not required anymore):
     and check before that the name is long enough for the extension.
   - Session files: compare with the path of the current session
     (`SEQ_FILE_SESSION_PATH`, `seq_file_session_name`). Files of other sessions are ignored.
-- **Risk:** loading `MBSEQ_C.V4` also changes settings like the tempo and the MIDI ports while
-  the sequencer is running, and replaces changes which haven't been stored. If this isn't
-  wanted, remove the check for this file instead.
+- **Drawback:** loading `MBSEQ_C.V4` also changes settings like the tempo and the MIDI ports
+  while the sequencer is running, and replaces changes which haven't been stored. Accepted by
+  the maintainer (2027-01-01).
 - **Cost:** some bytes of flash (not measured), no RAM.
 - **How to try:** edit `/PRESETS/TRKLABEL.V4P` with the MIOS Filebrowser and save it, then check the
   labels in the "Edit Name" page. Change `MBSEQ_G.V4` of the current session in the same way, and
