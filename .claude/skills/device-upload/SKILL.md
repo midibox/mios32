@@ -26,6 +26,18 @@ skill has the details.
    updated again after opening it and starting the bootloader with the
    bootloader button. The virtual test makes sure that the application is
    responsive, so the next update is possible.
+   Limit: Ethernet and USB aren't emulated, so a crash after e.g. the DHCP
+   answer isn't found. Example: `apps/examples/ethernet/webserver` passed in
+   Renode and hung on the core (2027-01-01). Before the upload of an
+   application which hasn't been run on hardware for a long time, or which
+   didn't compile, tell the maintainer that a reset at the core can be
+   necessary, and ask.
+   Recovery of a MBHP_CORE_STM32F4 which hangs: the maintainer holds the blue
+   User button and presses Reset (the bootloader waits while the button is
+   held). The bootloader reports `STM32F4DISCOVERY` as board, so
+   `device_upload` refuses. Compare the serial number of the query with an
+   earlier query of this core; if it is the same, `--upload_hex` may be called
+   directly on request of the maintainer.
 3. **Board check.** Never upload a `.hex` to a core module of another
    board: a firmware for another `MBHP_CORE_*` board must not reach the
    device (wrong MCU, pins and memory layout). Ask the device for its board:

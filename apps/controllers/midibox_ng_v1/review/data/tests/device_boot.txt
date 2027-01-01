@@ -1,9 +1,9 @@
-  ok      query: the core at 'MIDIbox NG Anschluss 1' answers (board: MBHP_CORE_LPC17)
-Build for MBHP_CORE_LPC17: <test-output>/device/boot/MBHP_CORE_LPC17/project.hex (MIDIbox NG V1.038)
-  ok      board check: project.hex was built for MBHP_CORE_LPC17, the device is a MBHP_CORE_LPC17
+  ok      query: the core at 'MIOS32' answers (board: MBHP_CORE_STM32F4)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox NG V1.038)
+  ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
   ok      upload of project.hex (exit code 0)
   ok      query after the upload: the core runs 'MIDIbox NG V1.038'
-Terminal output of 'help' (72 lines):
+Terminal output of 'help' (75 lines):
   | Welcome to MIDIbox NG V1.038!
   | Following commands are available:
   |   system:                           print system info
@@ -42,6 +42,9 @@ Terminal output of 'help' (72 lines):
   |   set kb <1|2> delay_fastest_release_black_keys <0-65535>: opt.fastest release delay for black keys
   |   set kb <1|2> delay_slowest <0-65535>:   slowest delay for velocity calculation
   |   set kb <1|2> delay_slowest_release <0-65535>: slowest release delay for velocity calculation
+  |   set kb <1|2> key_calibration <on|off>               enables/disables key calibration
+  |   set kb <1|2> key_calibration clean                  clears calibration data
+  |   set kb <1|2> key_calibration_value <key> <delay>    directly sets delay value
   |   set midimon <on|off>:             enables/disables the MIDI monitor
   |   set midimon_filter <on|off>:      enables/disables MIDI monitor filters
   |   set midimon_tempo <on|off>:       enables/disables the tempo display
@@ -78,7 +81,7 @@ Terminal output of 'help' (72 lines):
   |   exit:                             (telnet only) exits the terminal
   ok      help: sent (exit code 0)
   ok      help: 'Welcome to MIDIbox NG V1.038!'
-  ok      help: 70 commands listed, from 'system' to 'help'
+  ok      help: 73 commands listed, from 'system' to 'help'
 Terminal output of 'sdcard' (card data only, without serial number):
   | SD Card Informations
   | ====================
@@ -86,40 +89,40 @@ Terminal output of 'sdcard' (card data only, without serial number):
   | CID:
   | - ManufacturerID:
   | - OEM AppliID:
-  | - ProdName: SMI  
-  | - ProdRev: 0
+  | - ProdName: SD04G
+  | - ProdRev: 48
   | - Reserved1: 1
-  | - ManufactDate: 182
-  | - msd_CRC: 0x04
+  | - ManufactDate: 183
+  | - msd_CRC: 0x4a
   | - Reserved2: 1
   | --------------------
   | --------------------
-  | - CSDStruct: 0
+  | - CSDStruct: 1
   | - SysSpecVersion: 0
   | - Reserved1: 0
-  | - TAAC: 47
+  | - TAAC: 14
   | - NSAC: 0
   | - MaxBusClkFrec: 50
   | - CardComdClasses: 1461
-  | - RdBlockLen: 10
-  | - PartBlockRead: 1
+  | - RdBlockLen: 9
+  | - PartBlockRead: 0
   | - WrBlockMisalign: 0
   | - RdBlockMisalign: 0
   | - DSRImpl: 0
   | - Reserved2: 0
-  | - DeviceSize: 3827
-  | - MaxRdCurrentVDDMin: 5
-  | - MaxRdCurrentVDDMax: 5
-  | - MaxWrCurrentVDDMin: 5
-  | - MaxWrCurrentVDDMax: 5
-  | - DeviceSizeMul: 7
+  | - DeviceSize: 7535
+  | - MaxRdCurrentVDDMin: 0
+  | - MaxRdCurrentVDDMax: 0
+  | - MaxWrCurrentVDDMin: 0
+  | - MaxWrCurrentVDDMax: 0
+  | - DeviceSizeMul: 240
   | - EraseGrSize: 31
-  | - EraseGrMul: 29
-  | - WrProtectGrSize: 31
+  | - EraseGrMul: 28
+  | - WrProtectGrSize: 0
   | - WrProtectGrEnable: 0
   | - ManDeflECC: 0
-  | - WrSpeedFact: 5
-  | - MaxWrBlockLen: 10
+  | - WrSpeedFact: 2
+  | - MaxWrBlockLen: 9
   | - WriteBlockPaPartial: 0
   | - Reserved3: 0
   | - ContentProtectAppli: 0
@@ -129,10 +132,10 @@ Terminal output of 'sdcard' (card data only, without serial number):
   | - TempWrProtect: 0
   | - FileFormat: 0
   | - ECC: 0
-  | - msd_CRC: 0x41
+  | - msd_CRC: 0x50
   | - Reserved4: 1
   | --------------------
   | 
-  | ... root directory: 12 entries
+  | ... root directory: 265 entries
   ok      sdcard: card registers shown (CID and CSD)
   ok      query: the core still answers after sdcard

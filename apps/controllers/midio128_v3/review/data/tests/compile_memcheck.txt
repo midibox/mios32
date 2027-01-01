@@ -8,7 +8,7 @@ Application              Core                    Flash used     free        RAM 
 --------------------------------------------------------------------------------------------------------------------------------------
 midio128_v3              MBHP_CORE_STM32F4   218.1K/1024.0K   805.9K    47.7K/128.0K    80.3K    0.0K/64.0K       0       0     51/51
 midio128_v3              MBHP_CORE_LPC17      154.5K/512.0K   357.5K     24.0K/32.0K     8.0K   31.7K/32.0K       0       0     10/10
-midio128_v3              MBHP_CORE_STM32      162.0K/512.0K   350.0K     43.9K/64.0K    20.1K             -       0       0       8/8
+midio128_v3              MBHP_CORE_STM32      162.1K/512.0K   349.9K     43.9K/64.0K    20.1K             -       0       0       8/8
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 

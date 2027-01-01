@@ -1,0 +1,18 @@
+  ok      the core runs 'MIDIbox SEQ V4+.099'
+  ok      each of the 168 commands is answered with ok: 168
+  ok      111 buttons and encoders are executed without timeout
+  | task=MIDI_Hooks size=2100 used=1020 free=1080
+  | task=Hooks size=2100 used=228 free=1872
+  | task=MIDI size=2100 used=1132 free=968
+  | task=Period1mS size=2100 used=148 free=1952
+  | task=Period1mS_LP size=1400 used=1168 free=232
+  | task=uIP size=2100 used=404 free=1696
+  | heap size=20480 free=2904 min_free=2904
+  ok      free stack of each task at least 128 bytes, free heap
+  ok      SD card: same files before and after the test (265 entries)
+  ok      edit: edit page of track G1T1
+  ok      track2: G1T2
+  ok      gp2 while menu is held: another page
+  ok      play: the sequencer runs
+  ok      track1: edit page again, after 50 changes of the track
+  ok      stop: the sequencer is stopped

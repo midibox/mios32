@@ -118,7 +118,7 @@ slows the emulation down by a factor of 10. `renode_j10_open` is needed, or
 the SCS sees pressed menu buttons.
 
 Device test: `ci/tests/device/boot.sh` (port name of a core with default
-settings: "MIOS32"). For stress tests with MIOS Studio: wait after `load`, the
+settings: "MIOS32"), then `remote.sh` (menu operated with `ai` commands, stacks, heap). For stress tests with MIOS Studio: wait after `load`, the
 `.NGR` file is only read afterwards by `APP_Background()` (`run` reports it as
 missing until then), and don't send `sdcard` faster than its directory listing
 is printed. `load` of a patch with `.NGL` file can write its `.BIN` file.

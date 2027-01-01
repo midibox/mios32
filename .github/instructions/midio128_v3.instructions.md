@@ -29,8 +29,10 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
 - Every task takes MIDIOUT before it sends (since V3.022, test `virtual/midiout`): DIN, matrix and
   pots for all ports of an event, `SEQ_PlayOffEvents()`, SysEx dumps and acknowledges
   (`midio_sysex.c`, `MIOS32_MIDI_MUTEX_TAKE` for the ones of MIOS32). Release it before
-  `MID_FILE_Receive()`, which takes SDCARD. Not covered: SysEx messages in a .MID file are sent
-  byte by byte (`SEQ_PlayEvent()`), events of other tasks can still be sent in between.
+  `MID_FILE_Receive()`, which takes SDCARD.
+- Accepted limitation (maintainer, 2027-01-01): SysEx messages in a .MID file are sent byte by
+  byte (`SEQ_PlayEvent()`), and events of other tasks can be sent in between. They can't be
+  buffered: such a message can have any length, likely more than free RAM is available.
 - `SEQ_SongPos()` takes SDCARD and MIDIOUT instead of a critical section, because it reads the
   .MID file and sends events. Never access the SD card in a critical section (checked by
   `virtual/boot` while `DEFAULT.MIO` is created; MBHP_CORE_STM32F4 didn't answer for 551 ms

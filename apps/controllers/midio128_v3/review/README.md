@@ -2,7 +2,7 @@
 
 A MIDI interface of the MIDIbox platform for organs and other instruments with many contacts: up to 128 digital inputs send MIDI events, up to 128 digital outputs are switched by MIDI events, plus scan matrices, pots, a MIDI file player and recorder, a MIDI router and OSC; it is configured with patch files on an SD card and runs on the STM32F407, LPC1769 and STM32F103 core modules.
 
-Measured 2027-01-01, commit `a926c714` (`make gen_review`) · AI part 2027-01-01, commit `a926c714`
+Measured 2027-01-01, commit `d47e15d1` (`make gen_review`) · AI part 2027-01-01, commit `d47e15d1`
 
 ## Checklist
 
@@ -10,16 +10,17 @@ Measured 2027-01-01, commit `a926c714` (`make gen_review`) · AI part 2027-01-01
 |---|---|---|---|
 | ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 7s |
 | ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 5s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | boots with an empty SD card: boot message, default file, terminal, button, DOUT, MIDI IN and OUT | 14s, 8 of 8 checks ok |
-| ✅ passed | `virtual/osc` | OSC and MIDI at the same time: nothing lost, order of the locks, SD card and Ethernet at J16 | 107s, 12 of 12 checks ok |
-| ✅ passed | `virtual/matrix` | two scan matrices played at the same time: nothing lost, no wrong events | 16s, 7 of 7 checks ok |
-| ✅ passed | `virtual/debounce` | bouncing buttons with and without DebounceCtr | 11s, 4 of 4 checks ok |
-| ✅ passed | `virtual/recorder` | buttons are recorded to a .MID file and played again; stack use of the tasks | 61s, 6 of 6 checks ok |
+| ✅ passed | `virtual/boot` | boots with an empty SD card: boot message, default file, terminal, button, DOUT, MIDI IN and OUT | 13s, 9 of 9 checks ok |
+| ✅ passed | `virtual/osc` | OSC and MIDI at the same time: nothing lost, order of the locks, SD card and Ethernet at J16 | 95s, 12 of 12 checks ok |
+| ✅ passed | `virtual/matrix` | two scan matrices played at the same time: nothing lost, no wrong events | 15s, 7 of 7 checks ok |
+| ✅ passed | `virtual/debounce` | bouncing buttons with and without DebounceCtr | 12s, 4 of 4 checks ok |
+| ✅ passed | `virtual/recorder` | buttons are recorded to a .MID file and played again; stack use of the tasks | 43s, 6 of 6 checks ok |
 | ✅ passed | `virtual/midiout` | SysEx answers and events of all tasks at the same port: nothing mixed, nothing lost | 17s, 8 of 8 checks ok |
-| ✅ passed | `virtual/ai_remote` | terminal commands ai button, enc, lcd, stack: same effect and same display as by hand | 42s, 24 of 24 checks ok |
-| ✅ passed | `device/boot` | upload to a core module, boot message, terminal help and sdcard | 26s, 9 of 9 checks ok |
+| ✅ passed | `virtual/ai_remote` | terminal commands ai button, enc, lcd, stack: same effect and same display as by hand | 46s, 24 of 24 checks ok |
+| ✅ passed | `device/boot` | upload to a core module, boot message, terminal help and sdcard | 24s, 9 of 9 checks ok |
+| ✅ passed | `device/remote` | menu operated with ai button, enc, lcd; free stacks and heap, SD card unchanged | 15s, 11 of 11 checks ok |
 
-10 expected · 10 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
+11 expected · 11 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
 <details><summary>Output of <code>compile/memcheck</code>: passed</summary>
 
@@ -34,7 +35,7 @@ Application              Core                    Flash used     free        RAM 
 --------------------------------------------------------------------------------------------------------------------------------------
 midio128_v3              MBHP_CORE_STM32F4   218.1K/1024.0K   805.9K    47.7K/128.0K    80.3K    0.0K/64.0K       0       0     51/51
 midio128_v3              MBHP_CORE_LPC17      154.5K/512.0K   357.5K     24.0K/32.0K     8.0K   31.7K/32.0K       0       0     10/10
-midio128_v3              MBHP_CORE_STM32      162.0K/512.0K   350.0K     43.9K/64.0K    20.1K             -       0       0       8/8
+midio128_v3              MBHP_CORE_STM32      162.1K/512.0K   349.9K     43.9K/64.0K    20.1K             -       0       0       8/8
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
@@ -99,6 +100,7 @@ MIDI OUT1: b0 7b 00 79 00 b1 7b 00 79 00 b2 7b 00 79 00 b3 7b 00 79 00 b4 7b 00 
   ok      terminal: 'help' answers with 'Welcome to MIDIO 128 V3.022!'
   ok      terminal: the help page lists the commands, from 'system' to 'help'
   ok      SD card: default file DEFAULT.MIO created
+  ok      SD card: never accessed with interrupts switched off (239 commands, 0 with interrupts off)
 ```
 
 </details>
@@ -357,6 +359,31 @@ Terminal output of 'sdcard' (card data only, without serial number):
 
 </details>
 
+<details><summary>Output of <code>device/remote</code>: passed</summary>
+
+```text
+  ok      the core runs 'MIDIO 128 V3.022'
+  ok      each of the 167 commands is answered with ok: 167
+  ok      110 buttons and encoders are executed without timeout
+  | task=MIDI_Hooks size=2048 used=872 free=1176
+  | task=Hooks size=1024 used=536 free=488
+  | task=1mS size=1024 used=544 free=480
+  | task=1mS_LP size=2048 used=560 free=1488
+  | task=1mS_SD size=2048 used=720 free=1328
+  | task=uIP size=2048 used=384 free=1664
+  | heap size=16384 free=4032 min_free=4032
+  ok      free stack of each task at least 128 bytes, free heap
+  ok      SD card: same files before and after the test (265 entries)
+  ok      main page is displayed
+  ok      shift: page for MIDI, tempo, DOUT and mass storage
+  ok      soft4: the menu is open
+  ok      encoder: the menu is scrolled
+  ok      soft1: the page DOUT is selected
+  ok      exit (2 times): main page again
+```
+
+</details>
+
 ## Findings
 
 - ⚠️ Memory nearly full (≥ 90 %): LPC1769: RAMAHB 99 % (0.3 KB free).
@@ -365,12 +392,12 @@ Terminal output of 'sdcard' (card data only, without serial number):
 
 ![Memory consumption](memory.svg)
 
-From the code review (AI, commit `a926c714`):
+From the code review (AI, commit `d47e15d1`):
 
 - Mutex order is critical and differs from MIDIbox NG and SEQ V4: SD card, MIDI OUT, uIP, MIDI IN, J16 (`src/tasks.h`). The sequencer holds the SD card while it sends events, so the order can't be taken over from the other applications; checked by `virtual/osc`. Every task has to take MIDI OUT before it sends, otherwise SysEx answers are damaged (`virtual/midiout`).
 - Two static stack estimates exceed the configured size on all cores, both around the MIDI file recorder: `TASK_Period_1mS` (song change after recording) and `TASK_Hooks` (button pressed while recording). Measured in `virtual/recorder`, both use about half of their stack; errors of the SD card while recording aren't covered.
 - Buttons are debounced with `DebounceCtr` of the patch file (all DIN pins together, `virtual/debounce`); the scan matrices always use a fixed value (`src/midio_matrix.c`).
-- The virtual tests (Renode, STM32F407 only) cover boot, buttons, debouncing, two scan matrices, MIDI file recorder and player, OSC, locks, SysEx answers and the access to J16. Pots, most menu pages (they can be operated and read with the terminal commands `ai button`, `ai enc` and `ai lcd`), patch files and SysEx dumps are checked by hand.
+- The virtual tests (Renode, STM32F407 only) cover boot, buttons, debouncing, two scan matrices, MIDI file recorder and player, OSC, locks, SysEx answers and the access to J16. Pots, most menu pages (they can be operated and read with the terminal commands `ai button`, `ai enc` and `ai lcd`), patch files and SysEx dumps are checked by hand; `device/remote` opens the main menu pages on hardware and checks the free stacks. Accepted limitation: SysEx messages of a .MID file are sent byte by byte, events of other tasks can be sent in between.
 - USB mass storage is only available on the LPC1769 and STM32F103. Accepted limitation: on the STM32F103 with Ethernet module, both chips at J16 can still be accessed at the same time while the SD card is mounted via USB.
 
 ## Architecture overview

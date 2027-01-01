@@ -13,3 +13,4 @@ MIDI OUT1: b0 7b 00 79 00 b1 7b 00 79 00 b2 7b 00 79 00 b3 7b 00 79 00 b4 7b 00 
   ok      terminal: 'help' answers with 'Welcome to MIDIO 128 V3.022!'
   ok      terminal: the help page lists the commands, from 'system' to 'help'
   ok      SD card: default file DEFAULT.MIO created
+  ok      SD card: never accessed with interrupts switched off (239 commands, 0 with interrupts off)

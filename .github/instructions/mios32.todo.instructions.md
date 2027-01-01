@@ -76,10 +76,13 @@ GitHub CI runs the `compile` and `virtual` levels.
   Details and limits:
   `etc/renode/README.md`.
 - **Extensions (open):**
-  1. SEQ V4: more tests (page changes with buttons and encoders, a session
-     with patterns on the SD card image, MIDI notes at OUT1 with a track
-     port set to OUT1, MBSEQ_HW.V4 with the LED assignment).
-  2. Encoders (rotary encoders on DIN pins) as functions of the SRIO model.
+  1. Done for SEQ V4 (2027-01-01): `virtual/hwcfg` (buttons, encoders and
+     LEDs at the pins of a `MBSEQ_HW.V4`) and `virtual/session` (session
+     with patterns on the SD card image, notes at OUT1 and OUT2). Open: front
+     panels with button/LED matrices (BLM8X8).
+  2. Encoders: done without a change of the SRIO model, `hw_enc` of
+     `apps/sequencers/midibox_seq_v4/ci/bin/hwcfg_lib.sh` turns them with
+     `Press`/`Release` of both pins.
   3. Windows host (Renode has a Windows package; `bin/renode_get.sh` doesn't
      support it yet).
   4. MBHP_CORE_LPC17: a Renode platform for the LPC1769 (Renode has no
@@ -111,13 +114,13 @@ GitHub CI runs the `compile` and `virtual` levels.
   never run in GitHub CI: the workflow runs only `compile` and `virtual`,
   and `device_check` skips them if `GITHUB_ACTIONS=true`.
 - **Extensions (open):**
-  1. SEQ V4: tests which operate the device with the terminal commands
-     `ai button`, `ai enc`, `ai lcd` and check the stacks and the free heap
-     with `ai stack` (available since V4.099). Other applications should use
-     the same command names and replies (`#end ok`, `#end error <reason>`);
-     copy the reusable part of
-     `apps/sequencers/midibox_seq_v4/core/seq_terminal_ai.c`. MIDIbox NG has them
-     since V1.038, MIDIO128 since V3.022 (`src/terminal_ai.c`).
+  1. Done for MIDIbox SEQ V4, MIDIbox NG and MIDIO128 (2027-01-01):
+     `ci/tests/device/remote.sh` operates the device with the terminal commands
+     `ai button`, `ai enc`, `ai lcd` and checks the stacks and the free heap
+     with `ai stack` (`device_ai_*` of `bin/device_lib.sh`). Other applications
+     should use the same command names and replies (`#end ok`,
+     `#end error <reason>`); copy the reusable part of
+     `apps/sequencers/midibox_seq_v4/core/seq_terminal_ai.c`.
   2. Device tests for other applications (copy `boot.sh`, adapt the
      expected terminal output).
   3. Linux (`MIOS_Studio` in PATH, `xvfb-run`) and Windows (Git Bash with a

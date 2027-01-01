@@ -1,0 +1,18 @@
+  ok      the core runs 'MIDIO 128 V3.022'
+  ok      each of the 167 commands is answered with ok: 167
+  ok      110 buttons and encoders are executed without timeout
+  | task=MIDI_Hooks size=2048 used=872 free=1176
+  | task=Hooks size=1024 used=536 free=488
+  | task=1mS size=1024 used=544 free=480
+  | task=1mS_LP size=2048 used=560 free=1488
+  | task=1mS_SD size=2048 used=720 free=1328
+  | task=uIP size=2048 used=384 free=1664
+  | heap size=16384 free=4032 min_free=4032
+  ok      free stack of each task at least 128 bytes, free heap
+  ok      SD card: same files before and after the test (265 entries)
+  ok      main page is displayed
+  ok      shift: page for MIDI, tempo, DOUT and mass storage
+  ok      soft4: the menu is open
+  ok      encoder: the menu is scrolled
+  ok      soft1: the page DOUT is selected
+  ok      exit (2 times): main page again

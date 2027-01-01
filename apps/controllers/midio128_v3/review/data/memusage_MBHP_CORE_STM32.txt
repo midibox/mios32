@@ -1,11 +1,11 @@
 Region         used      total       free     use
-FLASH        162.0K     512.0K     350.0K   31.6%
+FLASH        162.1K     512.0K     349.9K   31.7%
 RAM           43.9K      64.0K      20.1K   68.7%
 
 Sections:
   FLASH          .mios32_bsl                   16384
   FLASH          .isr_vector                     484
-  FLASH          .text                        113792
+  FLASH          .text                        113840
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       30288

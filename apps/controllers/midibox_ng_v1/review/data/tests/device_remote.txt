@@ -1,0 +1,15 @@
+  ok      the core runs 'MIDIbox NG V1.038'
+  ok      each of the 162 commands is answered with ok: 162
+  ok      80 buttons and encoders are executed without timeout
+  | task=MIDI_Hooks size=2400 used=1024 free=1376
+  | task=Hooks size=2400 used=368 free=2032
+  | task=uIP size=2400 used=416 free=1984
+  | task=IDLE size=2400 used=800 free=1600
+  | heap size=12288 free=1816 min_free=784
+  ok      free stack of each task at least 128 bytes, free heap
+  ok      SD card: same files before and after the test (265 entries)
+  ok      main page is displayed
+  ok      exit: the menu is open
+  ok      encoder: the menu is scrolled
+  ok      soft1: a page is selected
+  ok      exit (2 times): menu, then main page again

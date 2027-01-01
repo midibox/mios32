@@ -1,0 +1,19 @@
+  ok      EDIT: '^G1T1 .*TA:Gate Step', LEDs EDIT TRACK1 GROUP1
+  ok      TRACK3: '^G1T3 ', LEDs EDIT TRACK3 GROUP1
+  ok      TRACK1, GROUP2: '^G2T1 ', LEDs EDIT TRACK1 GROUP2
+  ok      PAR_LAYER_B: 'PB:Vel.', LED
+  ok      ALL: 'RELATIVE VALUES', LEDs EDIT ALL TRACK1 GROUP1
+  ok      ALL again: '^G1T1 +OUT1', LEDs EDIT TRACK1 GROUP1
+  ok      pattern of the session: step 1, GP1 GP3 GP4 GP11 GP16
+  ok      GP3 clears a step: step 3, GP1 GP4 GP11 GP16
+  ok      GP16 clears a step: step 16, GP1 GP4 GP11
+  ok      GP3 sets it again: step 3, GP1 GP3 GP4 GP11
+  ok      datawheel +4: step 7, GP1 GP3 GP4 GP11
+  ok      datawheel -2: step 5, GP1 GP3 GP4 GP11
+  ok      encoder GP5 +2: A-1 -> B-1
+  ok      encoder GP5 -3: B-1 -> G#1
+  ok      MUTE: '> 1<   2    3 ', LEDs MUTE TRACK1 GROUP1
+  ok      PATTERN: 'G1: .*G2: .*G3: .*>>> ', LEDs PATTERN TRACK1 GROUP1
+  ok      SONG: '^Song  Pos  Actn', LEDs SONG
+  ok      MENU + GP6: 'Length  Loop ', LEDs TRACK1 GROUP1
+  ok      EDIT, nothing has changed: '^G1T1 .*Step  5   G#1 ', LEDs EDIT TRACK1 GROUP1
