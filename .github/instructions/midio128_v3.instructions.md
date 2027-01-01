@@ -55,9 +55,12 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
 
 See `ci/README.md`. No boot test and no device test yet. Review: `review/`.
 
+## Scan matrices
+
+`MIDIO_MATRIX_GetRow()` has to read all matrices in each scan, also while one of them is
+debounced: reading clears the change flags of their DIN registers, otherwise the contacts
+reach `MIDIO_DIN_NotifyToggle()` as normal buttons (bug until V3.021, test `virtual/matrix`).
+
 ## Findings from reading the code (not fixed, not tested)
 
-- `MIDIO_MATRIX_GetRow()` (`src/midio_matrix.c`) uses `break` instead of `continue` while a
-  matrix is debounced: the matrices behind it aren't scanned meanwhile, and pin changes of
-  their DIN registers reach `MIDIO_DIN_NotifyToggle()`.
 - `DebounceCtr` of the .MIO file is stored, but not used (matrices: fixed 10 scans).

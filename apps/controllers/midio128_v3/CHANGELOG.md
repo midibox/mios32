@@ -9,6 +9,10 @@
     moment when a song was started or stopped
   - the UDP monitor was enabled (`set udpmon`) while OSC messages were sent and received
 
+- several scan matrices: if a key was played at one matrix, the keys of the following matrices were
+  ignored for a short time, so that notes could get lost or came too late. In addition, these keys
+  could send the events of the normal DIN pins (wrong notes)
+
 - the parts of the firmware which handle MIOS Terminal commands, SysEx and OSC now have more
   memory reserve. Before, the MIDIbox crashed if it answered an OSC message while the UDP monitor
   was enabled with `set udpmon 2`

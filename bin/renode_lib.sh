@@ -67,7 +67,8 @@
 #                                     release it; DoutPin <pin>: LED state)
 #   sysbus.spi2.srio Matrix 1 1       8x8 button matrix: rows selected by DOUT
 #                                     SR1, columns at DIN SR1; then
-#                                     MatrixPress/MatrixRelease <row*8+column>
+#                                     MatrixPress/MatrixRelease <row*8+column>;
+#                                     more matrices: see etc/renode/MIOS32_SRIO.cs
 #   echo "<marker>"                   mark the next value for renode_value
 #
 # The firmware boots like on the hardware: bootloader, then application.

@@ -1,6 +1,8 @@
 # expected tests: level/name|what it checks|plan (TODO) if not built yet
-# from: the MIOS32 default in bin/review_gen.sh
+# from: CI_EXPECTED_TESTS in ci/ci.cfg
 compile/memcheck|builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate|
-compile/static_check|each compiler warning of the make output against the baseline; new warnings fail|MIOS32-TODO-1
+compile/static_check|each compiler warning of the make output against the baseline; new warnings fail|
 virtual/boot|virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out|MIOS32-TODO-2
+virtual/osc|OSC and MIDI at the same time: nothing lost, order of the locks, SD card and Ethernet at J16|
+virtual/matrix|two scan matrices played at the same time: nothing lost, no wrong events|
 device/boot|physical device (MIOS Studio): upload, boot message, terminal command|MIOS32-TODO-3
