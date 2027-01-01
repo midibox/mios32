@@ -363,3 +363,33 @@ The bigger stacks proposed before (not required anymore):
   Use a session of its own, and a temporary build with a bigger stack until the result is known.
 - **Done when:** the measured use is at most 900 of 1000 bytes, and the exported files are
   identical.
+
+## SEQ-TODO-10: uploaded presets and session files aren't loaded automatically
+
+- **Status:** open, found by reading the code (2027-01-01), not tried yet.
+- **Affected:** MIDIbox SEQ V4 and V4 Lite, all cores
+- **Background:** after an upload with the MIOS Filebrowser `TERMINAL_BrowserUploadCallback()`
+  (`core/seq_terminal.c`) loads some configuration files again. It compares the complete path
+  of the file:
+  - Presets: `strcasecmp(filename, "/presets/") == 0` together with the check for the extension
+    `.V4P` can never be true, so that `/PRESETS/*.V4P` files are never reloaded. The change log
+    says "Uploaded changes are immediately taken over".
+  - `MBSEQ_C.V4` and `MBSEQ_G.V4` are only recognized in the root directory, but they are
+    located in `/SESSIONS/<name>/`. The same for the session bookmarks (`MBSEQ_BM.V4`).
+  - `MBSEQ_HW.V4`, `MBSEQ_GC.V4` and the global `MBSEQ_BM.V4` are located in the root directory,
+    the comparison matches.
+- **Proposal:**
+  - Presets: only compare the beginning of the path, e.g. `strncasecmp(filename, "/presets/", 9)`,
+    and check before that the name is long enough for the extension.
+  - Session files: compare with the path of the current session
+    (`SEQ_FILE_SESSION_PATH`, `seq_file_session_name`). Files of other sessions are ignored.
+- **Risk:** loading `MBSEQ_C.V4` also changes settings like the tempo and the MIDI ports while
+  the sequencer is running, and replaces changes which haven't been stored. If this isn't
+  wanted, remove the check for this file instead.
+- **Cost:** some bytes of flash (not measured), no RAM.
+- **How to try:** edit `/PRESETS/TRKLABEL.V4P` with the MIOS Filebrowser and save it, then check the
+  labels in the "Edit Name" page. Change `MBSEQ_G.V4` of the current session in the same way, and
+  enter `grooves` in the MIOS Terminal.
+- **Done when:** the `AUTOLOAD` message is displayed and the changes are active without a reset,
+  files of another session aren't loaded, and `MBSEQ_HW.V4`, `MBSEQ_GC.V4` and `MBSEQ_BM.V4` in
+  the root directory are still loaded.
