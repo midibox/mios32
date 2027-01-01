@@ -463,3 +463,28 @@ keep the IDs.
 - **Done when:** `router` displays `all` and `off` for these nodes, the notes are only sent to
   OUT1 with unchanged channel, numbers (0, 1..16, 17) still work, and invalid names are
   still rejected with an error message. Checked by a test in `ci/tests/virtual`.
+
+## NG-TODO-13: quotes inside a string cut the string
+
+- **Status:** open, found by comparing the user manual with the code (2027-01-01), not
+  tried yet.
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** the user manual (`midibox_ng_manual_ngc.html`) allows single quotes inside
+  double quotes and vice versa, e.g. `label="This is a 'Test'!"`. `getQuotedString()`
+  (`mbng_file_c.c`) doesn't store which quote has opened the string, and stops at the next
+  quote of either type. According to the code the label would be `This is a `, and the rest
+  of the line would be parsed as the next parameter.
+  The documentation is kept (maintainer, 2027-01-01), the firmware has to be adapted.
+- **Proposal:** store the opening quote in `getQuotedString()`, and search only for the same
+  quote. Check if the .NGL and .NGR parsers have the same problem. Check also that a label
+  which contains a double quote is stored in single quotes when a patch is saved, otherwise
+  it can't be loaded again.
+- **Drawback:** a string which is opened with one type of quote and closed with the other is
+  accepted today, and wouldn't be anymore.
+- **Cost:** some bytes of flash (not measured), no RAM.
+- **How to try:** load a patch with `label="This is a 'Test'!"` and
+  `label='This is a "Test"!'`, move the elements and check the LCD. Save the patch, load it
+  again and compare.
+- **Done when:** both labels are displayed completely, also after save and load, and the
+  patches in `cfg` are loaded without new error messages. Checked by a test in
+  `ci/tests/virtual`.
