@@ -142,17 +142,24 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-2: V4 Lite on STM32F4 uses the small stacks of the STM32F103
 
-- **Status:** open (first clarify whether V4 Lite on the STM32F4 is used)
-- **Affected:** MIDIbox SEQ V4 Lite built for MBHP_CORE_STM32F4
-- **Background:** `midibox_seq_v4_lite/mios32/mios32_config.h` has no
-  STM32F4 switch. Worst case vs configured: `TASK_Hooks` 1624/1000,
-  `TASK_MIDI_Hooks` 2080/1200, `TASK_MIDI` 1828/1400, `TASK_Period1mS`
-  1760/1400, `TASK_Period1mS_LowPrio` 1968/1400, uIP 1116/512.
-- **Proposal:** an `#if defined(MIOS32_FAMILY_STM32F4xx)` block with larger
-  stacks (e.g. 1900/2400/2100/2000/2300, uIP 1300) and `MIOS32_HEAP_SIZE`
-  13 KB → 18 KB. Measure first (see SEQ-TODO-1, "How to try").
-- **Cost:** about +5 KB RAM on the STM32F4 (68.4 KB free).
-- **Done when:** as for SEQ-TODO-1.
+- **Status:** done (V4.099); tested on the virtual prototype only, not on hardware
+- **Affected:** MIDIbox SEQ V4 Lite, all cores
+- **Found in the emulator:** two freezes with the old sizes: the uIP task
+  (512 bytes) as soon as OSC messages were received, and `TASK_MIDI_Hooks`
+  (1200 bytes) with the terminal command `backup`, which took 1900 bytes.
+- **Solution:** STM32F4: the stacks of V4+ (2100; `TASK_Period1mS_LowPrio` 1400),
+  heap 18 KB. LPC1769/STM32F103: uIP 1000, `TASK_MIDI_Hooks` 1400, heap
+  14 KB, the others unchanged. `FILE_CreateTar()` (`modules/file/file.c`)
+  works with the static `tmp_buffer`, and all directory levels share one path
+  and one `FILINFO`: `backup` takes 1150 bytes now.
+- **Cost:** +5 KB RAM on the STM32F4 (63.4 KB free), +1 KB on the LPC1769
+  (3.1 KB free) and STM32F103 (7.8 KB free).
+- **Measured** (lowest free stack, `ai stack`; OSC, terminal commands incl.
+  `backup`, session copy, playing): `TASK_MIDI_Hooks` 248 bytes free with 1400.
+- **Tests:** `virtual/osc` and `virtual/backup` of V4 Lite.
+- **Remaining:** the static estimates of LPC1769 and STM32F103 still exceed the
+  stacks (accepted, like V4), on the STM32F4 only `TASK_Period1mS_LowPrio` (1860
+  vs 1400; 448 bytes were free in the measurement).
 
 ---
 

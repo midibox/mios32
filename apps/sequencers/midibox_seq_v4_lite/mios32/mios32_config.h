@@ -40,11 +40,20 @@ extern void APP_SendDebugMessage(char *format, ...);
 
 // memory allocated for tasks (observe this with avstack.pl and "memory" terminal command!)
 // add +64 for interrupts
-#define MIOS32_TASK_HOOKS_STACK_SIZE       1000
-#define MIOS32_TASK_MIDI_HOOKS_STACK_SIZE  1200 // note: avstack.pl shows 500, but actually 1000 for TERMINAL_BrowserUploadCallback have to be considered as well. 1200 should be save (1000 for callback + memory consumed by the caller)
-#define UIP_TASK_STACK_SIZE                 512
-#define MIDI_TASK_STACK_SIZE               1400
-#define PERIOD1MS_TASK_STACK_SIZE          1400
+#if defined(MIOS32_FAMILY_STM32F4xx)
+// enough memory for the same stacks as MIDIbox SEQ V4+
+# define MIOS32_TASK_HOOKS_STACK_SIZE      2100
+# define UIP_TASK_STACK_SIZE               2100
+# define MIOS32_TASK_MIDI_HOOKS_STACK_SIZE 2100
+# define MIDI_TASK_STACK_SIZE              2100
+# define PERIOD1MS_TASK_STACK_SIZE         2100
+#else
+# define MIOS32_TASK_HOOKS_STACK_SIZE      1000
+# define UIP_TASK_STACK_SIZE               1000 // 512 was too small: froze when OSC messages were received
+# define MIOS32_TASK_MIDI_HOOKS_STACK_SIZE 1400 // terminal commands: "backup" takes ca. 1150 bytes
+# define MIDI_TASK_STACK_SIZE              1400
+# define PERIOD1MS_TASK_STACK_SIZE         1400
+#endif
 #define PERIOD1MS_LOWPRIO_TASK_STACK_SIZE  1400
 
 // only used by idle task
@@ -55,7 +64,11 @@ extern void APP_SendDebugMessage(char *format, ...);
 // Sequencer could crash with hardfault on a buffer overrun
 
 // reserved memory for FreeRTOS pvPortMalloc function
-#define MIOS32_HEAP_SIZE 13*1024
+#if defined(MIOS32_FAMILY_STM32F4xx)
+# define MIOS32_HEAP_SIZE 18*1024
+#else
+# define MIOS32_HEAP_SIZE 14*1024
+#endif
 
 // for LPC17: simplify alloction of large arrays
 #if defined(MIOS32_FAMILY_LPC17xx)

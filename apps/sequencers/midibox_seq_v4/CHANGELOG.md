@@ -19,6 +19,12 @@
   `QuickSelLength 4 8 16 24 32 64 128 256`, `QuickSelLoopLength 4 8 12 16 16 32 32 32`,
   `QuickSelLoopLoop 1 5 9 13 1 1 17 25`
 
+- MBSEQ V4 Lite: the MIDIbox froze if OSC messages were received via Ethernet, and if the terminal
+  command `backup` was entered
+
+- terminal: the command `backup` needs less memory, on MBHP_CORE_LPC17 and MBHP_CORE_STM32 it
+  could crash the MIDIbox
+
 - terminal: a command line longer than 99 characters is no longer executed truncated, it is
   rejected with an error message
 

@@ -178,7 +178,7 @@ Button and LED wiring is configured at runtime from `MBSEQ_HW.V4`
   - The terminal waits max. 500 ms for the end of the function: no MIDI is
     received meanwhile. Longer functions answer `done=0`; a MIDI file export
     locks MIDIOUT, all answers come after it (`--timeout`).
-- V4 Lite: `TASK_MIDI_Hooks` has only 1200 bytes. The `ai` commands use up to
+- V4 Lite: `TASK_MIDI_Hooks` has only 1400 bytes on the LPC1769 and STM32F103. The `ai` commands use up to
   1024 (measured in the emulation; floating point adds about 140 bytes on the
   STM32F4). Print long lines from `AI_LINE_BUFFER` instead of a local array, once
   all parameters are parsed (`ai get` left only 24 bytes before).
@@ -196,14 +196,13 @@ Exact values: `ci/memusage_baseline.txt` in both app folders. Check with
 | V4, STM32F103 | 101.7 KB | 4.7 KB |
 | V4, LPC1769 | 108.3 KB | 0.4 KB main, 1.4 KB AHB |
 | V4+, STM32F407 | 550 KB | 55 KB, CCM RAM 64 KB unused |
-| V4 Lite, STM32F103 / LPC1769 / STM32F407 | 260 / 266 / 712 KB | 8.8 / 3.1 / 68 KB |
+| V4 Lite, STM32F103 / LPC1769 / STM32F407 | 239 / 245 / 690 KB | 7.8 / 3.1 / 63 KB |
 
 The unused 64 KB of CCM RAM on the STM32F4 is the first choice for V4+-only buffers (no DMA access).
 
 ## Known findings (captured, not fixed; decide with the maintainer)
 
-Proposed fixes that still have to be tried are in
-`midibox_seq_v4.todo.instructions.md` (SEQ-TODO-2: V4 Lite on STM32F4). V4+ stacks:
+V4+ stacks (also used by V4 Lite on the STM32F4, SEQ-TODO-2):
 the calculated worst case fits (SEQ-TODO-1); no large local arrays in functions which are called deep in
 the call stack (recording, sequencer core). Don't move disk operations to another task (SEQ-TODO-3, rejected):
 they run in the calling task by intention, for the fastest response.
@@ -216,12 +215,12 @@ Bytes, configured size in brackets:
 
 | Task | V4+ (F4) | V4+ possible paths (SEQ-TODO-1) | V4 Lite (F4) | V4 Lite without debug output (V4.098) |
 |---|---|---|---|---|
-| `TASK_Hooks` | 2680 (2100) | 1812 | 1508 (1000) | 1040 |
-| `TASK_MIDI_Hooks` | 2828 (2100) | 1960 | 1948 (1200) | 1604 |
-| `TASK_MIDI` | 2348 (2100) | 1700 | 1720 (1400) | 1352 |
-| `TASK_Period1mS` | 2696 (2100) | 1828 | 1644 (1400) | 1284 |
-| `TASK_Period1mS_LowPrio` | 2000 (1400) | 1236 | 1844 (1400) | 1512 |
-| uIP task | 1024 (2100) | - | 1024 (512) | 544 |
+| `TASK_Hooks` | 2680 (2100) | 1812 | 1524 (2100) | 1040 |
+| `TASK_MIDI_Hooks` | 2828 (2100) | 1960 | 1964 (2100) | 1604 |
+| `TASK_MIDI` | 2348 (2100) | 1700 | 1736 (2100) | 1352 |
+| `TASK_Period1mS` | 2696 (2100) | 1828 | 1660 (2100) | 1284 |
+| `TASK_Period1mS_LowPrio` | 2000 (1400) | 1236 | 1860 (1400) | 1512 |
+| uIP task | 1024 (2100) | - | 1040 (2100) | 544 |
 
 ("without debug output" = `MIOS32_MIDI_SendDebug*` and `APP_SendDebugMessage`
 treated as leaf, +64 for the context switch.) On MBHP_CORE_STM32
@@ -229,6 +228,9 @@ treated as leaf, +64 for the context switch.) On MBHP_CORE_STM32
 `TASK_Hooks` 2188 vs 1000; the LPC1769 is within ±16 bytes of the STM32F103)
 the worst case is accepted by the maintainer: few users still use the
 STM32F103, and the LPC1769 has only 0.4 KB RAM left.
+`avstack.pl` doesn't count recursions: the terminal command `backup`
+(`FILE_CreateTar()`, one call per directory level) took 1900 bytes instead of the
+estimated value, 1150 since V4.099. Measure such functions with `ai stack`.
 
 - **V4 `TASK_Hooks` (and via remote/BLM buttons `TASK_MIDI_Hooks`,
   `TASK_Period1mS`)**: the disk page runs SD operations and the MIDI file
