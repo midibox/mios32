@@ -1,0 +1,14 @@
+  | [......a] 00/00/-20  00:00:00 AM     1955 REC1.MID
+  ok      REC1.MID is on the SD card
+  ok      buttons: 480 events sent while recording (expected: 480)
+  ok      the recorded file is played: the same 480 events in the same order (640 played)
+  ok      end of the song: the next file is started (more than 480 events played)
+Stacks (task, used bytes, size):
+  | Hooks 400 1024
+  | MIDI_Hooks 952 2048
+  | 1mS 512 1024
+  | 1mS_LP 704 2048
+  | 1mS_SD 712 2048
+  | uIP 344 2048
+  ok      stack of the task Hooks: 400 of 1024 bytes used, at least 128 free
+  ok      stack of the task 1mS: 512 of 1024 bytes used, at least 128 free

@@ -1,0 +1,4 @@
+  ok      DebounceCtr 20: a bouncing button sends: on off (expected: on off)
+  ok      two buttons with a distance of 5 ms: on off, on off; the second one after 17 ms (allowed: 25)
+  ok      DebounceCtr 0: each change is sent: 14 events (expected: 14)
+  ok      DebounceCtr 0: no delay of the second button: 1 ms (allowed: 3)

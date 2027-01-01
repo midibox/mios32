@@ -52,7 +52,8 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
 
 ## Tests
 
-See `ci/README.md`. The device test hasn't been run on hardware yet. Review: `review/`.
+See `ci/README.md`. Device test passed on MBHP_CORE_STM32F4
+(2027-01-01), not run on MBHP_CORE_LPC17 yet. Review: `review/`.
 
 ## Scan matrices
 

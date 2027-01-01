@@ -1,0 +1,15 @@
+LCD after 0.5 s:
+  | MIDIO 128 V3.022                        
+  | (C) 2026 T.Klose                        
+LCD after 5.4 s:
+  | No .MID File    1. 1                    
+  | PLAY   <    >   MENU                    
+  ok      boot message 'MIDIO 128 V3.022'
+  ok      main page: no .MID file on the card, no SD card error
+MIDI OUT1: b0 7b 00 79 00 b1 7b 00 79 00 b2 7b 00 79 00 b3 7b 00 79 00 b4 7b 00 79 00 b5 7b 00 79 00 b6 7b 00 79 00 b7 7b 00 79 00 b8 7b 00 79 00 b9 7b 00 79 00 ba 7b 00 79 00 bb 7b 00 79 00 bc 7b 00 79 00 bd 7b 00 79 00 be 7b 00 79 00 bf 7b 00 79 00 fc b0 7b 00 79 00 b1 7b 00 79 00 b2 7b 00 79 00 b3 7b 00 79 00 b4 7b 00 79 00 b5 7b 00 79 00 b6 7b 00 79 00 b7 7b 00 79 00 b8 7b 00 79 00 b9 7b 00 79 00 ba 7b 00 79 00 bb 7b 00 79 00 bc 7b 00 79 00 bd 7b 00 79 00 be 7b 00 79 00 bf 7b 00 79 00 fc 90 30 7f 30 00
+  ok      button 1: Note On and Off (90 30 7f 30 00) at MIDI OUT1
+  ok      button 1: DOUT 1 on while pressed, off afterwards
+  ok      MIDI IN1: the received note 31 switches DOUT 2 on
+  ok      terminal: 'help' answers with 'Welcome to MIDIO 128 V3.022!'
+  ok      terminal: the help page lists the commands, from 'system' to 'help'
+  ok      SD card: default file DEFAULT.MIO created
