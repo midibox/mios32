@@ -9,6 +9,13 @@
     moment when a song was started or stopped
   - the UDP monitor was enabled (`set udpmon`) while OSC messages were sent and received
 
+- buttons at the DIN pins are debounced now: the parameter `DebounceCtr` of the .MIO file had no
+  effect, so that a bouncing button could send several events. Default: 20 (milliseconds). If a
+  button is pressed within this time after another one, its event is sent when the time is over,
+  it doesn't get lost. Add `DebounceCtr;0` to your DEFAULT.MIO file to get the previous behaviour,
+  e.g. for contacts which don't bounce and have to react as fast as possible. The value doesn't
+  affect the scan matrices, they have their own debouncing
+
 - several scan matrices: if a key was played at one matrix, the keys of the following matrices were
   ignored for a short time, so that notes could get lost or came too late. In addition, these keys
   could send the events of the normal DIN pins (wrong notes)

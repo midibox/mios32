@@ -894,6 +894,9 @@ s32 MIDIO_PATCH_Init(u32 mode)
   midio_patch_cfg.flags.FORWARD_IO = 1;
   midio_patch_cfg.flags.INVERSE_DIN = 1;
 
+  // debouncing of the normal DIN pins (the scan matrices have their own debouncing)
+  MIOS32_SRIO_DebounceSet(midio_patch_cfg.debounce_ctr);
+
   int matrix;
   midio_patch_matrix_entry_t *m = (midio_patch_matrix_entry_t *)&midio_patch_matrix[0];
   for(matrix=0; matrix<MIDIO_PATCH_NUM_MATRIX; ++matrix, ++m) {
@@ -1006,7 +1009,10 @@ s32 MIDIO_PATCH_WriteByte(u16 addr, u8 byte)
     } else {
       switch( addr ) {
       case 0x400: midio_patch_cfg.flags.MERGER_MODE = byte; return 0;
-      case 0x402: midio_patch_cfg.debounce_ctr = byte; return 0;
+      case 0x402:
+	midio_patch_cfg.debounce_ctr = byte;
+	MIOS32_SRIO_DebounceSet(midio_patch_cfg.debounce_ctr);
+	return 0;
       case 0x404: midio_patch_cfg.flags.ALT_PROGCHNG = byte; return 0;
       case 0x406: midio_patch_cfg.flags.FORWARD_IO = byte; return 0;
       case 0x408: midio_patch_cfg.flags.INVERSE_DIN = byte; return 0;

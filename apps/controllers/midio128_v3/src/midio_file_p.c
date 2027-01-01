@@ -740,12 +740,13 @@ s32 MIDIO_FILE_P_Read(char *filename)
 	  }
 	} else if( strcmp(parameter, "DebounceCtr") == 0 ) {
 	  int value;
-	  if( (value=get_dec(brkt)) < 0 ) {
+	  if( (value=get_dec(brkt)) < 0 || value > 255 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-	    DEBUG_MSG("[MIDIO_FILE_P] ERROR invalid format for parameter '%s'\n", parameter);
+	    DEBUG_MSG("[MIDIO_FILE_P] ERROR invalid value for parameter '%s' (0..255)\n", parameter);
 #endif
 	  } else {
 	    midio_patch_cfg.debounce_ctr = value;
+	    MIOS32_SRIO_DebounceSet(value);
 	  }
 	} else if( strcmp(parameter, "GlobalChannel") == 0 ) {
 	  int value;

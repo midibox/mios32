@@ -1,0 +1,98 @@
+  ok      query: the core at 'MIOS32' answers (board: MBHP_CORE_STM32F4)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIO 128 V3.022)
+  ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
+  ok      upload of project.hex (exit code 0)
+  ok      query after the upload: the core runs 'MIDIO 128 V3.022'
+Terminal output of 'help' (32 lines):
+  | Welcome to MIDIO 128 V3.022!
+  | Following commands are available:
+  |   system:                           print system info
+  |   memory:                           print memory allocation info
+  |   sdcard:                           print SD Card info
+  |   sdcard_format:                    formats the SD Card (you will be asked for confirmation)
+  |   network:                          print network info
+  |   set dhcp <on|off>:                enables/disables DHCP
+  |   set ip <address>:                 changes IP address
+  |   set netmask <mask>:               changes netmask
+  |   set gateway <address>:            changes gateway address
+  |   set osc_remote <con> <address>:   changes OSC Remote Address
+  |   set osc_remote_port <con> <port>: changes OSC Remote Port (1024..65535)
+  |   set osc_local_port <con> <port>:  changes OSC Local Port (1024..65535)
+  |   set osc_mode <con> <mode>:        changes OSC Transfer Mode (0..4)
+  |   set udpmon <0..4>:                enables UDP monitor (verbose level: 0)
+  |   set midimon <on|off>:             enables/disables the MIDI monitor
+  |   set midimon_filter <on|off>:      enables/disables MIDI monitor filters
+  |   set midimon_tempo <on|off>:       enables/disables the tempo display
+  |   router:                           print MIDI router info
+  |   set router <node> <in-port> <off|channel|all> <out-port> <off|channel|all>: change router setting
+  |   set mclk_in  <in-port>  <on|off>: change MIDI IN Clock setting
+  |   set mclk_out <out-port> <on|off>: change MIDI OUT Clock setting
+  |   testlcdpin:     type this command to get further informations about this testmode.
+  |   set dout <pin> <0|1>:             directly sets DOUT (all or 0..127) to given level (1 or 0)
+  |   save <name>:                      stores current config on SD Card
+  |   load <name>:                      restores config from SD Card
+  |   show file:                        shows the current configuration file
+  |   msd <on|off>:                     enables Mass Storage Device driver
+  |   reset:                            resets the MIDIbox (!)
+  |   help:                             this page
+  |   exit:                             (telnet only) exits the terminal
+  ok      help: sent (exit code 0)
+  ok      help: 'Welcome to MIDIO 128 V3.022!'
+  ok      help: 30 commands listed, from 'system' to 'help'
+Terminal output of 'sdcard' (card data only, without serial number):
+  | SD Card Informations
+  | ====================
+  | --------------------
+  | CID:
+  | - ManufacturerID:
+  | - OEM AppliID:
+  | - ProdName: SD04G
+  | - ProdRev: 48
+  | - Reserved1: 82
+  | - ManufactDate: 183
+  | - msd_CRC: 0x4a
+  | - Reserved2: 1
+  | --------------------
+  | --------------------
+  | - CSDStruct: 1
+  | - SysSpecVersion: 0
+  | - Reserved1: 0
+  | - TAAC: 14
+  | - NSAC: 0
+  | - MaxBusClkFrec: 50
+  | - CardComdClasses: 1461
+  | - RdBlockLen: 9
+  | - PartBlockRead: 0
+  | - WrBlockMisalign: 0
+  | - RdBlockMisalign: 0
+  | - DSRImpl: 0
+  | - Reserved2: 0
+  | - DeviceSize: 7535
+  | - MaxRdCurrentVDDMin: 0
+  | - MaxRdCurrentVDDMax: 0
+  | - MaxWrCurrentVDDMin: 0
+  | - MaxWrCurrentVDDMax: 0
+  | - DeviceSizeMul: 240
+  | - EraseGrSize: 31
+  | - EraseGrMul: 28
+  | - WrProtectGrSize: 0
+  | - WrProtectGrEnable: 0
+  | - ManDeflECC: 0
+  | - WrSpeedFact: 2
+  | - MaxWrBlockLen: 9
+  | - WriteBlockPaPartial: 0
+  | - Reserved3: 0
+  | - ContentProtectAppli: 0
+  | - FileFormatGrouop: 0
+  | - CopyFlag: 0
+  | - PermWrProtect: 0
+  | - TempWrProtect: 0
+  | - FileFormat: 0
+  | - ECC: 0
+  | - msd_CRC: 0x50
+  | - Reserved4: 1
+  | --------------------
+  | 
+  | ... root directory: 265 entries
+  ok      sdcard: card registers shown (CID and CSD)
+  ok      query: the core still answers after sdcard
