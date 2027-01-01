@@ -45,15 +45,14 @@ Application-specific facts. General MIOS32 facts are in `mios32.instructions.md`
 - `MIOS32_HEAP_SIZE` (16 KB) contains the stacks and the scheduled MIDI events: 1976 bytes
   were free in the emulation while OSC events were recorded. On MBHP_CORE_LPC17 the heap is
   in RAMAHB, where only 352 bytes are left.
-- Static stack estimates above the configured size (open, no crash seen on hardware):
-  `TASK_Period_1mS` 1448 of 1024 bytes (song change after recording), `TASK_Hooks` 1304 of
-  1024 (DIN event while recording). Larger stacks need RAM: ask the maintainer.
-  MBHP_CORE_STM32F4 has 80 KB free; on MBHP_CORE_LPC17 (8 KB) the heap would have to move
-  out of RAMAHB or other data there has to be reduced.
+- Static stack estimates above the configured size: `TASK_Period_1mS` 1448 of 1024 bytes (song
+  change after recording), `TASK_Hooks` 1304 of 1024 (DIN event while recording). Measured in
+  the emulation (test `virtual/recorder`, 2027-01-01): only 512 and 400 bytes, so the
+  sizes are sufficient. Not covered: errors of the SD card while recording.
 
 ## Tests
 
-See `ci/README.md`. No boot test and no device test yet. Review: `review/`.
+See `ci/README.md`. The device test hasn't been run on hardware yet. Review: `review/`.
 
 ## Scan matrices
 
@@ -61,6 +60,9 @@ See `ci/README.md`. No boot test and no device test yet. Review: `review/`.
 debounced: reading clears the change flags of their DIN registers, otherwise the contacts
 reach `MIDIO_DIN_NotifyToggle()` as normal buttons (bug until V3.021, test `virtual/matrix`).
 
-## Findings from reading the code (not fixed, not tested)
+## Debouncing
 
-- `DebounceCtr` of the .MIO file is stored, but not used (matrices: fixed 10 scans).
+`DebounceCtr` (.MIO file, SysEx address 0x402) is passed to `MIOS32_SRIO_DebounceSet()` since
+V3.022 (ignored before). It affects all DIN pins together: changes within this time after
+another one are reported when it's over. The matrices use fixed 10 scans. Test:
+`virtual/debounce`.

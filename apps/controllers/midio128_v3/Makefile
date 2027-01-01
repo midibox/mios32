@@ -16,8 +16,11 @@
 #                       cores MBHP_CORE_STM32F4 and MBHP_CORE_LPC17: flash/RAM,
 #                       compiler warnings, stack estimate
 #   make test-all       the same for all supported cores, incl. MBHP_CORE_STM32
-#   make test-virtual   tests with a virtual prototype (Renode): OSC and MIDI
-#                       at the same time
+#   make test-virtual   tests with a virtual prototype (Renode): boot, buttons,
+#                       scan matrices, MIDI file recorder, OSC and MIDI
+#   make test-device    test with a physical device (set MIOS32_TEST_DEVICE):
+#                       upload, boot message, terminal
+#   make upload         the same, to bring a code change onto the device
 #                       The tests build in a temporary folder; project.hex
 #                       and project_build/ are not touched. See ci/README.md
 #
