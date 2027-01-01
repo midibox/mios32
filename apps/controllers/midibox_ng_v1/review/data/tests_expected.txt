@@ -17,4 +17,5 @@ virtual/upload|file upload of MIOS Studio, also if other files are opened meanwh
 virtual/sections|script sections which start other sections, LOAD: order, endless scripts, stack use (NG-TODO-2)|
 virtual/values|values in scripts: SysEx variables, PitchBend, NRPN, large and invalid values (NG-TODO-9)|
 virtual/errors|script with wrong lines: they are reported and skipped, all others are executed (NG-TODO-6)|
+virtual/matrix|two button matrices played at the same time: nothing lost, no wrong events|
 device/boot|upload to a MIDIbox, boot message, terminal help and sdcard|

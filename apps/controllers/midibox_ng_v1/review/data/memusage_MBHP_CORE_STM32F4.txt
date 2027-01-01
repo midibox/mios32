@@ -5,7 +5,7 @@ CCMRAM        12.0K      64.0K      52.0K   18.8%
 
 Sections:
   CCMRAM         .bss_cmm                      12288
-  FLASH          .text                        199104
+  FLASH          .text                        199088
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       78784
