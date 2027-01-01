@@ -110,7 +110,18 @@ typedef struct
 
 static s32 FILE_MountFS(void);
 
-static s32 FILE_CreateTarRecursive(char *filename, char *src_path, u8 exclude_tar_files, u8 depth, u8 max_depth, u32 *num_dirs, u32 *num_files);
+// shared by all recursions of FILE_CreateTarRecursive() to save stack
+typedef struct {
+  char *filename;
+  u8 exclude_tar_files;
+  u8 max_depth;
+  u32 num_dirs;
+  u32 num_files;
+  FILINFO de;
+  char *path; // of the current file or directory: starts with src_path, each level adds up to 13 characters
+} file_tar_t;
+
+static s32 FILE_CreateTarRecursive(file_tar_t *tar, u8 depth);
 static s32 FILE_CreateTarHeader(char *filename, char *src_path, u8 is_dir, u32 filesize);
 
 
@@ -1513,27 +1524,35 @@ s32 FILE_CreateTar(char *filename, char *src_path, u8 exclude_tar_files, u8 max_
 #endif
 
   // walk directory
-  u32 num_dirs = 1;
-  u32 num_files = 0;
-  status = FILE_CreateTarRecursive(filename, src_path, exclude_tar_files, 1, max_depth, &num_dirs, &num_files);
+  char path[strlen(src_path) + 13 * (max_depth+1) + 1];
+  strcpy(path, src_path);
+
+  file_tar_t tar;
+  tar.filename = filename;
+  tar.exclude_tar_files = exclude_tar_files;
+  tar.max_depth = max_depth;
+  tar.num_dirs = 1;
+  tar.num_files = 0;
+  tar.path = path;
+  status = FILE_CreateTarRecursive(&tar, 1);
 
   if( status < 0 ) {
     DEBUG_MSG("[FILE_CreateTar] failed with error code: %d\n", status);
   } else {
 #if DEBUG_VERBOSE_LEVEL >= 1
-    DEBUG_MSG("[FILE_CreateTar] archived %d files in %d directories under %s (%d bytes)\n", num_files, num_dirs, filename, FILE_WriteGetCurrentSize());
+    DEBUG_MSG("[FILE_CreateTar] archived %d files in %d directories under %s (%d bytes)\n", tar.num_files, tar.num_dirs, filename, FILE_WriteGetCurrentSize());
 #endif
   }
 
   // finalize file by adding two dummy all-zero blocks
   {
-    u8 dummy[512];
-    memset(dummy, 0, 512);
+    // no local array: it would allocate 512 bytes of the stack during FILE_CreateTarRecursive()
+    memset(tmp_buffer, 0, TMP_BUFFER_SIZE);
 
     int i;
     for(i=0; i<2; ++i) {
       UINT successcount;  
-      if( (file_dfs_errno=f_write(&file_write, &dummy, 512, &successcount)) != FR_OK || successcount != 512 ) {
+      if( (file_dfs_errno=f_write(&file_write, tmp_buffer, 512, &successcount)) != FR_OK || successcount != 512 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
 	DEBUG_MSG("[FILE_CreateTar] Failed to write sector at position 0x%08x, status: %u\n", file_write.fptr, file_dfs_errno);
 #endif
@@ -1622,64 +1641,65 @@ static s32 FILE_CreateTarHeader(char *filename, char *src_path, u8 is_dir, u32 f
   return status;
 }
 
-static s32 FILE_CreateTarRecursive(char *filename, char *src_path, u8 exclude_tar_files, u8 depth, u8 max_depth, u32 *num_dirs, u32 *num_files)
+static s32 FILE_CreateTarRecursive(file_tar_t *tar, u8 depth)
 {
   s32 status = 0;
 
   DIR di;
-  FILINFO de;
+  FILINFO *de = &tar->de;        // content not valid anymore after a recursion
+  char *full_path = tar->path;
+  int src_path_len = strlen(full_path);
 
   // format from https://www.gnu.org/software/tar/manual/html_node/Standard.html
 
-  if( f_opendir(&di, src_path) != FR_OK ) {
+  if( f_opendir(&di, full_path) != FR_OK ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-    DEBUG_MSG("[FILE_CreateTar] ERROR: couldn't open %s directory!\n", src_path);
+    DEBUG_MSG("[FILE_CreateTar] ERROR: couldn't open %s directory!\n", full_path);
 #endif
     return FILE_ERR_NO_DIR;
   }
 
   // create header for new directory
-  if( (status=FILE_CreateTarHeader(filename, src_path, 1, 0)) < 0 ) {
+  if( (status=FILE_CreateTarHeader(tar->filename, full_path, 1, 0)) < 0 ) {
     return status;
   }
 
-  while( status == 0 && f_readdir(&di, &de) == FR_OK && de.fname[0] != 0 ) {
-    char full_path[13 * (max_depth+1) + 1];
-    sprintf(full_path, "%s/%s", src_path, de.fname);
+  while( status == 0 && f_readdir(&di, de) == FR_OK && de->fname[0] != 0 ) {
+    sprintf(&full_path[src_path_len], "/%s", de->fname);
 
-    if( de.fname[0] && de.fname[0] != '.' ) {
-      if( (de.fattrib & AM_DIR) && !(de.fattrib & AM_HID) ) {
-	*num_dirs += 1;
+    if( de->fname[0] && de->fname[0] != '.' ) {
+      if( (de->fattrib & AM_DIR) && !(de->fattrib & AM_HID) ) {
+	tar->num_dirs += 1;
 
 #if DEBUG_VERBOSE_LEVEL >= 1
 	DEBUG_MSG("[FILE_CreateTar] D %s\n", full_path);
 #endif
-	if( depth >= max_depth ) {
+	if( depth >= tar->max_depth ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-	  DEBUG_MSG("[FILE_CreateTar] Maximum depth of %d reached - won't go down further!\n", max_depth);
+	  DEBUG_MSG("[FILE_CreateTar] Maximum depth of %d reached - won't go down further!\n", tar->max_depth);
 #endif
 	} else {
-	  status = FILE_CreateTarRecursive(filename, full_path, exclude_tar_files, depth+1, max_depth, num_dirs, num_files);
+	  status = FILE_CreateTarRecursive(tar, depth+1);
 	  if( status < 0 )
 	    break;
 	}
-      } else if( !(de.fattrib & AM_DIR) && !(de.fattrib & AM_HID) ) {
-	if( strcasecmp(de.fname, (char *)&filename[1]) == 0 ) {
+      } else if( !(de->fattrib & AM_DIR) && !(de->fattrib & AM_HID) ) {
+	if( strcasecmp(de->fname, (char *)&tar->filename[1]) == 0 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
 	  DEBUG_MSG("[FILE_CreateTar] Skip %s (same file)\n", full_path);
 #endif
-	} else if( exclude_tar_files && strcasecmp(de.fname, ".TAR") == 0 ) {
+	} else if( tar->exclude_tar_files && strcasecmp(de->fname, ".TAR") == 0 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
 	  DEBUG_MSG("[FILE_CreateTar] Skip %s\n", full_path);
 #endif
 	} else {
-	  *num_files += 1;
+	  tar->num_files += 1;
 #if DEBUG_VERBOSE_LEVEL >= 1
-	  DEBUG_MSG("[FILE_CreateTar] F %s (%d bytes)\n", full_path, de.fsize);
+	  DEBUG_MSG("[FILE_CreateTar] F %s (%d bytes)\n", full_path, de->fsize);
 #endif
 
 	  // create header for new file
-	  if( (status=FILE_CreateTarHeader(filename, full_path, 0, de.fsize)) < 0 ) {
+	  if( (status=FILE_CreateTarHeader(tar->filename, full_path, 0, de->fsize)) < 0 ) {
 	    return status;
 	  }
 
@@ -1711,10 +1731,10 @@ static s32 FILE_CreateTarRecursive(char *filename, char *src_path, u8 exclude_ta
 	    }
 	  } while( status == 0 && successcount > 0 );
 
-	  if( status >= 0 && (de.fsize % 512) != 0 ) {
+	  if( status >= 0 && (de->fsize % 512) != 0 ) {
 	    // fill remaining space
 	    memset(tmp_buffer, 0, 512);
-	    if( (file_dfs_errno=f_write(&file_write, tmp_buffer, 512 - (de.fsize % 512), &successcount_wr)) != FR_OK ) {
+	    if( (file_dfs_errno=f_write(&file_write, tmp_buffer, 512 - (de->fsize % 512), &successcount_wr)) != FR_OK ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
 	      DEBUG_MSG("[FILE_CreateTar] Failed to write sector at position 0x%08x, status: %u\n", file_write.fptr, file_dfs_errno);
 #endif
