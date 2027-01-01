@@ -62,7 +62,9 @@
 #define SCSI_CMD_FORMAT_UNIT		0x04
 #define SCSI_CMD_READ_6				0x08	/* not implemented yet */
 #define SCSI_CMD_INQUIRY			0x12
+#define SCSI_CMD_MODE_SENSE_6		0x1a
 #define SCSI_CMD_START_STOP_UNIT	0x1b // TK: added
+#define SCSI_CMD_PREVENT_ALLOW		0x1e
 #define SCSI_CMD_SEND_DIAGNOSTIC	0x1D	/* not implemented yet */
 #define SCSI_CMD_READ_CAPACITY_10	0x25
 #define SCSI_CMD_READ_10			0x28
@@ -106,6 +108,10 @@ static const u8		abInquiry[] = {
 static const u8 abSense[] = { 0x70, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x0A, 
 							  0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00,
 							  0x00, 0x00 };
+
+//	Data for "mode sense (6)" command: 3 more bytes, default medium type, not write protected,
+//	no block descriptors. No mode pages
+static const u8 abModeSense6[] = { 0x03, 0x00, 0x00, 0x00 };
 
 //	Buffer for holding one block of disk data
 static u8 abBlockBuf[512];
@@ -177,8 +183,23 @@ u8 * SCSIHandleCmd(u8 *pbCDB, u8 iCDBLen, int *piRspLen, BOOL *pfDevIn)
 		break;
 
 	case SCSI_CMD_START_STOP_UNIT:
-	  MSD_LUN_AvailableSet(0, 0);
-	  break;
+		*piRspLen = 0;
+		if ((pbCDB[4] & 1) == 0) {	// START bit not set: medium ejected
+			MSD_LUN_AvailableSet(0, 0);
+		}
+		break;
+
+	// prevent/allow medium removal (6)
+	// has to be accepted: otherwise macOS doesn't send START STOP UNIT when the disk is ejected
+	case SCSI_CMD_PREVENT_ALLOW:
+		*piRspLen = 0;
+		break;
+
+	// mode sense (6)
+	// if not supported, macOS sends a write command to check if the medium is write protected
+	case SCSI_CMD_MODE_SENSE_6:
+		*piRspLen = MIN(sizeof(abModeSense6), pCDB->bLength);
+		break;
 
 	// request sense (6)
 	case SCSI_CMD_REQUEST_SENSE:
@@ -282,7 +303,13 @@ u8 * SCSIHandleData(u8 *pbCDB, u8 iCDBLen, u8 *pbData, u32 dwOffset)
 		break;
 	
 	case SCSI_CMD_START_STOP_UNIT:
+	case SCSI_CMD_PREVENT_ALLOW:
 		// dummy implementation
+		break;
+
+	// mode sense (6)
+	case SCSI_CMD_MODE_SENSE_6:
+		memcpy(pbData, abModeSense6, sizeof(abModeSense6));
 		break;
 
 	// request sense

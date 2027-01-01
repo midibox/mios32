@@ -17,6 +17,9 @@
   are connected to the same port (J16) and could be accessed at the same time. This could lead to
   read or write errors on the SD card, or to lost network packets
 
+- MBHP_CORE_LPC17, USB mass storage: if the SD card was ejected on a Mac, MIDIO128 didn't switch
+  back to USB MIDI. It had to be switched off and on again
+
 - OSC: if a received packet contains several messages, or SysEx, and the first part is answered via
   OSC, the remaining parts are no longer lost
 

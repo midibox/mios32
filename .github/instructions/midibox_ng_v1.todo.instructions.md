@@ -414,7 +414,8 @@ keep the IDs.
 
 ## NG-TODO-11: J16 lock stays locked when USB mass storage is enabled
 
-- **Status:** done (2027-01-01, V1.038), tested in the emulation. Not tested on hardware.
+- **Status:** done (2027-01-01, V1.038), tested in the emulation and on a MBHP_CORE_LPC17
+  (`msd on`, disk ejected on a Mac, `sdcard`).
 - **Affected:** all cores, if USB mass storage is enabled (menu or terminal command
   `msd on`) at the moment when another task accesses the SD card or the ENC28J60. Rare.
 - **Finding:** `APP_J16SemaphoreTake/Give()` (`app.c`) did nothing unless `msd_state` was

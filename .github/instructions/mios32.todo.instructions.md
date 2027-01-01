@@ -286,3 +286,21 @@ GitHub CI runs the `compile` and `virtual` levels.
   time): 113 times while `sdcard` was executed.
 - **Solution:** mutex `xJ16Semaphore`, taken by both drivers (80 bytes of the FreeRTOS heap,
   which didn't have to grow), not within an interrupt. Checked by `virtual/osc`, run `j16`.
+
+## MIOS32-TODO-10: USB mass storage isn't finished if the disk is ejected on a Mac (LPC17)
+
+- **Status:** done (2027-01-01), tested with MIDIbox NG on a MBHP_CORE_LPC17 and macOS. Not
+  tested with Windows and Linux.
+- **Affected:** all applications on MBHP_CORE_LPC17 which use `modules/msd`. The STM32F10x
+  driver already handles these commands.
+- **Finding:** `modules/msd/LPC17xx/msc_scsi.c` rejected PREVENT ALLOW MEDIUM REMOVAL (0x1e).
+  macOS then doesn't send START STOP UNIT (0x1b) when the disk is ejected, and the application
+  stays in mass storage mode until a reset. MODE SENSE (6) was rejected, too: macOS then sends
+  a write command for sector 0 directly after the connection, even if the disk isn't mounted.
+- **Solution:** both commands are answered (medium not write protected). START STOP UNIT only
+  ends the mass storage mode if the START bit isn't set, and sets the response length (it was
+  undefined). About 90 bytes of flash, no RAM.
+- **Results on hardware:** before, 2 of 2 attempts stayed in mass storage mode. Now MIDI is back
+  2 seconds after ejecting (4 of 4), and macOS sends no write command anymore.
+- **Test without changing the SD card:** macOS writes hidden files to each disk it mounts.
+  Block the mount with a mount approval callback of the DiskArbitration framework.

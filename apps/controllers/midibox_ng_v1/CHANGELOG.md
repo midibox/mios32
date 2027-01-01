@@ -17,6 +17,9 @@ Existing patches can be used without changes.
   - USB mass storage was enabled (menu or terminal command `msd on`) at the moment when the
     SD card was accessed
 
+- MBHP_CORE_LPC17, USB mass storage: if the SD card was ejected on a Mac, MIDIbox NG didn't
+  switch back to USB MIDI. It had to be switched off and on again
+
 - OSC: if a received packet contains several messages, and the first one is answered via
   OSC, the remaining messages are no longer lost
 
