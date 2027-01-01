@@ -88,6 +88,17 @@ extern "C" {
 #define UIP_TASK_MIDIOUT_BEFORE_UIP 0
 #endif
 
+// only used if UIP_TASK_MIDIOUT_BEFORE_UIP is 1: an additional mutex which the uIP task takes
+// before MIDIOUT when it receives packets, e.g. for the SD Card. Required if the application
+// takes it while it handles a received OSC message, and if other tasks send MIDI or OSC messages
+// while they hold it.
+#ifndef UIP_TASK_MUTEX_RECEIVE_TAKE
+#define UIP_TASK_MUTEX_RECEIVE_TAKE { }
+#endif
+#ifndef UIP_TASK_MUTEX_RECEIVE_GIVE
+#define UIP_TASK_MUTEX_RECEIVE_GIVE { }
+#endif
+
 #ifndef UIP_TASK_MUTEX_MIDIIN_TAKE
 #define UIP_TASK_MUTEX_MIDIIN_TAKE { }
 #endif

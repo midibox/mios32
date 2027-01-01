@@ -69,6 +69,9 @@
 - OSC: if a received OSC message was answered or forwarded via OSC, an additional packet was sent to
   a wrong port
 
+- OSC: if a received packet contains several messages, or SysEx, and the first part is answered via
+  OSC, the remaining parts are no longer lost
+
 - MBHP_CORE_LPC17: fixed a memory error in the Ethernet driver, which could lead to a crash when the
   MIDIbox is switched on
 

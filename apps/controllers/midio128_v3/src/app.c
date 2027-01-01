@@ -598,9 +598,11 @@ s32 TASK_MSD_FlagStrGet(char str[5])
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// functions to access MIDI IN/Out Mutex
+// functions to access the SD Card and MIDI IN/Out Mutex
 // see also mios32_config.h
 /////////////////////////////////////////////////////////////////////////////
+void APP_MUTEX_SDCARD_Take(void) { MUTEX_SDCARD_TAKE; }
+void APP_MUTEX_SDCARD_Give(void) { MUTEX_SDCARD_GIVE; }
 void APP_MUTEX_MIDIOUT_Take(void) { MUTEX_MIDIOUT_TAKE; }
 void APP_MUTEX_MIDIOUT_Give(void) { MUTEX_MIDIOUT_GIVE; }
 void APP_MUTEX_MIDIIN_Take(void) { MUTEX_MIDIIN_TAKE; }

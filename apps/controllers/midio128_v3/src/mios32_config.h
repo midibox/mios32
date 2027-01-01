@@ -12,7 +12,7 @@
 
 // The boot message which is print during startup and returned on a SysEx query
 #define MIOS32_LCD_BOOT_MSG_DELAY 0 // we delay the boot and print a message inside the app
-#define MIOS32_LCD_BOOT_MSG_LINE1 "MIDIO 128 V3.021"
+#define MIOS32_LCD_BOOT_MSG_LINE1 "MIDIO 128 V3.022"
 #define MIOS32_LCD_BOOT_MSG_LINE2 "(C) 2026 T.Klose"
 
 // define a unique VID/PID for this application
@@ -80,5 +80,14 @@ extern void APP_MUTEX_MIDIIN_Give(void);
 #define UIP_TASK_MUTEX_MIDIOUT_GIVE { APP_MUTEX_MIDIOUT_Give(); }
 #define UIP_TASK_MUTEX_MIDIIN_TAKE  { APP_MUTEX_MIDIIN_Take(); }
 #define UIP_TASK_MUTEX_MIDIIN_GIVE  { APP_MUTEX_MIDIIN_Give(); }
+
+// Order of the mutexes: SDCARD, MIDIOUT, UIP, MIDIIN (see tasks.h)
+// A received OSC message can be forwarded to MIDI OUT and can be recorded on SD Card, therefore
+// the uIP task has to take SDCARD and MIDIOUT before it handles a received packet
+extern void APP_MUTEX_SDCARD_Take(void);
+extern void APP_MUTEX_SDCARD_Give(void);
+#define UIP_TASK_MIDIOUT_BEFORE_UIP 1
+#define UIP_TASK_MUTEX_RECEIVE_TAKE { APP_MUTEX_SDCARD_Take(); }
+#define UIP_TASK_MUTEX_RECEIVE_GIVE { APP_MUTEX_SDCARD_Give(); }
 
 #endif /* _MIOS32_CONFIG_H */
