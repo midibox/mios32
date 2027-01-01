@@ -32,6 +32,9 @@ Existing patches can be used without changes.
 - OSC: if a received packet contains several messages, and the first one is answered via
   OSC, the remaining messages are no longer lost
 
+- MBHP_CORE_STM32F4 and MBHP_CORE_STM32 with Ethernet module (MBHP_ETH): some OSC messages got lost
+  (about 1 to 3 %) if the MIDIbox and the computer were sending at the same time
+
 - the MIDIbox could crash if many elements forward to each other in a chain (fwd_id, radio
   groups, or EVENT_RECEIVER which emulates an encoder). This affected especially
   MBHP_CORE_LPC17. Such chains work reliably now, the order of the MIDI events hasn't changed

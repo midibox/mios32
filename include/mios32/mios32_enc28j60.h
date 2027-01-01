@@ -37,10 +37,13 @@
 #define MIOS32_ENC28J60_MAX_FRAME_SIZE 1518
 #endif
 
-// if 0: half duplex operation
+// if 0: half duplex operation (default)
 // if 1: full duplex operation
+// The ENC28J60 doesn't support auto-negotiation: switches, routers and computers therefore
+// use half duplex. Packets get lost if the chip uses full duplex then. Only select 1 if the
+// other side has been configured for 10 MBit/s full duplex manually!
 #ifndef MIOS32_ENC28J60_FULL_DUPLEX
-#define MIOS32_ENC28J60_FULL_DUPLEX 1
+#define MIOS32_ENC28J60_FULL_DUPLEX 0
 #endif
 
 // a unique MAC address in your network (6 bytes are required)
