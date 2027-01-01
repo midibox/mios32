@@ -232,7 +232,12 @@ s32 SCS_Init(u32 mode)
   scsDelayedActionCtr = 0;
 
   scsPinState = 0xffff;
-  scsPinStatePrev = 0xffff;
+#if SCS_PIN_ENC_MENU_A < 255 && SCS_PIN_ENC_MENU_B < 255
+  // the encoder pins are masked out by SCS_EncButtonUpdate_Tick(): start with the same state, otherwise
+  // the first SCS_Tick() would handle them like pressed DEC/INC buttons (menu encoder turned by -1 and +1)
+  scsPinState &= ~((1 << SCS_PIN_ENC_MENU_A) | (1 << SCS_PIN_ENC_MENU_B));
+#endif
+  scsPinStatePrev = scsPinState;
 #if SCS_BUTTON_DEBOUNCE_RELOAD
   scsButtonDebounceCtr = 0;
 #endif
