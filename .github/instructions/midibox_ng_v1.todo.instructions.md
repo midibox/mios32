@@ -388,8 +388,8 @@ keep the IDs.
 
 ## NG-TODO-10: freeze when OSC messages are received and sent
 
-- **Status:** done (2026-12-31, V1.038), tested on a MBHP_CORE_LPC17. Not tested on a
-  STM32F4 with MBHP_ETH; the emulation has no Ethernet.
+- **Status:** done (2026-12-31, V1.038), tested on a MBHP_CORE_LPC17 and on a
+  MBHP_CORE_STM32F4 with MBHP_ETH module; the emulation has no Ethernet.
 - **Affected:** MIDIbox NG V1, all cores with Ethernet, if OSC messages are received
   while another task sends via OSC (OSC1 is a default port of all elements).
 - **Background:** the uIP task handles a received OSC message with `MUTEX_UIP` taken;
@@ -409,13 +409,21 @@ keep the IDs.
   messages sent for each): the old firmware froze after about 2500 of 9000 messages.
   The new one returned all 36000 messages of a run with 1200 + 1200, and
   kept answering with scripts, snapshots and OSC messages at the same time.
+- **Results with MBHP_ETH** (MBHP_CORE_STM32F4, 2027-01-01, new firmware only): 450 received
+  OSC messages/s (150 of them forwarded twice to USB1 and OSC1), 300 USB MIDI events/s to
+  OSC2, scripts, `ai button`, `ai enc` and `sdcard` for 30 s: no freeze, all commands answered.
+  Highest stack use: uIP task 1216, `TASK_MIDI_Hooks` 1392 of 2400 bytes. While a patch is
+  loaded 12 times within 16 s, 25 % of the received OSC messages are lost (known drawback).
+  Lost messages because of collisions: MIOS32-TODO-11.
 - **Cost:** 40 bytes of flash, no RAM.
 - Several messages in one OSC packet, other applications: MIOS32-TODO-7 (fixed).
 
 ## NG-TODO-11: J16 lock stays locked when USB mass storage is enabled
 
 - **Status:** done (2027-01-01, V1.038), tested in the emulation and on a MBHP_CORE_LPC17
-  (`msd on`, disk ejected on a Mac, `sdcard`).
+  (`msd on`, disk ejected on a Mac, `sdcard`). MBHP_CORE_STM32F4 has no USB mass storage
+  driver, `msd on` switches back to USB MIDI at once: 6 of 6 times with MBHP_ETH module and
+  200 OSC messages/s.
 - **Affected:** all cores, if USB mass storage is enabled (menu or terminal command
   `msd on`) at the moment when another task accesses the SD card or the ENC28J60. Rare.
 - **Finding:** `APP_J16SemaphoreTake/Give()` (`app.c`) did nothing unless `msd_state` was
