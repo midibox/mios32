@@ -1,0 +1,56 @@
+Terminal output:
+  | .NGR value set to 1
+  | .NGR value set to 2
+  | .NGR value set to 3
+  | [MBNG_FILE_R_Exec] ERROR: script stopped, since its sections start each other endlessly!
+  | .NGR value set to 4
+  | [MBNG_FILE_R_Exec] ERROR: section 22 ignored, the script already requested 8 sections!
+  | .NGR value set to 5
+  | [MBNG_FILE_S] loading snapshot #0 from /DEFAULT.NGS
+  | [MBNG_FILE_R_Exec] ERROR: section 31 ignored, the script already requested 8 sections!
+  | [MBNG_FILE_R_Exec] ERROR: section 32 ignored, the script already requested 8 sections!
+  | [MBNG_FILE_R_Exec] ERROR: section 32 ignored, the script already requested 8 sections!
+  | [MBNG_FILE_R_Exec] ERROR: section 32 ignored, the script already requested 8 sections!
+  | [MBNG_FILE_R_Exec] ERROR: section 32 ignored, the script already requested 8 sections!
+  | .NGR value set to 6
+  | .NGR value set to 7
+  | .NGR value set to 1
+  | .NGR value set to 31
+  | [MBNG_FILE_C] Event Pool Number of Items: 1
+  | [MBNG_FILE_C] Event Pool Allocation: 38 of 65536 bytes (0%)
+  | [MBNG_FILE_L] new TEST2.BIN file has been successfully created.
+  | [MBNG_FILE_L] 1 labels found in /TEST2.BIN file
+  | .NGR value set to 32
+  | Welcome to MIDIbox NG V1.038!
+  | Following commands are available:
+CC events per step:
+  | 1:1 1:2 1:127 11:5 12:6
+  | 2:1 2:2 13:7
+  | 3:1 21:1
+  | 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1 4:1
+  | 22:1 22:2 22:3 22:4 22:5 22:6 22:7 22:8
+  | 6:1 label=Label label=Label label=Label 6:2 label=Label label=Label label=Label label=Label label=Label label=Label label=Label label=Label
+  | 7:1 7:1 7:1 7:1 7:1
+  | 7:1 1:1 1:2 1:127 11:5 12:6
+  | label=Label
+  | 32:1 33:1 34:1 100:1
+Used stack:
+  | uIP 344
+  | Hooks 272
+  | MIDI_Hooks 2160
+  | IDLE 904
+  ok      started sections are executed afterwards, with their values
+  ok      section with delay is finished before the started section
+  ok      nothing is executed behind EXIT
+  ok      endless script: stopped after 32 sections
+  ok      more than 8 started sections: the 9th is reported and ignored
+  ok      snapshot loaded by a script: the script is executed once
+  ok      section which starts itself with a delay: continues until another section is started
+  ok      5 forwards through radio groups, script, SysEx with label
+  ok      5 forwards, 3 sections, LOAD: new patch loaded, its script executed
+  ok      terminal: 'help' is answered afterwards
+  ok      4 tasks found
+  ok      stack of uIP: 344 bytes used, not more than 2200
+  ok      stack of Hooks: 272 bytes used, not more than 2200
+  ok      stack of MIDI_Hooks: 2160 bytes used, not more than 2200
+  ok      stack of IDLE: 904 bytes used, not more than 2200

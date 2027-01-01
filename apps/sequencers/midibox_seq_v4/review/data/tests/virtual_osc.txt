@@ -1,0 +1,11 @@
+Locks taken while another one was held (<held> <taken>: count):
+  MIDIOUT MIDIIN: 57
+  MIDIOUT SDCard: 1
+  MIDIOUT UIP: 169
+  UIP MIDIIN: 56
+  ok      OSC messages received: 356, forwarded to OUT1: 356
+  ok      OSC packets sent after this: 60
+  ok      the test covers MIDIOUT -> UIP and MIDIOUT -> MIDIIN
+  ok      UIP is never held when MIDIOUT is taken
+  ok      MIDIIN is never held when MIDIOUT, UIP or SDCard is taken
+  ok      terminal still alive: 'help' is answered

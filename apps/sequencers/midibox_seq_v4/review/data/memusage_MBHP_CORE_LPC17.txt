@@ -1,18 +1,18 @@
 Region         used      total       free     use
-FLASH        421.8K     512.0K      90.2K   82.4%
+FLASH        425.1K     512.0K      86.9K   83.0%
 RAM           31.6K      32.0K       0.4K   98.6%
-RAMAHB        30.6K      32.0K       1.4K   95.7%
+RAMAHB        30.6K      32.0K       1.4K   95.8%
 
 Sections:
   FLASH          .isr_vector                     204
-  FLASH          .text                        328692
+  FLASH          .text                        330136
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       85660
+  FLASH          .rodata                       87648
   RAM            .bss                          32056
   RAM            ._usrstack                      256
   RAMAHB         .data                           904
-  RAMAHB         .bss_ahb                      30464
+  RAMAHB         .bss_ahb                      30472
 
 FreeRTOS heap (ucHeap):         13312 bytes in RAMAHB (contains the task stacks)
 Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM above __ram_end is usable
@@ -20,16 +20,16 @@ Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM 
 Largest symbols in FLASH:
      16384 R mios32_bsl_image
       8088 T SEQ_FILE_HW_Read
-      6812 t TERMINAL_ParseAI.isra.0
+      6844 T SEQ_TERMINAL_AI_Parse
       5844 t SEQ_FILE_T_Write_Hlp
+      5112 T SEQ_UI_Button_Handler
       4728 t SEQ_FILE_C_Write_Hlp
       4696 T SEQ_FILE_C_Read
       4676 r seq_scale_table
-      4468 T SEQ_CORE_Tick
-      4340 T SEQ_UI_Button_Handler
+      4500 T SEQ_CORE_Tick
       3848 T SEQ_FILE_T_Read
-      3500 T SEQ_TERMINAL_ParseLine
       3440 t SEQ_FILE_GC_Write_Hlp
+      3408 T SEQ_TERMINAL_ParseLine
       3264 t SEQ_UI_EDIT_LCD_Handler.part.0
       3032 T uip_process
       2820 T SEQ_LAYER_GetEvents

@@ -1,0 +1,35 @@
+  ok      each command is answered: 189 of 189 replies
+  lcd1=|G1T1   Def. Chn. 1    PA:Note   TA:Gate Step  1   C-3~ Vel:100 Len: 75%    NoCat|
+  lcd2=|C-3~<---- ---- ---- C-3~ ---- ---- ---- C-3~ ---- ---- ---- C-3~ ---- ---- ---- |
+  lcd1=|G1T2   Def. Chn. 2    PA:Note   TA:Gate Step  1   C-3~ Vel:100 Len: 75%    NoCat|
+  lcd2=|----<---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- |
+  lcd1=|G1T2   Def. Chn. 2    PA:Note   TA:Gate Step  5   C-3~ Vel:100 Len: 75%    NoCat|
+  lcd2=|---- ---- ---- ---->----<---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- |
+  lcd1=|G1T2   Def. Chn. 2    PA:Note   TA:Gate Step  9   C-3~ Vel:100 Len: 75%    NoCat|
+  lcd2=|---- ---- ---- ---- ---- ---- ---- ---->C-3~<---- ---- ---- ---- ---- ---- ---- |
+  lcd1=|Trk. Type Steps/ParL/TrgL Port Chn. Trk.Layer  controls                         |
+  lcd2=|G1T2 Note   128   8    8  Def.*  2  Inst  A    Note                PRESETS  INIT|
+  ok      executed buttons and encoders are answered with done=1 and the command (done=1 ai button menu press)
+  ok      edit: edit page of G1T1
+  ok      track2: G1T2
+  ok      datawheel 4: step 5
+  ok      gp9: step 9
+  ok      gp2 while menu is held: another page
+  ok      bpm 10: 140 -> 141 BPM (bpm=141.0 preset_bpm=141.0 ramp=0 bpm_mode=auto master=1 preset=14 scale=0 root=keyb name=Major #end ok )
+  ok      play: the sequencer runs
+  ok      stop: the sequencer is stopped
+  task=MIDI_Hooks size=2100 used=1028 free=1072
+  task=Hooks size=2100 used=196 free=1904
+  task=MIDI size=2100 used=1132 free=968
+  task=Period1mS size=2100 used=164 free=1936
+  task=Period1mS_LP size=1400 used=1168 free=232
+  task=uIP size=2100 used=348 free=1752
+  heap size=20480 free=2904 min_free=2904
+  #end ok
+  ok      stack: 6 tasks with valid values, heap
+  ok      buttons are executed in TASK_Hooks, pressed and depressed (Hooks:32 )
+  ok      wrong parameters are rejected: 10 of 10
+  ok      144 button names of hwcfg/*/MBSEQ_HW.V4 are known
+  ok      ai button lists the names
+  ok      drum triggers: step 1 off, step 3 on (..*.*...*...*...)
+  ok      drum triggers: accent for step 1 and 3 (o.#.*...*...*...)

@@ -7,14 +7,18 @@ LED rows after PLAY:           0x10 0x01 0x11 0x01 0x0D 0x00 0x88 0x06
   ok      GP1, GP5, GP9, GP13 set 4 steps: their LEDs are on (rows 2/6: 0x11 0x88, expected 0x11 0x88)
   ok      PLAY LED off before PLAY
   ok      PLAY LED on after PLAY
-Terminal output of 'help' (49 lines):
+Terminal output of 'help' (50 lines):
   | Welcome to MIDIbox SEQ V4L.092!
   | Following commands are available:
   |   system:         print system info
   |   help:           this page
   ok      terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4L'
   ok      terminal: the help page lists the commands, from 'system' to 'help'
-  ok      SD card: initial session created by the auto-format before the buttons are pressed (after 9398 ms, expected < 11000)
+  ok      SD card: initial session created by the auto-format before the buttons are pressed (after 10493 ms, expected < 11000)
+  | QuickSelLength 4 8 16 24 32 64 128 256
+  | QuickSelLoopLength 4 8 12 16 16 32 32 32
+  | QuickSelLoopLoop 1 5 9 13 1 1 17 25
+  ok      SD card: the session contains the quick selections of MIDIbox SEQ V4
   ok      PLAY: MIDI Start (FA) is the first byte at MIDI OUT1 (got: fa)
   ok      PLAY: 101 MIDI clocks in 1.8 s (140 BPM, expected 100..103)
 Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step13:3c:100 step17:3c:100

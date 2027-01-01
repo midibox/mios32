@@ -1,0 +1,3 @@
+  ok      'msd on' interrupts an access to the SD card
+  ok      'sdcard' is answered afterwards: DEFAULT.NGC in the directory
+  ok      terminal still alive: 'help' is answered

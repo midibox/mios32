@@ -5,6 +5,16 @@ compile/static_check|each compiler warning of the make output against the baseli
 virtual/boot|boots with an empty SD card: default files, terminal, button, LED, MIDI IN and OUT|
 virtual/patch|loads a patch with labels and script: encoder, buttons, LEDs, LCD, script|
 virtual/locks|terminal command while the SD card is loaded: no deadlock (NG-TODO-1)|
+virtual/notes|notes received while patches are loaded by a script: no deadlock, nothing lost (NG-TODO-1)|
 virtual/locks_lcd|terminal command while a script updates the LCD: no deadlock (NG-TODO-3)|
 virtual/locks_snapshot|terminal command while the menu stores a snapshot: waits for the SD card (NG-TODO-4)|
+virtual/locks_msd|USB mass storage is enabled during an access to the SD card: no deadlock (NG-TODO-11)|
+virtual/menu_redraw|a patch is loaded while the menu is open: the menu is still displayed (NG-TODO-3)|
+virtual/sysex_ack|SysEx acknowledges of MIOS32 aren't mixed with the MIDI events of a script (MIOS32-TODO-8)|
+virtual/forward|nested forwards through radio groups: order of the MIDI events, stack use (NG-TODO-5)|
+virtual/files|labels, snapshots and LOAD while a file is read (NG-TODO-7, 8)|
+virtual/upload|file upload of MIOS Studio, also if other files are opened meanwhile (MIOS32-TODO-5)|
+virtual/sections|script sections which start other sections, LOAD: order, endless scripts, stack use (NG-TODO-2)|
+virtual/values|values in scripts: SysEx variables, PitchBend, NRPN, large and invalid values (NG-TODO-9)|
+virtual/errors|script with wrong lines: they are reported and skipped, all others are executed (NG-TODO-6)|
 device/boot|upload to a MIDIbox, boot message, terminal help and sdcard|

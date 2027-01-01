@@ -1,0 +1,16 @@
+  ok      sustained note, port delay -128 ticks
+  ok      sustained note, port delay -5 ticks
+  ok      sustained note, port delay 0 ticks
+  ok      sustained note, port delay 5 ticks
+  ok      sustained note, port delay 127 ticks
+  ok      sustained note and echo
+  ok      sustained note, FX channels with another port delay
+  ok      gate length is never 0
+  ok      sustained note is played on shadow out
+  ok      no hanging note if the queue is full
+  ok      track 16 doesn't change notes of the MIDI file player
+  ok      Stop turns off notes of the MIDI file player
+  ok      no clock lost if sequencer task is blocked for 1 ticks
+  ok      no clock lost if sequencer task is blocked for 255 ticks
+  ok      no clock lost if sequencer task is blocked for 256 ticks
+  ok      no clock lost if sequencer task is blocked for 1000 ticks

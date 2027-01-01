@@ -142,7 +142,8 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-2: V4 Lite on STM32F4 uses the small stacks of the STM32F103
 
-- **Status:** done (V4.099); tested on the virtual prototype only, not on hardware
+- **Status:** done (2027-01-01, V4.099), tested in the emulation and on a
+  MBHP_CORE_STM32F4 (without Ethernet: OSC only in the emulation)
 - **Affected:** MIDIbox SEQ V4 Lite, all cores
 - **Found in the emulator:** two freezes with the old sizes: the uIP task
   (512 bytes) as soon as OSC messages were received, and `TASK_MIDI_Hooks`
@@ -156,6 +157,9 @@ The bigger stacks proposed before (not required anymore):
   (3.1 KB free) and STM32F103 (7.8 KB free).
 - **Measured** (lowest free stack, `ai stack`; OSC, terminal commands incl.
   `backup`, session copy, playing): `TASK_MIDI_Hooks` 248 bytes free with 1400.
+- **Measured on hardware** (MBHP_CORE_STM32F4, playing, buttons, `backup` of 266 files
+  / 14 MB in about 2 to 3 minutes): `TASK_MIDI_Hooks` 1016 of 2100 bytes free, lowest
+  other value 656 of 1400 (`TASK_Period1mS_LowPrio`), heap min. 864 bytes free.
 - **Tests:** `virtual/osc` and `virtual/backup` of V4 Lite.
 - **Remaining:** the static estimates of LPC1769 and STM32F103 still exceed the
   stacks (accepted, like V4), on the STM32F4 only `TASK_Period1mS_LowPrio` (1860

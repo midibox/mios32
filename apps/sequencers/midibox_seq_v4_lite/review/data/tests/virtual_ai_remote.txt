@@ -1,0 +1,19 @@
+  ok      each command is answered: 52 of 52 replies
+  ok      the answers show the command (done=1 ai button gp1, done=1 ai enc bpm 10)
+  trg A i1 gate 1-16: 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 1
+  #end ok
+  ok      gp1, gp9, gp16: steps 1, 9 and 16 are set
+  ok      bpm 10: 140 -> 141 BPM (bpm=141.0 preset_bpm=141.0 ramp=0 bpm_mode=auto master=1 preset=14 scale=0 root=keyb name=Major #end ok )
+  ok      play: the sequencer runs
+  ok      stop: the sequencer is stopped
+  task=MIDI_Hooks size=2100 used=1028 free=1072
+  task=Hooks size=2100 used=180 free=1920
+  task=MIDI size=2100 used=596 free=1504
+  task=Period1mS size=2100 used=164 free=1936
+  task=Period1mS_LP size=1400 used=920 free=480
+  task=uIP size=2100 used=348 free=1752
+  heap size=18432 free=864 min_free=864
+  #end ok
+  ok      stack: 6 tasks with valid values, heap
+  ok      wrong parameters are rejected: 6 of 6
+  ok      35 button names of hwcfg/*/MBSEQ_HW.V4L are known

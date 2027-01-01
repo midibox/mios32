@@ -1,0 +1,58 @@
+Terminal output:
+  | [MBNG_FILE_C] Event Pool Number of Items: 9
+  | [MBNG_FILE_C] Event Pool Allocation: 326 of 65536 bytes (0%)
+  | [MBNG_FILE_L] DEFAULT.NGL hasn't been changed; reading labels from existing DEFAULT.BIN file.
+  | [MBNG_FILE_L] 2 labels found in /DEFAULT.BIN file
+  | [MBNG_FILE_S] snapshot #0 not stored in /DEFAULT.NGS yet
+  | Patch 'DEFAULT' loaded from SD Card!
+  | Executed command with ^section==0 ^value==0
+  | [MBNG_FILE_C] Event Pool Number of Items: 1
+  | [MBNG_FILE_C] Event Pool Allocation: 34 of 65536 bytes (0%)
+  | Welcome to MIDIbox NG V1.038!
+  | Following commands are available:
+  |   system:                           print system info
+  |   memory:                           print memory allocation info
+  |   sdcard:                           print SD Card info
+  |   sdcard_format:                    formats the SD Card (you will be asked for confirmation)
+  |   network:                          print network info
+  |   set dhcp <on|off>:                enables/disables DHCP
+  |   set ip <address>:                 changes IP address
+  |   set netmask <mask>:               changes netmask
+  |   set gateway <address>:            changes gateway address
+  |   set osc_remote <con> <address>:   changes OSC Remote Address
+  |   set osc_remote_port <con> <port>: changes OSC Remote Port (1024..65535)
+  |   set osc_local_port <con> <port>:  changes OSC Local Port (1024..65535)
+  |   set osc_mode <con> <mode>:        changes OSC Transfer Mode (0..4)
+  |   set udpmon <0..4>:                enables UDP monitor (verbose level: 0)
+  |   keyboard <1|2> (or kb <1|2>):     print current configuration of given keyboard number
+  |   set kb <1|2> debug <on|off>:      enables/disables debug mode (not stored in EEPROM)
+  |   set kb <1|2> note_offset <0-127>: selects the note offset (transpose)
+  |   set kb <1|2> rows <0-16>:         how many rows should be scanned? (0=off)
+  |   set kb <1|2> velocity <on|off>:   keyboard supports break and make contacts
+  |   set kb <1|2> release_velocity <on|off>: keyboard supports NoteOff velocity
+  |   set kb <1|2> optimized <on|off>:        make contacts only scanned if break contacts activated
+  |   set kb <1|2> dout_sr1 <0-32>:            selects first DOUT shift register (0=off)
+  |   set kb <1|2> dout_sr2 <0-32>:            selects second DOUT shift register (0=off)
+  |   set kb <1|2> din_sr1 <0-32>:             selects first DIN shift register (0=off)
+  |   set kb <1|2> din_sr2 <0-32>:             selects second DIN shift register (0=off)
+  |   set kb <1|2> din_key_offset <0-127>:    selects the key offset between DIN1 and DIN2
+  |   set kb <1|2> din_inverted <on|off>:     DINs inverted?
+  |   set kb <1|2> break_inverted <on|off>:   Only break contacts inverted?
+  |   set kb <1|2> make_debounced <on|off>:   Make contacts will be debounced
+LCD after 'load DEFAULT':
+  | AAA                                     
+  | BBB                                     
+MIDI OUT1: label=AAA label=BBB b1:1:1 b0:1:11 b0:1:11 b0:4:44 b0:4:44 label=BBB b0:5:55 b0:5:55 b0:1:0 b0:1:0 b0:4:0 b0:4:0 label=BBB b0:5:0 b0:5:0 b1:2:2 label=AAA b0:1:11 label=AAA label=BBB b0:4:44 label=BBB b0:5:55 b0:1:11 b0:4:44 label=BBB b0:5:55 b1:3:3 b1:4:4 b1:12:12 b2:12:127 b1:12:12
+Stack of the background task: 1600 bytes used
+  ok      'load DEFAULT': both labels of the .BIN file are on the LCD
+  ok      section 1: both labels are sent, then the next command is executed
+  ok      section 2: the commands behind 'exec_meta SaveSnapshot' are executed
+  ok      section 3: the snapshot restores all values, also behind the element with a label
+  ok      each section is executed once
+  ok      section 4: commands behind LOAD aren't executed
+  ok      section 4: the script of PATCH_12 is started
+  ok      section 4: the button of PATCH_12 works
+  ok      terminal: 'ngr LOAD PATCH_12' loads this patch and starts its script
+  ok      no error messages
+  ok      terminal: 'help' is answered afterwards
+  ok      stack of the background task: not more than 1800 bytes
