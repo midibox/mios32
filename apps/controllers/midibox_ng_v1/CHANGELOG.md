@@ -14,6 +14,8 @@ Existing patches can be used without changes.
     sent OSC messages. Please note: OSC messages which are received while a patch is
     loaded (less than a second) can be lost
   - OSC messages were sent and received while the UDP monitor was enabled (set udpmon)
+  - USB mass storage was enabled (menu or terminal command `msd on`) at the moment when the
+    SD card was accessed
 
 - OSC: if a received packet contains several messages, and the first one is answered via
   OSC, the remaining messages are no longer lost

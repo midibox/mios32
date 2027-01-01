@@ -412,16 +412,17 @@ keep the IDs.
 - **Cost:** 40 bytes of flash, no RAM.
 - Several messages in one OSC packet, other applications: MIOS32-TODO-7 (fixed).
 
-## NG-TODO-11: J16 lock can stay locked when USB mass storage is enabled
+## NG-TODO-11: J16 lock stays locked when USB mass storage is enabled
 
-- **Status:** open, found in the code (2027-01-01), not reproduced.
-- **Affected:** all cores, if the SD card or the ENC28J60 is accessed by another task at the
-  moment when USB mass storage is enabled (menu or terminal command `msd on`). Rare.
-- **Finding:** `APP_J16SemaphoreTake/Give()` (`app.c`) do nothing unless `msd_state` is
-  `MSD_DISABLED`. If `msd_state` changes between take and give, the lock isn't released, and
-  `TASK_Period_1mS_SD` waits for it endlessly in `MSD_INIT`: no access to the SD card until
-  the next reset.
-- **Proposal:** always take and give it, except within an interrupt
-  (`xPortIsInsideInterrupt()`), like `APP_MUTEX_J16_Take/Give()` of MIDIO128 V3. No RAM.
-- **Done when:** a virtual test switches `msd on` while a file is read, and the SD card is
-  still accessible after `msd off`.
+- **Status:** done (2027-01-01, V1.038), tested in the emulation. Not tested on hardware.
+- **Affected:** all cores, if USB mass storage is enabled (menu or terminal command
+  `msd on`) at the moment when another task accesses the SD card or the ENC28J60. Rare.
+- **Finding:** `APP_J16SemaphoreTake/Give()` (`app.c`) did nothing unless `msd_state` was
+  `MSD_DISABLED`. If `msd_state` changed between take and give, the lock wasn't released.
+  E.g. the check of the SD card each second was interrupted by `msd on`: the next access of
+  another task (e.g. `sdcard`) waited endlessly, and with it all tasks which need the same
+  locks.
+- **Solution:** always take and give it, except within an interrupt
+  (`xPortIsInsideInterrupt()`), where the USB mass storage driver accesses the SD card.
+  Same code as in MIDIO128 V3. No RAM.
+- **Test:** `virtual/locks_msd`, the old firmware fails.
