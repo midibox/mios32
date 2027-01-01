@@ -25,7 +25,7 @@ import sys
 ngr = []
 for n in range(20, 100, 4):
     ngr += ['SEND SYSEX OUT1 0xf0 0x7d ' + ' '.join(str(i) for i in range(1, n)) + ' 0xf7', 'DELAY_MS 1']
-# the script starts itself again, it runs from about 2 s to 6.5 s after the start
+# the script starts itself again, it runs from about 2 s to 7 s after the start: 111 * 20 messages
 ngr += ['if ^value < 110', 'exec_meta RunSection:1 [^value + 1]', 'endif']
 open(sys.argv[1] + '/DEFAULT.NGC', 'w').write('RESET_HW\n')
 open(sys.argv[1] + '/DEFAULT.NGR', 'w').write('\n'.join(ngr) + '\n')
@@ -47,7 +47,7 @@ run() { echo "emulation RunFor \"00:00:0$1\""; }
       echo 'emulation RunFor "00:00:00.001"'
     done
   done
-  run 1.5
+  run 3.0                                     # the script ends (checked below)
   renode_terminal_cmd "help"
   run 1.0
 } > "$TEST_OUT/commands.txt"
@@ -88,5 +88,6 @@ PY
 echo "$good complete SysEx messages of the script, $ack acknowledges ($overlap of them while the script sends), $mixed errors"
 check "pings arrive while the script sends SysEx messages" $(( overlap >= 50 ))
 check "no SysEx message is mixed with other data" $(( mixed == 0 ))
+check "the script has ended: $good of 2220 messages" $(( good == 2220 ))
 check "terminal: 'help' is answered afterwards" $(grep -q 'this page' "$t" && echo 1 || echo 0)
 exit $fail

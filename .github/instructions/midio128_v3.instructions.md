@@ -66,4 +66,5 @@ reach `MIDIO_DIN_NotifyToggle()` as normal buttons (bug until V3.021, test `virt
 `DebounceCtr` (.MIO file, SysEx address 0x402) is passed to `MIOS32_SRIO_DebounceSet()` since
 V3.022 (ignored before). It affects all DIN pins together: changes within this time after
 another one are reported when it's over. The matrices use fixed 10 scans. Test:
-`virtual/debounce`.
+`virtual/debounce`. Checked by the maintainer with real buttons on MBHP_CORE_STM32F4
+(2027-01-01, values 0, 10, 20 and 200): works as expected.

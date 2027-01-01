@@ -42,6 +42,7 @@ extern s32 MBNG_LCD_PrintChar(char c);
 extern s32 MBNG_LCD_PrintString(char *str);
 extern s32 MBNG_LCD_PrintFormattedString(char *format, ...);
 extern s32 MBNG_LCD_PrintSpaces(int num);
+extern s32 MBNG_LCD_LineGet(u8 line, char *str, u32 max_len);
 
 extern s32 MBNG_LCD_ClearScreenOnNextMessage(void);
 

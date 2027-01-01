@@ -238,6 +238,28 @@ s32 SCS_LCD_BufferSet(u16 x, u16 y, char *str)
   return 0; // no error
 }
 
+// copies len characters of a line into the string (without terminator). Special characters are
+// replaced: the arrows of the menu by '<' and '>', others by '~'
+// returns 1 if the display shows this content, 0 if characters haven't been transfered yet,
+// -1 if the line doesn't exist
+s32 SCS_LCD_BufferGet(char *str, u8 line, u8 len)
+{
+  int x;
+  u8 updated = 0x80;
+
+  if( line >= SCS_LCD_MAX_LINES )
+    return -1;
+
+  for(x=0; x<len && x<SCS_LCD_MAX_COLUMNS; ++x) {
+    u8 c = lcd_buffer[line][x];
+    updated &= c;
+    c &= 0x7f;
+    *str++ = (c == 1) ? '<' : (c == 3) ? '>' : (c < 0x20 || c == 0x7f) ? '~' : c;
+  }
+
+  return updated ? 1 : 0;
+}
+
 // sets the cursor to a new buffer location
 s32 SCS_LCD_CursorSet(u16 column, u16 line)
 {

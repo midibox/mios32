@@ -264,7 +264,6 @@ static u16 lc_meter_pattern[17];
 /////////////////////////////////////////////////////////////////////////////
 //! Local prototypes
 /////////////////////////////////////////////////////////////////////////////
-static s32 MBNG_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value);
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -890,7 +889,7 @@ s32 MBNG_MATRIX_MAX72xx_Update(void)
 //! a button has been toggled
 //! pin_value is 1 when button released, and 0 when button pressed
 /////////////////////////////////////////////////////////////////////////////
-static s32 MBNG_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value)
+s32 MBNG_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value)
 {
   if( matrix >= MBNG_PATCH_NUM_MATRIX_DIN )
     return -1; // invalid matrix

@@ -51,6 +51,7 @@ extern s32 MBNG_MATRIX_DOUT_PatternSet_Digit(u8 matrix, u8 color, u16 row, u8 va
 
 extern s32 MBNG_MATRIX_GetRow(void);
 extern s32 MBNG_MATRIX_ButtonHandler(void);
+extern s32 MBNG_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value);
 
 extern s32 MBNG_MATRIX_MAX72xx_Update(void);
 

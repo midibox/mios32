@@ -2,8 +2,17 @@
 
 ## MIDIbox NG V1.038
 
-This version contains no new features, but many corrections: MIDIbox NG runs more reliably.
+This version contains many corrections: MIDIbox NG runs more reliably.
 Existing patches can be used without changes.
+
+- new commands in the MIOS Terminal to operate the MIDIbox from the computer, e.g. to test a
+  patch before all buttons and encoders are connected. Enter "ai help" for an overview:
+  - "ai button button1" has the same effect as pressing the button with id=1. Add "press" or
+    "depress" to hold or release it. Buttons of a matrix: e.g. "ai button matrix1_5"
+  - "ai enc enc1 5" turns the encoder with id=1 by 5 steps, "ai enc enc1 -5" turns it back
+  - "ai button exit" opens and leaves the menu, soft1, soft2, ... are the buttons below the display
+  - "ai lcd" shows the content of the display. MBHP_CORE_LPC17 and MBHP_CORE_STM32: only the
+    first 80 characters of larger displays (MBHP_CORE_STM32F4: 320)
 
 - the MIDIbox could freeze in rare cases while it was doing two things at the same time,
   so that it had to be switched off and on again. This could happen if:

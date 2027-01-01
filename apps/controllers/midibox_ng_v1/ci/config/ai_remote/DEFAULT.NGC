@@ -1,0 +1,9 @@
+# Configuration of ci/tests/virtual/ai_remote.sh: elements operated by the "ai" commands
+RESET_HW
+LCD "%C@(1:1:1)AI TEST"
+ENC n=1 sr=2 pins=0:1 type=non_detented
+EVENT_ENC id=1 type=CC chn=1 cc=16 range=0:127 lcd_pos=1:1:2 label="Enc%3d"
+EVENT_BUTTON id=1 type=NoteOn chn=1 key=36 lcd_pos=1:11:2 label="Btn%3d"
+EVENT_BUTTON id=64 type=CC chn=2 cc=20 range=0:127 button_mode=Toggle lcd_pos=1:33:2 label="Tgl%3d"
+DIN_MATRIX n=2 rows=8 inverted_sel=0 sr_dout_sel1=3 sr_din1=3
+EVENT_BUTTON_MATRIX id=2 type=NoteOn chn=4 key=48
