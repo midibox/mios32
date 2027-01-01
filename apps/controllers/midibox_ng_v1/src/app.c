@@ -750,16 +750,19 @@ s32 TASK_MSD_FlagStrGet(char str[5])
 /////////////////////////////////////////////////////////////////////////////
 //! functions to access J16 semaphore
 //! see also mios32_config.h
+//! The USB mass storage driver accesses the SD Card from an interrupt, where a
+//! mutex can't be taken. Don't check msd_state instead: if it changes during an
+//! access, the mutex wouldn't be released
 /////////////////////////////////////////////////////////////////////////////
 void APP_J16SemaphoreTake(void)
 {
-  if( xJ16Semaphore != NULL && msd_state == MSD_DISABLED )
+  if( xJ16Semaphore != NULL && !xPortIsInsideInterrupt() )
     MUTEX_J16_TAKE;
 }
 
 void APP_J16SemaphoreGive(void)
 {
-  if( xJ16Semaphore != NULL && msd_state == MSD_DISABLED )
+  if( xJ16Semaphore != NULL && !xPortIsInsideInterrupt() )
     MUTEX_J16_GIVE;
 }
 
