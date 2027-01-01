@@ -349,7 +349,9 @@ initial values); settings like length stay.
 
 > Sounds good, store the session.
 
-`store`: saves the whole session (all patterns, mixer, songs) on the SD card.
+`store`: saves the four selected patterns, the current mixer map and the
+configuration of the session on the SD card. Changes in other patterns have to be
+stored before the pattern is switched.
 
 **24. Explain the settings**
 

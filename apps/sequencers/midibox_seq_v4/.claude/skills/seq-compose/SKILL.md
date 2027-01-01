@@ -135,8 +135,10 @@ values; percentages in steps of 5):
 6. **Report** in musical terms (key, rhythm, which steps, range) plus the
    commands' effect in one line, and offer `ai undo`. The user listens on
    the sequencer; start/stop (`play`, `stop`) only when asked.
-7. **Store** only when the user asks: `store` saves the whole session on
-   the SD card. Never use `saveas`, `new`, `delete`, `restore`, `reset`,
+7. **Store** only when the user asks: `store` saves the four selected
+   patterns, the current mixer map and the configuration of the session on
+   the SD card. Changes in other patterns have to be stored before the
+   pattern is switched. Never use `saveas`, `new`, `delete`, `restore`, `reset`,
    `sdcard_format`, `set ...` or the file browser.
 
 ## 4. Music on the MIDIbox SEQ V4
