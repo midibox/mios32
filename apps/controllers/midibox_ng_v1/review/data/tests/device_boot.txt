@@ -3,7 +3,7 @@ Build for MBHP_CORE_LPC17: <test-output>/device/boot/MBHP_CORE_LPC17/project.hex
   ok      board check: project.hex was built for MBHP_CORE_LPC17, the device is a MBHP_CORE_LPC17
   ok      upload of project.hex (exit code 0)
   ok      query after the upload: the core runs 'MIDIbox NG V1.038'
-Terminal output of 'help' (71 lines):
+Terminal output of 'help' (72 lines):
   | Welcome to MIDIbox NG V1.038!
   | Following commands are available:
   |   system:                           print system info
@@ -72,12 +72,13 @@ Terminal output of 'help' (71 lines):
   |   ngr <command>:                    directly executes a NGR command
   |   ngc <command>:                    directly executes a NGC command
   |   msd <on|off>:                     enables Mass Storage Device driver
+  |   ai help:                          commands for AI assistants, scripts and tests
   |   reset:                            resets the MIDIbox (!)
   |   help:                             this page
   |   exit:                             (telnet only) exits the terminal
   ok      help: sent (exit code 0)
   ok      help: 'Welcome to MIDIbox NG V1.038!'
-  ok      help: 69 commands listed, from 'system' to 'help'
+  ok      help: 70 commands listed, from 'system' to 'help'
 Terminal output of 'sdcard' (card data only, without serial number):
   | SD Card Informations
   | ====================

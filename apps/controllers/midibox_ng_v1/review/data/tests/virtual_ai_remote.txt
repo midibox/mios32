@@ -1,0 +1,54 @@
+  ok      each command is answered: 44 of 44 replies
+  ok      rejected before the SD card is checked
+  ok      all buttons and encoders are executed without timeout: 16 (expected: 16)
+  ok      button 1: note on and off, 2 times: 90247f 902400 90247f 902400 
+  ok      button 64 (toggle): on, off, on: b1147f b11400 b1147f 
+  ok      pin 43 of matrix 2: note on and off: 935a7f 935a00 
+  ok      encoder 1: 5 up, 2 down: b01001 b01002 b01003 b01004 b01005 b01004 b01003 
+  ok      executed in the same task as real buttons (Hooks MBNG_DIN_NotifyToggle: 10, IDLE SCS_DIN_NotifyToggle: 10, Hooks MBNG_MATRIX_NotifyToggle: 2, )
+main:
+  | AI TEST                                                                         
+  |                                                                                 
+  ok      main: same content as the display
+lcd1:
+  | AI TEST                                                                         
+  |           Btn127                                                                
+  ok      lcd1: same content as the display
+lcd2:
+  | AI TEST                                                                         
+  | Enc  3    Btn  0                Tgl127                                          
+  ok      lcd2: same content as the display
+menu:
+  | Config: DEFAULT    >                                                            
+  | Var. .NGR Snap Rout             Tgl127                                          
+  ok      menu: same content as the display
+menu2:
+  | Config: DEFAULT    ~                                                            
+  | .NGR Snap Rout OSC              Tgl127                                          
+  ok      menu2: same content as the display
+shl:
+  | Clk  BPM  DOUT MSD                                                              
+  | PLAY Auto Off  ----             Tgl127                                          
+  ok      shl: same content as the display
+page:
+  | Run  Sec. Val.                                                                  
+  |        0    0                   Tgl127                                          
+  ok      page: same content as the display
+back:
+  |                                                                                 
+  | Enc  3    Btn  0                Tgl127                                          
+  ok      back: same content as the display
+  ok      main page: text and values of the patch
+  ok      exit: the menu is open
+  ok      soft1, shift and menu encoder change the menu
+  ok      exit: main page again
+  task=MIDI_Hooks size=2400 used=752 free=1648
+  task=Hooks size=2400 used=392 free=2008
+  task=uIP size=2400 used=344 free=2056
+  task=IDLE size=2400 used=824 free=1576
+  heap size=12288 free=1816 min_free=784
+  #end ok
+  ok      stack: 4 tasks with valid values, heap
+  ok      ai button and ai enc list the names
+  ok      wrong parameters are rejected: 15 of 15
+  ok      no output line is longer than 99 characters: 87

@@ -11,7 +11,7 @@ MIDI OUT1: fc 90 24 7f 24 00
   ok      button 1: shown on the LCD ('Button #  1 127')
   ok      button 1: LED 1 on while pressed, off afterwards
   ok      MIDI IN1: received note C#2 switches LED 2 on
-Terminal output (149 lines), excerpt:
+Terminal output (150 lines), excerpt:
   | Welcome to MIDIbox NG V1.038!
   |   system:                           print system info
   |   help:                             this page
