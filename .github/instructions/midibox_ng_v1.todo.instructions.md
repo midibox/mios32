@@ -435,3 +435,31 @@ keep the IDs.
   (`xPortIsInsideInterrupt()`), where the USB mass storage driver accesses the SD card.
   Same code as in MIDIO128 V3. No RAM.
 - **Test:** `virtual/locks_msd`, the old firmware fails.
+
+## NG-TODO-12: ROUTER command doesn't accept "Off" and "All" as channel
+
+- **Status:** open, found by comparing the user manual with the code (2027-01-01), not
+  tried yet.
+- **Affected:** MIDIbox NG V1, all cores
+- **Background:** the user manual (`midibox_ng_manual_ngc.html`, ROUTER command) documents
+  `src_chn` and `dst_chn` with `0 or Off`, `1..16` and `17 or All`. `parseRouter()`
+  (`mbng_file_c.c`) only accepts numbers (`get_dec()`): with `Off` or `All` the line is
+  rejected with "ERROR: invalid source channel", and the router node isn't changed.
+  The terminal command `set router` accepts both names already (`midi_router.c`).
+  The documentation is kept (maintainer, 2027-01-01), the firmware has to be adapted.
+- **Proposal:**
+  - `parseRouter()`: check for `off` (-> 0) and `all` (-> 17) with `strcasecmp()` before
+    `get_dec()`, for both parameters. Numbers are still accepted, so that existing .NGC
+    files work like before.
+  - write the values as numbers like before when a patch is stored: such files can also be
+    loaded by older firmwares.
+  - correct the messages for `dst_port` and `dst_chn` on this occasion: they say "invalid
+    source port" and "invalid source channel".
+- **Cost:** some bytes of flash (not measured), no RAM.
+- **How to try:** load a patch with
+  `ROUTER n=1 src_port=USB1 src_chn=All dst_port=OUT1 dst_chn=All` and
+  `ROUTER n=2 src_port=USB1 src_chn=Off dst_port=OUT2 dst_chn=All`, enter `router` in the
+  MIOS Terminal and send notes to USB1.
+- **Done when:** `router` displays `all` and `off` for these nodes, the notes are only sent to
+  OUT1 with unchanged channel, numbers (0, 1..16, 17) still work, and invalid names are
+  still rejected with an error message. Checked by a test in `ci/tests/virtual`.
