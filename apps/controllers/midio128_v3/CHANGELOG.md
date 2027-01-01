@@ -1,5 +1,17 @@
 # MIDIO128 V3 Change Log
 
+## MIDIO128 V3.022
+
+- the MIDIbox could freeze, so that it had to be switched off and on again. This could happen if:
+  - OSC messages were received via Ethernet and forwarded to a MIDI port or recorded, while other
+    events were sent to an OSC port
+  - a command was received from the MIOS Terminal or from the File Browser of MIOS Studio at the
+    moment when a song was started or stopped
+  - the UDP monitor was enabled (`set udpmon`) while OSC messages were sent and received
+
+- OSC: if a received packet contains several messages, or SysEx, and the first part is answered via
+  OSC, the remaining parts are no longer lost
+
 ## MIDIO128 V3.021
 
 - Fixed issue where MIDI file player sent the first note before "All Notes Off" CCs

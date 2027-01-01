@@ -13,6 +13,10 @@ Existing patches can be used without changes.
   - OSC messages were received via Ethernet while MIDI events, buttons, encoders or scripts
     sent OSC messages. Please note: OSC messages which are received while a patch is
     loaded (less than a second) can be lost
+  - OSC messages were sent and received while the UDP monitor was enabled (set udpmon)
+
+- OSC: if a received packet contains several messages, and the first one is answered via
+  OSC, the remaining messages are no longer lost
 
 - the MIDIbox could crash if many elements forward to each other in a chain (fwd_id, radio
   groups, or EVENT_RECEIVER which emulates an encoder). This affected especially

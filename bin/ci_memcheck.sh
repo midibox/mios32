@@ -226,7 +226,9 @@ for APP_DIR in "${APP_DIRS[@]}"; do
         # a define can refer to another one, e.g. "(APP_BIG_STACK_SIZE)"
         my %def;
         while(<S>) { $def{$1} = $2 if /^#define\s+(\w+)\s+\(?(\w+)\)?\s*$/; }
-        # default of programming_models/traditional/main.c
+        # defaults of FreeRTOSConfig.h and main.c (programming_models/traditional) and uip_task.h
+        $def{MIOS32_MINIMAL_STACK_SIZE} //= 1024;
+        $def{UIP_TASK_STACK_SIZE} //= $def{MIOS32_MINIMAL_STACK_SIZE};
         $def{$_} //= $def{MIOS32_MINIMAL_STACK_SIZE} for qw(MIOS32_TASK_HOOKS_STACK_SIZE MIOS32_TASK_MIDI_HOOKS_STACK_SIZE);
         $size = $define;
         for( 1 .. 5 ) { $size = $def{$size} if defined $size && $size !~ /^\d+$/; }

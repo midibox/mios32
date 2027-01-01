@@ -128,9 +128,11 @@ s32 TERMINAL_Parse(mios32_midi_port_t port, char byte)
   if( byte == '\r' ) {
     // ignore
   } else if( byte == '\n' ) {
+    MUTEX_SDCARD_TAKE; // several commands access the SD Card: has to be taken before MIDIOUT
     MUTEX_MIDIOUT_TAKE;
     TERMINAL_ParseLine(line_buffer, MIOS32_MIDI_SendDebugMessage);
     MUTEX_MIDIOUT_GIVE;
+    MUTEX_SDCARD_GIVE;
     line_ix = 0;
     line_buffer[line_ix] = 0;
   } else if( line_ix < (STRING_MAX-1) ) {
@@ -159,11 +161,11 @@ s32 TERMINAL_ParseFilebrowser(mios32_midi_port_t port, char byte)
       MID_FILE_SetRecordMode(0);
     }
 
-    MUTEX_MIDIOUT_TAKE;
     MUTEX_SDCARD_TAKE;
+    MUTEX_MIDIOUT_TAKE;
     FILE_BrowserHandler(port, line_buffer);
-    MUTEX_SDCARD_GIVE;
     MUTEX_MIDIOUT_GIVE;
+    MUTEX_SDCARD_GIVE;
     line_ix = 0;
     line_buffer[line_ix] = 0;
   } else if( line_ix < (STRING_MAX-1) ) {

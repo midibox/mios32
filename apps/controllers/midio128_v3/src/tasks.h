@@ -33,6 +33,10 @@
 extern "C" {
 #endif
 
+// Order of the mutexes: SDCARD, MIDIOUT, UIP (modules/uip_task_standard), MIDIIN
+// A task which needs more than one has to take them in this order, otherwise two tasks can wait
+// for each other endlessly. E.g. the sequencer sends MIDI and OSC events while it holds SDCARD
+
 // this mutex should be used by all tasks which are accessing the SD Card
 #ifdef MIOS32_FAMILY_EMULATION
   extern void TASKS_SDCardSemaphoreTake(void);

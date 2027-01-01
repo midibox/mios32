@@ -29,7 +29,8 @@ GitHub CI runs the `compile` and `virtual` levels.
 ## MIOS32-TODO-1: static checks in the compile level
 
 - **Status:** in use for MIDIbox SEQ V4 and V4 Lite since 2026-12-19, for
-  MIDIbox NG since 2026-12-29. Open: the other applications.
+  MIDIbox NG since 2026-12-29, for MIDIO128 V3 since 2027-01-01. Open: the other
+  applications.
 - **Affected:** all applications with `ci/tests/compile`
 - **Done:** `bin/ci_static_check.sh` (behind
   `ci/tests/compile/static_check.sh`) builds the application and compares
@@ -202,21 +203,44 @@ GitHub CI runs the `compile` and `virtual` levels.
 
 ## MIOS32-TODO-7: received OSC messages which are answered via OSC
 
-- **Status:** open, found in the code (2026-12-31), not reproduced.
+- **Status:** done (2027-01-01), tested in the emulation and on MBHP_CORE_LPC17. LoopA
+  and MB909 aren't changed (decision of the maintainer).
 - **Affected:** applications with `modules/uip_task_standard`.
-- **Findings:**
-  1. `uip_buf` is used for received and sent packets. If a received OSC packet
-     contains several messages (bundle) or a SysEx string, and the first part is
-     answered via OSC, the answer overwrites the parts which aren't handled yet.
-     The fix needs a copy of the received data: RAM, ask the maintainer.
-  2. lock order: an application that takes MIDIOUT while it handles a received OSC
-     message, and sends OSC messages from other tasks, can freeze like MIDIbox NG
-     (NG-TODO-10). MIDIO128 V3, LoopA and MB909 have to be checked (MIDIbox SEQ V4 was
-     affected, too: fixed, SEQ-TODO-4). `UIP_TASK_MIDIOUT_BEFORE_UIP 1` solves it, but delays
-     the network, and MIDI OUT waits while packets are handled. Such a freeze can be
-     reproduced in the emulation: `ci/tests/virtual/osc.sh` of MIDIbox SEQ V4.
-- **Done when:** each application is checked, and a bundle of two messages which are
-  both answered works on hardware.
+- **Finding 1, lost messages:** `uip_buf` is used for received and sent packets. If a
+  received OSC packet contains several messages (bundle) or a SysEx string, and the
+  first part was answered via OSC, the answer overwrote the parts which weren't handled
+  yet. Only visible if the answer is longer than the part which has been read already,
+  e.g. a SysEx dump; short answers and single MIDI events did no harm.
+  - **Change:** `OSC_SERVER_SendPacket()` exchanges the answer with the received bytes at
+    the same place of `uip_buf` and exchanges them back after sending. The received
+    bytes are stored in the buffer of the caller meanwhile: no RAM needed. `packet` must
+    therefore be a buffer in RAM (it is for all callers). Effective for all applications
+    which use this module.
+- **Finding 2, freeze:** an application that takes MIDIOUT while it handles a received OSC
+  message (also done by `modules/midi_router`), and sends OSC messages from other tasks
+  with MIDIOUT taken, can freeze like MIDIbox NG (NG-TODO-10) and SEQ V4 (SEQ-TODO-4).
+  - **MIDIO128 V3:** reproduced, froze after 3 received messages in the emulation. Also
+    found: SDCARD and MIDIOUT (terminal against song start/stop), SDCARD and UIP
+    (recorder against note off events to OSC). Fixed in V3.022 with the order SDCARD,
+    MIDIOUT, UIP, MIDIIN, see `midio128_v3.instructions.md`.
+  - **UDP monitor:** prints with MIDIOUT while UIP is held. With `UIP_TASK_MIDIOUT_BEFORE_UIP`
+    MIDIOUT is now also taken before UIP by the sending task if the monitor is enabled
+    (not if `OSC_SERVER_SEND_BLOCKED` is defined: SEQ V4, V4 Lite).
+  - **LoopA, MB909:** not checked and not changed.
+- **Cost:** 88..120 bytes of flash, no RAM, 8 bytes of stack of the uIP task.
+- **Test:** `apps/controllers/midio128_v3/ci/tests/virtual/osc.sh` (fails with the old
+  code: freeze, wrong lock order, no answer).
+- **Results on hardware** (MBHP_CORE_LPC17, MIDIO128 V3):
+  - packets with 2, 4 and 20 SysEx commands (read patch block, ping, ...): the old
+    version only answered the first command, 0 of 60 packets were complete. New: 3582 of
+    3583 packets with 20 commands completely answered in the right order, 1 got no answer
+    at all (UDP, packet lost).
+  - 200 OSC messages and 200 USB MIDI events per second, forwarded to each other: 1600
+    of 1600 and 1598 of 1600 arrived (the receiver started a bit later than the sender),
+    no freeze. With 2 song starts/stops per second and terminal commands: no
+    freeze, all commands answered, 2.3 % of the received OSC messages lost (the uIP task
+    waits while the note off events are sent).
+  - The freeze of the old version was only reproduced in the emulation.
 
 ---
 
@@ -246,3 +270,19 @@ GitHub CI runs the `compile` and `virtual` levels.
   macros the same way when they are changed. The mutex must not be taken after LCD,
   SDCARD or UIP: `MIOS32_MIDI_Receive_Handler()` has to be called without them (the
   case in `programming_models/traditional`).
+
+---
+
+## MIOS32-TODO-9: MIDIO128 V3: SD card and Ethernet module share a SPI port without lock
+
+- **Status:** open, found in the code (2027-01-01), not reproduced.
+- **Affected:** MIDIO128 V3 on MBHP_CORE_STM32F4 and MBHP_CORE_STM32 with MBHP_ETH module
+  (ENC28J60). Not MBHP_CORE_LPC17 (own Ethernet controller). Other applications
+  without these macros have to be checked.
+- **Finding:** both devices are connected to J16 (SPI0). `MIOS32_SDCARD_MUTEX_TAKE/GIVE`
+  and `MIOS32_ENC28J60_MUTEX_TAKE/GIVE` aren't defined in `mios32_config.h`, so the uIP
+  task, which has a higher priority, can access the ENC28J60 in the middle of a SD card
+  transfer. Possible result: read or write errors on the SD card, or lost packets.
+- **Proposal:** a J16 mutex like in MIDIbox NG (`APP_J16SemaphoreTake()`). Cost: about 80
+  bytes of the FreeRTOS heap (ask the maintainer: RAM).
+- **Done when:** a MIDI file plays without errors while OSC messages are received.

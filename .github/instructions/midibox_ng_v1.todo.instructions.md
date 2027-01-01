@@ -410,4 +410,4 @@ keep the IDs.
   The new one returned all 36000 messages of a run with 1200 + 1200, and
   kept answering with scripts, snapshots and OSC messages at the same time.
 - **Cost:** 40 bytes of flash, no RAM.
-- **Open:** several messages in one OSC packet, other applications: MIOS32-TODO-7.
+- Several messages in one OSC packet, other applications: MIOS32-TODO-7 (fixed).

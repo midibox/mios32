@@ -148,7 +148,9 @@ and save memory.
   SDCARD; OSC senders take MIDIOUT, then UIP. Received OSC messages are handled
   with UIP taken: if the application takes MIDIOUT there, set
   `UIP_TASK_MIDIOUT_BEFORE_UIP 1` in its `mios32_config.h` (MIDIOUT is only taken if a
-  packet has been received). So don't send MIDI or print
+  packet has been received). If it takes another mutex there which is also held while
+  other tasks send (MIDIO128 V3: SDCARD), map it to `UIP_TASK_MUTEX_RECEIVE_TAKE/GIVE`.
+  MIDIO128 V3 uses the order SDCARD, MIDIOUT. So don't send MIDI or print
   debug messages with `MUTEX_MIDIOUT` while holding only SDCARD or UIP. Known
   violations are listed in the TODO files and wishlists of the applications.
 - Never take a mutex inside `portENTER_CRITICAL()`: take it first, then enter

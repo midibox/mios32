@@ -215,6 +215,7 @@ static void UIP_TASK_Handler(void *pvParameters)
     }
 
     if( packet_waiting ) {
+      UIP_TASK_MUTEX_RECEIVE_TAKE;
       UIP_TASK_MUTEX_MIDIOUT_TAKE;
     }
 #else
@@ -304,6 +305,7 @@ static void UIP_TASK_Handler(void *pvParameters)
 #if UIP_TASK_MIDIOUT_BEFORE_UIP
     if( packet_waiting ) {
       UIP_TASK_MUTEX_MIDIOUT_GIVE;
+      UIP_TASK_MUTEX_RECEIVE_GIVE;
     }
 #endif
 

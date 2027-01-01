@@ -44,6 +44,15 @@
 #endif
 
 
+// MIDIOUT has to be taken before MUTEX_UIP if a sent packet is printed by the UDP monitor.
+// Not done with OSC_SERVER_SEND_BLOCKED: the sending task must not wait for MIDIOUT there
+#if UIP_TASK_MIDIOUT_BEFORE_UIP && !defined(OSC_SERVER_SEND_BLOCKED)
+# define OSC_SERVER_MONITOR_TAKES_MIDIOUT 1
+#else
+# define OSC_SERVER_MONITOR_TAKES_MIDIOUT 0
+#endif
+
+
 /////////////////////////////////////////////////////////////////////////////
 // Local variables
 /////////////////////////////////////////////////////////////////////////////
@@ -326,6 +335,19 @@ s32 OSC_SERVER_AppCall(void)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Help function: exchanges the content of two buffers
+/////////////////////////////////////////////////////////////////////////////
+static void OSC_SERVER_SwapBuffers(u8 *a, u8 *b, u32 len)
+{
+  for(; len; --len) {
+    u8 tmp = *a;
+    *a++ = *b;
+    *b++ = tmp;
+  }
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // Called by OSC client to send an UDP datagram
 // To ensure proper mutex handling, functions inside the server have to
 /////////////////////////////////////////////////////////////////////////////
@@ -344,6 +366,14 @@ s32 OSC_SERVER_SendPacket(u8 con, u8 *packet, u32 len)
 #endif
     return -1; // connection not established
   }
+
+#if OSC_SERVER_MONITOR_TAKES_MIDIOUT
+  // the UDP monitor prints the packet while MUTEX_UIP is taken, MIDIOUT has to be taken before
+  u8 monitor_mutex = UIP_TASK_UDP_MonitorLevelGet() >= UDP_MONITOR_LEVEL_2_OSC_REC_AND_SEND;
+  if( monitor_mutex ) {
+    UIP_TASK_MUTEX_MIDIOUT_TAKE;
+  }
+#endif
 
   // take over exclusive access to UIP functions
 #ifdef OSC_SERVER_SEND_BLOCKED
@@ -393,8 +423,18 @@ s32 OSC_SERVER_SendPacket(u8 con, u8 *packet, u32 len)
     ESP8266_COM_SendUdpPacket(ip, port, packet, len);  
 #endif
   } else {
+    // Called while a received packet is handled (e.g. to answer it)? It's still in uip_buf, and
+    // the remaining messages of a bundle or bytes of a SysEx string haven't been parsed yet.
+    // uIP sends from the same place of uip_buf: exchange the contents, so that the received data
+    // is stored in the buffer of the caller meanwhile
+    u8 *uip_data = &uip_buf[UIP_LLH_LEN + UIP_IPUDPH_LEN];
+    u8 received_flags = uip_flags & UIP_NEWDATA;
+    if( received_flags ) {
+      OSC_SERVER_SwapBuffers(uip_data, packet, len);
+    }
+
     // store pointer and len in global variable, so that OSC_SERVER_AppCall() can take over
-    osc_send_packet = packet;
+    osc_send_packet = received_flags ? uip_data : packet; // (not copied by uip_send() if already at the right place)
     osc_send_len = len;
 
     // force processing for a connection
@@ -412,6 +452,12 @@ s32 OSC_SERVER_SendPacket(u8 con, u8 *packet, u32 len)
     // the packet has been sent: if we have been called while a received packet is handled,
     // uIP would send it again (to port 0) once OSC_SERVER_AppCall() returns
     uip_slen = 0;
+
+    // restore the received packet
+    if( received_flags ) {
+      OSC_SERVER_SwapBuffers(uip_data, packet, len);
+      uip_flags = received_flags; // for the next answer
+    }
   }
 
   // clear remote port again so that we accept packets sent from any port
@@ -419,6 +465,12 @@ s32 OSC_SERVER_SendPacket(u8 con, u8 *packet, u32 len)
 
   // release exclusive access to UIP functions
   MUTEX_UIP_GIVE;
+
+#if OSC_SERVER_MONITOR_TAKES_MIDIOUT
+  if( monitor_mutex ) {
+    UIP_TASK_MUTEX_MIDIOUT_GIVE;
+  }
+#endif
 
   return 0; // no error
 }
