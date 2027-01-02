@@ -64,9 +64,24 @@ Assistants: don't start an entry unless the maintainer asks. Format and rules: s
   in the file to all other slots, also of the next banks (existing `patch_buffer`, no additional RAM, 320 bytes of
   flash). `MBCV_PATCH_Store()` returns an error as long as "Create Files" is displayed ("store FAILED!").
 - **Limits:** a setting which is changed in the first 1 to 2 seconds after power-on, before the first patch is
-  written, gets into all patches of a new bank (as in the versions before). If the MIDIbox is switched off while a
-  bank is created, the file stays incomplete: it isn't created again (as before).
+  written, gets into all patches of a new bank (as in the versions before).
+  If the MIDIbox is switched off while a bank is created, the file stays incomplete (solved by CV-TODO-5).
 - **How to try:** delete a `MBCV_B<n>.V2`, restart the core, change values with the encoders while "Create Files" is
   displayed, then compare the patches in the file.
 - **Done when:** all 128 patches of a new bank are identical although values have been changed meanwhile (new check in
   `virtual/boot`, and on hardware).
+
+---
+
+## CV-TODO-5: incomplete patch banks are never completed
+
+- **Status:** done (2027-01-02, V2.001), tested in the emulation (`virtual/boot`, fails with the old code) and on a
+  MBHP_CORE_STM32F4 with a bank of 49 patches, also with a restart while it was completed.
+- **Affected:** all versions before, all cores
+- **Background:** if the MIDIbox is switched off while "Create Files" is displayed, the bank file contains less than 128
+  patches. The file was accepted after the next start, the missing patches couldn't be loaded.
+- **Solution:** `MBCV_FILE_B_NumPatchesInFile()` gets the number of patches from the size of the file.
+  `MBCV_FILE_CreateDefaultFiles()` adds the missing ones as copies of the last existing patch, normally a default patch.
+  The current settings can't be taken: patch A001 has already been loaded. 160 bytes of flash, no additional RAM.
+- **Limits:** if the last existing patch has been changed by the user, the added patches are copies of it.
+- **Done when:** the bank is complete after the start, and the existing patches haven't been changed.

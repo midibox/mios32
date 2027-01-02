@@ -46,7 +46,7 @@ Terminal output of 'help' (39 lines):
   ok      help: sent (exit code 0)
   ok      help: 'Welcome to MIDIboxCV V2.001!'
   ok      help: 36 commands listed, from 'system' to 'help'
-  ok      SD card is checked and missing files are created (3 s)
+  ok      SD card is checked and missing files are created (4 s)
 Terminal output of 'sdcard' (card data only, without serial number):
   | SD Card Informations
   | ====================

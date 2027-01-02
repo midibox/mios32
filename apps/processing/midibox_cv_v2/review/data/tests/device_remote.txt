@@ -4,10 +4,10 @@
   | task=MIDI_Hooks size=1500 used=932 free=568
   | task=Hooks size=1500 used=492 free=1008
   | task=1mS size=1500 used=116 free=1384
-  | task=1mS_LP size=1500 used=612 free=888
+  | task=1mS_LP size=1500 used=636 free=864
   | task=1mS_LP2 size=1500 used=660 free=840
-  | task=1mS_SD size=1500 used=836 free=664
-  | task=uIP size=1500 used=412 free=1088
+  | task=1mS_SD size=1500 used=812 free=688
+  | task=uIP size=1500 used=444 free=1056
   | heap size=13312 free=24 min_free=24
   ok      free stack of each task at least 128 bytes, free heap
   ok      SD card: same files before and after the test (270 entries)

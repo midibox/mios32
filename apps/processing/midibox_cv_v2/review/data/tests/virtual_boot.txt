@@ -11,14 +11,17 @@ LCD, main page:
   ok      the menu encoder isn't moved by the start (next patch): 'SD Card?            '
   ok      'Create Files' is displayed meanwhile
   ok      main page: DEFAULT, patch A001, CV1
-bank 4: 128 patches written from 6416.982 to 7077.533 ms
+bank 3 and 4: 136 patches written from 6416.822 to 7142.657 ms
   ok      a patch is stored while the files are created (at 6721 ms)
+  ok      patch C001 of the incomplete bank: not changed (CV1: MIDI channel 5)
+  ok      patch C128: added, default settings (CV1: MIDI channel 1)
   ok      patch D001: default settings (CV1: MIDI channel 1), not the ones changed meanwhile
   ok      patch D128: default settings (CV1: MIDI channel 1), not the ones changed meanwhile
-  ok      the sound engine never stops: max. 0.5 ms between two updates (normal: 0.4)
-  ok      SD card: never accessed in a critical section (12476 commands, 0 in a critical section)
+  ok      the sound engine never stops: max. 0.4 ms between two updates (normal: 0.4)
+  ok      SD card: never accessed in a critical section (13175 commands, 0 in a critical section)
   ok      MIDI IN1: the received note switches the gate of CV1 on and off
   ok      terminal: a command sent while the files are created is answered
   ok      terminal: 'help' answers with 'Welcome to MIDIboxCV V2.001!'
   ok      terminal: the help page lists the commands, from 'system' to 'help'
+  ok      SD card: MBCV_B3.V2 is complete
   ok      SD card: DEFAULT.CV2 and MBCV_B4.V2 created

@@ -127,17 +127,30 @@ s32 MBCV_FILE_CreateDefaultFiles(void)
   int first_bank = -1;
   int bank;
   for(bank=0; bank<MBCV_FILE_B_NUM_BANKS; ++bank) {
-    if( !MBCV_FILE_B_NumPatches(bank) ) {
-      // create new one
-      DEBUG_MSG("Creating MBCV_B%d.V2 file\n", bank+1);
-	  
-      if( (status=MBCV_FILE_B_Create(bank)) < 0 ) {
+    // less patches if the creation of the file has been interrupted, e.g. by power-off
+    int first_patch = MBCV_FILE_B_NumPatchesInFile(bank);
+
+    if( !first_patch || first_patch < MBCV_FILE_B_NumPatches(bank) ) {
+      status = 0;
+      if( first_patch ) {
+	// only add the missing patches, the existing ones aren't touched
+	DEBUG_MSG("Completing MBCV_B%d.V2 file\n", bank+1);
+      } else {
+	// create new one
+	DEBUG_MSG("Creating MBCV_B%d.V2 file\n", bank+1);
+	status = MBCV_FILE_B_Create(bank);
+      }
+
+      if( status < 0 ) {
 	DEBUG_MSG("Failed to create file! (status: %d)\n", status);
       } else {
 	int patch;
-	for(patch=0; patch<MBCV_FILE_B_NumPatches(bank); ++patch) {
+	for(patch=first_patch; patch<MBCV_FILE_B_NumPatches(bank); ++patch) {
 	  DEBUG_MSG("Creating MBCV_B%d.V2 patch %c%03d\n", bank+1, 'A'+bank, patch);
-	  if( first_bank >= 0 ) {
+	  if( first_patch ) {
+	    // normally a default patch. The current settings can't be taken: patch A001 has been loaded
+	    status = MBCV_FILE_B_PatchCopy(bank, first_patch-1, bank, patch);
+	  } else if( first_bank >= 0 ) {
 	    status = MBCV_FILE_B_PatchCopy(first_bank, 0, bank, patch);
 	  } else if( (status=MBCV_FILE_B_PatchWrite(bank, patch, 0)) >= 0 && (status=MBCV_FILE_B_Open(bank)) >= 0 ) {
 	    first_bank = bank; // the patch can be read now
