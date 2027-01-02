@@ -406,8 +406,15 @@ The bigger stacks proposed before (not required anymore):
 
 - **Status:** done (2027-01-02, V4.099), tested in the emulation
   (`ci/tests/virtual/manual.sh`, fails with the old code) and on a MBHP_CORE_STM32F4 (notes at all
-  channels, without measuring the outputs). The maintainer accepted that existing cabling has to be changed, the change log contains a table. The
-  voltages and gates still have to be measured with CV hardware.
+  channels). The maintainer accepted that existing cabling has to be changed, the change log contains a table.
+- **Measured (2027-01-02):** by the maintainer with an oscilloscope, V4+.099 on a MBHP_CORE_STM32F4 with MBHP_AOUT
+  (MAX525), gates and clocks at DOUT shift registers:
+  - channel 9..12 and 13..15 use the pairs 1/2, 3/4, 5/6, 7/8 with the expected voltages and gates; the
+    velocity gate is on with velocity 108 and off with 96 (channel 12)
+  - clock outputs: 48 Hz at 120 BPM, ca. 2 ms pulses, no pulses after stop; start/stop follows the sequencer
+  - a track at port CV1 with a pattern change every second: pitch and gate without errors. The same patterns at
+    USB1: 85 notes with 40 pattern changes, distance 498..502 ms, no note missing or hanging
+  - not measured: port CV2..CV4, channel 16 (DOUT triggers), other AOUT modules, LPC17, V4 Lite
 - **Affected:** V4 and V4+; V4 Lite compiles the same `seq_cv.c`
 - **Background:** the comment in `SEQ_CV_SendPackage()` (`core/seq_cv.c`) and the user manual
   describe pin pairs: channel 9..12 = CV OUT 1/2, 3/4, 5/6, 7/8 (note/velocity), channel 13..15 =
