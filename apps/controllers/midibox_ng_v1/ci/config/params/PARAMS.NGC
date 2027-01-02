@@ -10,6 +10,12 @@ ROUTER n=3 src_port=IN2 src_chn=5   dst_port=OUT1 dst_chn=6
 ROUTER n=4 src_port=IN2 src_chn=0   dst_port=OUT1 dst_chn=17
 ROUTER n=5 src_port=IN2 src_chn=17  dst_port=OUT1 dst_chn=off
 
+# MIDI clock: only the output USB2, slave mode (NG-TODO-18), the LCD displays the tempo
+MidiClkOutPorts 01000000000000000000
+BPM_Preset 87
+BPM_Mode 2
+EVENT_LED id=24 fwd_to_lcd=1 lcd_pos=1:16:2 label="%T"
+
 # quotes inside a label
 EVENT_LED id=21 fwd_to_lcd=1 lcd_pos=1:1:1 label="This is a 'Test'!" type=CC chn=16 cc=21
 EVENT_LED id=22 fwd_to_lcd=1 lcd_pos=1:1:2 label='Also a "Test"!' type=CC chn=16 cc=22
@@ -32,7 +38,7 @@ EVENT_BUTTON_MATRIX id=2 type=Stop ports=1000100000000000
 EVENT_RECEIVER id=31 type=CC chn=2 cc=31 range=0:127 ports=0000100000000000 fwd_id=SENDER:31
 EVENT_SENDER id=31 type=Start ports=1000100000000000
 # a Cont received by the MIDI clock input is forwarded as before, and not sent back (port USB1: see mbng_seq.c)
-MidiClkInPorts 0000100000000000
+MidiClkInPorts 00001000000000000000
 EVENT_RECEIVER id=32 type=Cont ports=1000100000000000 fwd_id=SENDER:32
 EVENT_SENDER id=32 type=CC chn=1 cc=32 range=0:127 ports=1000100000000000
 

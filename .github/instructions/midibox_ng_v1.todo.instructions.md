@@ -522,14 +522,14 @@ keep the IDs.
 
 ## NG-TODO-18: MidiClkInPorts and MidiClkOutPorts aren't stored
 
-- **Status:** open, found by the test of NG-TODO-12..17 (2027-01-02).
+- **Status:** done (2027-01-02, V1.038), tested in the emulation (`virtual/params`) and on a
+  MBHP_CORE_STM32F4.
 - **Affected:** MIDIbox NG V1, all cores
-- **Background:** `MBNG_FILE_C_Write_Hlp()` (`mbng_file_c.c`) doesn't write `MidiClkInPorts` and
-  `MidiClkOutPorts`. After a patch has been stored (menu or terminal command `save`) and loaded
-  again, no input receives the MIDI clock, and all outputs send it (default values).
-- **Proposal:** write both lines with the format of the parser (20 digits, first digit: USB1).
-  Check on this occasion if other parameters of the parser are missing in the writer.
-- **Cost:** some bytes of flash (not measured), no RAM.
-- **How to try:** load a patch with both lines, `save TEST2`, `load TEST2`, enter `router`.
-- **Done when:** the ports are the same after loading the stored patch. Remove the workaround
-  (`set mclk_in`) in `ci/tests/virtual/params.sh`.
+- **Background:** `MBNG_FILE_C_Write_Hlp()` (`mbng_file_c.c`) didn't write `MidiClkInPorts`,
+  `MidiClkOutPorts`, `BPM_Preset` and `BPM_Mode`. After a patch had been stored and loaded again,
+  no input received the MIDI clock; the others kept the previous values until the restart, then
+  all outputs sent the clock, with 120 BPM in auto mode.
+- **Solution:** all four are written. All parameters of the parser have been compared with the writer:
+  only `secondary_value` and `TokenizedNgr` are missing, both by intention (see the comments).
+- `RESET_HW` still only resets the clock inputs: a patch without `MidiClkOutPorts`, `BPM_Preset` or
+  `BPM_Mode` takes over the values of the patch loaded before.

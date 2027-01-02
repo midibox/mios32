@@ -117,6 +117,10 @@ Existing patches can normally be used without changes, see the notes below ("Ple
 - .NGC: conditions such as if_equal support values up to 4095. Larger values are reported as an error
   in the MIOS Terminal now, and the element isn't created. Before, it was created with a wrong value
 
+- when a patch was stored by MIDIbox NG (menu or terminal command "save"), the settings MidiClkInPorts,
+  MidiClkOutPorts, BPM_Preset and BPM_Mode got lost. They are stored now. If you have stored a patch
+  with an older version, please check if these lines are missing in the .NGC file
+
 - the DecSnapshot function reaches snapshot 0 now. Before, it stopped at snapshot 1
 
 - snapshots: loading or saving a snapshot in the menu could get into conflict with other
