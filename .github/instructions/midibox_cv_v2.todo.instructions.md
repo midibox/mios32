@@ -1,6 +1,6 @@
 ---
 applyTo: "apps/processing/midibox_cv_v2/**"
-description: "Open TODOs of MIDIbox CV V2: checks which still have to be done on hardware"
+description: "TODOs of MIDIbox CV V2: results of the checks on hardware"
 ---
 
 # MIDIbox CV V2: open TODOs
@@ -12,12 +12,16 @@ Assistants: don't start an entry unless the maintainer asks. Format and rules: s
 
 ## CV-TODO-1: measure the clock outputs with an oscilloscope
 
-- **Status:** open (postponed by the maintainer, 2027-01-01)
+- **Status:** done (2027-01-02, V2.001), measured by the maintainer on a MBHP_CORE_STM32F4.
+- **Result:** 48 Hz at 120 BPM with `set update_rate 1`, `5` and `10`, as in the emulation. Pulse width 2 ms with `5`,
+  1.8 to 2 ms with `1` and `10`. All 7 clock outputs send the same frequency (same default divider). The start/stop
+  output was seen too; stopping and starting the clock was not tested.
 - **Affected:** V2.001, all cores
 - **Background:** the internal clock ran with 300 instead of 120 BPM, and the pulses were too short or missing (update
   rate 500 Hz). Fixed in V2.001, only tested in the emulation (`virtual/engine`: 48.1 Hz, 2.0 ms).
 - **How to try:** with `hwcfg/standard/MBCV_HW.CV2` (`CLK_DOUT_SR 2`) clock 1 is available at output D6 of the second DOUT
-  shift register, start/stop at D7. Start the clock (main page: `soft1`, the display shows STOP), 120 BPM. Repeat it with
+  shift register, start/stop at D7. The clock runs after power-on
+  (main page: the display shows STOP, `soft1` stops it), 120 BPM. Repeat it with
   `set update_rate 1`, `5` (default) and `10` in the MIOS terminal.
 - **Done when:** the scope shows the frequency and pulse width of the emulation with each update rate.
 
@@ -25,7 +29,13 @@ Assistants: don't start an entry unless the maintainer asks. Format and rules: s
 
 ## CV-TODO-2: check the CV and gate outputs
 
-- **Status:** open (postponed by the maintainer, 2027-01-01)
+- **Status:** done (2027-01-02, V2.001), measured by the maintainer on a MBHP_CORE_STM32F4 with MBHP_AOUT (MAX525).
+- **Result:** CV1 follows the notes with 1 V per octave (notes 24, 36, 48, 60, 72 = 2 to 6 V), the gate is at D7 of
+  `GATE_CV_DOUT_SR`. Five patch changes during a held note interrupt neither the gate nor the voltage.
+  Not measured: the voltages of CV2 to CV8, other AOUT modules, other cores, turning encoders while notes are played.
+- **Note for tests:** in the default patch all 8 channels receive MIDI channel 1, so a note switches all gates. A new note
+  while another one is held switches the gate off for one update cycle (0.4 ms at the default rate): this is intended
+  (retrigger).
 - **Affected:** V2.001, all cores
 - **Background:** the code for the AOUT modules wasn't changed in V2.001, but it was only tested up to the gate outputs
   in the emulation (Renode has no AOUT module).
