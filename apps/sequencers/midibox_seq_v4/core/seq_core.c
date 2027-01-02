@@ -505,6 +505,12 @@ s32 SEQ_CORE_Handler(void)
       // in all other cases, we only generate a single tick (realtime play)
       u32 add_bpm_ticks = 0;
       if( bpm_tick_prefetch_req > bpm_tick ) {
+	// song mode: the patterns requested by SEQ_SONG_NextPos() have to be loaded before the ticks are generated,
+	// otherwise the first step of the new measure would still be taken from the previous patterns
+	// (if the SD Card is still in use: loaded by SEQ_TASK_Period1mS())
+	if( SEQ_SONG_ActiveGet() )
+	  SEQ_PATTERN_Handler(20); // mS (within the pattern switch margin)
+
 	add_bpm_ticks = bpm_tick_prefetch_req - bpm_tick;
       }
       // invalidate request before a new one will be generated (e.g. via SEQ_SONG_NextPos())
@@ -578,6 +584,10 @@ s32 SEQ_CORE_Handler(void)
 	      }
 	      
 	      SEQ_SONG_NextPos();
+
+	      // patterns will be loaded with the next tick. Don't process it in this run: loading blocks all
+	      // tasks with lower priority, the events of this tick have to be sent before (MIDI, CV and USB buffer)
+	      again = 0;
 	    }
 	  } else {
 	    if( seq_core_options.SYNCHED_PATTERN_CHANGE &&

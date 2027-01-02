@@ -2,17 +2,17 @@
 
 A compact MIDI step sequencer of the MIDIbox platform without LCD: 2 sequences of 8 tracks, played and recorded with 16 GP buttons and LEDs, built from the MIDIbox SEQ V4 core for the LPC1769, STM32F103 and STM32F407 core modules.
 
-Measured 2027-01-02, commit `c816f880` (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `f2e66b5f`: **3 newer commit(s), may be outdated** (`make gen_review_all`)
+Measured 2027-01-02, commit `c816f880` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `f2e66b5f`: **3 newer commit(s), may be outdated** (`make gen_review_all`)
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
 | ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 9s |
-| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 7s, 3 of 3 checks ok |
+| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 8s, 3 of 3 checks ok |
 | ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, button/LED matrix, terminal command, SD card auto-format, steps set with GP buttons, PLAY, MIDI clock and notes | 24s, 14 of 14 checks ok |
 | ✅ passed | `virtual/osc` | virtual prototype: OSC and MIDI received while the sequencer sends OSC and MIDI, order of the locks | 22s, 6 of 6 checks ok |
-| ✅ passed | `virtual/backup` | virtual prototype: terminal command backup, stack use | 31s, 3 of 3 checks ok |
+| ✅ passed | `virtual/backup` | virtual prototype: terminal command backup, stack use | 30s, 3 of 3 checks ok |
 | ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 21s, 7 of 7 checks ok |
 | ✅ passed | `virtual/ai_remote` | - | additional test, 23s, 9 of 9 checks ok |
 
@@ -97,7 +97,7 @@ Terminal output of 'help' (50 lines):
   |   help:           this page
   ok      terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4L'
   ok      terminal: the help page lists the commands, from 'system' to 'help'
-  ok      SD card: initial session created by the auto-format before the buttons are pressed (after 10493 ms, expected < 11000)
+  ok      SD card: initial session created by the auto-format before the buttons are pressed (after 10776 ms, expected < 11000)
   | QuickSelLength 4 8 16 24 32 64 128 256
   | QuickSelLoopLength 4 8 12 16 16 32 32 32
   | QuickSelLoopLoop 1 5 9 13 1 1 17 25
@@ -115,11 +115,11 @@ Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step
 
 ```text
 Locks taken while another one was held (<held> <taken>: count):
-  MIDIOUT MIDIIN: 48
-  MIDIOUT SDCard: 1
+  MIDIOUT MIDIIN: 50
+  MIDIOUT SDCard: 2
   MIDIOUT UIP: 171
-  UIP MIDIIN: 48
-  ok      OSC messages received: 302, forwarded to OUT1: 302
+  UIP MIDIIN: 50
+  ok      OSC messages received: 306, forwarded to OUT1: 306
   ok      OSC packets sent after this: 60
   ok      the test covers MIDIOUT -> UIP and MIDIOUT -> MIDIIN
   ok      UIP is never held when MIDIOUT is taken

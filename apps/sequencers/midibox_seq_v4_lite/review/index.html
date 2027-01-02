@@ -30,15 +30,15 @@
 <body>
 <h1>MIDIbox SEQ V4 Lite - Review</h1>
 <p>A compact MIDI step sequencer of the MIDIbox platform without LCD: 2 sequences of 8 tracks, played and recorded with 16 GP buttons and LEDs, built from the MIDIbox SEQ V4 core for the LPC1769, STM32F103 and STM32F407 core modules.</p>
-<p>Measured 2027-01-02, commit <code>c816f880</code> (<code>make gen_review</code>) · ⚠️ AI part 2027-01-01, commit <code>f2e66b5f</code>: <strong>3 newer commit(s), may be outdated</strong> (<code>make gen_review_all</code>)</p>
+<p>Measured 2027-01-02, commit <code>c816f880</code> + uncommitted changes (<code>make gen_review</code>) · ⚠️ AI part 2027-01-01, commit <code>f2e66b5f</code>: <strong>3 newer commit(s), may be outdated</strong> (<code>make gen_review_all</code>)</p>
 <h2>Checklist</h2>
 <table>
 <tr><th>Result</th><th>Test</th><th>Checks</th><th>Note</th></tr>
 <tr><td>✅ passed</td><td><code>compile/memcheck</code></td><td>builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate</td><td>9s</td></tr>
-<tr><td>✅ passed</td><td><code>compile/static_check</code></td><td>each compiler warning of the make output against the baseline; new warnings fail</td><td>7s, 3 of 3 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>compile/static_check</code></td><td>each compiler warning of the make output against the baseline; new warnings fail</td><td>8s, 3 of 3 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>virtual/boot</code></td><td>virtual prototype (Renode): boot, button/LED matrix, terminal command, SD card auto-format, steps set with GP buttons, PLAY, MIDI clock and notes</td><td>24s, 14 of 14 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>virtual/osc</code></td><td>virtual prototype: OSC and MIDI received while the sequencer sends OSC and MIDI, order of the locks</td><td>22s, 6 of 6 checks ok</td></tr>
-<tr><td>✅ passed</td><td><code>virtual/backup</code></td><td>virtual prototype: terminal command backup, stack use</td><td>31s, 3 of 3 checks ok</td></tr>
+<tr><td>✅ passed</td><td><code>virtual/backup</code></td><td>virtual prototype: terminal command backup, stack use</td><td>30s, 3 of 3 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>device/boot</code></td><td>physical device (MIOS Studio): upload, boot message, terminal command</td><td>21s, 7 of 7 checks ok</td></tr>
 <tr><td>✅ passed</td><td><code>virtual/ai_remote</code></td><td>-</td><td>additional test, 23s, 9 of 9 checks ok</td></tr>
 </table>
@@ -110,7 +110,7 @@ Terminal output of 'help' (50 lines):
   |   help:           this page
   ok      terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4L'
   ok      terminal: the help page lists the commands, from 'system' to 'help'
-  ok      SD card: initial session created by the auto-format before the buttons are pressed (after 10493 ms, expected &lt; 11000)
+  ok      SD card: initial session created by the auto-format before the buttons are pressed (after 10776 ms, expected &lt; 11000)
   | QuickSelLength 4 8 16 24 32 64 128 256
   | QuickSelLoopLength 4 8 12 16 16 32 32 32
   | QuickSelLoopLoop 1 5 9 13 1 1 17 25
@@ -123,11 +123,11 @@ Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step
 </details>
 <details><summary>Output of <code>virtual/osc</code>: passed</summary>
 <pre><code>Locks taken while another one was held (&lt;held&gt; &lt;taken&gt;: count):
-  MIDIOUT MIDIIN: 48
-  MIDIOUT SDCard: 1
+  MIDIOUT MIDIIN: 50
+  MIDIOUT SDCard: 2
   MIDIOUT UIP: 171
-  UIP MIDIIN: 48
-  ok      OSC messages received: 302, forwarded to OUT1: 302
+  UIP MIDIIN: 50
+  ok      OSC messages received: 306, forwarded to OUT1: 306
   ok      OSC packets sent after this: 60
   ok      the test covers MIDIOUT -&gt; UIP and MIDIOUT -&gt; MIDIIN
   ok      UIP is never held when MIDIOUT is taken

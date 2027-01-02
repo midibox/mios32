@@ -78,8 +78,8 @@ STATE = [("song_num", 1), ("song_pos", 1), ("song_loop_ctr", 1), ("song_loop_ctr
          ("seq_pattern", 8)] + [("trk%d" % (t + 1), 1) for t in range(16)]
 
 
-def song_bytes(song):
-    steps = list(SONGS[song])
+def song_bytes(song, steps=None):
+    steps = list(steps or SONGS[song])
     return b"".join(steps + [step(END)] * (128 - len(steps)))
 
 
@@ -97,10 +97,11 @@ def bank_file(group):
     return out
 
 
-def song_file():
+def song_file(song_1=None):
+    """song_1: steps of the first song, if it should be replaced"""
     out = struct.pack("<10s20sHH", b"MBSEQV4_S", b"Test".ljust(20), len(SONGS), 20 + 128 * 8)
     for n in range(len(SONGS)):
-        out += b"Song".ljust(19) + bytes([GUIDE_TRACKS.get(n, 0)]) + song_bytes(n)
+        out += b"Song".ljust(19) + bytes([GUIDE_TRACKS.get(n, 0)]) + song_bytes(n, song_1 if n == 0 else None)
     return out
 
 

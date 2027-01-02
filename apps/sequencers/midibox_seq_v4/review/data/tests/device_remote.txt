@@ -1,8 +1,8 @@
   ok      the core runs 'MIDIbox SEQ V4+.099'
   ok      each of the 168 commands is answered with ok: 168
   ok      111 buttons and encoders are executed without timeout
-  | task=MIDI_Hooks size=2100 used=1052 free=1048
-  | task=Hooks size=2100 used=228 free=1872
+  | task=MIDI_Hooks size=2100 used=1020 free=1080
+  | task=Hooks size=2100 used=220 free=1880
   | task=MIDI size=2100 used=1132 free=968
   | task=Period1mS size=2100 used=164 free=1936
   | task=Period1mS_LP size=1400 used=1168 free=232
