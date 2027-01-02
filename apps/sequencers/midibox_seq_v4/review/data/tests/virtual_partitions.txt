@@ -1,0 +1,19 @@
+  ok            18 configurations found in layer_config[]
+  ok      Note    64  16    8   layers/steps/instruments: parameters 16 64 1 / 8 64 1 triggers
+  ok      Note   128   8    8   layers/steps/instruments: parameters 8 128 1 / 8 128 1 triggers
+  ok      Note   256   4    8   layers/steps/instruments: parameters 4 256 1 / 8 256 1 triggers
+  ok      Chord   64  16    8   layers/steps/instruments: parameters 16 64 1 / 8 64 1 triggers
+  ok      Chord  128   8    8   layers/steps/instruments: parameters 8 128 1 / 8 128 1 triggers
+  ok      Chord  256   4    8   layers/steps/instruments: parameters 4 256 1 / 8 256 1 triggers
+  ok       CC     64  16    8   layers/steps/instruments: parameters 16 64 1 / 8 64 1 triggers
+  ok       CC    128   8    8   layers/steps/instruments: parameters 8 128 1 / 8 128 1 triggers
+  ok       CC    256   4    8   layers/steps/instruments: parameters 4 256 1 / 8 256 1 triggers
+  ok      Drum  (4*16/2*64) 16  layers/steps/instruments: parameters 4 16 16 / 2 64 16 triggers
+  ok      Drum  (64/2*64) 16    layers/steps/instruments: parameters 1 64 16 / 2 64 16 triggers
+  ok      Drum  (2*32/128) 16   layers/steps/instruments: parameters 2 32 16 / 1 128 16 triggers
+  ok      Drum  (128/2*128) 8   layers/steps/instruments: parameters 1 128 8 / 2 128 8 triggers
+  ok      Drum  (2*64/2*128) 8  layers/steps/instruments: parameters 2 64 8 / 2 128 8 triggers
+  ok      Drum  (2*64/256) 8    layers/steps/instruments: parameters 2 64 8 / 1 256 8 triggers
+  ok      Drum  (64/64) 16      layers/steps/instruments: parameters 1 64 16 / 1 64 16 triggers
+  ok      Drum  (128/128) 8     layers/steps/instruments: parameters 1 128 8 / 1 128 8 triggers
+  ok      Drum  (256/256) 4     layers/steps/instruments: parameters 1 256 4 / 1 256 4 triggers

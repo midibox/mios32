@@ -1129,7 +1129,7 @@ typedef struct {
 static const ai_fx_key_t ai_fx_keys[] = {
   { "echo",             SEQ_CC_ECHO_REPEATS,          0x40, AI_FX_BOOL_INV, 0, 1 },
   { "echo_repeats",     SEQ_CC_ECHO_REPEATS,          0x3f, AI_FX_NUM,      0, 15 },
-  { "echo_delay",       SEQ_CC_ECHO_DELAY,            0xff, AI_FX_DELAY,    0, 22 },
+  { "echo_delay",       SEQ_CC_ECHO_DELAY,            0xff, AI_FX_DELAY,    0, SEQ_CORE_NUM_ECHO_DELAY_VALUES-1 },
   { "echo_vel",         SEQ_CC_ECHO_VELOCITY,         0xff, AI_FX_PCT5,     0, 200 },
   { "echo_fb_vel",      SEQ_CC_ECHO_FB_VELOCITY,      0xff, AI_FX_PCT5,     0, 200 },
   { "echo_fb_note",     SEQ_CC_ECHO_FB_NOTE,          0xff, AI_FX_FBNOTE, -24, 24 },
@@ -1763,7 +1763,7 @@ static s32 ai_list(void *_output_function, char **brkt)
     }
   } else if( what && strcmp(what, "delays") == 0 ) {
     // in the order of the FX ECHO page
-    for(i=0; i<=22; ++i) {
+    for(i=0; i<SEQ_CORE_NUM_ECHO_DELAY_VALUES; ++i) {
       u8 value = SEQ_CORE_Echo_MapUserToInternal(i);
       out("echo_delay=%s", ai_echo_delay_name(buffer, value));
     }

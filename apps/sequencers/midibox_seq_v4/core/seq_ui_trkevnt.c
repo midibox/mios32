@@ -124,6 +124,9 @@ static u8 selected_drum_par_layer = 0;
 static u8 edit_cc_number;
 static u8 edit_layer_type;
 
+// the layers have to fit into the memory of a track:
+//   par_layers * par_steps * instruments   <= SEQ_PAR_MAX_BYTES (1024)
+//   trg_layers * trg_steps/8 * instruments <= SEQ_TRG_MAX_BYTES (256)
 static const layer_config_t layer_config[] = {
   //      mode           par_layers  par_steps  trg_layers  trg_steps  instruments
   { SEQ_EVENT_MODE_Note,    16,          64,        8,          64,      1 },
@@ -136,8 +139,6 @@ static const layer_config_t layer_config[] = {
   { SEQ_EVENT_MODE_CC,       8,         128,        8,         128,      1 },
   { SEQ_EVENT_MODE_CC,       4,         256,        8,         256,      1 },
   { SEQ_EVENT_MODE_Drum,     4,          16,        2,          64,     16 },
-  { SEQ_EVENT_MODE_Drum,     4,          16,        2,         128,     16 },
-  { SEQ_EVENT_MODE_Drum,     4,          16,        1,         256,     16 },
   { SEQ_EVENT_MODE_Drum,     1,          64,        2,          64,     16 },
   { SEQ_EVENT_MODE_Drum,     2,          32,        1,         128,     16 },
   { SEQ_EVENT_MODE_Drum,     1,         128,        2,         128,      8 },

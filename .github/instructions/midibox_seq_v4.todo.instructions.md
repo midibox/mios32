@@ -366,7 +366,13 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-10: uploaded presets and session files aren't loaded automatically
 
-- **Status:** open, found by reading the code (2027-01-01), not tried yet.
+- **Status:** done (2027-01-02, V4.099), tested in the emulation
+  (`ci/tests/virtual/upload.sh`, fails with the old code) and on a MBHP_CORE_STM32F4
+  (also while the sequencer plays). Both proposals are implemented. In addition the numbers of the current patterns, song and mixer map are kept when
+  `MBSEQ_C.V4` is loaded: their content isn't loaded, so that the current patterns could have been
+  stored at the wrong place. Files named `MBSEQ_C.V4` or `MBSEQ_G.V4` in the root directory are
+  ignored now, before they loaded the file of the session. Stack: `TASK_MIDI_Hooks` uses 1052 bytes
+  (emulation), not more than an upload of `MBSEQ_HW.V4`.
 - **Affected:** MIDIbox SEQ V4 and V4 Lite, all cores
 - **Background:** after an upload with the MIOS Filebrowser `TERMINAL_BrowserUploadCallback()`
   (`core/seq_terminal.c`) loads some configuration files again. It compares the complete path
@@ -398,7 +404,10 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-11: CV note channels 10..15 use overlapping CV and gate pairs
 
-- **Status:** open, found by comparing the manual with the code (2027-01-01), not tried yet.
+- **Status:** done (2027-01-02, V4.099), tested in the emulation
+  (`ci/tests/virtual/manual.sh`, fails with the old code) and on a MBHP_CORE_STM32F4 (notes at all
+  channels, without measuring the outputs). The maintainer accepted that existing cabling has to be changed, the change log contains a table. The
+  voltages and gates still have to be measured with CV hardware.
 - **Affected:** V4 and V4+; V4 Lite compiles the same `seq_cv.c`
 - **Background:** the comment in `SEQ_CV_SendPackage()` (`core/seq_cv.c`) and the user manual
   describe pin pairs: channel 9..12 = CV OUT 1/2, 3/4, 5/6, 7/8 (note/velocity), channel 13..15 =
@@ -426,7 +435,8 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-12: the groove page shows the sync mode inverted
 
-- **Status:** open, found by comparing the manual with the code (2027-01-01), not tried yet.
+- **Status:** done (2027-01-02, V4.099), tested in the emulation
+  (`ci/tests/virtual/manual.sh`, fails with the old code) and on a MBHP_CORE_STM32F4.
 - **Affected:** V4 and V4+ (V4 Lite has no such page)
 - **Background:** the page shows `RefS` if `sync_to_track` is set, otherwise `Trk.`
   (`LCD_Handler()` in `core/seq_ui_trkgrv.c`). `core/seq_core.c` does the opposite: with
@@ -444,7 +454,9 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-13: echo delay "Rnd2" can't be selected
 
-- **Status:** open, found by comparing the manual with the code (2027-01-01), not tried yet.
+- **Status:** done (2027-01-02, V4.099), tested in the emulation
+  (`ci/tests/virtual/manual.sh`, fails with the old code) and on a MBHP_CORE_STM32F4. The
+  limit is derived from `SEQ_CORE_NUM_ECHO_DELAY_VALUES` (`seq_core.h`).
 - **Affected:** V4 and V4+ (V4 Lite has no such page)
 - **Background:** `delay_value_map[]` (`core/seq_core.c`) has 23 entries, the last one (22) is
   `Rnd2`. The Echo page limits the value to 0..21 (`ITEM_DELAY` in `core/seq_ui_fx_echo.c`), so that
@@ -460,7 +472,10 @@ The bigger stacks proposed before (not required anymore):
 
 ## SEQ-TODO-14: two drum partitionings need more trigger memory than available
 
-- **Status:** open, found by comparing the manual with the code (2027-01-01), not tried yet.
+- **Status:** done (2027-01-02, V4.099): the maintainer decided to remove both entries. Tested in the
+  emulation (`ci/tests/virtual/partitions.sh`, fails with the old code) and on a
+  MBHP_CORE_STM32F4 (drum configurations). Stored patterns aren't affected: the number of a configuration isn't stored, and a track never had one of these
+  partitionings.
 - **Affected:** V4 and V4+ (V4 Lite has no such page)
 - **Background:** `layer_config[]` (`core/seq_ui_trkevnt.c`) contains two drum configurations with
   16 instruments which need 512 bytes for the triggers, `SEQ_TRG_MAX_BYTES` is 256:

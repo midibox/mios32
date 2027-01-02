@@ -178,6 +178,9 @@ Button and LED wiring is configured at runtime from `MBSEQ_HW.V4`
   - The terminal waits max. 500 ms for the end of the function: no MIDI is
     received meanwhile. Longer functions answer `done=0`; a MIDI file export
     locks MIDIOUT, all answers come after it (`--timeout`).
+- Uploads with the MIOS Filebrowser: `TERMINAL_BrowserUploadCallback()` (`core/seq_terminal.c`)
+  loads the changed configuration file again, in `TASK_MIDI_Hooks` with MIDIOUT and SDCARD taken. It
+  has to be extended for a new configuration file (`ci/tests/virtual/upload.sh`).
 - V4 Lite: `TASK_MIDI_Hooks` has only 1400 bytes on the LPC1769 and STM32F103. The `ai` commands use up to
   1024 (measured in the emulation; floating point adds about 140 bytes on the
   STM32F4). Print long lines from `AI_LINE_BUFFER` instead of a local array, once

@@ -1,0 +1,18 @@
+  ok      /PRESETS/TRKLABEL.V4P: SEQ_FILE_PRESETS_Load
+  ok      number of labels (presets info 0x0D 0x08 0x10 0x00 -> 0x03 0x08 0x10 0x00)
+  ok      MBSEQ_G.V4 of the session: SEQ_FILE_G_Load
+  ok      the new groove is active: 0x0B
+  ok      MBSEQ_G.V4 of another session: not loaded
+  ok      the groove hasn't changed: 0x0B
+  ok      MBSEQ_G.V4 in the root directory: not loaded
+  ok      the groove hasn't changed: 0x0B
+  ok      MBSEQ_C.V4 of the session, lower case: SEQ_FILE_C_Load
+  ok      the new tempo is active: preset_bpm=133.0
+  ok      the selected patterns haven't changed
+  ok      MBSEQ_BM.V4 of the session: SEQ_FILE_BM_Load
+  ok      /MBSEQ_BM.V4: SEQ_FILE_BM_Load
+  ok      /MBSEQ_GC.V4: SEQ_FILE_GC_Load
+  ok      /PRESETS/A: not loaded
+  ok      /MBSEQ_HW.V4: SEQ_FILE_HW_Load
+task=MIDI_Hooks size=2100 used=1052 free=1048
+  ok      help is answered

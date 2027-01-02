@@ -13,6 +13,38 @@
 - new terminal commands to control the MIDIbox in tests: `ai button` and `ai enc` press buttons and
   turn encoders, `ai lcd` prints the content of the display, `ai stack` the memory use of the tasks
 
+- **CV outputs, please check your cabling:** notes at MIDI channel 10, 11, 12, 14 and 15 of the ports
+  CV1..CV4 use other CV and gate outputs than before. Now each channel has its own pair of outputs,
+  as described in the user manual. Before, the pairs overlapped, so that two tracks at neighbouring
+  channels (e.g. 9 and 10) disturbed each other:
+
+  | MIDI channel | CV and gate outputs before | CV and gate outputs now |
+  |---|---|---|
+  | 9 (note/velocity), 13 (velocity/note) | 1 and 2 | 1 and 2 (no change) |
+  | 10 (note/velocity), 14 (velocity/note) | 2 and 3 | **3 and 4** |
+  | 11 (note/velocity), 15 (velocity/note) | 3 and 4 | **5 and 6** |
+  | 12 (note/velocity) | 4 and 5 | **7 and 8** |
+
+  If you use one of these channels: plug the cables into the new outputs, or select another channel
+  for the track. The channels 1..8 and 16 haven't changed. This also applies to MBSEQ V4 Lite.
+
+- files which are uploaded with the MIOS Studio Filebrowser are taken over without a reset now: the
+  lists of names in the PRESETS folder, and the files MBSEQ_C.V4 (settings), MBSEQ_G.V4 (grooves) and
+  MBSEQ_BM.V4 (bookmarks) of the current session. Before, this only worked for the files in the main
+  folder of the SD Card. Please note: an uploaded MBSEQ_C.V4 replaces the current settings, e.g. tempo
+  and MIDI ports, also while the sequencer is running. The selected patterns, song and mixer map
+  don't change
+
+- Groove page: the "Sync" item displayed the wrong setting. Now "Trk." is displayed if the groove
+  follows the steps of the track, and "RefS" if it follows the global reference step. Your patterns
+  sound the same as before
+
+- Echo page: the delay "Rnd2" can be selected
+
+- Event page: removed the two drum configurations `(4*16/2*128) 16` and `(4*16/256) 16`. They never
+  worked, because their triggers need twice the memory of a track: only 64 steps or only the first drum
+  could be used. Please use `(4*16/2*64) 16` instead. Your stored patterns aren't affected
+
 - MBSEQ V4 Lite: sessions are created with the right quick selections for the track length. Before,
   all eight quick selections were "1" if such a session was opened with MIDIbox SEQ V4. To correct
   an existing session, enter these values in its MBSEQ_C.V4 file:

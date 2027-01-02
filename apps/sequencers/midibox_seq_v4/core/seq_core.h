@@ -238,6 +238,9 @@ extern s32 SEQ_CORE_Handler(void);
 
 extern s32 SEQ_CORE_FTS_GetScaleAndRoot(u8 track, u8 step, u8 instrument, seq_cc_trk_t *tcc, u8 *scale, u8 *root_selection, u8 *root);
 
+// number of delay values which can be selected in the Echo page
+#define SEQ_CORE_NUM_ECHO_DELAY_VALUES 23
+
 extern const char *SEQ_CORE_Echo_GetDelayModeName(u8 delay_mode);
 extern u8 SEQ_CORE_Echo_MapUserToInternal(u8 user_value);
 extern u8 SEQ_CORE_Echo_MapInternalToUser(u8 internal_value);

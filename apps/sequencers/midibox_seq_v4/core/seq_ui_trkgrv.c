@@ -402,7 +402,7 @@ static s32 LCD_Handler(u8 high_prio)
   if( ui_selected_item == ITEM_GROOVE_SYNC && ui_cursor_flash ) {
     SEQ_LCD_PrintSpaces(4);
   } else {
-    SEQ_LCD_PrintString(sync_to_track ? "RefS" : "Trk.");
+    SEQ_LCD_PrintString(sync_to_track ? "Trk." : "RefS");
   }
 
   ///////////////////////////////////////////////////////////////////////////

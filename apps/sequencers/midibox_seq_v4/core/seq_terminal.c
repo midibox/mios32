@@ -246,28 +246,50 @@ s32 TERMINAL_ParseFilebrowser(mios32_midi_port_t port, char byte)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+// help function for the auto-load function: returns the name of a file which is
+// located in the directory of the current session ("/SESSIONS/<name>/<file>")
+// returns NULL if the file is located somewhere else
+/////////////////////////////////////////////////////////////////////////////
+static char *get_session_file(char *filename)
+{
+  size_t path_len = strlen(SEQ_FILE_SESSION_PATH);
+  size_t name_len = strlen(seq_file_session_name);
+
+  if( strncasecmp(filename, SEQ_FILE_SESSION_PATH, path_len) != 0 || filename[path_len] != '/' )
+    return NULL;
+  filename += path_len + 1;
+
+  if( strncasecmp(filename, seq_file_session_name, name_len) != 0 || filename[name_len] != '/' )
+    return NULL;
+
+  return filename + name_len + 1;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 //! For the auto-load function
 /////////////////////////////////////////////////////////////////////////////
 static s32 TERMINAL_BrowserUploadCallback(char *filename)
 {
   if( filename ) {
     size_t len = strlen(filename);
+    char *session_file = get_session_file(filename); // NULL if not in the current session
 
     // check for various filenames
     uploading_file = UPLOADING_FILE_NONE;
     if( strcasecmp(filename, "/mbseq_hw.v4") == 0 )
       uploading_file = UPLOADING_FILE_HW;
-    if( strcasecmp(filename, "/mbseq_hw.v4l") == 0 )
+    else if( strcasecmp(filename, "/mbseq_hw.v4l") == 0 )
       uploading_file = UPLOADING_FILE_HW;
-    else if( strcasecmp(filename, "/mbseq_c.v4") == 0 )
+    else if( session_file && strcasecmp(session_file, "mbseq_c.v4") == 0 )
       uploading_file = UPLOADING_FILE_C;
     else if( strcasecmp(filename, "/mbseq_gc.v4") == 0 )
       uploading_file = UPLOADING_FILE_GC;
-    else if( strcasecmp(filename, "/mbseq_g.v4") == 0 )
+    else if( session_file && strcasecmp(session_file, "mbseq_g.v4") == 0 )
       uploading_file = UPLOADING_FILE_G;
-    else if( strcasecmp(filename, "/mbseq_bm.v4") == 0 )
+    else if( strcasecmp(filename, "/mbseq_bm.v4") == 0 || (session_file && strcasecmp(session_file, "mbseq_bm.v4") == 0) )
       uploading_file = UPLOADING_FILE_BM;
-    else if( strcasecmp(filename, "/presets/") == 0 &&
+    else if( strncasecmp(filename, "/presets/", 9) == 0 && len >= (9+4) &&
 	     filename[len-4] == '.' &&
 	     (filename[len-3] == 'v' || filename[len-3] == 'V') &&
 	     (filename[len-2] == '4') &&
@@ -286,7 +308,20 @@ static s32 TERMINAL_BrowserUploadCallback(char *filename)
 
     case UPLOADING_FILE_C: {
       DEBUG_MSG("AUTOLOAD 'MBSEQ_C.V4'\n");
+
+      // the file also contains the last selected patterns, song and mixer map: keep the
+      // current numbers, because their content isn't loaded here. Otherwise the content
+      // of the current patterns could be stored at the wrong place.
+      seq_pattern_t prev_pattern[SEQ_CORE_NUM_GROUPS];
+      memcpy(prev_pattern, seq_pattern, sizeof(prev_pattern));
+      u8 prev_song = SEQ_SONG_NumGet();
+      u8 prev_mixer_map = SEQ_MIXER_NumGet();
+
       SEQ_FILE_C_Load(seq_file_session_name);
+
+      memcpy(seq_pattern, prev_pattern, sizeof(prev_pattern));
+      SEQ_SONG_NumSet(prev_song);
+      SEQ_MIXER_NumSet(prev_mixer_map);
     } break;
 
     case UPLOADING_FILE_GC: {
