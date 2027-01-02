@@ -1,0 +1,10 @@
+# Configuration of ci/tests/virtual/params.sh: lines which have to be rejected (the line numbers are checked)
+RESET_HW
+ROUTER n=1 src_port=IN1 src_chn=foo dst_port=OUT1 dst_chn=All
+ROUTER n=2 src_port=IN1 src_chn=18 dst_port=OUT1 dst_chn=1
+ROUTER n=3 src_port=IN1 src_chn=1 dst_port=OUT1 dst_chn=-1
+EVENT_AIN id=1 type=CC chn=16 cc=1 ain_sensor_mode=Foo
+EVENT_RECEIVER id=10 type=PitchBend chn=10 if_equal=4096 fwd_id=SENDER:10
+EVENT_RECEIVER id=11 type=PitchBend chn=11 if_equal=BUTTON:1:4096 fwd_id=SENDER:11
+EVENT_SENDER id=10 type=CC chn=1 cc=10 if_less=16383
+EVENT_SENDER id=11 type=CC chn=1 cc=11 if_less=4095

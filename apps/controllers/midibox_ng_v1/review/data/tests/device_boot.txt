@@ -136,6 +136,6 @@ Terminal output of 'sdcard' (card data only, without serial number):
   | - Reserved4: 1
   | --------------------
   | 
-  | ... root directory: 265 entries
+  | ... root directory: 270 entries
   ok      sdcard: card registers shown (CID and CSD)
   ok      query: the core still answers after sdcard

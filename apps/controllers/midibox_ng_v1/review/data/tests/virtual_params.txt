@@ -1,0 +1,46 @@
+  | Patch 'PARAMS' loaded from SD Card!
+  | Patch 'PARAMS2' stored on SD Card!
+  | [MBNG_FILE_C:3] ERROR: invalid source channel for ROUTER n=1 ... src_chn=foo (0..17, Off or All)
+  | [MBNG_FILE_C:4] ERROR: invalid source channel for ROUTER n=2 ... src_chn=18 (0..17, Off or All)
+  | [MBNG_FILE_C:5] ERROR: invalid destination channel for ROUTER n=3 ... dst_chn=-1 (0..17, Off or All)
+  | [MBNG_FILE_C:6] ERROR: invalid ain_sensor_mode in EVENT_AIN ... ain_sensor_mode=Foo
+  | [MBNG_FILE_C:7] ERROR: invalid value in EVENT_RECEIVER ... if_equal=4096 (expect 0..4095)
+  | [MBNG_FILE_C:8] ERROR: expecting valid value in EVENT_RECEIVER ... if_equal=BUTTON (0..4095)
+  | [MBNG_FILE_C:9] ERROR: invalid value in EVENT_SENDER ... if_less=16383 (expect 0..4095)
+  | Patch 'PARERR' loaded from SD Card!
+  | Patch 'PARAMS2' loaded from SD Card!
+  |   set kb <1|2> debug <on|off>:      enables/disables debug mode (not stored in EEPROM)
+  ok      PARAMS: all lines accepted
+  ok      PARAMS: label with single quotes on the LCD
+  ok      PARAMS: label with double quotes on the LCD
+  ok      PARAMS: label without quotes around it: label=a'b"c
+  ok      PARAMS: router, channel names and numbers: 90:30:7f 94:31:7f 95:31:7f
+  ok      PARAMS: Start sent once per press, both values forwarded: fa b0:1e:7f b0:1e:00
+  ok      PARAMS: Stop, Cont (toggle, 2 times), Clock, Stop of the matrix: fc fb fb f8 fc
+  ok      PARAMS: Start of a sender, received Cont forwarded as CC, not sent back: fc fa fb b0:20:00
+  ok      PARAMS: if_equal=4095: b0:0a:7f
+  ok      PARAMS: if_equal=BUTTON:1:4095, button released: fa b0:1e:7f
+  ok      PARAMS: if_equal=BUTTON:1:4095, button pressed: b0:0b:01
+  ok      PARAMS: ain_sensor_mode of AIN, AINSER and AIN: None None NoteOnOff 
+  ok      PARAMS: DecSnapshot 2 -> 1, 0, 0: b0:06:01 b0:06:00 b0:06:00
+  ok      stored and loaded again: label with single quotes on the LCD
+  ok      stored and loaded again: label with double quotes on the LCD
+  ok      stored and loaded again: label without quotes around it: label=a'b"c
+  ok      stored and loaded again: router, channel names and numbers: 90:30:7f 94:31:7f 95:31:7f
+  ok      stored and loaded again: Start sent once per press, both values forwarded: fa b0:1e:7f b0:1e:00
+  ok      stored and loaded again: Stop, Cont (toggle, 2 times), Clock, Stop of the matrix: fc fb fb f8 fc
+  ok      stored and loaded again: Start of a sender, received Cont forwarded as CC, not sent back: fc fa fb b0:20:00
+  ok      stored and loaded again: if_equal=4095: b0:0a:7f
+  ok      stored and loaded again: if_equal=BUTTON:1:4095, button released: fa b0:1e:7f
+  ok      stored and loaded again: if_equal=BUTTON:1:4095, button pressed: b0:0b:01
+  ok      stored and loaded again: ain_sensor_mode of AIN, AINSER and AIN: None None NoteOnOff 
+  ok      stored and loaded again: DecSnapshot 2 -> 1, 0, 0: b0:06:01 b0:06:00 b0:06:00
+  ok      PARERR: line 3 is rejected: invalid source channel
+  ok      PARERR: line 4 is rejected: invalid source channel
+  ok      PARERR: line 5 is rejected: invalid destination channel
+  ok      PARERR: line 6 is rejected: invalid ain_sensor_mode
+  ok      PARERR: line 7 is rejected: invalid value
+  ok      PARERR: line 8 is rejected: expecting valid value
+  ok      PARERR: line 9 is rejected: invalid value
+  ok      PARERR: if_less=4095 is accepted (no error in line 10)
+  ok      terminal: 'help' is answered afterwards

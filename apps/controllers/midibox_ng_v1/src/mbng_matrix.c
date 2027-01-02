@@ -931,6 +931,10 @@ s32 MBNG_MATRIX_NotifyToggle(u8 matrix, u32 pin, u32 pin_value)
     u8 depressed = pin_value ? 1 : 0;
     item.value = depressed ? item.min : item.max;
 
+    // Clock, Start, Stop, Cont: only sent when the button is pressed (value and forwarding as usual)
+    if( depressed && MBNG_EVENT_TypeIsRealtime(item.flags.type) )
+      item.enabled_ports = 0;
+
     if( MBNG_EVENT_NotifySendValue(&item) == 2 )
       break; // stop has been requested
   } while( continue_ix );

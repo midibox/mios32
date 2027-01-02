@@ -61,6 +61,9 @@ typedef enum {
   MBNG_EVENT_TYPE_CONT,
 } mbng_event_type_t;
 
+// Clock, Start, Stop, Cont: single byte without value
+#define MBNG_EVENT_TypeIsRealtime(type) ((type) >= MBNG_EVENT_TYPE_CLOCK && (type) <= MBNG_EVENT_TYPE_CONT)
+
 typedef enum {
   MBNG_EVENT_IF_COND_NONE = 0,
   MBNG_EVENT_IF_COND_EQ,
@@ -342,9 +345,11 @@ typedef union {
   struct {
     u32 condition:4;
     u32 hw_id:16;
-    u32 value:12; // TODO: find way to define a 14bit value
+    u32 value:12; // 0..MBNG_EVENT_COND_VALUE_MAX
   };
 } mbng_event_cond_t;
+
+#define MBNG_EVENT_COND_VALUE_MAX 4095
 
 
 typedef union {
@@ -481,7 +486,7 @@ extern mbng_event_button_mode_t MBNG_EVENT_ItemButtonModeFromStrGet(char *button
 extern const char *MBNG_EVENT_ItemAinModeStrGet(mbng_event_item_t *item);
 extern mbng_event_ain_mode_t MBNG_EVENT_ItemAinModeFromStrGet(char *ain_mode);
 extern const char *MBNG_EVENT_ItemAinSensorModeStrGet(mbng_event_item_t *item);
-extern mbng_event_ain_sensor_mode_t MBNG_EVENT_ItemAinSensorModeFromStrGet(char *ain_sensor_mode);
+extern s32 MBNG_EVENT_ItemAinSensorModeFromStrGet(char *ain_sensor_mode);
 extern const char *MBNG_EVENT_ItemEncModeStrGet(mbng_event_enc_mode_t enc_mode);
 extern mbng_event_enc_mode_t MBNG_EVENT_ItemEncModeFromStrGet(char *enc_mode);
 extern const char *MBNG_EVENT_ItemEncSpeedModeStrGet(mbng_event_item_t *item);

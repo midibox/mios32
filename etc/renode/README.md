@@ -44,6 +44,13 @@ The SD card gets the image `RENODE_SDCARD`, or by default a new, empty
 FAT16 image made by `bin/mkfatimg.py`. Renode works on a copy, the image
 isn't changed.
 
+Limitation of the UART model: a byte which is received while the firmware
+sends at the same UART can get lost (seen on 2027-01-02 with a MIDI router which
+echoed the terminal commands; probably the 16-bit write to the data register is
+done as read and write, and the read takes the received byte). Real hardware has
+separate registers. In a test use different ports, or wait until the
+output has been sent.
+
 ## Writing a test
 
 A test is `<app>/ci/tests/virtual/<name>.sh` (see

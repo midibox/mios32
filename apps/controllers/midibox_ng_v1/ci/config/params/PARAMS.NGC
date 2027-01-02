@@ -1,0 +1,48 @@
+# Configuration of ci/tests/virtual/params.sh: parameters as documented in the user manual (NG-TODO-12..17)
+# This file has to be loaded without error message
+RESET_HW
+LCD "%C"
+
+# names and numbers for the channels (IN2, so that the terminal commands at IN1 are not forwarded)
+ROUTER n=1 src_port=IN2 src_chn=All dst_port=OUT1 dst_chn=aLL
+ROUTER n=2 src_port=IN2 src_chn=Off dst_port=OUT1 dst_chn=3
+ROUTER n=3 src_port=IN2 src_chn=5   dst_port=OUT1 dst_chn=6
+ROUTER n=4 src_port=IN2 src_chn=0   dst_port=OUT1 dst_chn=17
+ROUTER n=5 src_port=IN2 src_chn=17  dst_port=OUT1 dst_chn=off
+
+# quotes inside a label
+EVENT_LED id=21 fwd_to_lcd=1 lcd_pos=1:1:1 label="This is a 'Test'!" type=CC chn=16 cc=21
+EVENT_LED id=22 fwd_to_lcd=1 lcd_pos=1:1:2 label='Also a "Test"!' type=CC chn=16 cc=22
+EVENT_BUTTON id=8 type=Meta meta=RunStop button_mode=OnOnly fwd_id=SENDER:23
+EVENT_SENDER id=23 type=SysEx stream="0xf0 0x7d ^label 0xf7" ports=1000100000000000 label=a'b"c
+
+# both sensor modes
+EVENT_AIN    id=1 type=CC chn=16 cc=1 ain_sensor_mode=None
+EVENT_AINSER id=1 type=CC chn=16 cc=2 ain_sensor_mode=none
+EVENT_AIN    id=2 type=NoteOn chn=16 key=3 ain_sensor_mode=NoteOnOff
+
+# Start, Stop, Cont and Clock: button, toggle button, inverted button, matrix, sender
+DIN_MATRIX n=2 rows=8 inverted_sel=0 sr_dout_sel1=3 sr_din1=3
+EVENT_BUTTON id=1 type=Start range=0:4095 fwd_id=SENDER:30 ports=1000100000000000
+EVENT_SENDER id=30 type=CC chn=1 cc=30 range=0:127 ports=1000100000000000
+EVENT_BUTTON id=2 type=Stop ports=1000100000000000
+EVENT_BUTTON id=3 type=Cont ports=1000100000000000 button_mode=Toggle
+EVENT_BUTTON id=4 type=Clock ports=1000100000000000 range=127:0
+EVENT_BUTTON_MATRIX id=2 type=Stop ports=1000100000000000
+EVENT_RECEIVER id=31 type=CC chn=2 cc=31 range=0:127 ports=0000100000000000 fwd_id=SENDER:31
+EVENT_SENDER id=31 type=Start ports=1000100000000000
+# a Cont received by the MIDI clock input is forwarded as before, and not sent back (port USB1: see mbng_seq.c)
+MidiClkInPorts 0000100000000000
+EVENT_RECEIVER id=32 type=Cont ports=1000100000000000 fwd_id=SENDER:32
+EVENT_SENDER id=32 type=CC chn=1 cc=32 range=0:127 ports=1000100000000000
+
+# conditions: largest value
+EVENT_RECEIVER id=10 type=PitchBend chn=10 range=0:16383 ports=0000100000000000 if_equal=4095 fwd_id=SENDER:10
+EVENT_SENDER   id=10 type=CC chn=1 cc=10 range=0:127 ports=1000100000000000
+EVENT_RECEIVER id=11 type=PitchBend chn=11 range=0:16383 ports=0000100000000000 if_equal=BUTTON:1:4095 fwd_id=SENDER:11
+EVENT_SENDER   id=11 type=CC chn=1 cc=11 range=0:127 ports=1000100000000000
+
+# snapshots: the selected number is forwarded
+EVENT_BUTTON id=5 type=Meta meta=SetSnapshot range=2:2 button_mode=OnOnly
+EVENT_BUTTON id=6 type=Meta meta=DecSnapshot button_mode=OnOnly fwd_id=SENDER:6
+EVENT_SENDER id=6 type=CC chn=1 cc=6 range=0:127 ports=1000100000000000

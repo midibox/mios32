@@ -391,20 +391,20 @@ static char *getQuotedString(char **brkt)
 
   value_str = *brkt;
   {
-    int quote_started = 0;
+    char quote = 0; // the string ends with the same quote, so that it can contain the other one
 
     char *search_str = *brkt;
     for(; *search_str != 0 && (*search_str == ' ' || *search_str == '\t'); ++search_str);
 
     if( *search_str == '\'' || *search_str == '"' ) {
-      quote_started = 1;
+      quote = *search_str;
       ++search_str;
     }
 
     value_str = search_str;
 
-    if( quote_started ) {
-      for(; *search_str != 0 && *search_str != '\'' && *search_str != '\"'; ++search_str);
+    if( quote ) {
+      for(; *search_str != 0 && *search_str != quote; ++search_str);
     } else {
       for(; *search_str != 0 && *search_str != ' ' && *search_str != '\t'; ++search_str);
     }
@@ -586,9 +586,9 @@ s32 parseEvent(u32 line, char *cmd, char *brkt)
 
       int value;
       if( (value=get_dec(values_str)) >= 0 ) {
-	if( value >= 16384 ) {
+	if( value > MBNG_EVENT_COND_VALUE_MAX ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-	  DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: invalid value in EVENT_%s ... %s=%s (expect 0..%d)\n", line, event, parameter, value_str, 16383);
+	  DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: invalid value in EVENT_%s ... %s=%s (expect 0..%d)\n", line, event, parameter, value_str, MBNG_EVENT_COND_VALUE_MAX);
 #endif
 	  return -1;
 	}
@@ -614,9 +614,9 @@ s32 parseEvent(u32 line, char *cmd, char *brkt)
 	}
 
 	if( !(values_str = strtok_r(NULL, separator_colon, &brkt_local)) ||
-	    (value=get_dec(values_str)) < 0  || value >= 16384 ) {
+	    (value=get_dec(values_str)) < 0  || value > MBNG_EVENT_COND_VALUE_MAX ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-	  DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: expecting valid value in EVENT_%s ... %s=%s (0..%d)\n", line, event, parameter, value_str, 16383);
+	  DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: expecting valid value in EVENT_%s ... %s=%s (0..%d)\n", line, event, parameter, value_str, MBNG_EVENT_COND_VALUE_MAX);
 #endif
 	  return -1;
 	}
@@ -1332,8 +1332,8 @@ s32 parseEvent(u32 line, char *cmd, char *brkt)
 
     ////////////////////////////////////////////////////////////////////////////////////////////////
     } else if( strcasecmp(parameter, "ain_sensor_mode") == 0 ) {
-      mbng_event_ain_sensor_mode_t ain_sensor_mode = MBNG_EVENT_ItemAinSensorModeFromStrGet(value_str);
-      if( ain_sensor_mode == MBNG_EVENT_AIN_SENSOR_MODE_NONE ) {
+      s32 ain_sensor_mode = MBNG_EVENT_ItemAinSensorModeFromStrGet(value_str);
+      if( ain_sensor_mode < 0 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
 	DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: invalid ain_sensor_mode in EVENT_%s ... %s=%s\n", line, event, parameter, value_str);
 #endif
@@ -3414,6 +3414,23 @@ s32 parseSrio(u32 line, char *cmd, char *brkt)
 
 
 /////////////////////////////////////////////////////////////////////////////
+//! help function which parses a MIDI channel of the router
+//! \returns 0 (off), 1..16, 17 (all)
+//! \returns <0 if channel is invalid
+/////////////////////////////////////////////////////////////////////////////
+static s32 parseRouterChn(char *value_str)
+{
+  if( strcasecmp(value_str, "off") == 0 )
+    return 0;
+  if( strcasecmp(value_str, "all") == 0 )
+    return 17;
+
+  s32 chn = get_dec(value_str);
+  return (chn <= 17) ? chn : -1;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 //! help function which parses ROUTER definitions
 //! \returns >= 0 if command is valid
 //! \returns <0 if command is invalid
@@ -3452,9 +3469,9 @@ s32 parseRouter(u32 line, char *cmd, char *brkt)
 
     ////////////////////////////////////////////////////////////////////////////////////////////////
     } else if( strcasecmp(parameter, "src_chn") == 0 ) {
-      if( (src_chn=get_dec(value_str)) < 0 || src_chn > 17 ) {
+      if( (src_chn=parseRouterChn(value_str)) < 0 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-	DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: invalid source channel for %s n=%d ... %s=%s (0..17)\n", line, cmd, num, parameter, value_str);
+	DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: invalid source channel for %s n=%d ... %s=%s (0..17, Off or All)\n", line, cmd, num, parameter, value_str);
 #endif
 	return -1; // invalid parameter
       }
@@ -3463,16 +3480,16 @@ s32 parseRouter(u32 line, char *cmd, char *brkt)
     } else if( strcasecmp(parameter, "dst_port") == 0 ) {
       if( (dst_port = parseMidiOutPort(value_str)) < 0 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-	DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: invalid source port for %s n=%d ... %s=%s (0x00..0xff)\n", line, cmd, num, parameter, value_str);
+	DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: invalid destination port for %s n=%d ... %s=%s (0x00..0xff)\n", line, cmd, num, parameter, value_str);
 #endif
 	return -1; // invalid parameter
       }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////
     } else if( strcasecmp(parameter, "dst_chn") == 0 ) {
-      if( (dst_chn=get_dec(value_str)) < 0 || dst_chn > 17 ) {
+      if( (dst_chn=parseRouterChn(value_str)) < 0 ) {
 #if DEBUG_VERBOSE_LEVEL >= 1
-	DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: invalid source channel for %s n=%d ... %s=%s (0..17)\n", line, cmd, num, parameter, value_str);
+	DEBUG_MSG("[MBNG_FILE_C:%d] ERROR: invalid destination channel for %s n=%d ... %s=%s (0..17, Off or All)\n", line, cmd, num, parameter, value_str);
 #endif
 	return -1; // invalid parameter
       }
@@ -4402,7 +4419,9 @@ static s32 MBNG_FILE_C_Write_Hlp(u8 write_to_file)
       FLUSH_BUFFER;
 
       if( item.label && strlen(item.label) ) {
-	sprintf(line_buffer, "  label=\"%s\"", item.label);
+	// the quote has to differ from the quotes inside the label (both types: only possible without spaces)
+	const char *quote = !strchr(item.label, '"') ? "\"" : (!strchr(item.label, '\'') ? "'" : "");
+	sprintf(line_buffer, "  label=%s%s%s", quote, item.label, quote);
 	FLUSH_BUFFER;
       }
 
