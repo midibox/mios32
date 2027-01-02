@@ -2,18 +2,18 @@
 
 A MIDI to CV interface with a built-in sound engine: eight CV channels with gates, each with voice, arpeggiator, bassline sequencer, two LFOs and two envelopes, plus clock outputs, scopes, patch banks on an SD card, a control surface and OSC; it runs on the STM32F407, LPC1769 and STM32F103 core modules.
 
-Measured 2027-01-01, commit `bd41c6f5` + uncommitted changes (`make gen_review`) · AI part 2027-01-01, commit `bd41c6f5`
+Measured 2027-01-02, commit `ee486d61` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `bd41c6f5`: **2 newer commit(s), may be outdated** (`make gen_review_all`)
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
-| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 12s |
+| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 11s |
 | ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 7s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | boots and creates missing patch banks without stopping the sound engine; display, gate, terminal | 160s, 11 of 11 checks ok |
-| ✅ passed | `virtual/engine` | tempo and pulses of the clock output, patches of all banks, MIDI port switches, encoders, wrong configuration lines | 119s, 10 of 10 checks ok |
-| ✅ passed | `virtual/midiout` | parameter dump, encoders and terminal at the same port: nothing mixed, nothing lost | 38s, 6 of 6 checks ok |
-| ✅ passed | `virtual/ai_remote` | terminal commands ai button, enc, lcd, stack: same effect and same display as by hand | 40s, 29 of 29 checks ok |
+| ✅ passed | `virtual/boot` | boots and creates missing patch banks without stopping the sound engine; display, gate, terminal | 227s, 14 of 14 checks ok |
+| ✅ passed | `virtual/engine` | tempo and pulses of the clock output, patches of all banks, MIDI port switches, encoders, wrong configuration lines | 124s, 10 of 10 checks ok |
+| ✅ passed | `virtual/midiout` | parameter dump, encoders and terminal at the same port: nothing mixed, nothing lost | 37s, 6 of 6 checks ok |
+| ✅ passed | `virtual/ai_remote` | terminal commands ai button, enc, lcd, stack: same effect and same display as by hand | 42s, 29 of 29 checks ok |
 | ✅ passed | `device/boot` | upload to a core module, boot message, terminal help and sdcard | 31s, 10 of 10 checks ok |
 | ✅ passed | `device/remote` | operated with ai button, enc, lcd; free stacks and heap, SD card unchanged | 17s, 12 of 12 checks ok |
 
@@ -30,9 +30,9 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midibox_cv_v2            MBHP_CORE_STM32F4   353.4K/1024.0K   670.6K    51.6K/128.0K    76.4K    0.0K/64.0K       0       0   102/102
-midibox_cv_v2            MBHP_CORE_LPC17      279.3K/512.0K   232.7K     28.7K/32.0K     3.3K   28.2K/32.0K       0       0     71/71
-midibox_cv_v2            MBHP_CORE_STM32      287.9K/512.0K   224.1K     46.3K/64.0K    17.7K             -       0       0     71/71
+midibox_cv_v2            MBHP_CORE_STM32F4   353.9K/1024.0K   670.1K    51.6K/128.0K    76.4K    0.0K/64.0K       0       0   102/102
+midibox_cv_v2            MBHP_CORE_LPC17      279.9K/512.0K   232.1K     28.7K/32.0K     3.3K   28.2K/32.0K       0       0     71/71
+midibox_cv_v2            MBHP_CORE_STM32      288.4K/512.0K   223.6K     46.3K/64.0K    17.7K             -       0       0     71/71
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
@@ -98,9 +98,12 @@ LCD, main page:
   ok      the menu encoder isn't moved by the start (next patch): 'SD Card?            '
   ok      'Create Files' is displayed meanwhile
   ok      main page: DEFAULT, patch A001, CV1
-bank 4: 128 patches written from 6416.976 to 7713.654 ms
-  ok      the sound engine never stops: max. 0.8 ms between two updates (normal: 0.4)
-  ok      SD card: never accessed in a critical section (5491 commands, 0 in a critical section)
+bank 4: 128 patches written from 6416.982 to 7077.533 ms
+  ok      a patch is stored while the files are created (at 6721 ms)
+  ok      patch D001: default settings (CV1: MIDI channel 1), not the ones changed meanwhile
+  ok      patch D128: default settings (CV1: MIDI channel 1), not the ones changed meanwhile
+  ok      the sound engine never stops: max. 0.5 ms between two updates (normal: 0.4)
+  ok      SD card: never accessed in a critical section (12476 commands, 0 in a critical section)
   ok      MIDI IN1: the received note switches the gate of CV1 on and off
   ok      terminal: a command sent while the files are created is answered
   ok      terminal: 'help' answers with 'Welcome to MIDIboxCV V2.001!'
@@ -276,11 +279,11 @@ back2:
   [......a] 00/00/-20  00:00:00 AM     9110 DEFAULT.CV2
   done.
   task=MIDI_Hooks size=1500 used=940 free=560
-  task=Hooks size=1500 used=572 free=928
+  task=Hooks size=1500 used=596 free=904
   task=1mS size=1500 used=116 free=1384
   task=1mS_LP size=1500 used=612 free=888
-  task=1mS_LP2 size=1500 used=644 free=856
-  task=1mS_SD size=1500 used=772 free=728
+  task=1mS_LP2 size=1500 used=660 free=840
+  task=1mS_SD size=1500 used=796 free=704
   task=uIP size=1500 used=340 free=1160
   heap size=13312 free=24 min_free=24
   #end ok
@@ -343,7 +346,7 @@ Terminal output of 'help' (39 lines):
   ok      help: sent (exit code 0)
   ok      help: 'Welcome to MIDIboxCV V2.001!'
   ok      help: 36 commands listed, from 'system' to 'help'
-  ok      SD card is checked and missing files are created (4 s)
+  ok      SD card is checked and missing files are created (3 s)
 Terminal output of 'sdcard' (card data only, without serial number):
   | SD Card Informations
   | ====================
@@ -398,7 +401,7 @@ Terminal output of 'sdcard' (card data only, without serial number):
   | - Reserved4: 1
   | --------------------
   | 
-  | ... root directory: 265 entries
+  | ... root directory: 270 entries
   ok      sdcard: card registers shown (CID and CSD)
   ok      query: the core still answers after sdcard
 ```
@@ -414,13 +417,13 @@ Terminal output of 'sdcard' (card data only, without serial number):
   | task=MIDI_Hooks size=1500 used=932 free=568
   | task=Hooks size=1500 used=492 free=1008
   | task=1mS size=1500 used=116 free=1384
-  | task=1mS_LP size=1500 used=604 free=896
+  | task=1mS_LP size=1500 used=612 free=888
   | task=1mS_LP2 size=1500 used=660 free=840
-  | task=1mS_SD size=1500 used=788 free=712
+  | task=1mS_SD size=1500 used=836 free=664
   | task=uIP size=1500 used=412 free=1088
   | heap size=13312 free=24 min_free=24
   ok      free stack of each task at least 128 bytes, free heap
-  ok      SD card: same files before and after the test (265 entries)
+  ok      SD card: same files before and after the test (270 entries)
   ok      main page is displayed: |DEFAULT  A001  [CV1]|
   ok      cv3: CV3 is selected
   ok      soft3, soft2: next and previous patch

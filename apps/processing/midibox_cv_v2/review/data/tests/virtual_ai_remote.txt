@@ -131,11 +131,11 @@ back2:
   [......a] 00/00/-20  00:00:00 AM     9110 DEFAULT.CV2
   done.
   task=MIDI_Hooks size=1500 used=940 free=560
-  task=Hooks size=1500 used=572 free=928
+  task=Hooks size=1500 used=596 free=904
   task=1mS size=1500 used=116 free=1384
   task=1mS_LP size=1500 used=612 free=888
-  task=1mS_LP2 size=1500 used=644 free=856
-  task=1mS_SD size=1500 used=772 free=728
+  task=1mS_LP2 size=1500 used=660 free=840
+  task=1mS_SD size=1500 used=796 free=704
   task=uIP size=1500 used=340 free=1160
   heap size=13312 free=24 min_free=24
   #end ok

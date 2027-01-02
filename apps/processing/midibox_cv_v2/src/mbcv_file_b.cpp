@@ -535,6 +535,63 @@ s32 MBCV_FILE_B_PatchWrite(u8 bank, u8 patch, u8 rename_if_empty_name)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// copies a patch from file to file, the settings in RAM are neither used nor changed
+// Used to create the patch banks. The source bank must have been opened with
+// MBCV_FILE_B_Open() after the source patch has been written
+// returns < 0 on errors (error codes are documented in mbcv_file.h)
+/////////////////////////////////////////////////////////////////////////////
+s32 MBCV_FILE_B_PatchCopy(u8 src_bank, u8 src_patch, u8 dst_bank, u8 dst_patch)
+{
+  if( src_bank >= MBCV_FILE_B_NUM_BANKS || dst_bank >= MBCV_FILE_B_NUM_BANKS )
+    return MBCV_FILE_B_ERR_INVALID_BANK;
+
+  mbcv_file_b_info_t *src_info = &mbcv_file_b_info[src_bank];
+  mbcv_file_b_info_t *dst_info = &mbcv_file_b_info[dst_bank];
+
+  if( !src_info->valid || !dst_info->valid )
+    return MBCV_FILE_B_ERR_NO_FILE;
+
+  if( src_patch >= src_info->header.num_patches || dst_patch >= dst_info->header.num_patches )
+    return MBCV_FILE_B_ERR_INVALID_PATCH;
+
+  u32 patch_size = src_info->header.patch_size;
+  if( patch_size != dst_info->header.patch_size )
+    return MBCV_FILE_B_ERR_FORMAT;
+
+  char filepath[MAX_PATH];
+  sprintf(filepath, "%sMBCV_B%d.V2", MBCV_FILES_PATH, dst_bank+1);
+
+  s32 status;
+  if( (status=FILE_WriteOpen(filepath, 0)) < 0 )
+    return status;
+
+  if( FILE_ReadReOpen((file_t*)&src_info->file) < 0 ) {
+    FILE_WriteClose();
+    return MBCV_FILE_B_ERR_READ;
+  }
+
+  const u32 header_size = 10 + sizeof(mbcv_file_b_header_t);
+  status = FILE_ReadSeek(header_size + src_patch * patch_size);
+  if( status >= 0 )
+    status = FILE_WriteSeek(header_size + dst_patch * patch_size);
+
+  u32 remaining = patch_size;
+  while( status >= 0 && remaining ) {
+    u32 len = (remaining > sizeof(patch_buffer)) ? sizeof(patch_buffer) : remaining;
+    if( (status=FILE_ReadBuffer((u8 *)patch_buffer, len)) >= 0 )
+      status = FILE_WriteBuffer((u8 *)patch_buffer, len);
+    remaining -= len;
+  }
+
+  // close files
+  FILE_ReadClose((file_t*)&src_info->file);
+  status |= FILE_WriteClose();
+
+  return (status < 0) ? MBCV_FILE_B_ERR_WRITE : 0;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // returns a patch name from disk w/o overwriting patches in RAM
 //
 // used in SAVE menu to display the patch name which will be overwritten

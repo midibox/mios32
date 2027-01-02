@@ -122,6 +122,9 @@ s32 MBCV_FILE_CreateDefaultFiles(void)
   }
 
   // check if bank files exist
+  // The current settings are only stored once, into the first patch. It's copied into all others:
+  // the settings can be changed while the files are created, and this shouldn't affect the patches
+  int first_bank = -1;
   int bank;
   for(bank=0; bank<MBCV_FILE_B_NUM_BANKS; ++bank) {
     if( !MBCV_FILE_B_NumPatches(bank) ) {
@@ -134,7 +137,13 @@ s32 MBCV_FILE_CreateDefaultFiles(void)
 	int patch;
 	for(patch=0; patch<MBCV_FILE_B_NumPatches(bank); ++patch) {
 	  DEBUG_MSG("Creating MBCV_B%d.V2 patch %c%03d\n", bank+1, 'A'+bank, patch);
-	  if( (status=MBCV_FILE_B_PatchWrite(bank, patch, 0)) < 0 ) {
+	  if( first_bank >= 0 ) {
+	    status = MBCV_FILE_B_PatchCopy(first_bank, 0, bank, patch);
+	  } else if( (status=MBCV_FILE_B_PatchWrite(bank, patch, 0)) >= 0 && (status=MBCV_FILE_B_Open(bank)) >= 0 ) {
+	    first_bank = bank; // the patch can be read now
+	  }
+
+	  if( status < 0 ) {
 	    DEBUG_MSG("Failed to create patch! (status: %d)\n", status);
 	    break; // e.g. SD Card full or removed
 	  }
