@@ -33,6 +33,12 @@ A new source file must be added to `Makefile` (`THUMB_SOURCE`), to the V4 Lite
 
 The version is set in `mios32/mios32_config.h` (`MIOS32_LCD_BOOT_MSG_LINE1`).
 Changes are documented in `CHANGELOG.md`; its end holds the feature wishlist.
+V4 Lite has its own `CHANGELOG.md` and version number (`mios32/mios32_config.h`): always keep the
+version equal to V4 (`V4L.099` = `V4.099`), and add each change of the shared core that is relevant
+for V4 Lite there as well (not: display pages, song mode, V4+ functions). Never mention V4 Lite in the
+changelog of V4: changes which only concern V4 Lite are listed in its own changelog only. A version without relevant
+changes gets the line "this version was created to match with the MIDIbox SEQ V4 build, there are no
+relevant changes".
 The review (`make review`) is in `review/`.
 
 ## Runtime structure

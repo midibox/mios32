@@ -8,7 +8,7 @@
 
 - new terminal commands `ai ...` for AI assistants and scripts: read and change the steps, track
   settings and effects of a track, the tempo and the global scale; changes can be undone (not on
-  LPC17 and V4 Lite). Documentation with examples: doc/AI_COMPOSE.md
+  LPC17). Documentation with examples: doc/AI_COMPOSE.md
 
 - new terminal commands to control the MIDIbox in tests: `ai button` and `ai enc` press buttons and
   turn encoders, `ai lcd` prints the content of the display, `ai stack` the memory use of the tasks
@@ -26,7 +26,7 @@
   | 12 (note/velocity) | 4 and 5 | **7 and 8** |
 
   If you use one of these channels: plug the cables into the new outputs, or select another channel
-  for the track. The channels 1..8 and 16 haven't changed. This also applies to MBSEQ V4 Lite.
+  for the track. The channels 1..8 and 16 haven't changed.
 
 - files which are uploaded with the MIOS Studio Filebrowser are taken over without a reset now: the
   lists of names in the PRESETS folder, and the files MBSEQ_C.V4 (settings), MBSEQ_G.V4 (grooves) and
@@ -44,15 +44,6 @@
 - Event page: removed the two drum configurations `(4*16/2*128) 16` and `(4*16/256) 16`. They never
   worked, because their triggers need twice the memory of a track: only 64 steps or only the first drum
   could be used. Please use `(4*16/2*64) 16` instead. Your stored patterns aren't affected
-
-- MBSEQ V4 Lite: sessions are created with the right quick selections for the track length. Before,
-  all eight quick selections were "1" if such a session was opened with MIDIbox SEQ V4. To correct
-  an existing session, enter these values in its MBSEQ_C.V4 file:
-  `QuickSelLength 4 8 16 24 32 64 128 256`, `QuickSelLoopLength 4 8 12 16 16 32 32 32`,
-  `QuickSelLoopLoop 1 5 9 13 1 1 17 25`
-
-- MBSEQ V4 Lite: the MIDIbox froze if OSC messages were received via Ethernet, and if the terminal
-  command `backup` was entered
 
 - terminal: the command `backup` needs less memory, on MBHP_CORE_LPC17 and MBHP_CORE_STM32 it
   could crash the MIDIbox
@@ -489,7 +480,10 @@
   Allows to sync the groove to the global reference step (RefS)
   or to the local track step
 
-- fixed G# transpose
+- Transpose page: fixed the selection of G# with the "Scale" item (GP buttons/encoders 9-16, available
+  since V4.091). Before, the E of the octave below was selected instead of G#, so that the track was
+  transposed by -8 instead of +8 semitones. All other notes, and the "Oct" and "Semi" items, were
+  not affected
 
 ## MIDIboxSEQ V4.091
 
