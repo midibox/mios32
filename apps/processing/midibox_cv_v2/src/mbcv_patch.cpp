@@ -111,6 +111,11 @@ s32 MBCV_PATCH_Load(u8 bank, u8 patch)
 /////////////////////////////////////////////////////////////////////////////
 s32 MBCV_PATCH_Store(u8 bank, u8 patch)
 {
+  // not possible as long as the files are created ("Create Files"): the patch would be overwritten,
+  // or it would be copied into the other patches. Also not possible without SD Card
+  if( MBCV_FILE_StatusMsgGet() )
+    return -1;
+
   MUTEX_SDCARD_TAKE;
   s32 status = MBCV_FILE_B_PatchWrite(bank, patch, 1);
   MUTEX_SDCARD_GIVE;

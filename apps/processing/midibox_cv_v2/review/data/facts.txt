@@ -1,5 +1,5 @@
 # source files and lines per folder (application folder only)
-src                                      files=35 lines=9830
+src                                      files=35 lines=9902
 src/components                           files=39 lines=10210
 
 # MIOS32 modules and other makefiles included by the Makefile

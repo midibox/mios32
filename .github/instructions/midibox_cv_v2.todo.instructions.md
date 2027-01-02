@@ -37,7 +37,10 @@ Assistants: don't start an entry unless the maintainer asks. Format and rules: s
 
 ## CV-TODO-3: create a missing patch bank on hardware
 
-- **Status:** open (postponed by the maintainer, 2027-01-01)
+- **Status:** done (2027-01-02, V2.001), tested on a MBHP_CORE_STM32F4. Found CV-TODO-4.
+- **Result:** `MBCV_B1.V2` with 2100258 bytes was created in 29.5 s, patch A128 can be loaded. All
+  125 terminal commands sent meanwhile were answered, but often only after ca. 0.4 s (max. ca. 2 s).
+  Afterwards the patches of the maintainer were written back to the card (A1 to A3 with own values).
 - **Affected:** V2.001, all cores
 - **Background:** since V2.001 the SD card is released after each patch while missing banks are created, and no critical
   section is used anymore. Tested in the emulation only (`virtual/boot`): the files existed on the card of the
@@ -45,3 +48,25 @@ Assistants: don't start an entry unless the maintainer asks. Format and rules: s
 - **How to try:** ask the maintainer whether `MBCV_B1.V2` contains own patches. If not: delete it, restart the core, and
   operate the menu (`ai button`, `ai lcd`) while "Create Files" is displayed.
 - **Done when:** the file has 2100258 bytes, the menu and the terminal answered meanwhile, and patch A128 can be loaded.
+
+---
+
+## CV-TODO-4: changes made while the patch banks are created get into the default patches
+
+- **Status:** done (2027-01-02, V2.001), tested in the emulation (`virtual/boot`, fails with the old code) and on a
+  MBHP_CORE_STM32F4: all 128 patches are identical although settings were changed during the whole time.
+- **Affected:** V2.001 (not released yet), all cores. Not before: no task was executed until all files were written.
+- **Background:** `MBCV_FILE_CreateDefaultFiles()` stores the current settings 128 times with
+  `MBCV_FILE_B_PatchWrite()`. Since V2.001 buttons, encoders and MIDI work meanwhile (ca. 30 s per bank). Whatever
+  is changed gets into all following patches: with the menu operated, the patches from A028, A073 and A108 on
+  differed from the first ones.
+- **Solution:** the current settings are only stored once, as the first patch. `MBCV_FILE_B_PatchCopy()` copies it
+  in the file to all other slots, also of the next banks (existing `patch_buffer`, no additional RAM, 320 bytes of
+  flash). `MBCV_PATCH_Store()` returns an error as long as "Create Files" is displayed ("store FAILED!").
+- **Limits:** a setting which is changed in the first 1 to 2 seconds after power-on, before the first patch is
+  written, gets into all patches of a new bank (as in the versions before). If the MIDIbox is switched off while a
+  bank is created, the file stays incomplete: it isn't created again (as before).
+- **How to try:** delete a `MBCV_B<n>.V2`, restart the core, change values with the encoders while "Create Files" is
+  displayed, then compare the patches in the file.
+- **Done when:** all 128 patches of a new bank are identical although values have been changed meanwhile (new check in
+  `virtual/boot`, and on hardware).

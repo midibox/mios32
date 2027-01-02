@@ -1,5 +1,5 @@
 app=apps/processing/midibox_cv_v2
-generated=2027-01-01
-commit=bd41c6f5
+generated=2027-01-02
+commit=ee486d61
 uncommitted_changes=yes
 toolchain=arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626
