@@ -2,11 +2,11 @@
 # generated=2027-01-02
 # cores=MBHP_CORE_STM32F4 MBHP_CORE_LPC17 MBHP_CORE_STM32
 # level|test|result|note   (result: passed, failed, skipped, no-tests, not-run)
-compile|memcheck|passed|11s
+compile|memcheck|passed|9s
 compile|static_check|passed|7s
-virtual|ai_remote|passed|42s
-virtual|boot|passed|227s
-virtual|engine|passed|124s
-virtual|midiout|passed|37s
-device|boot|passed|31s
-device|remote|passed|17s
+virtual|ai_remote|passed|39s
+virtual|boot|passed|279s
+virtual|engine|passed|118s
+virtual|midiout|passed|38s
+device|boot|passed|33s
+device|remote|passed|20s

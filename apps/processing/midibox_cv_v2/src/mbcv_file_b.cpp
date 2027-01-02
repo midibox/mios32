@@ -197,6 +197,27 @@ s32 MBCV_FILE_B_NumPatches(u8 bank)
 
 
 /////////////////////////////////////////////////////////////////////////////
+// Returns number of patches which are really available in the file. It's less than
+// MBCV_FILE_B_NumPatches() if the creation of the file has been interrupted
+// Only valid after MBCV_FILE_B_Open()
+// Returns 0 if bank not valid
+/////////////////////////////////////////////////////////////////////////////
+s32 MBCV_FILE_B_NumPatchesInFile(u8 bank)
+{
+  if( (bank >= MBCV_FILE_B_NUM_BANKS) || !mbcv_file_b_info[bank].valid )
+    return 0;
+
+  mbcv_file_b_info_t *info = &mbcv_file_b_info[bank];
+  const u32 header_size = 10 + sizeof(mbcv_file_b_header_t);
+  if( !info->header.patch_size || info->file.fsize < header_size )
+    return 0;
+
+  u32 num = (info->file.fsize - header_size) / info->header.patch_size;
+  return (num > info->header.num_patches) ? info->header.num_patches : num;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
 // create a complete bank file
 // returns < 0 on errors (error codes are documented in mbcv_file.h)
 /////////////////////////////////////////////////////////////////////////////

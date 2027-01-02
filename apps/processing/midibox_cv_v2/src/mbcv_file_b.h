@@ -36,6 +36,7 @@ extern s32 MBCV_FILE_B_LoadAllBanks(void);
 extern s32 MBCV_FILE_B_UnloadAllBanks(void);
 
 extern s32 MBCV_FILE_B_NumPatches(u8 bank);
+extern s32 MBCV_FILE_B_NumPatchesInFile(u8 bank);
 
 extern s32 MBCV_FILE_B_Create(u8 bank);
 extern s32 MBCV_FILE_B_Open(u8 bank);

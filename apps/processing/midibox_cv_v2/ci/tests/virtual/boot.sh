@@ -1,6 +1,7 @@
 #!/bin/bash
 # Boots MIDIbox CV V2 on the virtual prototype (Renode, MBHP_CORE_STM32F4) with
-# hwcfg/standard/MBCV_HW.CV2 and the patch banks 1..3 on the SD card, and checks:
+# hwcfg/standard/MBCV_HW.CV2 and the patch banks 1..3 on the SD card (bank 3 with
+# 120 of 128 patches, as if it had been switched off meanwhile), and checks:
 #  - the boot message on the LCD, "Create Files" while the missing files are created
 #    (DEFAULT.CV2 and bank 4 with 128 patches), main page afterwards
 #  - the sound engine, which runs in a timer interrupt, never stops, and the SD card
@@ -9,6 +10,7 @@
 #  - a terminal command is answered while the files are created
 #  - settings which are changed meanwhile don't get into the patches of the new bank,
 #    and a patch can't be stored meanwhile (CV-TODO-4)
+#  - bank 3 is completed, the existing patches aren't changed (CV-TODO-5)
 #  - a received note switches the gate of CV1 (DOUT)
 #  - the MIOS terminal answers "help" (sent like MIOS Studio as debug SysEx to MIDI
 #    IN1); the precondition for an upload to a physical device by an AI assistant
@@ -19,7 +21,7 @@ source "$CI_DIR/bin/cv_lib.sh"
 RENODE_MIPS=80   # the files are created with low priority beside the sound engine
 
 cv_build || exit $?
-cv_sdcard 3 "$APP_DIR/hwcfg/standard/MBCV_HW.CV2" || exit 1
+cv_sdcard 3 cut=3:120 "$APP_DIR/hwcfg/standard/MBCV_HW.CV2" || exit 1
 
 : > "$TEST_OUT/sdcmd.txt"
 { cv_start
@@ -40,10 +42,11 @@ cv_sdcard 3 "$APP_DIR/hwcfg/standard/MBCV_HW.CV2" || exit 1
   gate GATE_BEFORE; midi 0x90 0x3c 0x7f; gate GATE_ON; midi 0x90 0x3c 0x00; gate GATE_OFF
   renode_terminal_cmd help; run 02.0
   renode_terminal_cmd sdcard; run 01.0; lcd LCD_MAIN
-  for p in 1 128; do   # new bank: CV1 has to receive channel 1, not channel 5
-    nrpn 0x3c22 $(( 3*128 + p - 1 )); run 00.2; lcd LCD_D$p
-    midi 0x90 0x3c 0x7f; gate GATE1_D$p; midi 0x90 0x3c 0x00
-    midi 0x94 0x3c 0x7f; gate GATE5_D$p; midi 0x94 0x3c 0x00
+  for p in C001 C128 D001 D128; do   # MIDI channel of CV1: 5 for C001 (see ci/bin/sdcard.py), 1 for the new patches
+    bank=2; [[ $p == D* ]] && bank=3
+    nrpn 0x3c22 $(( bank*128 + 10#${p:1} - 1 )); run 00.2; lcd LCD_$p
+    midi 0x90 0x3c 0x7f; gate GATE1_$p; midi 0x90 0x3c 0x00
+    midi 0x94 0x3c 0x7f; gate GATE5_$p; midi 0x94 0x3c 0x00
   done
 } > "$TEST_OUT/commands.txt"
 cv_run || exit 1
@@ -59,15 +62,17 @@ check "'Create Files' is displayed meanwhile" $(has "$create" "Create Files")
 check "main page: DEFAULT, patch A001, CV1" $(has "$main" "DEFAULT  A001  [CV1]")
 
 n=$(grep -c . "$TEST_OUT/patch.txt"); read -r first last <<< "$(awk 'NR == 1 { a = $1 } { b = $1 } END { print a, b }' "$TEST_OUT/patch.txt")"
-echo "bank 4: $n patches written from $first to $last ms"
+echo "bank 3 and 4: $n patches written from $first to $last ms"
 store=$(awk 'NR == 1 { printf "%d", $1 }' "$TEST_OUT/store.txt")
 check "a patch is stored while the files are created (at ${store:-?} ms)" $(awk -v s="${store:-0}" -v a="$first" -v b="$last" 'BEGIN { print (s > a && s < b) }')
-for p in 1 128; do
-  check "patch $(printf D%03d $p): default settings (CV1: MIDI channel 1), not the ones changed meanwhile" \
-    $(( $(has "$(lcd_text LCD_D$p)" "$(printf D%03d $p)") && $(pin GATE1_D$p) == 1 && $(pin GATE5_D$p) == 0 ))
+patch() { echo $(( $(has "$(lcd_text LCD_$1)" $1) && $(pin GATE1_$1) == $2 && $(pin GATE5_$1) == $3 )); }
+check "patch C001 of the incomplete bank: not changed (CV1: MIDI channel 5)" $(patch C001 0 1)
+check "patch C128: added, default settings (CV1: MIDI channel 1)" $(patch C128 1 0)
+for p in D001 D128; do
+  check "patch $p: default settings (CV1: MIDI channel 1), not the ones changed meanwhile" $(patch $p 1 0)
 done
 gap=$(awk 'p && $1 - p > m { m = $1 - p } { p = $1 } END { printf "%.1f", m }' "$TEST_OUT/engine.txt")
-check "the sound engine never stops: max. $gap ms between two updates (normal: 0.4)" $(awk -v g="$gap" -v n="$n" 'BEGIN { print (n == 128 && g < 3) }')
+check "the sound engine never stops: max. $gap ms between two updates (normal: 0.4)" $(awk -v g="$gap" -v n="$n" 'BEGIN { print (n == 136 && g < 3) }')
 critical=$(grep -cvx 0 "$TEST_OUT/sdcmd.txt")
 check "SD card: never accessed in a critical section ($(grep -c . "$TEST_OUT/sdcmd.txt") commands, $critical in a critical section)" \
   $(( critical == 0 && $(grep -c . "$TEST_OUT/sdcmd.txt") > 100 ))
@@ -80,5 +85,6 @@ check "terminal: a command sent while the files are created is answered" $(grep 
 check "terminal: 'help' answers with 'Welcome to $msg!'" $(grep -qxF "Welcome to $msg!" "$t" && echo 1 || echo 0)
 check "terminal: the help page lists the commands, from 'system' to 'help'" \
   $(grep -q '^  system: ' "$t" && grep -q '^  help: *this page$' "$t" && echo 1 || echo 0)
+check "SD card: MBCV_B3.V2 is complete" $(grep -q ' 2100258 MBCV_B3\.V2$' "$t" && echo 1 || echo 0)
 check "SD card: DEFAULT.CV2 and MBCV_B4.V2 created" $(grep -q ' DEFAULT\.CV2$' "$t" && grep -q ' 2100258 MBCV_B4\.V2$' "$t" && echo 1 || echo 0)
 exit $fail

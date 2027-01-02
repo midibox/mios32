@@ -1,7 +1,7 @@
 # Helper functions for the virtual tests of MIDIbox CV V2, sourced after bin/renode_lib.sh
 #
 #   cv_build                     skips (77) or builds the application, sets $elf
-#   cv_sdcard <banks> [<file>..] SD card image, see ci/bin/sdcard.py
+#   cv_sdcard <banks> [<file>..] SD card image, see ci/bin/sdcard.py (cut=<bank>:<patches>: incomplete bank)
 #   cv_start                     first 0.5 s: boot message ($lcd), MIDI OUT1 ($out1), J10
 #   cv_run                       runs $TEST_OUT/commands.txt
 # commands for the emulator:

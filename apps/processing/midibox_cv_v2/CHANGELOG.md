@@ -23,6 +23,8 @@ Corrections:
 - MIDI, the menu and the buttons continue to work while the patch banks are created on a new SD Card.
   Before, they stood still until all files were written. The display shows "Create Files" meanwhile. This takes a while, please
   don't switch off the MIDIbox as long as the message is displayed. Patches can be stored once it has disappeared.
+- Incomplete patch banks are completed after power-on, e.g. if the MIDIbox has been switched off while "Create Files"
+  was displayed. Before, the missing patches could never be loaded. Existing patches aren't changed.
 - DIN clock outputs: the pulse has the configured length. Before, it was too short, and there was no pulse at all
   with the lowest update rate.
 - Encoders of the LRE modules: the speed is adapted to the value range of the parameter. Before, the speed

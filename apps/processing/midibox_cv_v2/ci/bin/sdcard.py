@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # Creates the SD card image for the virtual tests of MIDIbox CV V2 (ci/tests/virtual/*.sh)
 #
-# Usage: ci/bin/sdcard.py <image> <number of bank files, 0..4> [<file> ...]
+# Usage: ci/bin/sdcard.py <image> <number of bank files, 0..4> [cut=<bank>:<patches>] [<file> ...]
 #
 # The image contains MBCV_B1.V2.. with 128 patches each, which have the default content of the
 # firmware (see src/mbcv_file_b.cpp), and the given files (e.g. MBCV_HW.CV2). Without bank
 # files the firmware creates them after the start, this takes a long time in the emulation.
 # Patch 1 and 2 of each bank differ: CV1 receives MIDI channel <bank>*2 + <patch> (1..8), all other
 # channels 16. So a test can see which patch has been loaded.
+# cut=3:120: MBCV_B3.V2 only contains 120 patches, as if the creation of the file had been interrupted
 import os
 import struct
 import sys
@@ -55,6 +56,10 @@ def bank(number):
 def main(image, num_banks, *names):
     files = {"MBCV_B%d.V2" % (i + 1): bank(i) for i in range(int(num_banks))}
     for name in names:
+        if name.startswith("cut="):
+            number, patches = map(int, name[4:].split(":"))
+            files["MBCV_B%d.V2" % number] = bank(number - 1)[:34 + patches * len(patch(1))]
+            continue
         with open(name, "rb") as f:
             files[os.path.basename(name)] = f.read()
     mkfatimg.mkfat16(image, 64)
