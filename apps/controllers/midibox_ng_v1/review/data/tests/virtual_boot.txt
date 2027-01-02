@@ -18,7 +18,7 @@ Terminal output (150 lines), excerpt:
   | Application: MIDIbox NG V1.038
   | Event Pool Number of Items: 198
   | Event Pool Allocation: 8636 of 65536 bytes (13%)
-  | [......a] 00/00/-20  00:00:00 AM     43661 DEFAULT.NGC
+  | [......a] 00/00/-20  00:00:00 AM     43760 DEFAULT.NGC
   | [......a] 00/00/-20  00:00:00 AM     584 DEFAULT.NGL
   | [......a] 00/00/-20  00:00:00 AM     251 DEFAULT.BIN
   | [......a] 00/00/-20  00:00:00 AM     520 DEFAULT.NGS

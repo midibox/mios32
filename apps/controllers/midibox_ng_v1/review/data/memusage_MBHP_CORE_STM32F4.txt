@@ -1,14 +1,14 @@
 Region         used      total       free     use
-FLASH        339.8K    1024.0K     684.2K   33.2%
+FLASH        340.2K    1024.0K     683.8K   33.2%
 RAM          112.7K     128.0K      15.3K   88.0%
 CCMRAM        12.0K      64.0K      52.0K   18.8%
 
 Sections:
   CCMRAM         .bss_cmm                      12288
-  FLASH          .text                        201648
+  FLASH          .text                        201968
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       80528
+  FLASH          .rodata                       80592
   FLASH_SECTOR0  .mios32_bsl                   16384
   FLASH_SECTOR1  .isr_vector                     392
   RAM            .data                           216
@@ -22,7 +22,7 @@ Largest symbols in CCMRAM:
      12288 B ucHeap
 
 Largest symbols in FLASH:
-      9444 t MBNG_FILE_C_Write_Hlp
+      9772 t MBNG_FILE_C_Write_Hlp
       6148 R GLCD_FONT_BIG
       5244 T parseEvent
       3020 T uip_process

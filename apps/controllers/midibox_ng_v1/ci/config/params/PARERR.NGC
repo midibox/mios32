@@ -8,3 +8,7 @@ EVENT_RECEIVER id=10 type=PitchBend chn=10 if_equal=4096 fwd_id=SENDER:10
 EVENT_RECEIVER id=11 type=PitchBend chn=11 if_equal=BUTTON:1:4096 fwd_id=SENDER:11
 EVENT_SENDER id=10 type=CC chn=1 cc=10 if_less=16383
 EVENT_SENDER id=11 type=CC chn=1 cc=11 if_less=4095
+# correct lines: other values than in PARAMS.NGC
+MidiClkOutPorts 11111111111100000000
+BPM_Preset 200
+BPM_Mode 1

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Parameters of the .NGC file as documented in the user manual on the virtual
-# prototype (Renode, MBHP_CORE_STM32F4), see NG-TODO-12..17. The configuration
+# prototype (Renode, MBHP_CORE_STM32F4), see NG-TODO-12..18. The configuration
 # is ci/config/params: PARAMS.NGC (all lines are correct), PARERR.NGC (wrong lines).
 #  - ROUTER: "Off" and "All" as channel
 #  - quotes inside a label, also after the patch has been stored and loaded again
@@ -8,6 +8,7 @@
 #  - Start, Stop, Cont and Clock are sent once per button press, a received one not at all
 #  - conditions with values up to 4095, larger ones are rejected
 #  - DecSnapshot reaches snapshot 0
+#  - ports of the MIDI clock, tempo and clock mode are stored
 # The buttons are operated with "ai button" (see ai_remote.sh).
 # Started by "make test-virtual", see $MIOS32_PATH/bin/ci_run_tests.sh
 source "$MIOS32_PATH/bin/renode_lib.sh"
@@ -19,6 +20,8 @@ elf=$(renode_build $core) || exit 1
 midi="$TEST_OUT/midi_out1.bin"; t="$TEST_OUT/terminal.txt"
 export RENODE_SDCARD="$TEST_OUT/sdcard.img"
 python3 "$MIOS32_PATH/bin/mkfatimg.py" "$RENODE_SDCARD" 64 "$CI_DIR"/config/params/PAR*.NGC || exit 1
+
+mode_addr=0x$(arm-none-eabi-nm "$elf" | awk '$3 == "bpm_mode" { print $1 }')
 
 run() { echo "emulation RunFor \"00:00:0$1\""; }
 terminal() { echo "sysbus.usart2 WriteChar 0xf7"; renode_terminal_cmd "$1"; run ${2:-0.1}; }
@@ -35,6 +38,7 @@ press() { terminal "ai button $1 press"; terminal "ai button $1 depress"; }
   terminal "load PARAMS" 1.0
   for pass in 0 1; do                               # 1: after the patch has been stored
     terminal "ai lcd"
+    echo "echo \"MODE$pass\""; echo "sysbus ReadByte $mode_addr"
     for id in AIN:1 AINSER:1 AIN:2; do terminal "show id $id" 0.5; done   # long output
     mark $(( pass*100 + 1 )); send2 0x90 0x30 0x7f; send2 0x94 0x31 0x7f
     mark $(( pass*100 + 2 )); press button8
@@ -47,8 +51,7 @@ press() { terminal "ai button $1 press"; terminal "ai button $1 depress"; }
     terminal "ai button button1 depress"
     mark $(( pass*100 + 10 )); press button5; press button6; press button6; press button6
     mark $(( pass*100 + 11 ))
-    [[ $pass == 1 ]] || { terminal "save PARAMS2" 1.0; terminal "load PARERR" 1.0; terminal "load PARAMS2" 1.0
-      terminal "set mclk_in IN1 on"; }               # MidiClkInPorts isn't stored: NG-TODO-18
+    [[ $pass == 1 ]] || { terminal "save PARAMS2" 1.0; terminal "load PARERR" 1.0; terminal "load PARAMS2" 1.0; }
   done
   terminal "help" 0.5
 } > "$TEST_OUT/commands.txt"
@@ -102,11 +105,13 @@ for p in 0 1; do
   is "$w: router, channel names and numbers" $(( p*100 + 1 )) "90:30:7f 94:31:7f 95:31:7f"
   is "$w: Start sent once per press, both values forwarded" $(( p*100 + 3 )) "fa b0:1e:7f b0:1e:00"
   is "$w: Stop, Cont (toggle, 2 times), Clock, Stop of the matrix" $(( p*100 + 4 )) "fc fb fb f8 fc"
-  # received Stop and Cont: also sent by the MIDI clock output
-  is "$w: Start of a sender, received Cont forwarded as CC, not sent back" $(( p*100 + 5 )) "fc fa fb b0:20:00"
+  # received Stop and Cont: accepted by the clock input, and not sent by the clock output (USB2 only)
+  is "$w: Start of a sender, received Cont forwarded as CC, not sent back" $(( p*100 + 5 )) "fa b0:20:00"
   is "$w: if_equal=4095" $(( p*100 + 6 )) "b0:0a:7f"
   is "$w: if_equal=BUTTON:1:4095, button released" $(( p*100 + 7 )) "fa b0:1e:7f"
   is "$w: if_equal=BUTTON:1:4095, button pressed" $(( p*100 + 8 )) "b0:0b:01"
+  check "$w: BPM_Preset 87 on the LCD" $([[ "$(part $n | grep -F 'Also a')" == *' 87 '* ]] && echo 1 || echo 0)
+  m=$(( $(renode_value "$TEST_OUT/renode.log" MODE$p) )); check "$w: BPM_Mode 2 ($m)" $(( m == 2 ))
   check "$w: ain_sensor_mode of AIN, AINSER and AIN: $(mode $n)" $([[ "$(mode $n)" == "None None NoteOnOff " ]] && echo 1 || echo 0)
   is "$w: DecSnapshot 2 -> 1, 0, 0" $(( p*100 + 10 )) "b0:06:01 b0:06:00 b0:06:00"
 done
@@ -116,6 +121,6 @@ for l in "3: invalid source channel" "4: invalid source channel" "5: invalid des
   m="${l#*: }"
   check "PARERR: line ${l%%:*} is rejected: ${m%%|*}" $([[ "$e" == *"${m%%|*}"* && "$e" == *"${m##*|}"* ]] && echo 1 || echo 0)
 done
-check "PARERR: if_less=4095 is accepted (no error in line 10)" $([[ $(part e | grep -c ERROR) == 7 ]] && echo 1 || echo 0)
+check "PARERR: all other lines are accepted, also if_less=4095" $([[ $(part e | grep -c ERROR) == 7 ]] && echo 1 || echo 0)
 check "terminal: 'help' is answered afterwards" $(grep -q 'this page' "$t" && echo 1 || echo 0)
 exit $fail

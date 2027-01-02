@@ -5043,6 +5043,26 @@ static s32 MBNG_FILE_C_Write_Hlp(u8 write_to_file)
   FLUSH_BUFFER;
   sprintf(line_buffer, "ConvertNoteOffToOn0 %d\n", mbng_patch_cfg.convert_note_off_to_on0);
   FLUSH_BUFFER;
+  sprintf(line_buffer, "BPM_Preset %d\n", (int)(SEQ_BPM_Get() + 0.5));
+  FLUSH_BUFFER;
+  sprintf(line_buffer, "BPM_Mode %d\n", SEQ_BPM_ModeGet());
+  FLUSH_BUFFER;
+  {
+    // USB0/1/2/3, UART0/1/2/3, IIC0/1/2/3, OSC0/1/2/3, SPIM0/1/2/3
+    char in_ports[21], out_ports[21];
+    int i;
+    for(i=0; i<20; ++i) {
+      mios32_midi_port_t port = USB0 + ((i&0x1c) << 2) + (i&3);
+      in_ports[i] = (MIDI_ROUTER_MIDIClockInGet(port) == 1) ? '1' : '0'; // < 0 if not supported
+      out_ports[i] = (MIDI_ROUTER_MIDIClockOutGet(port) == 1) ? '1' : '0';
+    }
+    in_ports[20] = 0;
+    out_ports[20] = 0;
+    sprintf(line_buffer, "MidiClkInPorts %s\n", in_ports);
+    FLUSH_BUFFER;
+    sprintf(line_buffer, "MidiClkOutPorts %s\n", out_ports);
+    FLUSH_BUFFER;
+  }
   //sprintf(line_buffer, "TokenizedNgr %d\n", MBNG_FILE_R_TokenizedNgrGet()); // no official command yet...
   //FLUSH_BUFFER;
 

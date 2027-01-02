@@ -1,14 +1,14 @@
 Region         used      total       free     use
-FLASH        266.2K     512.0K     245.8K   52.0%
+FLASH        266.6K     512.0K     245.4K   52.1%
 RAM           31.9K      32.0K       0.1K   99.5%
 RAMAHB        31.2K      32.0K       0.8K   97.4%
 
 Sections:
   FLASH          .isr_vector                     204
-  FLASH          .text                        177904
+  FLASH          .text                        178240
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       77912
+  FLASH          .rodata                       77976
   RAM            .bss                          32360
   RAM            ._usrstack                      256
   RAMAHB         .data                           144
@@ -19,7 +19,7 @@ Main stack reserve (MSP):         256 bytes (_Minimum_Stack_Size), all free RAM 
 
 Largest symbols in FLASH:
      16384 R mios32_bsl_image
-      9436 t MBNG_FILE_C_Write_Hlp
+      9764 t MBNG_FILE_C_Write_Hlp
       6148 R GLCD_FONT_BIG
       5240 T parseEvent
       3032 T uip_process

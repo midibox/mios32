@@ -3,7 +3,7 @@
   ok      80 buttons and encoders are executed without timeout
   | task=MIDI_Hooks size=2400 used=1024 free=1376
   | task=Hooks size=2400 used=280 free=2120
-  | task=uIP size=2400 used=384 free=2016
+  | task=uIP size=2400 used=416 free=1984
   | task=IDLE size=2400 used=800 free=1600
   | heap size=12288 free=1816 min_free=784
   ok      free stack of each task at least 128 bytes, free heap
