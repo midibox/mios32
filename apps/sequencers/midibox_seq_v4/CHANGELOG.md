@@ -153,6 +153,9 @@
     and their length changes with the pattern, their step can differ from playback
   - guide tracks 5..16 are no longer disabled when a song is loaded from SD Card
   - a pattern is also changed if the song step selects the same pattern number from another bank
+  - at fast tempos (above ca. 150 BPM) the first step of a new song position was sometimes still
+    played from the previous pattern. Now the new patterns are loaded before their
+    first step is played
 
 ## MIDIboxSEQ V4.098
 

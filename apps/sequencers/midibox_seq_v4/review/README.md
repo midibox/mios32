@@ -2,32 +2,33 @@
 
 A 16-track MIDI and CV/gate step sequencer of the MIDIbox platform: V4 on the LPC1769 and STM32F103 core modules, V4+ with more memory on the STM32F407; patterns, songs and the hardware setup are stored on an SD card, and terminal commands (`ai ...`) let scripts and AI assistants compose on it.
 
-Measured 2027-01-02, commit `367fba66` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `d47e15d1`: **2 newer commit(s), may be outdated** (`make gen_review_all`)
+Measured 2027-01-02, commit `82822719` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `d47e15d1`: **5 newer commit(s), may be outdated** (`make gen_review_all`)
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
-| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 12s |
-| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 9s, 3 of 3 checks ok |
+| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 13s |
+| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 10s, 3 of 3 checks ok |
 | ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 17s, 10 of 10 checks ok |
-| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 25s, 7 of 7 checks ok |
-| ✅ passed | `compile/midi_scheduler` | - | additional test, 1s, 16 of 16 checks ok |
-| ✅ passed | `virtual/ai_remote` | - | additional test, 36s, 17 of 17 checks ok |
+| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 24s, 7 of 7 checks ok |
+| ✅ passed | `compile/midi_scheduler` | - | additional test, 0s, 16 of 16 checks ok |
+| ✅ passed | `virtual/ai_remote` | - | additional test, 35s, 17 of 17 checks ok |
 | ✅ passed | `virtual/clock` | - | additional test, 17s, 4 of 4 checks ok |
 | ✅ passed | `virtual/hwcfg` | - | additional test, 26s, 19 of 19 checks ok |
 | ✅ passed | `virtual/manual` | - | additional test, 25s, 22 of 22 checks ok |
 | ✅ passed | `virtual/network` | - | additional test, 16s, 6 of 6 checks ok |
-| ✅ passed | `virtual/osc` | - | additional test, 23s, 6 of 6 checks ok |
+| ✅ passed | `virtual/osc` | - | additional test, 22s, 6 of 6 checks ok |
 | ✅ passed | `virtual/partitions` | - | additional test, 79s, 19 of 19 checks ok |
-| ✅ passed | `virtual/sdlocks` | - | additional test, 69s, 11 of 11 checks ok |
+| ✅ passed | `virtual/sdlocks` | - | additional test, 71s, 11 of 11 checks ok |
 | ✅ passed | `virtual/session` | - | additional test, 29s, 15 of 15 checks ok |
-| ✅ passed | `virtual/songmode` | - | additional test, 76s, 6 of 6 checks ok |
-| ✅ passed | `virtual/songpos` | - | additional test, 17s, 10 of 10 checks ok |
+| ✅ passed | `virtual/songmode` | - | additional test, 79s, 6 of 6 checks ok |
+| ✅ passed | `virtual/songpos` | - | additional test, 15s, 10 of 10 checks ok |
+| ✅ passed | `virtual/songswitch` | - | additional test, 46s, 8 of 8 checks ok |
 | ✅ passed | `virtual/upload` | - | additional test, 22s, 17 of 17 checks ok |
-| ✅ passed | `device/remote` | - | additional test, 15s, 11 of 11 checks ok |
+| ✅ passed | `device/remote` | - | additional test, 13s, 11 of 11 checks ok |
 
-4 expected · 18 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
+4 expected · 19 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
 <details><summary>Output of <code>compile/memcheck</code>: passed</summary>
 
@@ -254,8 +255,8 @@ Terminal output of 'help' (52 lines):
 <details><summary>Output of <code>virtual/clock</code>: passed</summary>
 
 ```text
-  ok      15 ms clocks: last tick after 14161 us (expected 14062 +-600)
-  ok      20 ms clocks: last tick after 18992 us (expected 18750 +-600)
+  ok      15 ms clocks: last tick after 14147 us (expected 14062 +-600)
+  ok      20 ms clocks: last tick after 18991 us (expected 18750 +-600)
   ok      120 clocks: 1920 ticks, none lost (got <ticks>:<wrong>: 1920:0)
   ok      delay of MIDI OUT1 follows the tempo (got: 9 11 10 8 ticks, expected 9 11 ... 8|9)
 ```
@@ -338,9 +339,9 @@ Connections, DHCP on:  68:255.255.255.255 8000:10.1.2.4 8000:192.168.1.101 8000:
 Locks taken while another one was held (<held> <taken>: count):
   MIDIOUT MIDIIN: 57
   MIDIOUT SDCard: 1
-  MIDIOUT UIP: 169
+  MIDIOUT UIP: 165
   UIP MIDIIN: 56
-  ok      OSC messages received: 356, forwarded to OUT1: 356
+  ok      OSC messages received: 355, forwarded to OUT1: 355
   ok      OSC packets sent after this: 60
   ok      the test covers MIDIOUT -> UIP and MIDIOUT -> MIDIIN
   ok      UIP is never held when MIDIOUT is taken
@@ -383,8 +384,8 @@ Locks taken while another one was held (<held> <taken>: count):
   ok      stop: terminal still alive, 'help' is answered
   ok      locks: terminal still alive, 'help' is answered
   ok      play: session loaded 6 times (expected 6)
-  ok      play: MIDI clock sent 829 times, longest gap 46 ms
-  ok      play: MIDI IN and USB handled 107 times in 178 ms while files are copied, longest gap 19 ms
+  ok      play: MIDI clock sent 829 times, longest gap 47 ms
+  ok      play: MIDI IN and USB handled 97 times in 165 ms while files are copied, longest gap 14 ms
   ok      play: session copied, 100 %
   ok      stop: session copied, 100 %
   ok      stop: patterns 0x06 0x06 0x06 0x06 (expected 0x06 for each group)
@@ -447,6 +448,21 @@ Played ticks (<first tick>:<number>): 0:224 0:105 480:105 1536:137 0:256 0:56
 
 </details>
 
+<details><summary>Output of <code>virtual/songswitch</code>: passed</summary>
+
+```text
+  ok      140 BPM, group 1: 4 measures, first step from the old pattern: 0
+  ok      140 BPM, group 2: 4 measures, first step from the old pattern: 0
+  ok      200 BPM, group 1: 7 measures, first step from the old pattern: 0
+  ok      200 BPM, group 2: 7 measures, first step from the old pattern: 0
+  ok      240 BPM, group 1: 8 measures, first step from the old pattern: 0
+  ok      240 BPM, group 2: 8 measures, first step from the old pattern: 0
+  ok      300 BPM, group 1: 10 measures, first step from the old pattern: 0
+  ok      300 BPM, group 2: 10 measures, first step from the old pattern: 0
+```
+
+</details>
+
 <details><summary>Output of <code>virtual/upload</code>: passed</summary>
 
 ```text
@@ -478,8 +494,8 @@ task=MIDI_Hooks size=2100 used=1052 free=1048
   ok      the core runs 'MIDIbox SEQ V4+.099'
   ok      each of the 168 commands is answered with ok: 168
   ok      111 buttons and encoders are executed without timeout
-  | task=MIDI_Hooks size=2100 used=1052 free=1048
-  | task=Hooks size=2100 used=228 free=1872
+  | task=MIDI_Hooks size=2100 used=1020 free=1080
+  | task=Hooks size=2100 used=220 free=1880
   | task=MIDI size=2100 used=1132 free=968
   | task=Period1mS size=2100 used=164 free=1936
   | task=Period1mS_LP size=1400 used=1168 free=232

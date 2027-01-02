@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Helper of ci/tests/virtual/session.sh: SD card image with a session which
+"""Helper of ci/tests/virtual/session.sh and songswitch.sh: SD card image with a session which
 contains patterns with notes, and the events at the MIDI OUT ports.
 
   session.py sdcard <image> <MBSEQ_HW.V4>   FAT16 image: session DEFAULT, hardware configuration
+  session.py songswitch <image> <MBSEQ_HW.V4>
+                                            the same, the song changes the patterns of group 1 and 2 with
+                                            each measure: A1, A2, A1, ...
   session.py notes <file> <n>               notes of the <n>-th start of the sequencer (from 1) in the
                                             bytes of a MIDI OUT: "<step>:<channel>:<note>:<velocity>",
                                             the step is taken from the MIDI clocks in between
@@ -17,7 +20,7 @@ The session starts with pattern 1:A2 and 2:A3, 120 BPM, synchronized pattern cha
 import struct
 import sys
 
-from songmode import mixer_file, session_image, song_file
+from songmode import JMP_POS, NONE, mixer_file, session_image, song_file, step
 
 OUT1, OUT2 = 0x20, 0x21
 GATES = [(1, 5, 9, 13), (1, 3, 4, 11, 16), (2, 7, 15), (6, 8)]   # steps of pattern A1..A4
@@ -72,9 +75,9 @@ def bank_file(group):
     return out
 
 
-def sdcard(path, hwcfg):
+def sdcard(path, hwcfg, song_1=None):
     files = [("MBSEQ_B%d" % (g + 1), bank_file(g)) for g in range(4)]
-    files += [("MBSEQ_S", song_file()), ("MBSEQ_M", mixer_file()), ("MBSEQ_G", b"# no grooves\n"), ("MBSEQ_C", CONFIG)]
+    files += [("MBSEQ_S", song_file(song_1)), ("MBSEQ_M", mixer_file()), ("MBSEQ_G", b"# no grooves\n"), ("MBSEQ_C", CONFIG)]
     session_image(path, files, [("MBSEQ_HW", open(hwcfg, "rb").read())])
 
 
@@ -106,6 +109,9 @@ def main(args):
     cmd = args[0]
     if cmd == "sdcard":
         sdcard(args[1], args[2])
+    elif cmd == "songswitch":
+        # action 1: play the patterns once
+        sdcard(args[1], args[2], [step(1, 0, (0, 0, NONE, NONE)), step(1, 0, (1, 1, NONE, NONE)), step(JMP_POS, 0)])
     elif cmd == "notes":
         # the first clock is sent at the start, a step has 6 clocks. A note can be sent shortly
         # before or after the clock of its step

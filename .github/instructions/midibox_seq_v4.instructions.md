@@ -97,7 +97,10 @@ Input paths:
   → `SEQ_CORE_ScheduleEvent` (roll, echo, delay, Fx MIDI channels) →
   `SEQ_MIDI_OUT` timestamped queue (256 events).
 - Pattern/song changes happen at tick `96 − pre_ticks` of the last step
-  (`seq_core_pattern_switch_margin_ms`).
+  (`seq_core_pattern_switch_margin_ms`). In song mode the patterns are loaded with the
+  next tick, before it prefetches the first step of the new measure, and not in the same run of the
+  handler: loading blocks all tasks with lower priority, also the one which sends the USB buffer
+  (test: `virtual/songswitch`).
 
 ## Data model
 

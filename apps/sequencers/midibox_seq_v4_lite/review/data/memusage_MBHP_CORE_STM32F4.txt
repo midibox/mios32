@@ -4,7 +4,7 @@ RAM           64.6K     128.0K      63.4K   50.5%
 CCMRAM         0.0K      64.0K      64.0K    0.0%
 
 Sections:
-  FLASH          .text                        215028
+  FLASH          .text                        215044
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       60604

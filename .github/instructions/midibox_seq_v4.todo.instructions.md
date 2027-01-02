@@ -494,3 +494,48 @@ The bigger stacks proposed before (not required anymore):
 - **How to try:** select each drum configuration in the event page, initialize the track, and set
   triggers for the first and the last instrument.
 - **Done when:** the selected partitioning is active for all offered configurations.
+
+---
+
+## SEQ-TODO-15: song mode plays the first step from the old pattern at fast tempos
+
+- **Status:** done (2027-01-02, V4.099), tested in the emulation (`ci/tests/virtual/songswitch.sh`,
+  fails with the old code) and on a MBHP_CORE_STM32F4: no wrong first step at 100 to 300 BPM
+  (2 changed groups) and at 120 to 300 BPM (4 changed groups).
+- **Affected:** V4 and V4+, song mode only (V4 Lite has no song mode). STM32F103 and LPC1769 use the same
+  code, not measured.
+- **Background:** the song position changes at tick `96 - pre_ticks` of the last step (50 ms before
+  the measure). `SEQ_SONG_NextPos()` only requests the patterns: `SEQ_PATTERN_Change()` sets `REQ`
+  and `bpm_tick_prefetch_req` (= first tick of the new measure). The patterns are loaded by
+  `SEQ_PATTERN_Handler()` in the task `Period1mS`. With the next BPM tick `SEQ_CORE_Handler()` generates all
+  ticks up to and **including** the first tick of the new measure. If `Period1mS` hasn't taken MIDIOUT by
+  then, the first step is generated from the old pattern, all following steps from the new one.
+  A tick is shorter than 1 ms above 156 BPM (384 ppqn).
+- **Measured before the fix** (V4.099, session with two patterns, 2 groups changed with each measure; notes at USB):
+
+  | BPM | 100 | 120 | 140 | 160 | 180 | 200 | 240 | 300 |
+  |---|---|---|---|---|---|---|---|---|
+  | pattern changes | 4 | 17 | 26 | 23 | 34 | 29 | 12 | 15 |
+  | first step from the old pattern | 0 | 0 | 0 | 2 | 0 | 8 | 6 | 13 |
+
+  Always exactly the first step, and always in both groups. The errors come in series, because they
+  depend on the phase between the BPM timer and the 1 ms task. Loading 2 groups takes 30 to 31 ms
+  (`set seq_pattern_log_load_time on`).
+- **Solution** (`SEQ_CORE_Handler()`): in song mode the requested patterns are loaded at the next tick,
+  before the prefetch starts. The run in which the song position changes is ended first
+  (`again = 0`): the MIDI task has a higher priority than the hooks, so nothing else runs while it
+  loads. Loading directly after `SEQ_SONG_NextPos()` was tried and rejected: at 300 BPM (margin = one
+  step) step 16 was played 35 ms (2 groups) to 65 ms (4 groups) late. The call in `Period1mS`
+  remains for requests of the user interface, and if the SD card is in use.
+- **Cost:** 16 bytes of flash, no RAM, stack estimate unchanged.
+- **Known limitations** (measured at USB, STM32F4):
+  - if all 4 groups change, loading takes about 65 ms, more than the margin of 50 ms: the first step is
+    played 12 to 17 ms late, at all tempos. This was the same before the fix. 2 groups (30 ms): not late
+  - 300 BPM: with about 1 of 16 pattern changes, step 16 is still sent late at USB (not seen at 280 BPM).
+    The USB buffer is sent by `TASK_MIDI_Hooks`, which doesn't always get its turn within the 1 ms
+  - not changed: synchronized pattern changes without song load directly in the tick, so the
+    late step 16 has to be expected there at about 300 BPM, too (from the code, not measured)
+- **How to try:** session with the patterns A1 and A2 (different notes on each step), song: pos. 1 = A1,
+  pos. 2 = A2, pos. 3 = jump to pos. 1, 240 BPM; record the notes at USB.
+- **Done when:** no wrong first step at 100 to 300 BPM on the hardware, and a virtual test at 240 BPM
+  passes which fails with the old code.

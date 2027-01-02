@@ -1,0 +1,8 @@
+  ok      140 BPM, group 1: 4 measures, first step from the old pattern: 0
+  ok      140 BPM, group 2: 4 measures, first step from the old pattern: 0
+  ok      200 BPM, group 1: 7 measures, first step from the old pattern: 0
+  ok      200 BPM, group 2: 7 measures, first step from the old pattern: 0
+  ok      240 BPM, group 1: 8 measures, first step from the old pattern: 0
+  ok      240 BPM, group 2: 8 measures, first step from the old pattern: 0
+  ok      300 BPM, group 1: 10 measures, first step from the old pattern: 0
+  ok      300 BPM, group 2: 10 measures, first step from the old pattern: 0

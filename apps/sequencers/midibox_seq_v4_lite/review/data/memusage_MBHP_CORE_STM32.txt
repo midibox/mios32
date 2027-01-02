@@ -5,7 +5,7 @@ RAM           56.2K      64.0K       7.8K   87.9%
 Sections:
   FLASH          .mios32_bsl                   16384
   FLASH          .isr_vector                     484
-  FLASH          .text                        201752
+  FLASH          .text                        201768
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       60352
