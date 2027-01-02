@@ -1,10 +1,10 @@
   ok      query: the core at 'MIOS32' answers (board: MBHP_CORE_STM32F4)
-Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4L.092)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4L.099)
   ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
   ok      upload of project.hex (exit code 0)
-  ok      query after the upload: the core runs 'MIDIbox SEQ V4L.092'
+  ok      query after the upload: the core runs 'MIDIbox SEQ V4L.099'
 Terminal output of 'help' (50 lines):
-  | Welcome to MIDIbox SEQ V4L.092!
+  | Welcome to MIDIbox SEQ V4L.099!
   | Following commands are available:
   |   system:         print system info
   |   memory:         print memory allocation info
@@ -55,5 +55,5 @@ Terminal output of 'help' (50 lines):
   |   reset:          resets the MIDIbox SEQ (!)
   |   help:           this page
   ok      help: sent (exit code 0)
-  ok      help: 'Welcome to MIDIbox SEQ V4L.092!'
+  ok      help: 'Welcome to MIDIbox SEQ V4L.099!'
   ok      help: 48 commands listed, from 'system' to 'help'

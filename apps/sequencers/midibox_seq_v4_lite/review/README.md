@@ -2,19 +2,19 @@
 
 A compact MIDI step sequencer of the MIDIbox platform without LCD: 2 sequences of 8 tracks, played and recorded with 16 GP buttons and LEDs, built from the MIDIbox SEQ V4 core for the LPC1769, STM32F103 and STM32F407 core modules.
 
-Measured 2027-01-02, commit `76cdc125` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `f2e66b5f`: **1 newer commit(s), may be outdated** (`make gen_review_all`)
+Measured 2027-01-02, commit `c816f880` (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `f2e66b5f`: **3 newer commit(s), may be outdated** (`make gen_review_all`)
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
-| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 10s |
+| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 9s |
 | ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 7s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, button/LED matrix, terminal command, SD card auto-format, steps set with GP buttons, PLAY, MIDI clock and notes | 39s, 14 of 14 checks ok |
-| ✅ passed | `virtual/osc` | virtual prototype: OSC and MIDI received while the sequencer sends OSC and MIDI, order of the locks | 24s, 6 of 6 checks ok |
+| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, button/LED matrix, terminal command, SD card auto-format, steps set with GP buttons, PLAY, MIDI clock and notes | 24s, 14 of 14 checks ok |
+| ✅ passed | `virtual/osc` | virtual prototype: OSC and MIDI received while the sequencer sends OSC and MIDI, order of the locks | 22s, 6 of 6 checks ok |
 | ✅ passed | `virtual/backup` | virtual prototype: terminal command backup, stack use | 31s, 3 of 3 checks ok |
-| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 20s, 7 of 7 checks ok |
-| ✅ passed | `virtual/ai_remote` | - | additional test, 25s, 9 of 9 checks ok |
+| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 21s, 7 of 7 checks ok |
+| ✅ passed | `virtual/ai_remote` | - | additional test, 23s, 9 of 9 checks ok |
 
 6 expected · 7 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
@@ -91,7 +91,7 @@ LED rows after PLAY:           0x10 0x01 0x11 0x01 0x0D 0x00 0x88 0x06
   ok      PLAY LED off before PLAY
   ok      PLAY LED on after PLAY
 Terminal output of 'help' (50 lines):
-  | Welcome to MIDIbox SEQ V4L.092!
+  | Welcome to MIDIbox SEQ V4L.099!
   | Following commands are available:
   |   system:         print system info
   |   help:           this page
@@ -143,12 +143,12 @@ Locks taken while another one was held (<held> <taken>: count):
 
 ```text
   ok      query: the core at 'MIOS32' answers (board: MBHP_CORE_STM32F4)
-Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4L.092)
+Build for MBHP_CORE_STM32F4: <test-output>/device/boot/MBHP_CORE_STM32F4/project.hex (MIDIbox SEQ V4L.099)
   ok      board check: project.hex was built for MBHP_CORE_STM32F4, the device is a MBHP_CORE_STM32F4
   ok      upload of project.hex (exit code 0)
-  ok      query after the upload: the core runs 'MIDIbox SEQ V4L.092'
+  ok      query after the upload: the core runs 'MIDIbox SEQ V4L.099'
 Terminal output of 'help' (50 lines):
-  | Welcome to MIDIbox SEQ V4L.092!
+  | Welcome to MIDIbox SEQ V4L.099!
   | Following commands are available:
   |   system:         print system info
   |   memory:         print memory allocation info
@@ -199,7 +199,7 @@ Terminal output of 'help' (50 lines):
   |   reset:          resets the MIDIbox SEQ (!)
   |   help:           this page
   ok      help: sent (exit code 0)
-  ok      help: 'Welcome to MIDIbox SEQ V4L.092!'
+  ok      help: 'Welcome to MIDIbox SEQ V4L.099!'
   ok      help: 48 commands listed, from 'system' to 'help'
 ```
 
