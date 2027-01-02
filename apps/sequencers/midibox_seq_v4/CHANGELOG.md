@@ -13,12 +13,12 @@
 - new terminal commands to control the MIDIbox in tests: `ai button` and `ai enc` press buttons and
   turn encoders, `ai lcd` prints the content of the display, `ai stack` the memory use of the tasks
 
-- **CV outputs, please check your cabling:** notes at MIDI channel 10, 11, 12, 14 and 15 of the ports
-  CV1..CV4 use other CV and gate outputs than before. Now each channel has its own pair of outputs,
-  as described in the user manual. Before, the pairs overlapped, so that two tracks at neighbouring
-  channels (e.g. 9 and 10) disturbed each other:
+- **CV outputs, please check your cabling if you have used V4.097 or V4.098:** notes at MIDI channel 10,
+  11, 12, 14 and 15 of the ports CV1..CV4 use their own pair of CV and gate outputs again, as described
+  in the user manual. Only in V4.097 and V4.098 these pairs overlapped, so that two tracks at
+  neighbouring channels (e.g. 9 and 10) disturbed each other:
 
-  | MIDI channel | CV and gate outputs before | CV and gate outputs now |
+  | MIDI channel | CV and gate outputs in V4.097 and V4.098 | CV and gate outputs now |
   |---|---|---|
   | 9 (note/velocity), 13 (velocity/note) | 1 and 2 | 1 and 2 (no change) |
   | 10 (note/velocity), 14 (velocity/note) | 2 and 3 | **3 and 4** |
@@ -26,7 +26,8 @@
   | 12 (note/velocity) | 4 and 5 | **7 and 8** |
 
   If you use one of these channels: plug the cables into the new outputs, or select another channel
-  for the track. The channels 1..8 and 16 haven't changed.
+  for the track. The channels 1..8 and 16 haven't changed. If you update from V4.095 or V4.096, the
+  outputs are the same as before.
 
 - files which are uploaded with the MIOS Studio Filebrowser are taken over without a reset now: the
   lists of names in the PRESETS folder, and the files MBSEQ_C.V4 (settings), MBSEQ_G.V4 (grooves) and
