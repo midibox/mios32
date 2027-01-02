@@ -547,10 +547,12 @@ The bigger stacks proposed before (not required anymore):
 
 - **Status:** done (2027-01-02, V4.099), on a MBHP_CORE_STM32F4 with one SD card: with 4 groups the
   first step isn't late anymore at 120 to 300 BPM (like with 2 groups: 0.4 to 2.5 ms early).
-  Storing and copying a session and playing the copy work.
+  Storing and copying a session and playing the copy work. Also on a MBHP_CORE_LPC17 with another SD
+  card: 4 groups take ca. 26 ms, first step 1 to 3 ms early at 120 to 300 BPM, none of 39 changes wrong or late
+  (the old driver wasn't measured there). MIDIbox NG reads and writes files with the new driver there.
 - **Affected:** V4 and V4+, song mode (measured). Pattern changes of 4 groups without song use the same
-  margin and the same load function, so the same is expected there and in V4 Lite (not measured). Also all
-  other cores (not measured).
+  margin and the same load function, so the same is expected there and in V4 Lite (not measured). Also
+  MBHP_CORE_LPC17 (see above) and MBHP_CORE_STM32 (not measured).
 - **Background:** the patterns are loaded 50 ms before the measure
   (`seq_core_pattern_switch_margin_ms`). Loading 4 groups takes about 60 ms, MIDIOUT is taken
   meanwhile. The first step is played 12 to 17 ms late at 120 to 300 BPM.
