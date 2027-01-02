@@ -58,7 +58,8 @@ hook() { echo "cpu AddHook $(addr "$1") \"$2\""; } # <function> <python>
 cmd() { echo "sysbus.usart2 WriteChar 0xf7"; renode_terminal_cmd "$1"; echo 'emulation RunFor "00:00:00.3"'; }
 now="machine.LocalTimeSource.ElapsedVirtualTime.TotalMilliseconds"
 
-begin=8170   # ms: OSC messages are received from now on. The CCs start at 8150 ms, see below
+boot="${OSC_TEST_BOOT:-5500}"   # ms: the SD card is checked after 3 seconds
+begin=$(( boot + 2670 ))        # ms: OSC messages are received from now on. The CCs start 20 ms before, see below
 locks="MIDIOUT UIP MIDIIN SDCard"
 
 # commands <name> <number of CCs> <end of the OSC messages in ms> <1: record the locks>
@@ -66,7 +67,7 @@ commands() {
   local out="$TEST_OUT/$1" ccs=$2 end=$3 record=$4 i c l names
   : > "$out.received.txt"; : > "$out.locks.txt"
   echo "sysbus.usart2 CreateFileBackend @$out.midi.bin true"
-  echo 'emulation RunFor "00:00:05.5"'   # SD card is checked after 3 seconds
+  printf 'emulation RunFor "00:00:%02d.%03d"\n' $(( boot / 1000 )) $(( boot % 1000 ))
   cmd "set dhcp off"
   cmd "set ip 10.1.2.3"
   cmd "set osc_remote 1 10.1.2.4"
@@ -106,7 +107,7 @@ commands() {
   echo 'emulation RunFor "00:00:00.5"'
 }
 
-commands load 200 8670 0 > "$TEST_OUT/load.txt" && commands locks 30 8260 1 > "$TEST_OUT/locks.txt" || exit 1
+commands load 200 $(( begin + 500 )) 0 > "$TEST_OUT/load.txt" && commands locks 30 $(( begin + 90 )) 1 > "$TEST_OUT/locks.txt" || exit 1
 renode_run "$elf" "$TEST_OUT/load.txt" "$TEST_OUT/renode.log" & load=$!
 renode_run "$elf" "$TEST_OUT/locks.txt" "$TEST_OUT/renode_locks.log" & locks=$!
 wait $load && wait $locks || exit 1
@@ -119,7 +120,7 @@ out="$TEST_OUT/load"
 renode_terminal_out "$out.midi.bin" > "$TEST_OUT/terminal.txt"
 received=$(wc -l < "$out.received.txt")
 forwarded=$(LC_ALL=C perl -0777 -ne '$n = () = /\x01\x55/g; print $n' "$out.midi.bin")  # without status byte: running status
-after=$(awk '$1 > 9020' "$out.sent.txt" | wc -l)
+after=$(awk -v t=$(( begin + 850 )) '$1 > t' "$out.sent.txt" | wc -l)
 order=$(sort -u "$TEST_OUT/locks.locks.txt")
 echo "Locks taken while another one was held (<held> <taken>: count):"
 sort "$TEST_OUT/locks.locks.txt" | uniq -c | awk '{ print "  " $2 " " $3 ": " $1 }'

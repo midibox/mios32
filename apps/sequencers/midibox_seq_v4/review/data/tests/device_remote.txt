@@ -4,7 +4,7 @@
   | task=MIDI_Hooks size=2100 used=1020 free=1080
   | task=Hooks size=2100 used=220 free=1880
   | task=MIDI size=2100 used=1132 free=968
-  | task=Period1mS size=2100 used=164 free=1936
+  | task=Period1mS size=2100 used=148 free=1952
   | task=Period1mS_LP size=1400 used=1168 free=232
   | task=uIP size=2100 used=380 free=1720
   | heap size=20480 free=2904 min_free=2904

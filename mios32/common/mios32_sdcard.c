@@ -109,6 +109,12 @@
 #define SDCMD_READ_SINGLE_BLOCK	(0x40+17)
 #define SDCMD_READ_SINGLE_BLOCK_CRC 0xff
 
+#define SDCMD_READ_MULTIPLE_BLOCK	(0x40+18)
+#define SDCMD_READ_MULTIPLE_BLOCK_CRC 0xff
+
+#define SDCMD_STOP_TRANSMISSION		(0x40+12)
+#define SDCMD_STOP_TRANSMISSION_CRC	0xff
+
 #define SDCMD_SET_BLOCKLEN		(0x40+16)
 #define SDCMD_SET_BLOCKLEN_CRC 	0xff
 
@@ -123,6 +129,15 @@
 #define CT_SDC				(CT_SD1|CT_SD2)
 #define CT_BLOCK			0x08
 static u8 CardType;
+
+// state of MIOS32_SDCARD_ReadStreamBegin()
+#define READ_STREAM_OFF       0 // each sector is read with its own command
+#define READ_STREAM_ENABLED   1 // next sector will be read with SDCMD_READ_MULTIPLE_BLOCK
+#define READ_STREAM_ONGOING   2 // card is selected and sends read_stream_next_sector
+static u8 read_stream;
+static u32 read_stream_next_sector;
+
+static void MIOS32_SDCARD_ReadStreamStop(void);
 
 /////////////////////////////////////////////////////////////////////////////
 //! Initializes SPI pins and peripheral to access MMC/SD Card
@@ -356,6 +371,10 @@ s32 MIOS32_SDCARD_SendSDCCmd(u8 cmd, u32 addr, u8 crc)
   int i;
   s32 ret;
 
+  // the card accepts no other command while it sends consecutive sectors
+  if( read_stream == READ_STREAM_ONGOING )
+    MIOS32_SDCARD_ReadStreamStop();
+
   if (cmd & 0x80) {	/* ACMD<n> is the command sequence of CMD55-CMD<n> */
 	cmd &= 0x7F;
 	ret = MIOS32_SDCARD_SendSDCCmd(SDCMD_APP_CMD, 0,SDCMD_APP_CMD_CRC);
@@ -450,27 +469,38 @@ s32 MIOS32_SDCARD_SectorRead(u32 sector, u8 *buffer)
 {
   s32 status = 0;
   int i;
-  if (!(CardType & CT_BLOCK)) 
-	sector *= 512;
+  u8 token = 0xff;
+  u32 addr = (CardType & CT_BLOCK) ? sector : (sector * 512);
 
   MIOS32_SDCARD_MUTEX_TAKE;
 
-  // init SPI port for fast frequency access (ca. 18 MBit/s)
-  // this is required for the case that the SPI port is shared with other devices
-  MIOS32_SPI_TransferModeInit(MIOS32_SDCARD_SPI, MIOS32_SPI_MODE_CLK1_PHASE1, MIOS32_SDCARD_SPI_PRESCALER);
+retry:
+  if( read_stream != READ_STREAM_ONGOING || sector != read_stream_next_sector ) {
+    // init SPI port for fast frequency access (ca. 18 MBit/s)
+    // this is required for the case that the SPI port is shared with other devices
+    MIOS32_SPI_TransferModeInit(MIOS32_SDCARD_SPI, MIOS32_SPI_MODE_CLK1_PHASE1, MIOS32_SDCARD_SPI_PRESCALER);
 
-  if( (status=MIOS32_SDCARD_SendSDCCmd(SDCMD_READ_SINGLE_BLOCK, sector, SDCMD_READ_SINGLE_BLOCK_CRC)) ) {
-    status=(status < 0) ? -256 : status; // return timeout indicator or error flags
-    goto error;
+    if( read_stream )
+      status = MIOS32_SDCARD_SendSDCCmd(SDCMD_READ_MULTIPLE_BLOCK, addr, SDCMD_READ_MULTIPLE_BLOCK_CRC);
+    else
+      status = MIOS32_SDCARD_SendSDCCmd(SDCMD_READ_SINGLE_BLOCK, addr, SDCMD_READ_SINGLE_BLOCK_CRC);
+
+    if( status ) {
+      status=(status < 0) ? -256 : status; // return timeout indicator or error flags
+      goto error;
+    }
+
+    if( read_stream )
+      read_stream = READ_STREAM_ONGOING;
   }
-  
+
   // wait for start token of the data block
   for(i=0; i<65536; ++i) { // TODO: check if sufficient
-    u8 ret = MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
-    if( ret != 0xff )
+    token = MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
+    if( token != 0xff )
       break;
   }
-  if( i == 65536 ) {
+  if( i == 65536 || (read_stream && token != 0xfe) ) {
     status= -257;
     goto error;
   }
@@ -487,10 +517,24 @@ s32 MIOS32_SDCARD_SectorRead(u32 sector, u8 *buffer)
   MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
   MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
 
+  if( read_stream ) {
+    // the card stays selected and continues with the next sector
+    read_stream_next_sector = sector + 1;
+    MIOS32_SDCARD_MUTEX_GIVE;
+    return 0; // no error
+  }
+
   // required for clocking (see spec)
   MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
 
 error:
+  if( read_stream ) {
+    // consecutive sectors can't be read: try again with a command for each sector
+    MIOS32_SDCARD_ReadStreamStop();
+    read_stream = READ_STREAM_OFF;
+    goto retry;
+  }
+
   // deactivate chip select
   MIOS32_SPI_RC_PinSet(MIOS32_SDCARD_SPI, MIOS32_SDCARD_SPI_RC_PIN, 1); // spi, rc_pin, pin_value
 
@@ -498,6 +542,80 @@ error:
   MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
   MIOS32_SDCARD_MUTEX_GIVE;
   return status; 
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! Speeds up MIOS32_SDCARD_SectorRead() for consecutive sectors.
+//!
+//! The card needs typically 0.5..1 mS until it sends the first byte of a sector.
+//! Between MIOS32_SDCARD_ReadStreamBegin() and MIOS32_SDCARD_ReadStreamEnd() this is only
+//! required for the first one of consecutive sectors, because they are requested with a single
+//! command. Other sectors can be read (and written) as well, but they aren't faster.
+//!
+//! The SPI port is allocated (MIOS32_SDCARD_MUTEX_TAKE) until MIOS32_SDCARD_ReadStreamEnd() is
+//! called, which has to be done by the same task! Don't wait for other tasks or mutexes
+//! meanwhile, and don't access other devices which are connected to the same SPI port.
+/////////////////////////////////////////////////////////////////////////////
+s32 MIOS32_SDCARD_ReadStreamBegin(void)
+{
+  MIOS32_SDCARD_MUTEX_TAKE;
+  read_stream = READ_STREAM_ENABLED;
+
+  return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//! Stops the transfer which has been started after MIOS32_SDCARD_ReadStreamBegin(),
+//! and releases the SPI port
+/////////////////////////////////////////////////////////////////////////////
+s32 MIOS32_SDCARD_ReadStreamEnd(void)
+{
+  MIOS32_SDCARD_ReadStreamStop();
+  read_stream = READ_STREAM_OFF;
+  MIOS32_SDCARD_MUTEX_GIVE;
+
+  return 0; // no error
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+// Help function: stops the transfer of consecutive sectors and deselects the card
+/////////////////////////////////////////////////////////////////////////////
+static void MIOS32_SDCARD_ReadStreamStop(void)
+{
+  int i;
+
+  if( read_stream == READ_STREAM_ONGOING ) {
+    // (MIOS32_SDCARD_SendSDCCmd() can't be used: the card still sends data, which would be taken as response)
+    MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, SDCMD_STOP_TRANSMISSION);
+    for(i=0; i<4; ++i)
+      MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0x00);
+    MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, SDCMD_STOP_TRANSMISSION_CRC);
+
+    // ignore stuff byte
+    MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
+
+    // wait for standard R1 response
+    for(i=0; i<8; ++i) {
+      if( !(MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff) & 0x80) )
+	break;
+    }
+
+    // wait until card isn't busy anymore
+    for(i=0; i<65536; ++i) {
+      if( MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff) == 0xff )
+	break;
+    }
+
+    read_stream = READ_STREAM_ENABLED;
+  }
+
+  // deactivate chip select
+  MIOS32_SPI_RC_PinSet(MIOS32_SDCARD_SPI, MIOS32_SDCARD_SPI_RC_PIN, 1); // spi, rc_pin, pin_value
+  // Send dummy byte once deactivated to drop cards DO
+  MIOS32_SPI_TransferByte(MIOS32_SDCARD_SPI, 0xff);
 }
 
 

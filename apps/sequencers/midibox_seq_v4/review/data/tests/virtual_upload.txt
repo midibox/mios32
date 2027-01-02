@@ -14,5 +14,5 @@
   ok      /MBSEQ_GC.V4: SEQ_FILE_GC_Load
   ok      /PRESETS/A: not loaded
   ok      /MBSEQ_HW.V4: SEQ_FILE_HW_Load
-task=MIDI_Hooks size=2100 used=1052 free=1048
+task=MIDI_Hooks size=2100 used=1068 free=1032
   ok      help is answered

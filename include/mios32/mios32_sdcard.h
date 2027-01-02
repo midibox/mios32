@@ -107,6 +107,9 @@ extern s32 MIOS32_SDCARD_SendSDCCmd(u8 cmd, u32 addr, u8 crc);
 extern s32 MIOS32_SDCARD_SectorRead(u32 sector, u8 *buffer);
 extern s32 MIOS32_SDCARD_SectorWrite(u32 sector, u8 *buffer);
 
+extern s32 MIOS32_SDCARD_ReadStreamBegin(void);
+extern s32 MIOS32_SDCARD_ReadStreamEnd(void);
+
 extern s32 MIOS32_SDCARD_CIDRead(mios32_sdcard_cid_t *cid);
 extern s32 MIOS32_SDCARD_CSDRead(mios32_sdcard_csd_t *csd);
 

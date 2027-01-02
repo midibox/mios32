@@ -2,8 +2,8 @@
   ok      stop: terminal still alive, 'help' is answered
   ok      locks: terminal still alive, 'help' is answered
   ok      play: session loaded 6 times (expected 6)
-  ok      play: MIDI clock sent 829 times, longest gap 47 ms
-  ok      play: MIDI IN and USB handled 97 times in 165 ms while files are copied, longest gap 14 ms
+  ok      play: MIDI clock sent 829 times, longest gap 45 ms
+  ok      play: MIDI IN and USB handled 103 times in 170 ms while files are copied, longest gap 13 ms
   ok      play: session copied, 100 %
   ok      stop: session copied, 100 %
   ok      stop: patterns 0x06 0x06 0x06 0x06 (expected 0x06 for each group)
