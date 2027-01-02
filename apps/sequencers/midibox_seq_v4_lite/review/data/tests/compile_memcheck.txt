@@ -6,31 +6,31 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midibox_seq_v4_lite      MBHP_CORE_STM32F4   333.8K/1024.0K   690.2K    64.6K/128.0K    63.4K    0.0K/64.0K       0       0     57/57
-midibox_seq_v4_lite      MBHP_CORE_LPC17      267.1K/512.0K   244.9K     28.9K/32.0K     3.1K   31.6K/32.0K       0       0     16/16
-midibox_seq_v4_lite      MBHP_CORE_STM32      273.1K/512.0K   238.9K     56.2K/64.0K     7.8K             -       0       0     15/15
+midibox_seq_v4_lite      MBHP_CORE_STM32F4   334.1K/1024.0K   689.9K    64.6K/128.0K    63.4K    0.0K/64.0K       0       0     57/57
+midibox_seq_v4_lite      MBHP_CORE_LPC17      267.2K/512.0K   244.8K     28.9K/32.0K     3.1K   31.6K/32.0K       0       0     16/16
+midibox_seq_v4_lite      MBHP_CORE_STM32      273.4K/512.0K   238.6K     56.2K/64.0K     7.8K             -       0       0     15/15
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
 Task stacks (static worst-case estimate of avstack.pl, +64 bytes for the context switch):
 Application              Core               Task                       est.   size   use  worst-case path
-midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_Hooks                 1524   2100   72%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>SEQ_UI_Button_GP>...
-midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_MIDI_Hooks            1964   2100   93%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>BLM_SCALAR_MASTER_MIDI_Receive>...  <-- WARNING
-midibox_seq_v4_lite      MBHP_CORE_STM32F4  UIP_TASK_Handler           1040   2100   49%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
-midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_MIDI                  1736   2100   82%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_CORE_SongPos.isra.0>SEQ_SONG_Reset>...
-midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_Period1mS             1660   2100   79%  SEQ_TASK_Period1mS>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>SEQ_MIXER_Send>...
-midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_Period1mS_LowPrio     1860   1400  132%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_FILE_LoadAllFiles>SEQ_FILE_HW_Load>...  <-- WARNING
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_Hooks                 1540   2100   73%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>SEQ_UI_Button_GP>...
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_MIDI_Hooks            1980   2100   94%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>BLM_SCALAR_MASTER_MIDI_Receive>...  <-- WARNING
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  UIP_TASK_Handler           1056   2100   50%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_MIDI                  1752   2100   83%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_CORE_SongPos.isra.0>SEQ_SONG_Reset>...
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_Period1mS             1676   2100   79%  SEQ_TASK_Period1mS>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>SEQ_MIXER_Send>...
+midibox_seq_v4_lite      MBHP_CORE_STM32F4  TASK_Period1mS_LowPrio     1876   1400  134%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_FILE_LoadAllFiles>SEQ_FILE_HW_Load>...  <-- WARNING
 midibox_seq_v4_lite      MBHP_CORE_LPC17    TASK_Hooks                 1484   1000  148%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>SEQ_UI_Button_GP>...  (accepted worst case)
 midibox_seq_v4_lite      MBHP_CORE_LPC17    TASK_MIDI_Hooks            1924   1400  137%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>BLM_SCALAR_MASTER_MIDI_Receive>...  (accepted worst case)
 midibox_seq_v4_lite      MBHP_CORE_LPC17    UIP_TASK_Handler            956   1000   95%  network_device_check>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>MIOS32_MIDI_SendDebugStringBody>...  <-- WARNING
 midibox_seq_v4_lite      MBHP_CORE_LPC17    TASK_MIDI                  1696   1400  121%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_CORE_SongPos.isra.0>SEQ_SONG_Reset>...  (accepted worst case)
 midibox_seq_v4_lite      MBHP_CORE_LPC17    TASK_Period1mS             1620   1400  115%  SEQ_TASK_Period1mS>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>SEQ_MIXER_Send>...  (accepted worst case)
 midibox_seq_v4_lite      MBHP_CORE_LPC17    TASK_Period1mS_LowPrio     1820   1400  130%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_FILE_LoadAllFiles>SEQ_FILE_HW_Load>...  (accepted worst case)
-midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_Hooks                 1524   1000  152%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>SEQ_UI_Button_GP>...  (accepted worst case)
-midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_MIDI_Hooks            1964   1400  140%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>BLM_SCALAR_MASTER_MIDI_Receive>...  (accepted worst case)
-midibox_seq_v4_lite      MBHP_CORE_STM32    UIP_TASK_Handler           1040   1000  104%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...  (accepted worst case)
-midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_MIDI                  1736   1400  124%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_CORE_SongPos.isra.0>SEQ_SONG_Reset>...  (accepted worst case)
-midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_Period1mS             1660   1400  118%  SEQ_TASK_Period1mS>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>SEQ_MIXER_Send>...  (accepted worst case)
-midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_Period1mS_LowPrio     1860   1400  132%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_FILE_LoadAllFiles>SEQ_FILE_HW_Load>...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_Hooks                 1540   1000  154%  MIOS32_DIN_Handler>APP_DIN_NotifyToggle>SEQ_UI_Button_Handler>SEQ_UI_Button_GP>...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_MIDI_Hooks            1980   1400  141%  MIOS32_MIDI_Receive_Handler>MIOS32_MIDI_ReceivePackage>APP_MIDI_NotifyPackage>BLM_SCALAR_MASTER_MIDI_Receive>...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    UIP_TASK_Handler           1056   1000  105%  network_device_read>MIOS32_ENC28J60_PackageReceive>MIOS32_MIDI_SendDebugMessage>MIOS32_MIDI_SendDebugString>...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_MIDI                  1752   1400  125%  SEQ_TASK_MIDI>SEQ_CORE_Handler>SEQ_CORE_SongPos.isra.0>SEQ_SONG_Reset>...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_Period1mS             1676   1400  119%  SEQ_TASK_Period1mS>SEQ_PATTERN_Handler>SEQ_MIXER_SendAllByChannel>SEQ_MIXER_Send>...  (accepted worst case)
+midibox_seq_v4_lite      MBHP_CORE_STM32    TASK_Period1mS_LowPrio     1876   1400  134%  SEQ_TASK_Period1S>SEQ_FILE_CreateBackup>SEQ_FILE_LoadAllFiles>SEQ_FILE_HW_Load>...  (accepted worst case)
 
 OK: no flash/RAM growth and no new compiler warnings compared to the baseline (missing baselines are reported as 'new')

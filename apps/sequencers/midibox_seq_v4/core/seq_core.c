@@ -2109,8 +2109,7 @@ s32 SEQ_CORE_Limit(seq_core_trk_t *t, seq_cc_trk_t *tcc, seq_layer_evnt_t *e)
 // Note: newer gcc versions don't allow to return a "const" parameter, therefore
 // this array is declared outside the SEQ_CORE_Echo_GetDelayModeName() function
 
-#define NUM_DELAY_VALUES 23
-static const char delay_str[NUM_DELAY_VALUES+1][5] = {
+static const char delay_str[SEQ_CORE_NUM_ECHO_DELAY_VALUES+1][5] = {
     " 64T",
     " 64 ",
     " 32T",
@@ -2139,10 +2138,10 @@ static const char delay_str[NUM_DELAY_VALUES+1][5] = {
 
 const char *SEQ_CORE_Echo_GetDelayModeName(u8 delay_mode)
 {
-  if( delay_mode < NUM_DELAY_VALUES )
+  if( delay_mode < SEQ_CORE_NUM_ECHO_DELAY_VALUES )
     return delay_str[delay_mode];
 
-  return delay_str[NUM_DELAY_VALUES];
+  return delay_str[SEQ_CORE_NUM_ECHO_DELAY_VALUES];
 }
 
 
@@ -2150,7 +2149,7 @@ const char *SEQ_CORE_Echo_GetDelayModeName(u8 delay_mode)
 // Maps delay values from old to new format
 // Used to keep pattern binaries compatible to enhanced delay entries
 /////////////////////////////////////////////////////////////////////////////
-static const u8 delay_value_map[NUM_DELAY_VALUES] = {
+static const u8 delay_value_map[SEQ_CORE_NUM_ECHO_DELAY_VALUES] = {
   22, //"  0 ",
   0,  //" 64T",
   1,  //" 64 ",
@@ -2178,7 +2177,7 @@ static const u8 delay_value_map[NUM_DELAY_VALUES] = {
 
 u8 SEQ_CORE_Echo_MapUserToInternal(u8 user_value)
 {
-  if( user_value < NUM_DELAY_VALUES )
+  if( user_value < SEQ_CORE_NUM_ECHO_DELAY_VALUES )
     return delay_value_map[user_value];
 
   return 0;
@@ -2187,7 +2186,7 @@ u8 SEQ_CORE_Echo_MapUserToInternal(u8 user_value)
 u8 SEQ_CORE_Echo_MapInternalToUser(u8 internal_value)
 {
   int i;
-  for(i=0; i<NUM_DELAY_VALUES; ++i)
+  for(i=0; i<SEQ_CORE_NUM_ECHO_DELAY_VALUES; ++i)
     if( delay_value_map[i] == internal_value )
       return i;
 

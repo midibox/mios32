@@ -2,29 +2,32 @@
 
 A 16-track MIDI and CV/gate step sequencer of the MIDIbox platform: V4 on the LPC1769 and STM32F103 core modules, V4+ with more memory on the STM32F407; patterns, songs and the hardware setup are stored on an SD card, and terminal commands (`ai ...`) let scripts and AI assistants compose on it.
 
-Measured 2027-01-01, commit `d47e15d1` (`make gen_review`) · AI part 2027-01-01, commit `d47e15d1`
+Measured 2027-01-02, commit `367fba66` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `d47e15d1`: **2 newer commit(s), may be outdated** (`make gen_review_all`)
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
-| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 14s |
-| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 11s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 31s, 10 of 10 checks ok |
-| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 24s, 7 of 7 checks ok |
-| ✅ passed | `compile/midi_scheduler` | - | additional test, 0s, 16 of 16 checks ok |
-| ✅ passed | `virtual/ai_remote` | - | additional test, 35s, 17 of 17 checks ok |
-| ✅ passed | `virtual/clock` | - | additional test, 14s, 4 of 4 checks ok |
+| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 12s |
+| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 9s, 3 of 3 checks ok |
+| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 17s, 10 of 10 checks ok |
+| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 25s, 7 of 7 checks ok |
+| ✅ passed | `compile/midi_scheduler` | - | additional test, 1s, 16 of 16 checks ok |
+| ✅ passed | `virtual/ai_remote` | - | additional test, 36s, 17 of 17 checks ok |
+| ✅ passed | `virtual/clock` | - | additional test, 17s, 4 of 4 checks ok |
 | ✅ passed | `virtual/hwcfg` | - | additional test, 26s, 19 of 19 checks ok |
+| ✅ passed | `virtual/manual` | - | additional test, 25s, 22 of 22 checks ok |
 | ✅ passed | `virtual/network` | - | additional test, 16s, 6 of 6 checks ok |
 | ✅ passed | `virtual/osc` | - | additional test, 23s, 6 of 6 checks ok |
+| ✅ passed | `virtual/partitions` | - | additional test, 79s, 19 of 19 checks ok |
 | ✅ passed | `virtual/sdlocks` | - | additional test, 69s, 11 of 11 checks ok |
-| ✅ passed | `virtual/session` | - | additional test, 30s, 15 of 15 checks ok |
-| ✅ passed | `virtual/songmode` | - | additional test, 70s, 6 of 6 checks ok |
-| ✅ passed | `virtual/songpos` | - | additional test, 15s, 10 of 10 checks ok |
-| ✅ passed | `device/remote` | - | additional test, 13s, 11 of 11 checks ok |
+| ✅ passed | `virtual/session` | - | additional test, 29s, 15 of 15 checks ok |
+| ✅ passed | `virtual/songmode` | - | additional test, 76s, 6 of 6 checks ok |
+| ✅ passed | `virtual/songpos` | - | additional test, 17s, 10 of 10 checks ok |
+| ✅ passed | `virtual/upload` | - | additional test, 22s, 17 of 17 checks ok |
+| ✅ passed | `device/remote` | - | additional test, 15s, 11 of 11 checks ok |
 
-4 expected · 15 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
+4 expected · 18 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
 <details><summary>Output of <code>compile/memcheck</code>: passed</summary>
 
@@ -37,9 +40,9 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midibox_seq_v4           MBHP_CORE_STM32F4   495.1K/1024.0K   528.9K    72.6K/128.0K    55.4K    0.0K/64.0K       0       0     51/51
-midibox_seq_v4           MBHP_CORE_LPC17      425.1K/512.0K    86.9K     31.6K/32.0K     0.4K   30.6K/32.0K       0       0       8/8
-midibox_seq_v4           MBHP_CORE_STM32      431.9K/512.0K    80.1K     59.3K/64.0K     4.7K             -       0       0       6/6
+midibox_seq_v4           MBHP_CORE_STM32F4   495.2K/1024.0K   528.8K    72.6K/128.0K    55.4K    0.0K/64.0K       0       0     51/51
+midibox_seq_v4           MBHP_CORE_LPC17      425.3K/512.0K    86.7K     31.6K/32.0K     0.4K   30.6K/32.0K       0       0       8/8
+midibox_seq_v4           MBHP_CORE_STM32      432.0K/512.0K    80.0K     59.3K/64.0K     4.7K             -       0       0       6/6
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
@@ -285,6 +288,35 @@ Terminal output of 'help' (52 lines):
 
 </details>
 
+<details><summary>Output of <code>virtual/manual</code>: passed</summary>
+
+```text
+  ok      channel 1: note: CV 1, velocity: CV , gate: 1, velocity > 100: 1, off: 
+  ok      channel 2: note: CV 2, velocity: CV , gate: 2, velocity > 100: 2, off: 
+  ok      channel 3: note: CV 3, velocity: CV , gate: 3, velocity > 100: 3, off: 
+  ok      channel 4: note: CV 4, velocity: CV , gate: 4, velocity > 100: 4, off: 
+  ok      channel 5: note: CV 5, velocity: CV , gate: 5, velocity > 100: 5, off: 
+  ok      channel 6: note: CV 6, velocity: CV , gate: 6, velocity > 100: 6, off: 
+  ok      channel 7: note: CV 7, velocity: CV , gate: 7, velocity > 100: 7, off: 
+  ok      channel 8: note: CV 8, velocity: CV , gate: 8, velocity > 100: 8, off: 
+  ok      channel 9: note: CV 1, velocity: CV 2, gate: 1, velocity > 100: 1 2, off: 
+  ok      channel 10: note: CV 3, velocity: CV 4, gate: 3, velocity > 100: 3 4, off: 
+  ok      channel 11: note: CV 5, velocity: CV 6, gate: 5, velocity > 100: 5 6, off: 
+  ok      channel 12: note: CV 7, velocity: CV 8, gate: 7, velocity > 100: 7 8, off: 
+  ok      channel 13: note: CV 2, velocity: CV 1, gate: 1, velocity > 100: 1 2, off: 
+  ok      channel 14: note: CV 4, velocity: CV 3, gate: 3, velocity > 100: 3 4, off: 
+  ok      channel 15: note: CV 6, velocity: CV 5, gate: 5, velocity > 100: 5 6, off: 
+  ok      channel 9..12 at the same time: gates 1 3 5 7
+  ok      groove page, reference step: lcd2=|G1T1   -- off --         0     on   RefS  1    0    0    0  Preset not editable!|
+  ok      groove page, track step:     lcd2=|G1T1   -- off --         0     on   Trk.  1    0    0    0  Preset not editable!|
+  ok      track step: groove_track=1
+  ok      echo page, last delay:       lcd2=|G1T1   on      0       Rnd2        0%         0%       -24       0%         0%  |
+  ok      echo page, one step back:    lcd2=|G1T1   on      0       Rnd1        0%         0%       -24       0%         0%  |
+  ok      1:A1 and the stored pattern 1:A4 after loading the session: echo_delay=64t echo_delay=rnd2
+```
+
+</details>
+
 <details><summary>Output of <code>virtual/network</code>: passed</summary>
 
 ```text
@@ -314,6 +346,32 @@ Locks taken while another one was held (<held> <taken>: count):
   ok      UIP is never held when MIDIOUT is taken
   ok      MIDIIN is never held when MIDIOUT, UIP or SDCard is taken
   ok      terminal still alive: 'help' is answered
+```
+
+</details>
+
+<details><summary>Output of <code>virtual/partitions</code>: passed</summary>
+
+```text
+  ok            18 configurations found in layer_config[]
+  ok      Note    64  16    8   layers/steps/instruments: parameters 16 64 1 / 8 64 1 triggers
+  ok      Note   128   8    8   layers/steps/instruments: parameters 8 128 1 / 8 128 1 triggers
+  ok      Note   256   4    8   layers/steps/instruments: parameters 4 256 1 / 8 256 1 triggers
+  ok      Chord   64  16    8   layers/steps/instruments: parameters 16 64 1 / 8 64 1 triggers
+  ok      Chord  128   8    8   layers/steps/instruments: parameters 8 128 1 / 8 128 1 triggers
+  ok      Chord  256   4    8   layers/steps/instruments: parameters 4 256 1 / 8 256 1 triggers
+  ok       CC     64  16    8   layers/steps/instruments: parameters 16 64 1 / 8 64 1 triggers
+  ok       CC    128   8    8   layers/steps/instruments: parameters 8 128 1 / 8 128 1 triggers
+  ok       CC    256   4    8   layers/steps/instruments: parameters 4 256 1 / 8 256 1 triggers
+  ok      Drum  (4*16/2*64) 16  layers/steps/instruments: parameters 4 16 16 / 2 64 16 triggers
+  ok      Drum  (64/2*64) 16    layers/steps/instruments: parameters 1 64 16 / 2 64 16 triggers
+  ok      Drum  (2*32/128) 16   layers/steps/instruments: parameters 2 32 16 / 1 128 16 triggers
+  ok      Drum  (128/2*128) 8   layers/steps/instruments: parameters 1 128 8 / 2 128 8 triggers
+  ok      Drum  (2*64/2*128) 8  layers/steps/instruments: parameters 2 64 8 / 2 128 8 triggers
+  ok      Drum  (2*64/256) 8    layers/steps/instruments: parameters 2 64 8 / 1 256 8 triggers
+  ok      Drum  (64/64) 16      layers/steps/instruments: parameters 1 64 16 / 1 64 16 triggers
+  ok      Drum  (128/128) 8     layers/steps/instruments: parameters 1 128 8 / 1 128 8 triggers
+  ok      Drum  (256/256) 4     layers/steps/instruments: parameters 1 256 4 / 1 256 4 triggers
 ```
 
 </details>
@@ -389,21 +447,46 @@ Played ticks (<first tick>:<number>): 0:224 0:105 480:105 1536:137 0:256 0:56
 
 </details>
 
+<details><summary>Output of <code>virtual/upload</code>: passed</summary>
+
+```text
+  ok      /PRESETS/TRKLABEL.V4P: SEQ_FILE_PRESETS_Load
+  ok      number of labels (presets info 0x0D 0x08 0x10 0x00 -> 0x03 0x08 0x10 0x00)
+  ok      MBSEQ_G.V4 of the session: SEQ_FILE_G_Load
+  ok      the new groove is active: 0x0B
+  ok      MBSEQ_G.V4 of another session: not loaded
+  ok      the groove hasn't changed: 0x0B
+  ok      MBSEQ_G.V4 in the root directory: not loaded
+  ok      the groove hasn't changed: 0x0B
+  ok      MBSEQ_C.V4 of the session, lower case: SEQ_FILE_C_Load
+  ok      the new tempo is active: preset_bpm=133.0
+  ok      the selected patterns haven't changed
+  ok      MBSEQ_BM.V4 of the session: SEQ_FILE_BM_Load
+  ok      /MBSEQ_BM.V4: SEQ_FILE_BM_Load
+  ok      /MBSEQ_GC.V4: SEQ_FILE_GC_Load
+  ok      /PRESETS/A: not loaded
+  ok      /MBSEQ_HW.V4: SEQ_FILE_HW_Load
+task=MIDI_Hooks size=2100 used=1052 free=1048
+  ok      help is answered
+```
+
+</details>
+
 <details><summary>Output of <code>device/remote</code>: passed</summary>
 
 ```text
   ok      the core runs 'MIDIbox SEQ V4+.099'
   ok      each of the 168 commands is answered with ok: 168
   ok      111 buttons and encoders are executed without timeout
-  | task=MIDI_Hooks size=2100 used=1020 free=1080
+  | task=MIDI_Hooks size=2100 used=1052 free=1048
   | task=Hooks size=2100 used=228 free=1872
   | task=MIDI size=2100 used=1132 free=968
-  | task=Period1mS size=2100 used=148 free=1952
+  | task=Period1mS size=2100 used=164 free=1936
   | task=Period1mS_LP size=1400 used=1168 free=232
-  | task=uIP size=2100 used=404 free=1696
+  | task=uIP size=2100 used=380 free=1720
   | heap size=20480 free=2904 min_free=2904
   ok      free stack of each task at least 128 bytes, free heap
-  ok      SD card: same files before and after the test (265 entries)
+  ok      SD card: same files before and after the test (270 entries)
   ok      edit: edit page of track G1T1
   ok      track2: G1T2
   ok      gp2 while menu is held: another page
@@ -428,7 +511,7 @@ From the code review (AI, commit `d47e15d1`):
 - The stack estimates exceed the configured sizes partly through paths that can't occur together: on the STM32F407 the possible paths fit (calculated, and the largest ones measured); on the LPC1769 and STM32F103 the estimates are accepted. Don't add large local arrays to functions which are called deep in the sequencer core or while recording (SEQ-TODO-1).
 - Mutex order is critical: MIDI OUT, then uIP, then MIDI IN; MIDI OUT before SD card; never take one in a critical section. The freezes found with OSC and with the SD card are fixed (SEQ-TODO-4, SEQ-TODO-5; checked by `virtual/osc` and `virtual/sdlocks`). Disk operations run in the calling task by intention (SEQ-TODO-3).
 - Pattern changes in song mode: the ticks of the next step can be generated before the new pattern has been loaded (`SEQ_CORE_AddForwardDelay()` in `core/seq_core.c`, loading in `TASK_Period1mS`); then the first step comes from the old pattern and "Restart all Tracks on Pattern Change" takes effect one step late (seen in Renode, not checked on hardware).
-- The virtual tests (Renode, STM32F407 only) cover boot, the front panel of the standard hardware configuration, sessions with patterns and notes at MIDI OUT, MIDI clock slave mode, song mode, network settings, OSC, sessions copied while playing, and the remote control with `ai button/enc/lcd`; the effects chain, most UI pages, front panels with button/LED matrices, a real Ethernet chip and everything specific to the LPC1769 and STM32F103 are checked by hand.
+- The virtual tests (Renode, STM32F407 only) cover boot, the front panel of the standard hardware configuration, sessions with patterns and notes at MIDI OUT, MIDI clock slave mode, song mode, network settings, OSC, sessions copied while playing, uploaded configuration files, CV/gate outputs, and the remote control with `ai button/enc/lcd`; the effects chain, most UI pages, front panels with button/LED matrices, a real Ethernet chip and everything specific to the LPC1769 and STM32F103 are checked by hand.
 - The `ai` terminal commands (`core/seq_terminal_ai.c`) are an interface for scripts and the skill `seq-compose`: an incompatible change needs a new `AI_PROTOCOL_VERSION` and an update of the skill and `doc/AI_COMPOSE.md`. MIDIbox SEQ V4 Lite shares most of `core/`: test it as well, and add new source files to its `Makefile`, too.
 
 ## Architecture overview

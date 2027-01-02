@@ -50,6 +50,9 @@
 #       (MIOS32 debug SysEx F0 00 00 7E 32 <id> 0D 00 <command> \n F7, like
 #       MIOS Studio) to MIDI IN1 (UART0), one byte per ms; device id
 #       default 0
+#   renode_upload <file> <path>
+#       prints monitor commands that write the local <file> to <path> on the SD
+#       card, with the protocol of the MIOS Filebrowser (MIDI IN1)
 #   renode_terminal_out <midi file>
 #       prints the terminal output (debug SysEx strings F0 00 00 7E 32 <id> 0D
 #       40 <text> F7) in the MIDI OUT bytes of <midi file> (CreateFileBackend);
@@ -248,13 +251,30 @@ renode_j10_open() {
   for pin in 2 4 5 6 7; do echo "sysbus.gpioPortE OnGPIO $pin true"; done
 }
 
-renode_terminal_cmd() {
-  local cmd="$1" id="${2:-0}" b
-  for b in 0xf0 0x00 0x00 0x7e 0x32 $(printf '0x%02x' "$id") 0x0d 0x00 \
-           $(printf '%s\n' "$cmd" | od -An -v -tx1 | sed 's/[0-9a-f][0-9a-f]/0x&/g') 0xf7; do
+renode_sysex_cmd() { # <command> <device id> <type: 0x00 terminal, 0x01 filebrowser>
+  local b
+  for b in 0xf0 0x00 0x00 0x7e 0x32 $(printf '0x%02x' "$2") 0x0d $3 \
+           $(printf '%s\n' "$1" | od -An -v -tx1 | sed 's/[0-9a-f][0-9a-f]/0x&/g') 0xf7; do
     echo "sysbus.usart2 WriteChar $b"
     echo 'emulation RunFor "00:00:00.001"'   # like MIDI: 0.32 ms per byte
   done
+}
+
+renode_terminal_cmd() { renode_sysex_cmd "$1" "${2:-0}" 0x00; }
+
+renode_upload() {
+  local hex pos=0
+  hex=$(od -An -v -tx1 "$1" | tr -d ' \n' | tr a-f A-F)
+  echo "sysbus.usart2 WriteChar 0xf7"        # F7 of the previous command could be lost, see README.md
+  renode_sysex_cmd "write $2 $(( ${#hex} / 2 ))" 0 0x01
+  echo 'emulation RunFor "00:00:00.1"'
+  while (( pos < ${#hex} )); do
+    echo "sysbus.usart2 WriteChar 0xf7"
+    renode_sysex_cmd "writedata $(printf '%08X' $(( pos / 2 ))) ${hex:pos:64}" 0 0x01
+    echo 'emulation RunFor "00:00:00.03"'
+    pos=$(( pos + 64 ))
+  done
+  echo 'emulation RunFor "00:00:00.3"'
 }
 
 renode_terminal_out() {

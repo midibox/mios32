@@ -1,13 +1,13 @@
 Region         used      total       free     use
-FLASH        495.1K    1024.0K     528.9K   48.3%
+FLASH        495.2K    1024.0K     528.8K   48.4%
 RAM           72.6K     128.0K      55.4K   56.7%
 CCMRAM         0.0K      64.0K      64.0K    0.0%
 
 Sections:
-  FLASH          .text                        351844
+  FLASH          .text                        352020
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
-  FLASH          .rodata                       88532
+  FLASH          .rodata                       88508
   FLASH_SECTOR0  .mios32_bsl                   16384
   FLASH_SECTOR1  .isr_vector                     392
   RAM            .data                           976

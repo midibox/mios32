@@ -88,6 +88,8 @@ debug SysEx message (`F0 00 00 7E 32 <id> 0D 40 <text> F7`) without
 control characters. Example: `help` in the SEQ V4 and V4 Lite tests. The
 answer comes at the port of the command; `DEBUG_MSG()` of other tasks still
 goes to the default debug port (USB, not emulated).
+`renode_upload <file> <path>` writes a file to the SD card like the Filebrowser of MIOS
+Studio. Example: `apps/sequencers/midibox_seq_v4/ci/tests/virtual/upload.sh`.
 
 Notes:
 

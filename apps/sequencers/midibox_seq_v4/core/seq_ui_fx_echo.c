@@ -146,7 +146,7 @@ static s32 Encoder_Handler(seq_ui_encoder_t encoder, s32 incrementer)
     // for compatibility with older patches pre Beta30
     u8 value = SEQ_CC_Get(visible_track, SEQ_CC_ECHO_DELAY);
     value = SEQ_CORE_Echo_MapInternalToUser(value);
-    if( SEQ_UI_Var8_Inc(&value, 0, 21, incrementer) ) {
+    if( SEQ_UI_Var8_Inc(&value, 0, SEQ_CORE_NUM_ECHO_DELAY_VALUES-1, incrementer) ) {
       value = SEQ_CORE_Echo_MapUserToInternal(value);
       SEQ_UI_CC_Set(SEQ_CC_ECHO_DELAY, value);
       return 1;
