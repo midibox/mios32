@@ -1,11 +1,11 @@
 # Test patch of ci/tests/virtual/notes.sh: NGN1 and NGN2 load each other by script, while
-# notes are received. Each note is sent back by the router, and forwarded as CC
+# notes are received. Each note is sent to OUT2 by the router, and forwarded as CC
 RESET_HW
-ROUTER n=1  src_port=IN1   src_chn=17  dst_port=OUT1  dst_chn=17
+ROUTER n=1  src_port=IN1   src_chn=17  dst_port=OUT2  dst_chn=17
 ROUTER n=2  src_port=USB1  src_chn=17  dst_port=USB1  dst_chn=17
 MF n=1  enabled=1  midi_in_port=IN3  midi_out_port=OUT3  chn=1
 EVENT_RECEIVER id=1  type=NoteOn  chn=1  key=any  range=0:127  ports=1000100000000000  fwd_id=SENDER:1
-EVENT_SENDER   id=1  type=CC  chn=2  cc=2  range=0:127  ports=1000100000000000
+EVENT_SENDER   id=1  type=CC  chn=2  cc=2  range=0:127  ports=1000010000000000
 LCD "@(1:1:1)NGN2"
 EVENT_MF      id=1  type=CC  chn=1  cc=16  range=0:127
 EVENT_MF      id=2  type=CC  chn=1  cc=17  range=0:127

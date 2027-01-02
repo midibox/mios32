@@ -1,16 +1,16 @@
 Region         used      total       free     use
-FLASH        432.0K     512.0K      80.0K   84.4%
+FLASH        432.4K     512.0K      79.6K   84.4%
 RAM           59.3K      64.0K       4.7K   92.6%
 
 Sections:
   FLASH          .mios32_bsl                   16384
   FLASH          .isr_vector                     484
-  FLASH          .text                        336632
+  FLASH          .text                        336984
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       87880
   RAM            .data                           968
-  RAM            .bss                          59472
+  RAM            .bss                          59480
   RAM            ._usrstack                      256
 
 FreeRTOS heap (ucHeap):         13312 bytes in RAM (contains the task stacks)

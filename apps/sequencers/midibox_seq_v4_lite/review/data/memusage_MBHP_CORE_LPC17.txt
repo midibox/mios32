@@ -1,15 +1,15 @@
 Region         used      total       free     use
-FLASH        267.2K     512.0K     244.8K   52.2%
+FLASH        267.6K     512.0K     244.4K   52.3%
 RAM           28.9K      32.0K       3.1K   90.4%
 RAMAHB        31.6K      32.0K       0.4K   98.7%
 
 Sections:
   FLASH          .isr_vector                     204
-  FLASH          .text                        196080
+  FLASH          .text                        196408
   FLASH          .eh_frame                        40
   FLASH          .ARM.exidx                        8
   FLASH          .rodata                       60096
-  RAM            .bss                          29360
+  RAM            .bss                          29368
   RAM            ._usrstack                      256
   RAMAHB         .data                           840
   RAMAHB         .bss_ahb                      31496

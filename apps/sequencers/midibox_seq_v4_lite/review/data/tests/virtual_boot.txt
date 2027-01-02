@@ -14,7 +14,7 @@ Terminal output of 'help' (50 lines):
   |   help:           this page
   ok      terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4L'
   ok      terminal: the help page lists the commands, from 'system' to 'help'
-  ok      SD card: initial session created by the auto-format before the buttons are pressed (after 10776 ms, expected < 11000)
+  ok      SD card: initial session created by the auto-format before the buttons are pressed (after 10315 ms, expected < 11000)
   | QuickSelLength 4 8 16 24 32 64 128 256
   | QuickSelLoopLength 4 8 12 16 16 32 32 32
   | QuickSelLoopLoop 1 5 9 13 1 1 17 25

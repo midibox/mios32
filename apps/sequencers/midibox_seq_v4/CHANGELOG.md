@@ -29,6 +29,12 @@
   for the track. The channels 1..8 and 16 haven't changed. If you update from V4.095 or V4.096, the
   outputs are the same as before.
 
+- **Performance improvement: patterns are loaded from SD Card about twice as fast!** Changing the
+  patterns of all 4 groups takes ca. 30 mS instead of 60 mS (measured on a MBHP_CORE_STM32F4, depends
+  on the SD Card). The sequencer has to wait for a much shorter time during a pattern change. In song
+  mode, the first step is played in time now, even if the patterns of all 4 groups change. Before, it
+  came more than 10 mS too late in this case
+
 - files which are uploaded with the MIOS Studio Filebrowser are taken over without a reset now: the
   lists of names in the PRESETS folder, and the files MBSEQ_C.V4 (settings), MBSEQ_G.V4 (grooves) and
   MBSEQ_BM.V4 (bookmarks) of the current session. Before, this only worked for the files in the main

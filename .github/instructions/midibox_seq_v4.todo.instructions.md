@@ -531,6 +531,7 @@ The bigger stacks proposed before (not required anymore):
 - **Known limitations** (measured at USB, STM32F4):
   - if all 4 groups change, loading takes about 65 ms, more than the margin of 50 ms: the first step is
     played 12 to 17 ms late, at all tempos. This was the same before the fix. 2 groups (30 ms): not late
+    (solved by SEQ-TODO-16)
   - 300 BPM: with about 1 of 16 pattern changes, step 16 is still sent late at USB (not seen at 280 BPM).
     The USB buffer is sent by `TASK_MIDI_Hooks`, which doesn't always get its turn within the 1 ms
   - not changed: synchronized pattern changes without song load directly in the tick, so the
@@ -539,3 +540,49 @@ The bigger stacks proposed before (not required anymore):
   pos. 2 = A2, pos. 3 = jump to pos. 1, 240 BPM; record the notes at USB.
 - **Done when:** no wrong first step at 100 to 300 BPM on the hardware, and a virtual test at 240 BPM
   passes which fails with the old code.
+
+---
+
+## SEQ-TODO-16: first step is late if the patterns of all 4 groups change
+
+- **Status:** done (2027-01-02, V4.099), on a MBHP_CORE_STM32F4 with one SD card: with 4 groups the
+  first step isn't late anymore at 120 to 300 BPM (like with 2 groups: 0.4 to 2.5 ms early).
+  Storing and copying a session and playing the copy work.
+- **Affected:** V4 and V4+, song mode (measured). Pattern changes of 4 groups without song use the same
+  margin and the same load function, so the same is expected there and in V4 Lite (not measured). Also all
+  other cores (not measured).
+- **Background:** the patterns are loaded 50 ms before the measure
+  (`seq_core_pattern_switch_margin_ms`). Loading 4 groups takes about 60 ms, MIDIOUT is taken
+  meanwhile. The first step is played 12 to 17 ms late at 120 to 300 BPM.
+- **Measured** (4 groups, 48 to 52 sectors of 512 bytes, one SD card):
+
+  | [ms] | total | command | waiting for the card | data transfer | rest |
+  |---|---|---|---|---|---|
+  | today: each sector with its own command (CMD17) | 61 to 63 | 0.7 | 32.5 | 20 to 22 | 7 |
+  | trial: read multiple blocks (CMD18/CMD12) | 32 to 33 | 0.1 to 0.2 | 3 to 5 | 20 to 22 | 5 to 7 |
+
+  The card needs about 0.63 ms until it sends the first byte of a sector; the sectors of a pattern
+  follow each other, so this is only needed once per group with CMD18. Both variants were alternated
+  in the same firmware, the checksums of the data were identical.
+- **Solution:** `MIOS32_SDCARD_ReadStreamBegin()` and `MIOS32_SDCARD_ReadStreamEnd()`
+  (`mios32/common/mios32_sdcard.c`). In between, `MIOS32_SDCARD_SectorRead()` uses CMD18 and continues
+  with the next block as long as the sectors follow each other; each other command stops the
+  transfer first (CMD12). If this fails, the sectors are read with CMD17 as before (checked in the
+  emulation with a card that rejects CMD18). Used by `SEQ_FILE_B_PatternRead()` only, and not if tracks are
+  remixed: the debug messages there could take other mutexes while J16 is held.
+- **Drawback:** the SPI port (mutex J16) is taken for the whole group (ca. 8 ms) instead of one sector
+  (ca. 1.2 ms): an ENC28J60 at the same port has to wait meanwhile. The gain depends on the SD card.
+- **Cost:** about 350 bytes of flash and 8 bytes of RAM for SEQ V4 (agreed), stack estimate unchanged.
+- **Tests:** `virtual/session`, `virtual/songswitch` (FAT sectors are read in between there). The emulated SD
+  card had to be corrected (`etc/renode/MIOS32_SDCard.cs`): the virtual DMA doesn't send 0xff
+  while a sector is received, and the card took these bytes as commands.
+  Two other tests failed after the change, but also with the old driver and 8 unused bytes of RAM: they
+  depended on the exact timing of the emulation. `virtual/notes` of MIDIbox NG: a byte received at IN1 gets
+  lost if a byte is sent to OUT1 at the same moment (only in Renode, see `etc/renode/README.md`), everything
+  is sent to OUT2 now. `virtual/osc` of V4 Lite: measured while the first session was still being created.
+- **Not chosen:** a larger margin (70 ms): only helps up to about 210 BPM (a step is shorter above), and
+  MIDIOUT would still be blocked for 60 ms. A faster SPI clock: depends on the wiring of the module.
+- **How to try:** song which changes the patterns of all 4 groups with each measure,
+  `set seq_pattern_log_load_time on`, 120 BPM; record the notes at USB with time stamps.
+- **Done when:** the first step is no more than 3 ms late on the hardware with 4 groups at 120 to 300 BPM,
+  all virtual tests pass, and reading, writing and session backup work with the SD card.

@@ -2,19 +2,19 @@
 
 A compact MIDI step sequencer of the MIDIbox platform without LCD: 2 sequences of 8 tracks, played and recorded with 16 GP buttons and LEDs, built from the MIDIbox SEQ V4 core for the LPC1769, STM32F103 and STM32F407 core modules.
 
-Measured 2027-01-02, commit `c816f880` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `f2e66b5f`: **3 newer commit(s), may be outdated** (`make gen_review_all`)
+Measured 2027-01-02, commit `4693515c` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `f2e66b5f`: **4 newer commit(s), may be outdated** (`make gen_review_all`)
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
-| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 9s |
-| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 8s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, button/LED matrix, terminal command, SD card auto-format, steps set with GP buttons, PLAY, MIDI clock and notes | 24s, 14 of 14 checks ok |
-| ✅ passed | `virtual/osc` | virtual prototype: OSC and MIDI received while the sequencer sends OSC and MIDI, order of the locks | 22s, 6 of 6 checks ok |
-| ✅ passed | `virtual/backup` | virtual prototype: terminal command backup, stack use | 30s, 3 of 3 checks ok |
-| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 21s, 7 of 7 checks ok |
-| ✅ passed | `virtual/ai_remote` | - | additional test, 23s, 9 of 9 checks ok |
+| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 10s |
+| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 7s, 3 of 3 checks ok |
+| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, button/LED matrix, terminal command, SD card auto-format, steps set with GP buttons, PLAY, MIDI clock and notes | 25s, 14 of 14 checks ok |
+| ✅ passed | `virtual/osc` | virtual prototype: OSC and MIDI received while the sequencer sends OSC and MIDI, order of the locks | 37s, 6 of 6 checks ok |
+| ✅ passed | `virtual/backup` | virtual prototype: terminal command backup, stack use | 31s, 3 of 3 checks ok |
+| ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 20s, 7 of 7 checks ok |
+| ✅ passed | `virtual/ai_remote` | - | additional test, 24s, 9 of 9 checks ok |
 
 6 expected · 7 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
@@ -29,9 +29,9 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midibox_seq_v4_lite      MBHP_CORE_STM32F4   334.1K/1024.0K   689.9K    64.6K/128.0K    63.4K    0.0K/64.0K       0       0     57/57
-midibox_seq_v4_lite      MBHP_CORE_LPC17      267.2K/512.0K   244.8K     28.9K/32.0K     3.1K   31.6K/32.0K       0       0     16/16
-midibox_seq_v4_lite      MBHP_CORE_STM32      273.4K/512.0K   238.6K     56.2K/64.0K     7.8K             -       0       0     15/15
+midibox_seq_v4_lite      MBHP_CORE_STM32F4   334.5K/1024.0K   689.5K    64.6K/128.0K    63.4K    0.0K/64.0K       0       0     57/57
+midibox_seq_v4_lite      MBHP_CORE_LPC17      267.6K/512.0K   244.4K     28.9K/32.0K     3.1K   31.6K/32.0K       0       0     16/16
+midibox_seq_v4_lite      MBHP_CORE_STM32      273.7K/512.0K   238.3K     56.3K/64.0K     7.7K             -       0       0     15/15
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
@@ -97,7 +97,7 @@ Terminal output of 'help' (50 lines):
   |   help:           this page
   ok      terminal: 'help' answers with 'Welcome to MIDIbox SEQ V4L'
   ok      terminal: the help page lists the commands, from 'system' to 'help'
-  ok      SD card: initial session created by the auto-format before the buttons are pressed (after 10776 ms, expected < 11000)
+  ok      SD card: initial session created by the auto-format before the buttons are pressed (after 10315 ms, expected < 11000)
   | QuickSelLength 4 8 16 24 32 64 128 256
   | QuickSelLoopLength 4 8 12 16 16 32 32 32
   | QuickSelLoopLoop 1 5 9 13 1 1 17 25
@@ -115,12 +115,12 @@ Note On events (step:note:velocity): step1:3c:100 step5:3c:100 step9:3c:100 step
 
 ```text
 Locks taken while another one was held (<held> <taken>: count):
-  MIDIOUT MIDIIN: 50
-  MIDIOUT SDCard: 2
-  MIDIOUT UIP: 171
-  UIP MIDIIN: 50
-  ok      OSC messages received: 306, forwarded to OUT1: 306
-  ok      OSC packets sent after this: 60
+  MIDIOUT MIDIIN: 57
+  MIDIOUT SDCard: 1
+  MIDIOUT UIP: 164
+  UIP MIDIIN: 57
+  ok      OSC messages received: 303, forwarded to OUT1: 303
+  ok      OSC packets sent after this: 68
   ok      the test covers MIDIOUT -> UIP and MIDIOUT -> MIDIIN
   ok      UIP is never held when MIDIOUT is taken
   ok      MIDIIN is never held when MIDIOUT, UIP or SDCard is taken
@@ -220,7 +220,7 @@ Terminal output of 'help' (50 lines):
   task=Hooks size=2100 used=180 free=1920
   task=MIDI size=2100 used=596 free=1504
   task=Period1mS size=2100 used=164 free=1936
-  task=Period1mS_LP size=1400 used=920 free=480
+  task=Period1mS_LP size=1400 used=936 free=464
   task=uIP size=2100 used=348 free=1752
   heap size=18432 free=864 min_free=864
   #end ok

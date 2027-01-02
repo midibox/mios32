@@ -406,6 +406,12 @@ s32 SEQ_FILE_B_PatternRead(u8 bank, u8 pattern, u8 target_group, u16 remix_map)
   if( FILE_ReadReOpen((file_t*)&info->file) < 0 )
     return -1; // file cannot be re-opened
 
+  // the sectors of a pattern are consecutive: this halves the time to read them
+  // (not if tracks are skipped: debug messages could allocate mutexes while the SPI port is allocated)
+  u8 read_stream = !remix_map;
+  if( read_stream )
+    MIOS32_SDCARD_ReadStreamBegin();
+
   // change to file position
   s32 status;
   u32 offset = 10 + sizeof(seq_file_b_header_t) + pattern * info->header.pattern_size;
@@ -413,6 +419,9 @@ s32 SEQ_FILE_B_PatternRead(u8 bank, u8 pattern, u8 target_group, u16 remix_map)
 #if DEBUG_VERBOSE_LEVEL >= 1
     DEBUG_MSG("[SEQ_FILE_B] failed to change pattern offset in file, status: %d\n", status);
 #endif
+    if( read_stream )
+      MIOS32_SDCARD_ReadStreamEnd();
+
     // close file (so that it can be re-opened)
     FILE_ReadClose((file_t*)&info->file);
     return SEQ_FILE_B_ERR_READ;
@@ -571,6 +580,9 @@ DEBUG_MSG("Skipping Track %d\n", track);
 
     }
   }
+
+  if( read_stream )
+    MIOS32_SDCARD_ReadStreamEnd();
 
   // close file (so that it can be re-opened)
   FILE_ReadClose((file_t*)&info->file);

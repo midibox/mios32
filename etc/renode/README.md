@@ -104,7 +104,7 @@ Notes:
   than on the chip. Don't test CPU load or exact execution times here.
 - Renode's DMA increments the memory address even if the firmware disables
   the memory increment: the dummy bytes of an SPI transfer without a send
-  buffer aren't 0xff. The SD card and the SRIO chain don't care.
+  buffer aren't 0xff. The SD card model ignores them, the SRIO chain doesn't care.
 - An application can be busy for some seconds after the boot, e.g. MIDIbox
   SEQ V4 Lite formats an empty SD card automatically (session DEF_V4L, in
   Renode from 6.4 s to 9.4 s): its UI doesn't react meanwhile. Press the

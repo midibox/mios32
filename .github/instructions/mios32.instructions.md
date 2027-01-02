@@ -176,6 +176,11 @@ DIN pins): ask the user, see skill `hw-troubleshooting`.
   the command, so `MIOS32_SDCARD_SendSDCCmd()` doesn't clock its extra byte for
   these two commands (else all data are shifted by one byte, which also gave
   mkfs a wrong card size). The emulated card doesn't show this.
+- Consecutive sectors: a card needs 0.5 to 1 ms until it answers a read command. Enclose time
+  critical reads of a file with `MIOS32_SDCARD_ReadStreamBegin()/End()` (MIDIbox SEQ V4: patterns are
+  read in half the time). The SPI port and its mutex are held in between: no waiting for other
+  mutexes or tasks, no debug messages, no access to other devices at this port, `End` on each
+  exit path.
 - `mios32_sdcard.c` transfers 512-byte sectors via SPI DMA but waits for
   completion (no task switch): about 500 µs per sector, about 1 MB/s. The SPI
   prescaler is set again for each sector because the port may be shared.

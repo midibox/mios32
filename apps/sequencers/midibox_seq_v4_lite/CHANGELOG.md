@@ -14,6 +14,10 @@
   `QuickSelLength 4 8 16 24 32 64 128 256`, `QuickSelLoopLength 4 8 12 16 16 32 32 32`,
   `QuickSelLoopLoop 1 5 9 13 1 1 17 25`
 
+- **Performance improvement: patterns are loaded from SD Card about twice as fast!** The sequencer has
+  to wait for a much shorter time during a pattern change (measured with MIDIbox SEQ V4 on a
+  MBHP_CORE_STM32F4, depends on the SD Card)
+
 - CV outputs: notes at MIDI channel 10, 11, 12, 14 and 15 of the port CV1 use their own pair of CV and
   gate outputs again. Only in V4L.097 and V4L.098 these pairs overlapped, so that two sequences at
   neighbouring channels (e.g. 9 and 10) disturbed each other. **Please check your cabling if you have

@@ -2,31 +2,31 @@
 
 A 16-track MIDI and CV/gate step sequencer of the MIDIbox platform: V4 on the LPC1769 and STM32F103 core modules, V4+ with more memory on the STM32F407; patterns, songs and the hardware setup are stored on an SD card, and terminal commands (`ai ...`) let scripts and AI assistants compose on it.
 
-Measured 2027-01-02, commit `82822719` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `d47e15d1`: **5 newer commit(s), may be outdated** (`make gen_review_all`)
+Measured 2027-01-02, commit `4693515c` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `d47e15d1`: **6 newer commit(s), may be outdated** (`make gen_review_all`)
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
-| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 13s |
-| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 10s, 3 of 3 checks ok |
-| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 17s, 10 of 10 checks ok |
+| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 24s |
+| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline; new warnings fail | 18s, 3 of 3 checks ok |
+| ✅ passed | `virtual/boot` | virtual prototype (Renode): boot, boot message, terminal command, a button press, MIDI out | 18s, 10 of 10 checks ok |
 | ✅ passed | `device/boot` | physical device (MIOS Studio): upload, boot message, terminal command | 24s, 7 of 7 checks ok |
-| ✅ passed | `compile/midi_scheduler` | - | additional test, 0s, 16 of 16 checks ok |
-| ✅ passed | `virtual/ai_remote` | - | additional test, 35s, 17 of 17 checks ok |
+| ✅ passed | `compile/midi_scheduler` | - | additional test, 1s, 16 of 16 checks ok |
+| ✅ passed | `virtual/ai_remote` | - | additional test, 69s, 17 of 17 checks ok |
 | ✅ passed | `virtual/clock` | - | additional test, 17s, 4 of 4 checks ok |
-| ✅ passed | `virtual/hwcfg` | - | additional test, 26s, 19 of 19 checks ok |
-| ✅ passed | `virtual/manual` | - | additional test, 25s, 22 of 22 checks ok |
-| ✅ passed | `virtual/network` | - | additional test, 16s, 6 of 6 checks ok |
-| ✅ passed | `virtual/osc` | - | additional test, 22s, 6 of 6 checks ok |
+| ✅ passed | `virtual/hwcfg` | - | additional test, 43s, 19 of 19 checks ok |
+| ✅ passed | `virtual/manual` | - | additional test, 113s, 22 of 22 checks ok |
+| ✅ passed | `virtual/network` | - | additional test, 40s, 6 of 6 checks ok |
+| ✅ passed | `virtual/osc` | - | additional test, 23s, 6 of 6 checks ok |
 | ✅ passed | `virtual/partitions` | - | additional test, 79s, 19 of 19 checks ok |
-| ✅ passed | `virtual/sdlocks` | - | additional test, 71s, 11 of 11 checks ok |
-| ✅ passed | `virtual/session` | - | additional test, 29s, 15 of 15 checks ok |
-| ✅ passed | `virtual/songmode` | - | additional test, 79s, 6 of 6 checks ok |
-| ✅ passed | `virtual/songpos` | - | additional test, 15s, 10 of 10 checks ok |
-| ✅ passed | `virtual/songswitch` | - | additional test, 46s, 8 of 8 checks ok |
+| ✅ passed | `virtual/sdlocks` | - | additional test, 66s, 11 of 11 checks ok |
+| ✅ passed | `virtual/session` | - | additional test, 30s, 15 of 15 checks ok |
+| ✅ passed | `virtual/songmode` | - | additional test, 179s, 6 of 6 checks ok |
+| ✅ passed | `virtual/songpos` | - | additional test, 16s, 10 of 10 checks ok |
+| ✅ passed | `virtual/songswitch` | - | additional test, 47s, 8 of 8 checks ok |
 | ✅ passed | `virtual/upload` | - | additional test, 22s, 17 of 17 checks ok |
-| ✅ passed | `device/remote` | - | additional test, 13s, 11 of 11 checks ok |
+| ✅ passed | `device/remote` | - | additional test, 16s, 11 of 11 checks ok |
 
 4 expected · 19 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
@@ -41,9 +41,9 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midibox_seq_v4           MBHP_CORE_STM32F4   495.2K/1024.0K   528.8K    72.6K/128.0K    55.4K    0.0K/64.0K       0       0     51/51
-midibox_seq_v4           MBHP_CORE_LPC17      425.3K/512.0K    86.7K     31.6K/32.0K     0.4K   30.6K/32.0K       0       0       8/8
-midibox_seq_v4           MBHP_CORE_STM32      432.0K/512.0K    80.0K     59.3K/64.0K     4.7K             -       0       0       6/6
+midibox_seq_v4           MBHP_CORE_STM32F4   495.5K/1024.0K   528.5K    72.6K/128.0K    55.4K    0.0K/64.0K       0       0     51/51
+midibox_seq_v4           MBHP_CORE_LPC17      425.6K/512.0K    86.4K     31.6K/32.0K     0.4K   30.6K/32.0K       0       0       8/8
+midibox_seq_v4           MBHP_CORE_STM32      432.4K/512.0K    79.6K     59.3K/64.0K     4.7K             -       0       0       6/6
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
@@ -341,7 +341,7 @@ Locks taken while another one was held (<held> <taken>: count):
   MIDIOUT SDCard: 1
   MIDIOUT UIP: 165
   UIP MIDIIN: 56
-  ok      OSC messages received: 355, forwarded to OUT1: 355
+  ok      OSC messages received: 357, forwarded to OUT1: 357
   ok      OSC packets sent after this: 60
   ok      the test covers MIDIOUT -> UIP and MIDIOUT -> MIDIIN
   ok      UIP is never held when MIDIOUT is taken
@@ -384,8 +384,8 @@ Locks taken while another one was held (<held> <taken>: count):
   ok      stop: terminal still alive, 'help' is answered
   ok      locks: terminal still alive, 'help' is answered
   ok      play: session loaded 6 times (expected 6)
-  ok      play: MIDI clock sent 829 times, longest gap 47 ms
-  ok      play: MIDI IN and USB handled 97 times in 165 ms while files are copied, longest gap 14 ms
+  ok      play: MIDI clock sent 829 times, longest gap 45 ms
+  ok      play: MIDI IN and USB handled 103 times in 170 ms while files are copied, longest gap 13 ms
   ok      play: session copied, 100 %
   ok      stop: session copied, 100 %
   ok      stop: patterns 0x06 0x06 0x06 0x06 (expected 0x06 for each group)
@@ -482,7 +482,7 @@ Played ticks (<first tick>:<number>): 0:224 0:105 480:105 1536:137 0:256 0:56
   ok      /MBSEQ_GC.V4: SEQ_FILE_GC_Load
   ok      /PRESETS/A: not loaded
   ok      /MBSEQ_HW.V4: SEQ_FILE_HW_Load
-task=MIDI_Hooks size=2100 used=1052 free=1048
+task=MIDI_Hooks size=2100 used=1068 free=1032
   ok      help is answered
 ```
 
@@ -497,7 +497,7 @@ task=MIDI_Hooks size=2100 used=1052 free=1048
   | task=MIDI_Hooks size=2100 used=1020 free=1080
   | task=Hooks size=2100 used=220 free=1880
   | task=MIDI size=2100 used=1132 free=968
-  | task=Period1mS size=2100 used=164 free=1936
+  | task=Period1mS size=2100 used=148 free=1952
   | task=Period1mS_LP size=1400 used=1168 free=232
   | task=uIP size=2100 used=380 free=1720
   | heap size=20480 free=2904 min_free=2904

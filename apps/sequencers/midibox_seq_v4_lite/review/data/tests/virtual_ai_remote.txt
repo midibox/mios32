@@ -10,7 +10,7 @@
   task=Hooks size=2100 used=180 free=1920
   task=MIDI size=2100 used=596 free=1504
   task=Period1mS size=2100 used=164 free=1936
-  task=Period1mS_LP size=1400 used=920 free=480
+  task=Period1mS_LP size=1400 used=936 free=464
   task=uIP size=2100 used=348 free=1752
   heap size=18432 free=864 min_free=864
   #end ok
