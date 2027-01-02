@@ -2769,12 +2769,13 @@ const char *MBNG_EVENT_ItemAinSensorModeStrGet(mbng_event_item_t *item)
   return "None";
 }
 
-mbng_event_ain_sensor_mode_t MBNG_EVENT_ItemAinSensorModeFromStrGet(char *ain_sensor_mode)
+//! \returns <0 if the name is unknown
+s32 MBNG_EVENT_ItemAinSensorModeFromStrGet(char *ain_sensor_mode)
 {
   if( strcasecmp(ain_sensor_mode, "None") == 0 )         return MBNG_EVENT_AIN_SENSOR_MODE_NONE;
   if( strcasecmp(ain_sensor_mode, "NoteOnOff") == 0 )    return MBNG_EVENT_AIN_SENSOR_MODE_NOTE_ON_OFF;
 
-  return MBNG_EVENT_AIN_SENSOR_MODE_NONE;
+  return -1; // unknown name
 }
 
 
@@ -3463,7 +3464,7 @@ s32 MBNG_EVENT_ExecMeta(mbng_event_item_t *item)
 
     case MBNG_EVENT_META_TYPE_DEC_SNAPSHOT: {
       int snapshot = MBNG_FILE_S_SnapshotGet();
-      if( snapshot > 1 )
+      if( snapshot > 0 )
 	MBNG_FILE_S_SnapshotSet(snapshot - 1);
       item->value = MBNG_FILE_S_SnapshotGet(); // take over the new snapshot value (allows to forward it to other components)
     } break;
@@ -3757,7 +3758,8 @@ s32 MBNG_EVENT_ItemSend(mbng_event_item_t *item)
     return 0; // nothing to send
 
   mbng_event_type_t event_type = item->flags.type;
-  if( event_type <= MBNG_EVENT_TYPE_PITCHBEND || event_type == MBNG_EVENT_TYPE_NOTE_ON_OFF ) {
+  if( event_type <= MBNG_EVENT_TYPE_PITCHBEND || event_type == MBNG_EVENT_TYPE_NOTE_ON_OFF ||
+      MBNG_EVENT_TypeIsRealtime(event_type) ) {
     u8 event = (item->stream[0] >> 4) | 8;
 
     // create MIDI package
@@ -5009,7 +5011,7 @@ s32 MBNG_EVENT_MIDI_NotifyPackage(mios32_midi_port_t port, mios32_midi_package_t
 	  else
 	    MBNG_EVENT_ItemReceive(&item, nrpn_value, 1, 1);
 	}
-      } else if( event_type >= MBNG_EVENT_TYPE_CLOCK && event_type <= MBNG_EVENT_TYPE_CONT ) {
+      } else if( MBNG_EVENT_TypeIsRealtime(event_type) ) {
 	mbng_event_item_t item;
 	MBNG_EVENT_ItemCopy2User(pool_item, &item);
 	MBNG_EVENT_ItemReceive(&item, 0, 1, 1);

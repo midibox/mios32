@@ -105,6 +105,10 @@ s32 MBNG_DIN_NotifyToggle(u32 pin, u32 pin_value)
       }
     }
 
+    // Clock, Start, Stop, Cont: only sent when the button is pressed (value and forwarding as usual)
+    if( depressed && MBNG_EVENT_TypeIsRealtime(item.flags.type) )
+      item.enabled_ports = 0;
+
     // OnOnly mode: don't send if button depressed
     if( !depressed || item.custom_flags.DIN.button_mode != MBNG_EVENT_BUTTON_MODE_ON_ONLY ) {
       if( MBNG_EVENT_NotifySendValue(&item) == 2 )

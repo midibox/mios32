@@ -2,20 +2,20 @@
 
 A MIDI controller of the MIDIbox platform that is configured with text files on an SD card instead of programming: buttons, encoders, pots, faders, keyboards, LEDs, displays and CV outputs are linked with MIDI and OSC events; it runs on the STM32F407, LPC1769 and STM32F103 core modules.
 
-Measured 2027-01-01, commit `d47e15d1` (`make gen_review`) · AI part 2027-01-01, commit `d47e15d1`
+Measured 2027-01-02, commit `de052025` + uncommitted changes (`make gen_review`) · ⚠️ AI part 2027-01-01, commit `d47e15d1`: **1 newer commit(s), may be outdated** (`make gen_review_all`)
 
 ## Checklist
 
 | Result | Test | Checks | Note |
 |---|---|---|---|
-| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 9s |
-| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline | 7s, 3 of 3 checks ok |
+| ✅ passed | `compile/memcheck` | builds all cores; flash/RAM and compiler warnings against the baseline; task stack estimate | 8s |
+| ✅ passed | `compile/static_check` | each compiler warning of the make output against the baseline | 6s, 3 of 3 checks ok |
 | ✅ passed | `virtual/boot` | boots with an empty SD card: default files, terminal, button, LED, MIDI IN and OUT | 14s, 11 of 11 checks ok |
-| ✅ passed | `virtual/patch` | loads a patch with labels and script: encoder, buttons, LEDs, LCD, script | 14s, 12 of 12 checks ok |
+| ✅ passed | `virtual/patch` | loads a patch with labels and script: encoder, buttons, LEDs, LCD, script | 15s, 12 of 12 checks ok |
 | ✅ passed | `virtual/locks` | terminal command while the SD card is loaded: no deadlock (NG-TODO-1) | 11s, 4 of 4 checks ok |
 | ✅ passed | `virtual/notes` | notes received while patches are loaded by a script: no deadlock, nothing lost (NG-TODO-1) | 27s, 5 of 5 checks ok |
-| ✅ passed | `virtual/locks_lcd` | terminal command while a script updates the LCD: no deadlock (NG-TODO-3) | 33s, 3 of 3 checks ok |
-| ✅ passed | `virtual/locks_snapshot` | terminal command while the menu stores a snapshot: waits for the SD card (NG-TODO-4) | 21s, 4 of 4 checks ok |
+| ✅ passed | `virtual/locks_lcd` | terminal command while a script updates the LCD: no deadlock (NG-TODO-3) | 34s, 3 of 3 checks ok |
+| ✅ passed | `virtual/locks_snapshot` | terminal command while the menu stores a snapshot: waits for the SD card (NG-TODO-4) | 14s, 4 of 4 checks ok |
 | ✅ passed | `virtual/locks_msd` | USB mass storage is enabled during an access to the SD card: no deadlock (NG-TODO-11) | 16s, 3 of 3 checks ok |
 | ✅ passed | `virtual/menu_redraw` | a patch is loaded while the menu is open: the menu is still displayed (NG-TODO-3) | 13s, 4 of 4 checks ok |
 | ✅ passed | `virtual/sysex_ack` | SysEx acknowledges of MIOS32 aren't mixed with the MIDI events of a script (MIOS32-TODO-8) | 16s, 4 of 4 checks ok |
@@ -23,14 +23,15 @@ Measured 2027-01-01, commit `d47e15d1` (`make gen_review`) · AI part 2027-01-01
 | ✅ passed | `virtual/files` | labels, snapshots and LOAD while a file is read (NG-TODO-7, 8) | 17s, 12 of 12 checks ok |
 | ✅ passed | `virtual/upload` | file upload of MIOS Studio, also if other files are opened meanwhile (MIOS32-TODO-5) | 15s, 5 of 5 checks ok |
 | ✅ passed | `virtual/sections` | script sections which start other sections, LOAD: order, endless scripts, stack use (NG-TODO-2) | 18s, 15 of 15 checks ok |
-| ✅ passed | `virtual/values` | values in scripts: SysEx variables, PitchBend, NRPN, large and invalid values (NG-TODO-9) | 24s, 15 of 15 checks ok |
-| ✅ passed | `virtual/errors` | script with wrong lines: they are reported and skipped, all others are executed (NG-TODO-6) | 19s, 13 of 13 checks ok |
-| ✅ passed | `virtual/matrix` | two button matrices played at the same time: nothing lost, no wrong events | 19s, 7 of 7 checks ok |
-| ✅ passed | `virtual/ai_remote` | terminal commands ai button, enc, lcd, stack: same effect and same display as by hand | 21s, 24 of 24 checks ok |
+| ✅ passed | `virtual/values` | values in scripts: SysEx variables, PitchBend, NRPN, large and invalid values (NG-TODO-9) | 23s, 15 of 15 checks ok |
+| ✅ passed | `virtual/errors` | script with wrong lines: they are reported and skipped, all others are executed (NG-TODO-6) | 18s, 13 of 13 checks ok |
+| ✅ passed | `virtual/params` | parameters as documented: router channels, quotes, Start/Stop/Cont/Clock, conditions, DecSnapshot (NG-TODO-12..17) | 28s, 34 of 34 checks ok |
+| ✅ passed | `virtual/matrix` | two button matrices played at the same time: nothing lost, no wrong events | 20s, 7 of 7 checks ok |
+| ✅ passed | `virtual/ai_remote` | terminal commands ai button, enc, lcd, stack: same effect and same display as by hand | 17s, 24 of 24 checks ok |
 | ✅ passed | `device/boot` | upload to a MIDIbox, boot message, terminal help and sdcard | 27s, 9 of 9 checks ok |
 | ✅ passed | `device/remote` | menu operated with ai button, enc, lcd; free stacks and heap, SD card unchanged | 13s, 10 of 10 checks ok |
 
-21 expected · 21 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
+22 expected · 22 passed · 0 failed · 0 not run · cores: STM32F407, LPC1769, STM32F103
 
 <details><summary>Output of <code>compile/memcheck</code>: passed</summary>
 
@@ -43,9 +44,9 @@ Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.
 
 Application              Core                    Flash used     free        RAM used     free     RAM2 used  dFlash    dRAM  warnings
 --------------------------------------------------------------------------------------------------------------------------------------
-midibox_ng_v1            MBHP_CORE_STM32F4   339.4K/1024.0K   684.6K   112.7K/128.0K    15.3K   12.0K/64.0K       0       0     60/60
-midibox_ng_v1            MBHP_CORE_LPC17      265.8K/512.0K   246.2K     31.9K/32.0K     0.1K   31.2K/32.0K       0       0     23/23
-midibox_ng_v1            MBHP_CORE_STM32      275.7K/512.0K   236.3K     62.5K/64.0K     1.5K             -       0       0     21/21
+midibox_ng_v1            MBHP_CORE_STM32F4   339.8K/1024.0K   684.2K   112.7K/128.0K    15.3K   12.0K/64.0K       0       0     60/60
+midibox_ng_v1            MBHP_CORE_LPC17      266.2K/512.0K   245.8K     31.9K/32.0K     0.1K   31.2K/32.0K       0       0     23/23
+midibox_ng_v1            MBHP_CORE_STM32      276.1K/512.0K   235.9K     62.5K/64.0K     1.5K             -       0       0     21/21
 
 (warnings: compiler warnings now/baseline, '!' = more than in the baseline)
 
@@ -257,9 +258,9 @@ loading started at 1514.881 ms, line end of 'sdcard' sent at 1599 ms, first moto
 
 ```text
 LCD at the end:
-  | Script finished 65 66 67 68 69 70 71 Ncd
+  | Script finished 65 66 67 68 69 70 71 N  
   |  72 73 74 75 76 77 78 79 80 81 82 83    
-  ok      'lcd' commands executed while the script updates the LCD (36)
+  ok      'lcd' commands executed while the script updates the LCD (38)
   ok      the script runs until its end ('Script finished' on the LCD)
   ok      terminal still alive: 'help' is answered
 ```
@@ -319,7 +320,7 @@ main page again:
 <details><summary>Output of <code>virtual/sysex_ack</code>: passed</summary>
 
 ```text
-2220 complete SysEx messages of the script, 78 acknowledges (77 of them while the script sends), 0 errors
+2220 complete SysEx messages of the script, 83 acknowledges (82 of them while the script sends), 0 errors
   ok      pings arrive while the script sends SysEx messages
   ok      no SysEx message is mixed with other data
   ok      the script has ended: 2220 of 2220 messages
@@ -332,7 +333,7 @@ main page again:
 
 ```text
 MIDI OUT1: fc b1 0b 64 0b 64 15 64 0c 64 0c 64 16 64 0d 64 0d 64 17 64 0e 64 0e 64 18 64 0f 64 0f 64 19 64 b2 1f 50 21 50 22 05 20 50 b3 29 20 2b 20 2a 60
-Stack of the MIDI task: 736 bytes used
+Stack of the MIDI task: 712 bytes used
   ok      5 forwards through radio groups: order of the MIDI events, 6th forward ignored
   ok      elements with the same hw_id: forwards of the first element before the second one
   ok      stop_on_match: following element skipped if the condition matches
@@ -390,7 +391,7 @@ LCD after 'load DEFAULT':
   | AAA                                     
   | BBB                                     
 MIDI OUT1: label=AAA label=BBB b1:1:1 b0:1:11 b0:1:11 b0:4:44 b0:4:44 label=BBB b0:5:55 b0:5:55 b0:1:0 b0:1:0 b0:4:0 b0:4:0 label=BBB b0:5:0 b0:5:0 b1:2:2 label=AAA b0:1:11 label=AAA label=BBB b0:4:44 label=BBB b0:5:55 b0:1:11 b0:4:44 label=BBB b0:5:55 b1:3:3 b1:4:4 b1:12:12 b2:12:127 b1:12:12
-Stack of the background task: 1592 bytes used
+Stack of the background task: 1600 bytes used
   ok      'load DEFAULT': both labels of the .BIN file are on the LCD
   ok      section 1: both labels are sent, then the next command is executed
   ok      section 2: the commands behind 'exec_meta SaveSnapshot' are executed
@@ -654,6 +655,59 @@ Sections and their CC events:
 
 </details>
 
+<details><summary>Output of <code>virtual/params</code>: passed</summary>
+
+```text
+  | Patch 'PARAMS' loaded from SD Card!
+  | Patch 'PARAMS2' stored on SD Card!
+  | [MBNG_FILE_C:3] ERROR: invalid source channel for ROUTER n=1 ... src_chn=foo (0..17, Off or All)
+  | [MBNG_FILE_C:4] ERROR: invalid source channel for ROUTER n=2 ... src_chn=18 (0..17, Off or All)
+  | [MBNG_FILE_C:5] ERROR: invalid destination channel for ROUTER n=3 ... dst_chn=-1 (0..17, Off or All)
+  | [MBNG_FILE_C:6] ERROR: invalid ain_sensor_mode in EVENT_AIN ... ain_sensor_mode=Foo
+  | [MBNG_FILE_C:7] ERROR: invalid value in EVENT_RECEIVER ... if_equal=4096 (expect 0..4095)
+  | [MBNG_FILE_C:8] ERROR: expecting valid value in EVENT_RECEIVER ... if_equal=BUTTON (0..4095)
+  | [MBNG_FILE_C:9] ERROR: invalid value in EVENT_SENDER ... if_less=16383 (expect 0..4095)
+  | Patch 'PARERR' loaded from SD Card!
+  | Patch 'PARAMS2' loaded from SD Card!
+  |   set kb <1|2> debug <on|off>:      enables/disables debug mode (not stored in EEPROM)
+  ok      PARAMS: all lines accepted
+  ok      PARAMS: label with single quotes on the LCD
+  ok      PARAMS: label with double quotes on the LCD
+  ok      PARAMS: label without quotes around it: label=a'b"c
+  ok      PARAMS: router, channel names and numbers: 90:30:7f 94:31:7f 95:31:7f
+  ok      PARAMS: Start sent once per press, both values forwarded: fa b0:1e:7f b0:1e:00
+  ok      PARAMS: Stop, Cont (toggle, 2 times), Clock, Stop of the matrix: fc fb fb f8 fc
+  ok      PARAMS: Start of a sender, received Cont forwarded as CC, not sent back: fc fa fb b0:20:00
+  ok      PARAMS: if_equal=4095: b0:0a:7f
+  ok      PARAMS: if_equal=BUTTON:1:4095, button released: fa b0:1e:7f
+  ok      PARAMS: if_equal=BUTTON:1:4095, button pressed: b0:0b:01
+  ok      PARAMS: ain_sensor_mode of AIN, AINSER and AIN: None None NoteOnOff 
+  ok      PARAMS: DecSnapshot 2 -> 1, 0, 0: b0:06:01 b0:06:00 b0:06:00
+  ok      stored and loaded again: label with single quotes on the LCD
+  ok      stored and loaded again: label with double quotes on the LCD
+  ok      stored and loaded again: label without quotes around it: label=a'b"c
+  ok      stored and loaded again: router, channel names and numbers: 90:30:7f 94:31:7f 95:31:7f
+  ok      stored and loaded again: Start sent once per press, both values forwarded: fa b0:1e:7f b0:1e:00
+  ok      stored and loaded again: Stop, Cont (toggle, 2 times), Clock, Stop of the matrix: fc fb fb f8 fc
+  ok      stored and loaded again: Start of a sender, received Cont forwarded as CC, not sent back: fc fa fb b0:20:00
+  ok      stored and loaded again: if_equal=4095: b0:0a:7f
+  ok      stored and loaded again: if_equal=BUTTON:1:4095, button released: fa b0:1e:7f
+  ok      stored and loaded again: if_equal=BUTTON:1:4095, button pressed: b0:0b:01
+  ok      stored and loaded again: ain_sensor_mode of AIN, AINSER and AIN: None None NoteOnOff 
+  ok      stored and loaded again: DecSnapshot 2 -> 1, 0, 0: b0:06:01 b0:06:00 b0:06:00
+  ok      PARERR: line 3 is rejected: invalid source channel
+  ok      PARERR: line 4 is rejected: invalid source channel
+  ok      PARERR: line 5 is rejected: invalid destination channel
+  ok      PARERR: line 6 is rejected: invalid ain_sensor_mode
+  ok      PARERR: line 7 is rejected: invalid value
+  ok      PARERR: line 8 is rejected: expecting valid value
+  ok      PARERR: line 9 is rejected: invalid value
+  ok      PARERR: if_less=4095 is accepted (no error in line 10)
+  ok      terminal: 'help' is answered afterwards
+```
+
+</details>
+
 <details><summary>Output of <code>virtual/matrix</code>: passed</summary>
 
 ```text
@@ -716,7 +770,7 @@ back:
   ok      soft1, shift and menu encoder change the menu
   ok      exit: main page again
   task=MIDI_Hooks size=2400 used=752 free=1648
-  task=Hooks size=2400 used=424 free=1976
+  task=Hooks size=2400 used=648 free=1752
   task=uIP size=2400 used=344 free=2056
   task=IDLE size=2400 used=824 free=1576
   heap size=12288 free=1816 min_free=784
@@ -870,7 +924,7 @@ Terminal output of 'sdcard' (card data only, without serial number):
   | - Reserved4: 1
   | --------------------
   | 
-  | ... root directory: 265 entries
+  | ... root directory: 270 entries
   ok      sdcard: card registers shown (CID and CSD)
   ok      query: the core still answers after sdcard
 ```
@@ -884,12 +938,12 @@ Terminal output of 'sdcard' (card data only, without serial number):
   ok      each of the 162 commands is answered with ok: 162
   ok      80 buttons and encoders are executed without timeout
   | task=MIDI_Hooks size=2400 used=1024 free=1376
-  | task=Hooks size=2400 used=368 free=2032
-  | task=uIP size=2400 used=416 free=1984
+  | task=Hooks size=2400 used=280 free=2120
+  | task=uIP size=2400 used=384 free=2016
   | task=IDLE size=2400 used=800 free=1600
   | heap size=12288 free=1816 min_free=784
   ok      free stack of each task at least 128 bytes, free heap
-  ok      SD card: same files before and after the test (265 entries)
+  ok      SD card: same files before and after the test (270 entries)
   ok      main page is displayed
   ok      exit: the menu is open
   ok      encoder: the menu is scrolled

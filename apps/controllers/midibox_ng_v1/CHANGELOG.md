@@ -3,7 +3,8 @@
 ## MIDIbox NG V1.038
 
 This version contains many corrections: MIDIbox NG runs more reliably.
-Existing patches can be used without changes.
+Existing patches can normally be used without changes, see the notes below ("Please note",
+"Please check") for the exceptions.
 
 - new commands in the MIOS Terminal to operate the MIDIbox from the computer, e.g. to test a
   patch before all buttons and encoders are connected. Enter "ai help" for an overview:
@@ -101,6 +102,22 @@ Existing patches can be used without changes.
   - calculations with a result that is only valid when the section is started,
     e.g. DELAY_MS [^value - 10]
   - SEND and SEND_SEQ with a port number instead of a port name, e.g. SEND CC 0x20 1 7 100
+
+- .NGC: some parameters work now as described in the user manual:
+  - ROUTER: the channels can be specified with the names "Off" and "All", e.g. src_chn=All
+  - labels and other strings can contain quotes, e.g. label="This is a 'Test'!" or
+    label='This is a "Test"!'. Please note: a string has to end with the same type of quote as it
+    starts
+  - ain_sensor_mode=None is accepted
+
+- buttons and other elements can send the MIDI events Start, Stop, Cont and Clock, e.g.
+  EVENT_BUTTON id=1 type=Start. The event is sent once when the button is pressed. Before, nothing
+  was sent. Please check your patch if it already contains such an element
+
+- .NGC: conditions such as if_equal support values up to 4095. Larger values are reported as an error
+  in the MIOS Terminal now, and the element isn't created. Before, it was created with a wrong value
+
+- the DecSnapshot function reaches snapshot 0 now. Before, it stopped at snapshot 1
 
 - snapshots: loading or saving a snapshot in the menu could get into conflict with other
   accesses to the SD Card at the same moment, e.g. from the File Browser of MIOS Studio
