@@ -496,7 +496,8 @@ keep the IDs.
   with port USB1, unchanged. They aren't sent back, except if an `EVENT_RECEIVER` forwards them to
   an `EVENT_SENDER` with such a type. Patches and snapshots don't send them when they are loaded
   (`no_dump=1` is the default). Not supported: `SEND Start ...` in scripts.
-- The user manual (mios8 repository) still has to mention that these events can be sent.
+- The user manual (mios8 repository, `ucapps/midibox_ng_manual_ngc.md`, `type=`) describes how these
+  events are sent and received.
 
 ## NG-TODO-16: condition values above 4095 are cut
 
